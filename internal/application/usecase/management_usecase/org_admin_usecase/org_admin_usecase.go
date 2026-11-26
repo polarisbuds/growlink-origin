@@ -111,10 +111,6 @@ func (uc *OrgAdmin) ListTree() (ret0 []outputmodel.OrgTreeNodeOutput, err error)
 			return err
 		}
 
-		slices.SortFunc(hierarchies, func(h1, h2 entity.DepartmentHierarchy) int {
-			return strings.Compare(h1.ChildDepartment.Name, h2.ChildDepartment.Name)
-		})
-
 		for _, h := range hierarchies {
 			childMap[h.ParentDepartmentID] = append(childMap[h.ParentDepartmentID], h.ChildDepartmentID)
 			childSet[h.ChildDepartmentID] = true
@@ -160,6 +156,21 @@ func (uc *OrgAdmin) ListTree() (ret0 []outputmodel.OrgTreeNodeOutput, err error)
 		return nil, fmt.Errorf("部署階層取得処理に失敗しました: %w", err)
 	}
 
+	parentByChild := map[uint]uint{}
+	for _, h := range hierarchies {
+		parentByChild[h.ChildDepartmentID] = h.ParentDepartmentID
+	}
+	for parentID := range childMap {
+		ids := childMap[parentID]
+		slices.SortFunc(ids, func(a, b uint) int {
+			return compareDepartmentByOrder(deptByID[a], deptByID[b])
+		})
+		childMap[parentID] = ids
+	}
+	for deptID := range teamsByDept {
+		sortTeamsByOrder(teamsByDept[deptID])
+	}
+
 	memberCountByDept := map[uint]int{}
 	for _, deptID := range deptIDs {
 		seen := map[uint]bool{}
@@ -189,12 +200,19 @@ func (uc *OrgAdmin) ListTree() (ret0 []outputmodel.OrgTreeNodeOutput, err error)
 				headRole = roles[d.HeadUserID]
 			}
 		}
+		parentUUID := ""
+		if parentID, ok := parentByChild[deptID]; ok {
+			if p, exists := deptByID[parentID]; exists {
+				parentUUID = p.UUID.String()
+			}
+		}
 		nodes = append(nodes, outputmodel.OrgTreeNodeOutput{
 			Kind:            "department",
 			UUID:            d.UUID.String(),
 			Name:            d.Name,
 			Depth:           depth,
 			IsRoot:          isRoot,
+			ParentUUID:      parentUUID,
 			MemberCount:     memberCountByDept[d.ID],
 			HeadUserName:    headName,
 			HeadUserRole:    headRole,
@@ -202,12 +220,14 @@ func (uc *OrgAdmin) ListTree() (ret0 []outputmodel.OrgTreeNodeOutput, err error)
 			TeamCount:       len(teamsByDept[d.ID]),
 		})
 		if teams, exists := teamsByDept[d.ID]; exists {
+			deptUUID := d.UUID.String()
 			for _, team := range teams {
 				nodes = append(nodes, outputmodel.OrgTreeNodeOutput{
 					Kind:            "team",
 					UUID:            team.UUID.String(),
 					Name:            team.Name,
 					Depth:           depth + 1,
+					ParentUUID:      deptUUID,
 					LeaderName:      leaderByTeam[team.ID],
 					LeaderRole:      leaderRoleByTeam[team.ID],
 					TeamMemberCount: len(membersByTeam[team.ID]),
@@ -219,10 +239,15 @@ func (uc *OrgAdmin) ListTree() (ret0 []outputmodel.OrgTreeNodeOutput, err error)
 		}
 	}
 
+	roots := make([]entity.Department, 0, len(depts))
 	for _, d := range depts {
 		if !childSet[d.ID] {
-			walk(d.ID, 0, true)
+			roots = append(roots, d)
 		}
+	}
+	sortDepartmentsByOrder(roots)
+	for i := range roots {
+		walk(roots[i].ID, 0, true)
 	}
 	return nodes, nil
 }
@@ -698,7 +723,12 @@ func (uc *OrgAdmin) CreateTeam(input CreateTeamInput) (ret0 *outputmodel.TeamOpt
 			return nil, fmt.Errorf("チームリーダーが見つかりません")
 		}
 	}
-	team := &entity.Team{Name: name, DepartmentID: departmentID}
+	siblingTeams, err := uc.teamRepo.GetByDepartmentID(departmentID)
+	if err != nil {
+		return nil, err
+	}
+	orderNo := maxTeamOrderNo(siblingTeams) + 1
+	team := &entity.Team{Name: name, DepartmentID: departmentID, OrderNo: orderNo}
 	if err = uc.teamRepo.Create(team); err != nil {
 		return nil, err
 	}
@@ -924,7 +954,18 @@ func (uc *OrgAdmin) CreateDepartment(input CreateDepartmentInput) (ret0 *outputm
 	if err != nil {
 		return nil, err
 	}
-	dept := &entity.Department{Name: name}
+	depts, err := uc.deptRepo.GetAll()
+	if err != nil {
+		return nil, err
+	}
+	hierarchies, err := uc.hierarchyRepo.GetAll()
+	if err != nil {
+		return nil, err
+	}
+	parentByChild, childSet := buildParentMaps(hierarchies)
+	siblings := collectDepartmentSiblingsForParent(depts, parentByChild, childSet, parentDepartmentID)
+	orderNo := maxDepartmentOrderNo(siblings) + 1
+	dept := &entity.Department{Name: name, OrderNo: orderNo}
 	if err = uc.deptRepo.Create(dept); err != nil {
 		return nil, err
 	}

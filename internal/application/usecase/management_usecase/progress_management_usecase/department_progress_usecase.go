@@ -9,11 +9,14 @@ import (
 	"growlink/internal/domain/entity"
 	"growlink/internal/domain/valueobject"
 	logutils "growlink/internal/shared/logUtils"
+
+	"golang.org/x/sync/errgroup"
 )
 
 type deptProgressStats struct {
 	userCount      int
 	pairCount      int
+	donePairCount  int
 	notDoneCount   int
 	submittedCount int
 	doneCount      int
@@ -205,6 +208,48 @@ func meetingInDateRange(m entity.Meeting, filter ProgressFilter) bool {
 	return true
 }
 
+func pairingIDsInScope(pairings []entity.Pairing, menteeInSet map[uint]bool) map[uint]bool {
+	ids := map[uint]bool{}
+	for i := range pairings {
+		p := pairings[i]
+		if menteeInSet[p.MenteeID] {
+			ids[p.ID] = true
+		}
+	}
+	return ids
+}
+
+func countDonePairs(
+	meetings []entity.Meeting,
+	menteeInSet map[uint]bool,
+	scopePairingIDs map[uint]bool,
+	filter ProgressFilter,
+) int {
+	seen := map[uint]bool{}
+	for i := range meetings {
+		m := meetings[i]
+		if m.Status != valueobject.MeetingStatusDone || !meetingInDateRange(m, filter) {
+			continue
+		}
+		menteeID := uint(0)
+		if m.Pairing != nil {
+			menteeID = m.Pairing.MenteeID
+		}
+		if menteeID == 0 || !menteeInSet[menteeID] {
+			continue
+		}
+		pairingID := m.PairingID
+		if pairingID == 0 && m.Pairing != nil {
+			pairingID = m.Pairing.ID
+		}
+		if pairingID == 0 || !scopePairingIDs[pairingID] {
+			continue
+		}
+		seen[pairingID] = true
+	}
+	return len(seen)
+}
+
 func statsForUsers(
 	userIDs map[uint]struct{},
 	pairings []entity.Pairing,
@@ -242,44 +287,51 @@ func statsForUsers(
 			done++
 		}
 	}
+	scopePairings := pairingIDsInScope(pairings, menteeInSet)
+	donePairs := countDonePairs(meetings, menteeInSet, scopePairings, filter)
 	return deptProgressStats{
 		userCount:      len(userIDs),
 		pairCount:      pairCount,
+		donePairCount:  donePairs,
 		notDoneCount:   notDone,
 		submittedCount: submitted,
 		doneCount:      done,
 	}
 }
 
-func progressPercents(s deptProgressStats) (subPct, donePct float64) {
-	den := s.notDoneCount + s.submittedCount + s.doneCount
-	if den > 0 {
-		subPct = float64(s.submittedCount) / float64(den) * 100
-		donePct = float64(s.doneCount) / float64(den) * 100
+func progressPercents(s deptProgressStats) (subPct, donePct, pairDonePct, planDonePct float64) {
+	meetingDen := s.notDoneCount + s.submittedCount + s.doneCount
+	if meetingDen > 0 {
+		subPct = float64(s.submittedCount) / float64(meetingDen) * 100
+		planDonePct = float64(s.doneCount) / float64(meetingDen) * 100
 	}
-	return subPct, donePct
+	if s.pairCount > 0 {
+		donePct = float64(s.doneCount) / float64(s.pairCount) * 100
+		pairDonePct = float64(s.donePairCount) / float64(s.pairCount) * 100
+	}
+	return subPct, donePct, pairDonePct, planDonePct
 }
 
 func rowFromStats(name, uuid string, depth int, isTotal bool, s deptProgressStats, teams []outputmodel.ProgressTeamRowOutput) outputmodel.ProgressDepartmentRowOutput {
-	subPct, donePct := progressPercents(s)
+	subPct, donePct, pairDonePct, planDonePct := progressPercents(s)
 	if teams == nil {
 		teams = []outputmodel.ProgressTeamRowOutput{}
 	}
 	return outputmodel.ProgressDepartmentRowOutput{
-		ProgressRowOutput: outputmodel.ProgressRowOutput{
-			UUID:             uuid,
-			Name:             name,
-			Depth:            depth,
-			IsTotal:          isTotal,
-			UserCount:        s.userCount,
-			PairCount:        s.pairCount,
-			NotDoneCount:     s.notDoneCount,
-			SubmittedCount:   s.submittedCount,
-			SubmittedPercent: subPct,
-			DoneCount:        s.doneCount,
-			DonePercent:      donePct,
-		},
-		Teams: teams,
+		UUID:             uuid,
+		Name:             name,
+		Depth:            depth,
+		IsTotal:          isTotal,
+		UserCount:        s.userCount,
+		PairCount:        s.pairCount,
+		NotDoneCount:     s.notDoneCount,
+		SubmittedCount:   s.submittedCount,
+		SubmittedPercent: subPct,
+		DoneCount:        s.doneCount,
+		DonePercent:      donePct,
+		PairDonePercent:  pairDonePct,
+		PlanDonePercent:  planDonePct,
+		Teams:            teams,
 	}
 }
 
@@ -294,26 +346,26 @@ func usersInTeam(teamID uint, teamMembersByTeam map[uint][]entity.TeamMember) ma
 }
 
 func teamRowFromStats(team entity.Team, departmentUUID string, s deptProgressStats) outputmodel.ProgressTeamRowOutput {
-	subPct, donePct := progressPercents(s)
+	subPct, donePct, pairDonePct, planDonePct := progressPercents(s)
 	deptUUIDs := []string{}
 	if departmentUUID != "" {
 		deptUUIDs = []string{departmentUUID}
 	}
 	return outputmodel.ProgressTeamRowOutput{
-		ProgressRowOutput: outputmodel.ProgressRowOutput{
-			UUID:             team.UUID.String(),
-			Name:             team.Name,
-			Depth:            0,
-			IsTotal:          false,
-			UserCount:        s.userCount,
-			PairCount:        s.pairCount,
-			NotDoneCount:     s.notDoneCount,
-			SubmittedCount:   s.submittedCount,
-			SubmittedPercent: subPct,
-			DoneCount:        s.doneCount,
-			DonePercent:      donePct,
-		},
-		DepartmentUUIDs: deptUUIDs,
+		UUID:             team.UUID.String(),
+		Name:             team.Name,
+		Depth:            0,
+		IsTotal:          false,
+		UserCount:        s.userCount,
+		PairCount:        s.pairCount,
+		NotDoneCount:     s.notDoneCount,
+		SubmittedCount:   s.submittedCount,
+		SubmittedPercent: subPct,
+		DoneCount:        s.doneCount,
+		DonePercent:      donePct,
+		PairDonePercent:  pairDonePct,
+		PlanDonePercent:  planDonePct,
+		DepartmentUUIDs:  deptUUIDs,
 	}
 }
 
@@ -360,53 +412,76 @@ func (uc *ProgressViewer) DepartmentTable(filter ProgressFilter) (ret0 *outputmo
 		return nil, fmt.Errorf("部署進捗の集計に必要なリポジトリが設定されていません")
 	}
 
-	visible, err := uc.visibleUserIDs(filter)
-	if err != nil {
-		return nil, err
-	}
+	group, _ := errgroup.WithContext(context.Background())
+	visible := map[uint]bool{}
+	var (
+		depts       []entity.Department
+		hierarchies []entity.DepartmentHierarchy
+		teams       []entity.Team
+		pairings    []entity.Pairing
+		meetings    []entity.Meeting
+	)
+	group.Go(func() error {
+		visible, err = uc.visibleUserIDs(filter)
+		if err != nil {
+			return fmt.Errorf("参照権限取得に失敗しました: %w", err)
+		}
+		depts, err = uc.deptRepo.GetAll()
+		if err != nil {
+			return fmt.Errorf("部署情報取得に失敗しました: %w", err)
+		}
+		hierarchies, err = uc.hierarchyRepo.GetAll()
+		if err != nil {
+			return fmt.Errorf("部署階層情報取得に失敗しました: %w", err)
+		}
+		teams, err = uc.teamRepo.GetAll()
+		if err != nil {
+			return fmt.Errorf("チーム情報取得に失敗しました: %w", err)
+		}
+		pairings, err = uc.pairingRepo.GetAll()
+		if err != nil {
+			return fmt.Errorf("ペアリング情報取得に失敗しました: %w", err)
+		}
+		meetings, err = uc.meetingRepo.GetAll()
+		if err != nil {
+			return fmt.Errorf("面談一覧の取得に失敗しました: %w", err)
+		}
+		return nil
+	})
 
-	depts, err := uc.deptRepo.GetAll()
-	if err != nil {
-		return nil, err
-	}
-	hierarchies, err := uc.hierarchyRepo.GetAll()
-	if err != nil {
-		return nil, err
-	}
-	deptMembers, err := uc.deptMemberRepo.GetAll()
-	if err != nil {
-		return nil, err
-	}
-	teams, err := uc.teamRepo.GetAll()
-	if err != nil {
-		return nil, err
-	}
-	teamMembers, err := uc.teamMemberRepo.GetAll()
-	if err != nil {
-		return nil, err
-	}
-	pairings, err := uc.pairingRepo.GetAll()
-	if err != nil {
-		return nil, err
-	}
-	meetings, err := uc.meetingRepo.GetAll()
-	if err != nil {
-		return nil, fmt.Errorf("面談一覧の取得に失敗しました: %w", err)
-	}
-
+	var deptMembers []entity.DepartmentMember
 	membersByDept := map[uint][]entity.DepartmentMember{}
-	for _, m := range deptMembers {
-		membersByDept[m.DepartmentID] = append(membersByDept[m.DepartmentID], m)
+	group.Go(func() error {
+		deptMembers, err = uc.deptMemberRepo.GetAll()
+		if err != nil {
+			return err
+		}
+		for _, m := range deptMembers {
+			membersByDept[m.DepartmentID] = append(membersByDept[m.DepartmentID], m)
+		}
+		return nil
+	})
+
+	var teamMembers []entity.TeamMember
+	teamsByDept := map[uint][]entity.Team{}
+	teamMembersByTeam := map[uint][]entity.TeamMember{}
+	group.Go(func() error {
+		teamMembers, err = uc.teamMemberRepo.GetAll()
+		if err != nil {
+			return err
+		}
+		for _, tm := range teamMembers {
+			teamMembersByTeam[tm.TeamID] = append(teamMembersByTeam[tm.TeamID], tm)
+		}
+		return nil
+	})
+
+	if err := group.Wait(); err != nil {
+		return nil, err
 	}
 
-	teamsByDept := map[uint][]entity.Team{}
 	for _, t := range teams {
 		teamsByDept[t.DepartmentID] = append(teamsByDept[t.DepartmentID], t)
-	}
-
-	teamMembersByTeam := map[uint][]entity.TeamMember{}
-	for _, tm := range teamMembers {
-		teamMembersByTeam[tm.TeamID] = append(teamMembersByTeam[tm.TeamID], tm)
 	}
 
 	affiliated := allAffiliatedUserIDs(deptMembers, teamMembers)

@@ -39,6 +39,7 @@ type OrgTreeNodeOutput struct {
 	UUID            string `json:"uuid"`
 	Name            string `json:"name"`
 	Depth           int    `json:"depth"`
+	ParentUUID      string `json:"parentUuid,omitempty"`
 	LeaderName      string `json:"leaderName,omitempty"`
 	LeaderRole      string `json:"leaderRole,omitempty"`
 	HeadUserName    string `json:"headUserName,omitempty"`

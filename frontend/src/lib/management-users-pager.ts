@@ -15,8 +15,7 @@ export type UserAccountStatusFilter = 'all' | 'active' | 'suspended';
 
 export type ManagementUserListQuery = {
 	page: number;
-	name: string;
-	email: string;
+	text: string;
 	departmentUuids: string[];
 	accountStatus: UserAccountStatusFilter;
 };
@@ -24,10 +23,8 @@ export type ManagementUserListQuery = {
 export function buildManagementUsersQuery(q: ManagementUserListQuery): string {
 	const params = new URLSearchParams();
 	params.set('page', String(q.page));
-	const name = q.name.trim();
-	const email = q.email.trim();
-	if (name) params.set('name', name);
-	if (email) params.set('email', email);
+	const text = q.text.trim();
+	if (text) params.set('text', text);
 	if (q.departmentUuids.length) {
 		params.set('departmentUuids', q.departmentUuids.join(','));
 	}

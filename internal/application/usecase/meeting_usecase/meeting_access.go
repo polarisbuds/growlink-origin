@@ -206,9 +206,6 @@ func canViewLimitedMeetingComments(meeting *entity.Meeting, viewerID uint) bool 
 	if viewerID == 0 {
 		return false
 	}
-	if meeting.CreatedByUserID == viewerID {
-		return true
-	}
 	if meeting.Pairing == nil {
 		return false
 	}

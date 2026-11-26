@@ -57,6 +57,22 @@ func (h *Handler) ProgressSummary(c *echo.Context) error {
 	return c.JSON(http.StatusOK, summary)
 }
 
+func (h *Handler) ProgressDetail(c *echo.Context) error {
+	targetKind := c.QueryParam("targetKind")
+	if targetKind != "department" && targetKind != "team" {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "targetKind は department または team を指定してください"})
+	}
+	filter, err := progressFilterFromRequest(c)
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "from / to は YYYY-MM-DD 形式で指定してください"})
+	}
+	detail, err := h.deps.Management.Progress.Detail(targetKind, c.Param("uuid"), filter)
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+	}
+	return c.JSON(http.StatusOK, detail)
+}
+
 func (h *Handler) ProgressDepartments(c *echo.Context) error {
 	filter, err := progressFilterFromRequest(c)
 	if err != nil {

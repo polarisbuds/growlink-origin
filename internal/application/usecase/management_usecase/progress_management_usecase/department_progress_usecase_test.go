@@ -49,11 +49,24 @@ func newDeptProgressUC(t *testing.T, referable ReferableUsers, meetings []entity
 }
 
 func meetingMentee(menteeID uint, status valueobject.MeetingStatus, at time.Time) entity.Meeting {
-	return entity.Meeting{
+	return meetingForPair(0, menteeID, status, at)
+}
+
+func meetingForPair(pairingID, menteeID uint, status valueobject.MeetingStatus, at time.Time) entity.Meeting {
+	m := entity.Meeting{
+		PairingID:     pairingID,
 		Status:        status,
 		ImplementedAt: &at,
-		Pairing:       &entity.Pairing{MenteeID: menteeID},
+		Pairing: &entity.Pairing{
+			Model:    gorm.Model{ID: pairingID},
+			MenteeID: menteeID,
+		},
 	}
+	if pairingID == 0 {
+		m.Pairing = &entity.Pairing{MenteeID: menteeID}
+		m.PairingID = 0
+	}
+	return m
 }
 
 func findDeptRow(rows []outputmodel.ProgressDepartmentRowOutput, name string) *outputmodel.ProgressDepartmentRowOutput {
@@ -68,12 +81,12 @@ func findDeptRow(rows []outputmodel.ProgressDepartmentRowOutput, name string) *o
 func TestDepartmentTable_IncludesSubtreeAndTeam(t *testing.T) {
 	now := time.Date(2026, 11, 15, 0, 0, 0, 0, time.Local)
 	meetings := []entity.Meeting{
-		meetingMentee(20, valueobject.MeetingStatusPending, now),
-		meetingMentee(30, valueobject.MeetingStatusDone, now),
+		meetingForPair(1, 20, valueobject.MeetingStatusPending, now),
+		meetingForPair(2, 30, valueobject.MeetingStatusDone, now),
 	}
 	pairings := []entity.Pairing{
-		{MenteeID: 20},
-		{MenteeID: 30},
+		{Model: gorm.Model{ID: 1}, MenteeID: 20},
+		{Model: gorm.Model{ID: 2}, MenteeID: 30},
 	}
 	uc := newDeptProgressUC(t, &stubReferable{}, meetings, pairings)
 	got, err := uc.DepartmentTable(ProgressFilter{SystemRole: valueobject.SystemRoleAdmin})
@@ -86,6 +99,9 @@ func TestDepartmentTable_IncludesSubtreeAndTeam(t *testing.T) {
 	require.Equal(t, 3, child.UserCount)
 	require.Equal(t, 1, child.NotDoneCount)
 	require.Equal(t, 1, child.DoneCount)
+	require.Equal(t, 2, child.PairCount)
+	require.InDelta(t, 50.0, child.PairDonePercent, 0.001)
+	require.InDelta(t, 50.0, child.PlanDonePercent, 0.001)
 	head := findDeptRow(got.Rows, "本部")
 	require.NotNil(t, head)
 	require.Empty(t, head.Teams)
@@ -120,6 +136,22 @@ func TestDepartmentTable_VisibleScopeMentorOnly(t *testing.T) {
 	child := findDeptRow(got.Rows, "第1事業部")
 	require.NotNil(t, child)
 	require.Equal(t, 1, child.SubmittedCount)
+}
+
+func TestProgressPercents_PairAndPlanRates(t *testing.T) {
+	_, _, pairDonePct, planDonePct := progressPercents(deptProgressStats{
+		pairCount:      2,
+		donePairCount:  1,
+		notDoneCount:   1,
+		submittedCount: 0,
+		doneCount:      1,
+	})
+	require.InDelta(t, 50.0, pairDonePct, 0.001)
+	require.InDelta(t, 50.0, planDonePct, 0.001)
+
+	_, _, zeroPair, zeroPlan := progressPercents(deptProgressStats{})
+	require.Equal(t, 0.0, zeroPair)
+	require.Equal(t, 0.0, zeroPlan)
 }
 
 func TestVisibleUserIDs_EmptyReferableAddsViewer(t *testing.T) {

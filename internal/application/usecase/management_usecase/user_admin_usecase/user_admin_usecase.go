@@ -15,7 +15,6 @@ import (
 
 	"github.com/google/uuid"
 	"golang.org/x/sync/errgroup"
-	"golang.org/x/sync/semaphore"
 	"gorm.io/gorm"
 )
 
@@ -60,17 +59,13 @@ func (uc *UserAdmin) ListUsers() (ret0 []outputmodel.ManagementUserOutput, err e
 }
 
 type ManagementUsersListFilter struct {
-	Name            string
-	Email           string
+	Text            string
 	DepartmentUUIDs []uuid.UUID
 	AccountStatus   string
 }
 
 func (f ManagementUsersListFilter) hasCondition() bool {
-	if f.Name != "" {
-		return true
-	}
-	if f.Email != "" {
+	if f.Text != "" {
 		return true
 	}
 	if len(f.DepartmentUUIDs) > 0 {
@@ -142,7 +137,7 @@ func (uc *UserAdmin) ListUsersPaged(filter ManagementUsersListFilter, page, size
 				deptMemberUserUUIDs = append(deptMemberUserUUIDs, userUUID)
 			}
 		}
-		users, err = uc.userRepo.GetByFilter(filter.Name, filter.Email, deptMemberUserUUIDs, filter.suspendedFilter())
+		users, err = uc.userRepo.GetByFilter(filter.Text, deptMemberUserUUIDs, filter.suspendedFilter())
 	} else {
 		users, err = uc.userRepo.GetAll()
 	}
@@ -168,6 +163,8 @@ func (uc *UserAdmin) buildManagementUserOutputs(users []entity.User) ([]outputmo
 
 	roleIDToUUID := map[uint]string{}
 	roleUUIDToName := map[string]string{}
+	deptIDToUUID := map[uint]string{}
+	deptUUIDToName := map[string]string{}
 	group.Go(func() error {
 		roles, err := uc.roleRepo.GetAll()
 		if err != nil {
@@ -179,12 +176,7 @@ func (uc *UserAdmin) buildManagementUserOutputs(users []entity.User) ([]outputmo
 		for _, role := range roles {
 			roleUUIDToName[role.UUID.String()] = role.Name
 		}
-		return nil
-	})
 
-	deptIDToUUID := map[uint]string{}
-	deptUUIDToName := map[string]string{}
-	group.Go(func() error {
 		depts, err := uc.deptRepo.GetAll()
 		if err != nil {
 			return err
@@ -203,63 +195,60 @@ func (uc *UserAdmin) buildManagementUserOutputs(users []entity.User) ([]outputmo
 		userIDs[idx] = user.ID
 	}
 
-	teamsMapByUserID, err := uc.loadTeamAssignmentsByUserIDs(userIDs)
-	if err != nil {
+	if err := group.Wait(); err != nil {
 		return nil, err
 	}
+
+	departmentsMapByUserID := map[uint][]outputmodel.UserDepartmentAssignmentOutput{}
+	group.Go(func() (err error) {
+		departmentsMapByUserID, err = uc.loadDepartmentAssignmentsByUserIDs(userIDs, deptIDToUUID, roleIDToUUID)
+		if err != nil {
+			return err
+		}
+		return nil
+	})
+
+	teamsMapByUserID := map[uint][]outputmodel.UserTeamAssignmentOutput{}
+	group.Go(func() (err error) {
+		teamsMapByUserID, err = uc.loadTeamAssignmentsByUserIDs(userIDs)
+		if err != nil {
+			return err
+		}
+		return nil
+	})
 
 	if err := group.Wait(); err != nil {
 		return nil, err
 	}
 
-	departmentsMapByUserID, err := uc.loadDepartmentAssignmentsByUserIDs(userIDs, deptIDToUUID, roleIDToUUID)
-	if err != nil {
-		return nil, err
-	}
-
-	sem := semaphore.NewWeighted(5)
-
-	group, gctx := errgroup.WithContext(context.Background())
-	ctx := context.WithoutCancel(gctx)
 	for idx, u := range users {
-		group.Go(func() error {
-			if err := sem.Acquire(ctx, 1); err != nil {
-				return err
-			}
-			defer sem.Release(1)
+		departments := departmentsMapByUserID[u.ID]
+		deptName, deptUUID, roleName, roleUUID := "", "", "", ""
 
-			departments := departmentsMapByUserID[u.ID]
-			deptName, deptUUID, roleName, roleUUID := "", "", "", ""
+		if len(departments) > 0 {
+			deptUUID = departments[0].DepartmentUUID
+			roleUUID = departments[0].RoleUUID
+			deptName = deptUUIDToName[deptUUID]
+			roleName = roleUUIDToName[roleUUID]
+		}
 
-			if len(departments) > 0 {
-				deptUUID = departments[0].DepartmentUUID
-				roleUUID = departments[0].RoleUUID
-				deptName = deptUUIDToName[deptUUID]
-				roleName = roleUUIDToName[roleUUID]
-			}
-
-			out[idx] = outputmodel.ManagementUserOutput{
-				UUID:           u.UUID.String(),
-				Name:           u.Name,
-				Email:          u.Email,
-				ImageURI:       u.ImageURI,
-				Authority:      u.Authority.String(),
-				SystemRole:     u.SystemRole.String(),
-				DepartmentUUID: deptUUID,
-				DepartmentName: deptName,
-				RoleUUID:       roleUUID,
-				RoleName:       roleName,
-				Departments:    departments,
-				Teams:          teamsMapByUserID[u.ID],
-				Suspended:      u.Suspended,
-			}
-			return nil
-		})
+		out[idx] = outputmodel.ManagementUserOutput{
+			UUID:           u.UUID.String(),
+			Name:           u.Name,
+			Email:          u.Email,
+			ImageURI:       u.ImageURI,
+			Authority:      u.Authority.String(),
+			SystemRole:     u.SystemRole.String(),
+			DepartmentUUID: deptUUID,
+			DepartmentName: deptName,
+			RoleUUID:       roleUUID,
+			RoleName:       roleName,
+			Departments:    departments,
+			Teams:          teamsMapByUserID[u.ID],
+			Suspended:      u.Suspended,
+		}
 	}
 
-	if err := group.Wait(); err != nil {
-		return nil, err
-	}
 	return out, nil
 }
 

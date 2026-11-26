@@ -2,10 +2,13 @@
     import { onMount } from "svelte";
     import { api } from "$lib/api";
     import ProgressChart from "$lib/components/ProgressChart.svelte";
+    import ProgressDetailModal from "$lib/components/ProgressDetailModal.svelte";
     import type {
+        ProgressDepartmentDetail,
         ProgressDepartmentRow,
         ProgressDoneMonthPoint,
     } from "$lib/progress-types";
+    import { Building2, Users } from "lucide-svelte";
 
     type ProgressViewTab = "departments" | "trend";
 
@@ -17,6 +20,13 @@
     let dateFrom = $state("");
     let dateTo = $state("");
     let periodLabel = $state("全期間");
+
+    let detailOpen = $state(false);
+    let detailLoading = $state(false);
+    let detailTitle = $state("");
+    let detailPairings = $state<ProgressDepartmentDetail["pairings"]>([]);
+
+    type ProgressTargetKind = "department" | "team";
 
     let trendRangeReady = $derived(Boolean(dateFrom && dateTo));
 
@@ -105,6 +115,33 @@
     function deptIndent(depth: number) {
         return depth > 0 ? `${"　".repeat(depth)}` : "";
     }
+
+    function closeDetail() {
+        detailOpen = false;
+    }
+
+    async function openProgressDetail(uuid: string, targetKind: ProgressTargetKind) {
+        if (!uuid) return;
+        detailOpen = true;
+        detailLoading = true;
+        detailTitle = "";
+        detailPairings = [];
+        try {
+            const q = buildQuery();
+            const sep = q ? `${q}&` : "?";
+            const res = await api<ProgressDepartmentDetail>(
+                "GET",
+                `/api/v1/progress/detail/${uuid}${sep}targetKind=${targetKind}`,
+            );
+            detailTitle = res.name ?? "";
+            detailPairings = res.pairings ?? [];
+        } catch {
+            detailTitle = "";
+            detailPairings = [];
+        } finally {
+            detailLoading = false;
+        }
+    }
 </script>
 
 <svelte:head><title>進捗 - Growlink</title></svelte:head>
@@ -176,8 +213,10 @@
                             <th class="text-right">ユーザー数</th>
                             <th class="text-right">ペア数</th>
                             <th class="text-right">未実施[件]</th>
+                            <th class="text-right">提出済[件]</th>
                             <th class="text-right">完了[件]</th>
-                            <th class="text-right">実施率</th>
+                            <th class="text-right">実施率（ペア）</th>
+                            <th class="text-right">計画消化率</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -185,29 +224,51 @@
                             <tr
                                 class="border-b {row.isTotal
                                     ? 'font-semibold bg-base-200/20'
-                                    : 'hover:bg-base-300/10'}">
-                                <td>{deptIndent(row.depth)}{row.name}</td>
+                                    : 'cursor-pointer hover:bg-base-300/10'}"
+                                onclick={() => {
+                                    if (!row.isTotal && row.uuid) {
+                                        openProgressDetail(row.uuid, "department");
+                                    }
+                                }}>
+                                <td class="gap-2 flex items-center"
+                                    >{deptIndent(row.depth)}
+                                    <Building2
+                                        class="h-3 w-3 shrink-0 text-primary/80" />
+                                    {row.name}</td>
                                 <td class="text-right">{row.userCount}</td>
                                 <td class="text-right">{row.pairCount}</td>
                                 <td class="text-right">{row.notDoneCount}</td>
+                                <td class="text-right">{row.submittedCount}</td>
                                 <td class="text-right">{row.doneCount}</td>
                                 <td class="text-right"
-                                    >{row.donePercent.toFixed(1)}%</td>
+                                    >{row.pairDonePercent.toFixed(1)}%</td>
+                                <td class="text-right"
+                                    >{row.planDonePercent.toFixed(1)}%</td>
                             </tr>
                             {#each row.teams ?? [] as team (team.uuid + team.name)}
                                 <tr
-                                    class="border-b border-base-200/80 hover:bg-base-300/10">
-                                    <td
-                                        >{deptIndent(
-                                            row.depth + 1,
-                                        )}{team.name}</td>
+                                    class="cursor-pointer border-b border-base-200/80 hover:bg-base-300/10"
+                                    onclick={() =>
+                                        openProgressDetail(team.uuid, "team")}>
+                                    <td class="gap-2 flex items-center"
+                                        >{deptIndent(row.depth + 1)}
+                                        <Users
+                                            class="h-3 w-3 shrink-0 text-primary/80" />{team.name}</td>
                                     <td class="text-right">{team.userCount}</td>
                                     <td class="text-right">{team.pairCount}</td>
                                     <td class="text-right"
                                         >{team.notDoneCount}</td>
+                                    <td class="text-right"
+                                        >{team.submittedCount}</td>
                                     <td class="text-right">{team.doneCount}</td>
                                     <td class="text-right"
-                                        >{team.donePercent.toFixed(1)}%</td>
+                                        >{team.pairDonePercent.toFixed(
+                                            1,
+                                        )}%</td>
+                                    <td class="text-right"
+                                        >{team.planDonePercent.toFixed(
+                                            1,
+                                        )}%</td>
                                 </tr>
                             {/each}
                         {/each}
@@ -240,3 +301,10 @@
         </div>
     </section>
 {/if}
+
+<ProgressDetailModal
+    open={detailOpen}
+    loading={detailLoading}
+    title={detailTitle}
+    pairings={detailPairings}
+    onClose={closeDetail} />

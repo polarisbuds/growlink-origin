@@ -10,8 +10,7 @@ import (
 )
 
 type managementUsersListQuery struct {
-	Name            string
-	Email           string
+	Text            string
 	DepartmentUUIDs []uuid.UUID
 	AccountStatus   string
 	Page            int
@@ -21,8 +20,7 @@ type managementUsersListQuery struct {
 
 func parseManagementUsersListQuery(c *echo.Context) (managementUsersListQuery, error) {
 	q := managementUsersListQuery{Page: 1}
-	q.Name = strings.TrimSpace(c.QueryParam("name"))
-	q.Email = strings.TrimSpace(c.QueryParam("email"))
+	q.Text = strings.TrimSpace(c.QueryParam("text"))
 	q.AccountStatus = strings.TrimSpace(c.QueryParam("accountStatus"))
 	if q.AccountStatus != "" && q.AccountStatus != "all" && q.AccountStatus != "active" && q.AccountStatus != "suspended" {
 		return q, fmt.Errorf("invalid account status")

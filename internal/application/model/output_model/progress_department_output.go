@@ -21,4 +21,21 @@ type ProgressRowOutput struct {
 	SubmittedPercent float64 `json:"submittedPercent"`
 	DoneCount        int     `json:"doneCount"`
 	DonePercent      float64 `json:"donePercent"`
+	PairDonePercent  float64 `json:"pairDonePercent"`
+	PlanDonePercent  float64 `json:"planDonePercent"`
+}
+
+type ProgressDepartmentDetailOutput struct {
+	UUID     string                                      `json:"uuid"`
+	Name     string                                      `json:"name"`
+	Pairings []ProgressDepartmentDetailPairMeetingOutput `json:"pairings"`
+}
+
+type ProgressDepartmentDetailPairMeetingOutput struct {
+	MentorName    string  `json:"mentorName"`
+	MentorIconURI *string `json:"mentorIconUri"`
+	MenteeName    string  `json:"menteeName"`
+	MenteeIconURI *string `json:"menteeIconUri"`
+	Status        string  `json:"status"`
+	ImplementedAt string  `json:"implementedAt"`
 }

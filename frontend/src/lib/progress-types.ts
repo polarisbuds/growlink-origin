@@ -32,6 +32,8 @@ export type ProgressDepartmentRow = {
 	submittedPercent: number;
 	doneCount: number;
 	donePercent: number;
+	pairDonePercent: number;
+	planDonePercent: number;
 	teams?: ProgressTeamRow[];
 };
 
@@ -46,9 +48,26 @@ export type ProgressTeamRow = {
 	submittedPercent: number;
 	doneCount: number;
 	donePercent: number;
+	pairDonePercent: number;
+	planDonePercent: number;
 	departments?: string[];
 };
 
 export type ProgressDepartmentTable = {
 	rows: ProgressDepartmentRow[];
+};
+
+export type ProgressDetailPairMeeting = {
+	mentorName: string;
+	mentorIconUri?: string | null;
+	menteeName: string;
+	menteeIconUri?: string | null;
+	status: string;
+	implementedAt: string;
+};
+
+export type ProgressDepartmentDetail = {
+	uuid: string;
+	name: string;
+	pairings: ProgressDetailPairMeeting[];
 };

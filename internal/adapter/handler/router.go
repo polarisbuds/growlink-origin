@@ -145,6 +145,7 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 	apiAuth.GET("/progress/summary", ah.ProgressSummary, ProgressAPI(), auditLogging(auditLogger, false))
 	apiAuth.GET("/progress/breakdown", ah.ProgressBreakdown, ProgressAPI(), auditLogging(auditLogger, false))
 	apiAuth.GET("/progress/departments", ah.ProgressDepartments, ProgressAPI(), auditLogging(auditLogger, false))
+	apiAuth.GET("/progress/detail/:uuid", ah.ProgressDetail, ProgressAPI(), auditLogging(auditLogger, false))
 	apiAuth.GET("/progress/done-trend", ah.ProgressDoneTrend, ProgressAPI(), auditLogging(auditLogger, false))
 
 	apiAuth.GET("/setting/profile", ah.GetProfile, auditLogging(auditLogger, false))
@@ -158,6 +159,7 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 	apiAuth.POST("/management/users/suspend", ah.SuspendManagementUsers, SystemAdminAPI(), auditLogging(auditLogger, false))
 	apiAuth.DELETE("/management/users/:uuid/icon", ah.DeleteManagementUserIcon, SystemAdminAPI(), auditLogging(auditLogger, false))
 	apiAuth.GET("/management/org/tree", ah.ListOrgTree, SystemAdminAPI(), auditLogging(auditLogger, false))
+	apiAuth.POST("/management/org/order", ah.MoveOrgOrder, SystemAdminAPI(), auditLogging(auditLogger, false))
 	apiAuth.POST("/management/departments", ah.CreateDepartment, SystemAdminAPI(), auditLogging(auditLogger, false))
 	apiAuth.GET("/management/departments/:uuid", ah.GetDepartmentDetail, SystemAdminAPI(), auditLogging(auditLogger, false))
 	apiAuth.PUT("/management/departments/:uuid", ah.UpdateDepartment, SystemAdminAPI(), auditLogging(auditLogger, false))

@@ -72,8 +72,7 @@ func (h *Handler) ListManagementUsers(c *echo.Context) error {
 		accountStatus = ""
 	}
 	out, err := h.deps.Management.UserAdmin.ListUsersPaged(user_admin_usecase.ManagementUsersListFilter{
-		Name:            q.Name,
-		Email:           q.Email,
+		Text:            q.Text,
 		DepartmentUUIDs: q.DepartmentUUIDs,
 		AccountStatus:   accountStatus,
 	}, q.Page, pageSize)
@@ -129,6 +128,17 @@ func (h *Handler) ListOrgTree(c *echo.Context) error {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
 	return c.JSON(http.StatusOK, nodes)
+}
+
+func (h *Handler) MoveOrgOrder(c *echo.Context) error {
+	var req org_admin_usecase.MoveOrgOrderInput
+	if err := c.Bind(&req); err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+	}
+	if err := h.deps.Management.OrgAdmin.MoveOrder(req); err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
+	}
+	return c.JSON(http.StatusOK, map[string]string{"ok": "true"})
 }
 
 func (h *Handler) CreateDepartment(c *echo.Context) error {
