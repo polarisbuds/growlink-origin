@@ -17,7 +17,6 @@ func NewPostgresqlDB(dsn string) (*gorm.DB, error) {
 	}
 
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{
-		// GORMがレコード作成・更新時に使う時刻をJSTに固定
 		NowFunc: func() time.Time {
 			return time.Now().In(jst)
 		},
@@ -45,6 +44,12 @@ func NewPostgresqlDB(dsn string) (*gorm.DB, error) {
 
 	if err := ensureLineWorksDefaultMessages(db); err != nil {
 		return nil, err
+	}
+
+	if config.IsProduct() {
+		if err := genInitData(db); err != nil {
+			return nil, err
+		}
 	}
 
 	if config.IsDevelop() {

@@ -65,7 +65,12 @@
             );
         }
 
-        list.sort((a, b) => a.name.localeCompare(b.name, "ja"));
+        list.sort((a, b) => {
+            const aSel = selectedUuids.some((u) => u === a.uuid);
+            const bSel = selectedUuids.some((u) => u === b.uuid);
+            if (aSel !== bSel) return aSel ? -1 : 1;
+            return a.name.localeCompare(b.name, "ja");
+        });
         return list;
     });
 
@@ -146,7 +151,8 @@
 <svelte:window onkeydown={onWindowKeydown} />
 
 <dialog bind:this={dialogEl} class="modal z-[1100]" class:modal-open={open}>
-    <div class="modal-box flex max-h-[85vh] max-w-3xl flex-col !overflow-hidden p-0 {boxClass}">
+    <div
+        class="modal-box flex max-h-[85vh] max-w-3xl flex-col !overflow-hidden p-0 {boxClass}">
         <div
             class="flex shrink-0 items-center justify-between gap-2 border-b border-base-200 px-6 py-4">
             <h3 class="text-lg font-bold">{title}</h3>

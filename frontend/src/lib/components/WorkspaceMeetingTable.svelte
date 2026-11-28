@@ -87,7 +87,7 @@
                         <div class="flex flex-wrap justify-end gap-1">
                             {#if canUserAnswerMeeting(item, currentUserUuid)}
                                 <a
-                                    href="/meeting/{item.uuid}/answer"
+                                    href="/meeting/{item.uuid}"
                                     class="btn btn-xs btn-primary">記入</a>
                             {:else if canUserViewMeeting(item, currentUserUuid)}
                                 <a

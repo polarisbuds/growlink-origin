@@ -296,20 +296,22 @@
                             onclick={() => onOpen(n)}>
                             <span class="font-medium">{n.name}</span>
                         </button>
+                        {#if false}
+                            <button
+                                type="button"
+                                class="btn btn-ghost btn-xs"
+                                onclick={() => onCreateDept(n.uuid)}
+                                >部署を追加</button>
+                            <button
+                                type="button"
+                                class="btn btn-ghost btn-xs"
+                                onclick={() => onCreateTeam(n.uuid)}
+                                >チームを追加</button>
+                        {/if}
                         <button
                             type="button"
                             class="btn btn-ghost btn-xs"
-                            onclick={() => onCreateDept(n.uuid)}
-                            >部署を追加</button>
-                        <button
-                            type="button"
-                            class="btn btn-ghost btn-xs"
-                            onclick={() => onCreateTeam(n.uuid)}
-                            >チームを追加</button>
-                        <button
-                            type="button"
-                            class="btn btn-ghost btn-xs"
-                            onclick={() => onOpen(n)}>編集</button>
+                            onclick={() => onOpen(n)}>詳細</button>
                         <button
                             type="button"
                             class="btn btn-ghost btn-xs btn-square shrink-0 cursor-grab active:cursor-grabbing touch-none"

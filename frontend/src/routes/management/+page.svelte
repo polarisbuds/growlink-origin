@@ -13,6 +13,7 @@
     import ChevronDown from "lucide-svelte/icons/chevron-down";
     import Info from "lucide-svelte/icons/info";
     import MemberPickModal from "$lib/components/MemberPickModal.svelte";
+    import OrgListPickModal from "$lib/components/OrgListPickModal.svelte";
     import MultiCheckSelect from "$lib/components/MultiCheckSelect.svelte";
     import { fade } from "svelte/transition";
     import Icon from "$lib/components/Icon.svelte";
@@ -128,26 +129,6 @@
     };
 
     type RoleItem = { uuid: string; name: string };
-
-    function toggleInList(list: string[], id: string): string[] {
-        const i = list.indexOf(id);
-        if (i >= 0) return list.filter((_, idx) => idx !== i);
-        return [...list, id];
-    }
-
-    function filterByQuery<T extends Record<string, unknown>>(
-        items: T[],
-        query: string,
-        labelKey = "name",
-    ): T[] {
-        const q = (query || "").trim().toLowerCase();
-        if (!q) return items;
-        return items.filter((item) =>
-            String(item[labelKey] || "")
-                .toLowerCase()
-                .includes(q),
-        );
-    }
 
     function apiErrorMessage(e: unknown, fallback: string): string {
         if (e instanceof Error) {
@@ -316,7 +297,10 @@
         ) {
             return managerPickerUsers;
         }
-        if (orgMemberPickTarget === "leader") {
+        if (
+            orgMemberPickTarget === "leader" ||
+            (orgDetail?.kind === "team" && orgMemberPickTarget === "member")
+        ) {
             const deptUuid =
                 orgPickOwner === "createTeam"
                     ? createTeamForm.departmentUuid
@@ -330,15 +314,18 @@
         orgMemberPickTarget !== "head" && orgMemberPickTarget !== "leader",
     );
 
-    let orgMemberPickTitle = $derived(
-        orgMemberPickTarget === "head"
-            ? "責任者を選択"
-            : orgMemberPickTarget === "leader"
-              ? "チームリーダーを選択"
-              : orgMemberPickTarget === "manager"
-                ? "管理職を選択"
-                : "メンバーを選択",
-    );
+    let orgMemberPickTitle = $derived.by(() => {
+        switch (orgMemberPickTarget) {
+            case "head":
+                return "責任者を選択";
+            case "leader":
+                return "チームリーダーを選択";
+            case "manager":
+                return "管理職を選択";
+            default:
+                return "メンバーを選択";
+        }
+    });
 
     let orgMemberPickSelectedUuids = $derived.by(() => {
         if (orgPickOwner === "createDept") {
@@ -427,6 +414,76 @@
             orgEdit.memberUserUuids = uuids;
         }
         orgMemberPickOpen = false;
+    }
+
+    type OrgListPickTarget = "child" | "team";
+    let orgListPickOpen = $state(false);
+    let orgListPickTarget = $state<OrgListPickTarget>("child");
+
+    function openOrgListPick(target: OrgListPickTarget) {
+        orgListPickTarget = target;
+        orgListPickOpen = true;
+    }
+
+    let orgListPickItems = $derived.by(() => {
+        if (orgListPickTarget === "child") {
+            const selfUuid = orgDetail?.uuid || "";
+            return (options.departments || [])
+                .filter((d) => d.uuid !== selfUuid)
+                .map((d) => ({ uuid: d.uuid, name: d.name }));
+        }
+        return (options.teams || []).map((t) => ({
+            uuid: t.uuid,
+            name: t.name,
+            subLabel: t.departmentName,
+        }));
+    });
+
+    let orgListPickTitle = $derived(
+        orgListPickTarget === "child" ? "子部署を選択" : "チームを選択",
+    );
+
+    let orgListPickUnitLabel = $derived(
+        orgListPickTarget === "child" ? "部署" : "チーム",
+    );
+
+    let orgListPickSelectedUuids = $derived(
+        orgListPickTarget === "child"
+            ? orgEdit.childDepartmentUuids
+            : orgEdit.teamUuids,
+    );
+
+    function applyOrgListPick(uuids: string[]) {
+        if (orgListPickTarget === "child") {
+            orgEdit.childDepartmentUuids = uuids;
+        } else {
+            orgEdit.teamUuids = uuids;
+        }
+        orgListPickOpen = false;
+    }
+
+    function departmentNameByUuid(uuid: string): string {
+        return options.departments.find((d) => d.uuid === uuid)?.name || uuid;
+    }
+
+    function teamNameByUuid(uuid: string): string {
+        return options.teams.find((t) => t.uuid === uuid)?.name || uuid;
+    }
+
+    function filteredListedOrgUuids(
+        uuids: string[],
+        search: string,
+        kind: "child" | "team",
+    ): string[] {
+        const q = search.trim().toLowerCase();
+        if (!q) return uuids;
+        return uuids.filter((id) => {
+            const label =
+                kind === "child"
+                    ? departmentNameByUuid(id)
+                    : teamNameByUuid(id);
+            return label.toLowerCase().includes(q);
+        });
     }
 
     function uniqueUuids(groups: (string | undefined | null)[][]): string[] {
@@ -912,18 +969,6 @@
         return (u.name || "?").slice(0, 1);
     }
 
-    function filteredOrgDepartments() {
-        return filterByQuery(options.departments || [], orgChildSearch);
-    }
-
-    function filteredOrgTeams() {
-        return filterByQuery(options.teams || [], orgTeamSearch);
-    }
-
-    function isInList(list: string[] | undefined, id: string) {
-        return (list || []).includes(id);
-    }
-
     function initExpandDept() {
         expandedDeptUuids = new Set(
             orgTree
@@ -1084,17 +1129,6 @@
                 (id) => !pageSet.has(id),
             );
         }
-    }
-
-    function toggleOrgChild(uuid: string) {
-        orgEdit.childDepartmentUuids = toggleInList(
-            orgEdit.childDepartmentUuids || [],
-            uuid,
-        );
-    }
-
-    function toggleOrgTeam(uuid: string) {
-        orgEdit.teamUuids = toggleInList(orgEdit.teamUuids || [], uuid);
     }
 
     function openUserModal(u: ManagementUser) {
@@ -2247,10 +2281,13 @@
                 {/if}
             </div>
             <div class="flex gap-2">
-                <button
-                    type="button"
-                    class="btn btn-primary btn-sm"
-                    onclick={() => openCreateDeptModal()}>部署を追加</button>
+                {#if false}
+                    <button
+                        type="button"
+                        class="btn btn-primary btn-sm"
+                        onclick={() => openCreateDeptModal()}
+                        >部署を追加</button>
+                {/if}
                 <button
                     type="button"
                     class="btn btn-outline btn-sm"
@@ -2271,9 +2308,9 @@
                 </div>
             {:else}
                 <OrgTreeDnDList
-                    orgTree={orgTree}
+                    {orgTree}
                     visibleNodes={visibleOrgNodes}
-                    expandedDeptUuids={expandedDeptUuids}
+                    {expandedDeptUuids}
                     onToggleExpand={toggleDeptExpand}
                     onOpen={openOrgModal}
                     onCreateDept={openCreateDeptModal}
@@ -2362,14 +2399,10 @@
         {#if remindSection === "send"}
             <div
                 class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm space-y-5">
-                <div role="alert" class="alert alert-info text-sm">
-                    <Info class="h-5 w-5 shrink-0" />
-                    <span
-                        >設定の保存のみ行います。実際の通知送信はバックエンドジョブで別途実装されます。</span>
-                </div>
                 <div class="flex justify-between gap-4">
                     <label class="form-control w-full">
-                        <span class="label-text font-medium">送信開始</span>
+                        <span class="label-text font-medium"
+                            >リマインド通知開始週</span>
                         <span class="label-text text-xs"
                             >第何週目からリマインド通知をするか。「5」は最終週</span>
                         <input
@@ -2470,11 +2503,6 @@
                 <h3 class="font-bold text-lg">{userForm?.name}</h3>
                 <p class="text-sm text-base-content/60 mt-0.5">権限・所属</p>
             </div>
-            <button
-                type="button"
-                class="btn btn-sm btn-circle btn-ghost"
-                aria-label="閉じる"
-                onclick={() => (userModalOpen = false)}>×</button>
         </div>
         {#if userForm}
             <div
@@ -2712,6 +2740,79 @@
     </div>
 {/snippet}
 
+{#snippet orgListBlock(
+    heading: string,
+    pickButtonLabel: string,
+    uuids: string[],
+    editable: boolean,
+    searchKind: "child" | "team",
+    onPick: () => void,
+)}
+    {@const listSearch =
+        searchKind === "child" ? orgChildSearch : orgTeamSearch}
+    {@const visibleUuids = filteredListedOrgUuids(
+        uuids,
+        listSearch,
+        searchKind,
+    )}
+    <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+            <span class="label-text font-medium">
+                {heading}
+                {#if uuids.length > 0}
+                    <span class="text-base-content/60 font-normal ml-1"
+                        >{visibleUuids.length}件</span>
+                {/if}
+            </span>
+            {#if editable}
+                <button
+                    type="button"
+                    class="btn btn-outline btn-xs"
+                    onclick={onPick}>{pickButtonLabel}</button>
+            {/if}
+        </div>
+        {#if uuids.length === 0}
+            <div
+                class="rounded-xl border border-base-300 bg-base-200/30 px-3 py-2 text-sm text-base-content/50">
+                未設定
+            </div>
+        {:else}
+            {#if searchKind === "child"}
+                <input
+                    type="search"
+                    class="input input-bordered input-sm w-full placeholder-current"
+                    placeholder="名前で検索"
+                    bind:value={orgChildSearch}
+                    autocomplete="off" />
+            {:else}
+                <input
+                    type="search"
+                    class="input input-bordered input-sm w-full placeholder-current"
+                    placeholder="名前で検索"
+                    bind:value={orgTeamSearch}
+                    autocomplete="off" />
+            {/if}
+            <div
+                class="border border-base-300 rounded-2xl max-h-44 overflow-y-auto p-2">
+                {#each visibleUuids as uid (`org-${searchKind}-${uid}`)}
+                    <div
+                        class="flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm">
+                        <span class="truncate"
+                            >{searchKind === "child"
+                                ? departmentNameByUuid(uid)
+                                : teamNameByUuid(uid)}</span>
+                    </div>
+                {:else}
+                    <p
+                        class="px-2 py-3 text-center text-sm text-base-content/50">
+                        該当する項目がありません
+                    </p>
+                {/each}
+            </div>
+        {/if}
+    </div>
+{/snippet}
+
 <dialog class="modal" class:modal-open={orgModalOpen}>
     <div
         class="modal-box flex min-h-[50vh] max-h-[85vh] max-w-3xl flex-col overflow-hidden! p-0">
@@ -2730,11 +2831,6 @@
                         class="btn btn-sm btn-outline"
                         onclick={() => (orgEditMode = true)}>編集</button>
                 {/if}
-                <button
-                    type="button"
-                    class="btn btn-sm btn-circle btn-ghost"
-                    aria-label="閉じる"
-                    onclick={() => (orgModalOpen = false)}>×</button>
             </div>
         </div>
         {#if !orgEditMode}
@@ -2790,35 +2886,6 @@
                         class="input input-bordered"
                         bind:value={orgEdit.name} /></label>
                 {#if orgDetail?.kind === "department"}
-                    <div class="space-y-2">
-                        <span class="label-text font-medium">子部署</span>
-                        <input
-                            class="input input-bordered input-sm w-full placeholder-current"
-                            placeholder="検索"
-                            bind:value={orgChildSearch} />
-                        <div
-                            class="border border-base-300 rounded-2xl max-h-44 overflow-y-auto p-2">
-                            {#each filteredOrgDepartments() as d (`c-${d.uuid}`)}
-                                {#if d.uuid !== orgDetail?.uuid}
-                                    <label
-                                        class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-base-200 cursor-pointer">
-                                        <input
-                                            type="checkbox"
-                                            class="checkbox checkbox-sm"
-                                            checked={isInList(
-                                                orgEdit.childDepartmentUuids,
-                                                d.uuid,
-                                            )}
-                                            onchange={() =>
-                                                toggleOrgChild(d.uuid)} />
-                                        <span>{d.name}</span>
-                                    </label>
-                                {/if}
-                            {/each}
-                        </div>
-                    </div>
-                {/if}
-                {#if orgDetail?.kind === "department"}
                     <div class="space-y-4">
                         {@render orgUserListBlock(
                             "責任者",
@@ -2844,31 +2911,22 @@
                             "member",
                             () => openOrgPick("member"),
                         )}
-                        <div class="space-y-2">
-                            <span class="label-text font-medium">チーム</span>
-                            <input
-                                class="input input-bordered input-sm w-full placeholder-current"
-                                placeholder="検索"
-                                bind:value={orgTeamSearch} />
-                            <div
-                                class="border border-base-300 rounded-2xl max-h-36 overflow-y-auto p-2">
-                                {#each filteredOrgTeams() as t (`t-${t.uuid}`)}
-                                    <label
-                                        class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-base-200 cursor-pointer">
-                                        <input
-                                            type="checkbox"
-                                            class="checkbox checkbox-sm"
-                                            checked={isInList(
-                                                orgEdit.teamUuids,
-                                                t.uuid,
-                                            )}
-                                            onchange={() =>
-                                                toggleOrgTeam(t.uuid)} />
-                                        <span>{t.name}</span>
-                                    </label>
-                                {/each}
-                            </div>
-                        </div>
+                        {@render orgListBlock(
+                            "子部署",
+                            "子部署を選択",
+                            orgEdit.childDepartmentUuids,
+                            true,
+                            "child",
+                            () => openOrgListPick("child"),
+                        )}
+                        {@render orgListBlock(
+                            "チーム",
+                            "チームを選択",
+                            orgEdit.teamUuids,
+                            true,
+                            "team",
+                            () => openOrgListPick("team"),
+                        )}
                     </div>
                 {/if}
                 {#if orgDetail?.kind === "team"}
@@ -2889,20 +2947,10 @@
                         () => openOrgPick("member"),
                     )}
                 {/if}
-                <div class="border-t border-base-300 pt-4">
-                    <button
-                        type="button"
-                        class="btn btn-error btn-outline btn-sm"
-                        onclick={askDeleteOrg}>削除</button>
-                </div>
             </div>
         {/if}
         {#if !orgEditMode}
             <div class="modal-action border-t border-base-200 p-4 shrink-0">
-                <button
-                    type="button"
-                    class="btn btn-error btn-outline btn-sm mr-auto"
-                    onclick={askDeleteOrg}>削除</button>
                 <button
                     type="button"
                     class="btn btn-ghost"
@@ -2910,13 +2958,22 @@
             </div>
         {/if}
         {#if orgEditMode}
-            <div class="modal-action border-t border-base-200 p-4 shrink-0">
+            <div
+                class="modal-action border-t border-base-200 p-4 shrink-0 flex justify-between">
                 <button
                     type="button"
-                    class="btn btn-ghost"
-                    onclick={() => (orgModalOpen = false)}>閉じる</button>
-                <button type="button" class="btn btn-primary" onclick={saveOrg}
-                    >保存</button>
+                    class="btn btn-error btn-outline"
+                    onclick={askDeleteOrg}>削除</button>
+                <div>
+                    <button
+                        type="button"
+                        class="btn btn-ghost"
+                        onclick={() => (orgModalOpen = false)}>閉じる</button>
+                    <button
+                        type="button"
+                        class="btn btn-primary"
+                        onclick={saveOrg}>保存</button>
+                </div>
             </div>
         {/if}
     </div>
@@ -3360,3 +3417,13 @@
     excludeUuids={orgMemberPickExcludeUuids}
     onApply={applyOrgMemberPick}
     onClose={() => (orgMemberPickOpen = false)} />
+
+<OrgListPickModal
+    class="min-h-[60vh]"
+    open={orgListPickOpen}
+    title={orgListPickTitle}
+    items={orgListPickItems}
+    selectedUuids={orgListPickSelectedUuids}
+    unitLabel={orgListPickUnitLabel}
+    onApply={applyOrgListPick}
+    onClose={() => (orgListPickOpen = false)} />

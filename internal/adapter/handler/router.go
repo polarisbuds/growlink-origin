@@ -74,8 +74,6 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 	auth.GET("/meeting", spa, auditLogging(auditLogger, false))
 	auth.GET("/meeting/new", spa, auditLogging(auditLogger, false))
 	auth.GET("/meeting/:uuid", spa, auditLogging(auditLogger, false))
-	auth.GET("/meeting/:uuid/answer", spa, auditLogging(auditLogger, false))
-	auth.GET("/meeting/:uuid/setting", spa, auditLogging(auditLogger, false))
 
 	auth.GET("/planning/meetings", spa, auditLogging(auditLogger, false))
 	auth.GET("/planning/meetings/new", spa, auditLogging(auditLogger, false))
