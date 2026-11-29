@@ -468,6 +468,7 @@ func (uc *OrgAdmin) UpdateDepartment(id uint, input UpdateDepartmentInput) (err 
 			return err
 		}
 	}
+	reparentedChildIDs := make([]uint, 0)
 	childDepartmentIDs, err := uc.resolveDepartmentUUIDs(input.ChildDepartmentUUIDs)
 	if err != nil {
 		return err
@@ -510,6 +511,7 @@ func (uc *OrgAdmin) UpdateDepartment(id uint, input UpdateDepartmentInput) (err 
 			if have[childID] != 0 {
 				continue
 			}
+			reparentedChildIDs = append(reparentedChildIDs, childID)
 			parents, err := uc.hierarchyRepo.GetByChildDepartmentID(childID)
 			if err != nil {
 				return err
@@ -528,7 +530,12 @@ func (uc *OrgAdmin) UpdateDepartment(id uint, input UpdateDepartmentInput) (err 
 	if err != nil {
 		return err
 	}
-	for _, team := range teams {
+	movedTeams := make([]entity.Team, 0, len(teams))
+	for i := range teams {
+		team := teams[i]
+		if team.DepartmentID != id {
+			movedTeams = append(movedTeams, team)
+		}
 		team.DepartmentID = id
 		if err = uc.teamRepo.UpdateByID(&team); err != nil {
 			return err
@@ -553,9 +560,21 @@ func (uc *OrgAdmin) UpdateDepartment(id uint, input UpdateDepartmentInput) (err 
 		return err
 	}
 	if userIDs != nil {
-		return uc.syncDepartmentMemberFlags(id, userIDs, headUserID, managerUserIDs)
+		if err = uc.syncDepartmentMemberFlags(id, userIDs, headUserID, managerUserIDs); err != nil {
+			return err
+		}
+	} else if err = uc.applyDepartmentHeadOnly(id, headUserID, managerUserIDs); err != nil {
+		return err
 	}
-	return uc.applyDepartmentHeadOnly(id, headUserID, managerUserIDs)
+	if len(movedTeams) > 0 {
+		if err = uc.syncDepartmentAffiliationsForMovedTeams(id, movedTeams); err != nil {
+			return err
+		}
+	}
+	if len(reparentedChildIDs) > 0 {
+		return uc.syncDepartmentAffiliationsForReparentedChildren(id, reparentedChildIDs)
+	}
+	return nil
 }
 
 func (uc *OrgAdmin) validateDepartmentLeaderCandidate(userID uint) error {
