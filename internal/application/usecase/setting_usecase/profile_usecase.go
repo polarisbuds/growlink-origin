@@ -6,6 +6,7 @@ import (
 	user_admin_usecase "growlink/internal/application/usecase/management_usecase/user_admin_usecase"
 	"growlink/internal/domain/entity"
 	repository_interface "growlink/internal/domain/interface/repository"
+	"growlink/internal/domain/valueobject"
 	logutils "growlink/internal/shared/logUtils"
 
 	"github.com/google/uuid"
@@ -15,7 +16,7 @@ type ProfileOutput struct {
 	ID            uint    `json:"id"`
 	Name          string  `json:"name"`
 	Email         string  `json:"email"`
-	LineWorksID     string  `json:"lineWorksId"`
+	LineWorksID   string  `json:"lineWorksId"`
 	ImageURI      *string `json:"imageUri"`
 	RemindEnabled bool    `json:"remindEnabled"`
 }
@@ -54,7 +55,7 @@ func (uc *ProfileUsecase) UpdateProfile(userID uint, lineWorksID string, remindE
 	if err := user_admin_usecase.ValidateLineWorksLocalID(lineWorksID); err != nil {
 		return err
 	}
-	user.LineWorksID = lineWorksID
+	user.LineWorksID = lineWorksID + valueobject.LINE_WORKS_ID_SUFFIX
 	if remindEnabled != nil {
 		user.RemindEnabled = *remindEnabled
 	}
