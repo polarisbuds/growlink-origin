@@ -2386,13 +2386,11 @@
                 {/if}
             </div>
             <div class="flex gap-2">
-                {#if false}
-                    <button
-                        type="button"
-                        class="btn btn-primary btn-sm"
-                        onclick={() => openCreateDeptModal()}
-                        >部署を追加</button>
-                {/if}
+                <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    onclick={() => openCreateDeptModal()}
+                    >部署を追加</button>
                 <button
                     type="button"
                     class="btn btn-outline btn-sm"
