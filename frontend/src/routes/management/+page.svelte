@@ -566,6 +566,12 @@
     let confirmOnCancel = $state<(() => void) | null>(null);
     let confirmDanger = $state(false);
 
+    type BulkRoleAuthorityKind = "authority" | "systemRole";
+    let bulkRoleAuthorityConfirmOpen = $state(false);
+    let bulkConfirmKind = $state<BulkRoleAuthorityKind | null>(null);
+    let bulkConfirmValue = $state("");
+    let bulkConfirmMessage = $state("");
+
     let displayedUsers = $derived(userPageCache.get(currentUserPage) ?? []);
 
     let userLastPage = $derived(
@@ -1400,6 +1406,61 @@
         confirmOpen = true;
     }
 
+    function openBulkAuthorityConfirm(value: string) {
+        bulkConfirmKind = "authority";
+        bulkConfirmValue = value;
+        bulkConfirmMessage = `本当に${authorityLabel(value)}へ権限を変更しますか？`;
+        bulkRoleAuthorityConfirmOpen = true;
+    }
+
+    function openBulkSystemRoleConfirm(value: string) {
+        bulkConfirmKind = "systemRole";
+        bulkConfirmValue = value;
+        bulkConfirmMessage = `本当に${systemRoleLabel(value)}へロールを変更しますか？`;
+        bulkRoleAuthorityConfirmOpen = true;
+    }
+
+    function closeBulkRoleAuthorityConfirm() {
+        bulkRoleAuthorityConfirmOpen = false;
+        bulkConfirmKind = null;
+        bulkConfirmValue = "";
+        bulkConfirmMessage = "";
+    }
+
+    async function submitBulkRoleAuthorityConfirm() {
+        if (!bulkConfirmKind || selectedUserUuids.length === 0) return;
+        const uuids = [...selectedUserUuids];
+        const kind = bulkConfirmKind;
+        const value = bulkConfirmValue;
+        closeBulkRoleAuthorityConfirm();
+        try {
+            if (kind === "authority") {
+                await api("POST", "/api/v1/management/users/authority", {
+                    uuids,
+                    authority: value,
+                });
+            } else {
+                await api("POST", "/api/v1/management/users/system-role", {
+                    uuids,
+                    systemRole: value,
+                });
+            }
+        } catch {
+            showToast(
+                kind === "authority"
+                    ? "権限の更新に失敗しました"
+                    : "ロールの更新に失敗しました",
+                "error",
+            );
+            return;
+        }
+        selectedUserUuids = [];
+        await refreshUserData();
+        showToast(
+            kind === "authority" ? "権限を更新しました" : "ロールを更新しました",
+        );
+    }
+
     function userDepartmentRows(u: ManagementUser): DeptAssignment[] {
         if (u.departments && u.departments.length) {
             return u.departments.map((d) => ({
@@ -1939,6 +2000,10 @@
     }
 
     function closeModals() {
+        if (bulkRoleAuthorityConfirmOpen) {
+            closeBulkRoleAuthorityConfirm();
+            return;
+        }
         if (confirmOpen) {
             cancelConfirm();
             return;
@@ -2071,13 +2136,53 @@
                     <ul
                         role="menu"
                         tabindex="0"
-                        class="menu dropdown-content z-50 mt-2 w-44 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
+                        class="menu dropdown-content z-50 mt-2 w-52 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
                         <li>
                             <button
                                 type="button"
                                 disabled={!canBulkChangeDept}
                                 onclick={openBulkDeptTransferModal}
                                 >部署変更</button>
+                        </li>
+                        <li>
+                            <details class:opacity-50={!canBulkChangeDept}>
+                                <summary
+                                    class:pointer-events-none={!canBulkChangeDept}
+                                    >権限更新</summary>
+                                <ul>
+                                    {#each AUTHORITY_OPTIONS as opt (opt.value)}
+                                        <li>
+                                            <button
+                                                type="button"
+                                                disabled={!canBulkChangeDept}
+                                                onclick={() =>
+                                                    openBulkAuthorityConfirm(
+                                                        opt.value,
+                                                    )}>{opt.label}</button>
+                                        </li>
+                                    {/each}
+                                </ul>
+                            </details>
+                        </li>
+                        <li>
+                            <details class:opacity-50={!canBulkChangeDept}>
+                                <summary
+                                    class:pointer-events-none={!canBulkChangeDept}
+                                    >ロール更新</summary>
+                                <ul>
+                                    {#each SYSTEM_ROLE_OPTIONS as opt (opt.value)}
+                                        <li>
+                                            <button
+                                                type="button"
+                                                disabled={!canBulkChangeDept}
+                                                onclick={() =>
+                                                    openBulkSystemRoleConfirm(
+                                                        opt.value,
+                                                    )}>{opt.label}</button>
+                                        </li>
+                                    {/each}
+                                </ul>
+                            </details>
                         </li>
                         <li>
                             <button
@@ -3295,6 +3400,33 @@
     </div>
     <form method="dialog" class="modal-backdrop">
         <button type="button" onclick={cancelConfirm}>close</button>
+    </form>
+</dialog>
+
+<dialog class="modal" class:modal-open={bulkRoleAuthorityConfirmOpen}>
+    <div class="modal-box max-w-lg">
+        <h3 class="font-bold">確認</h3>
+        <p class="pt-4 text-sm text-base-content/80">{bulkConfirmMessage}</p>
+        <ul
+            class="mt-3 max-h-48 overflow-y-auto rounded-lg border border-base-300 bg-base-200/40 px-4 py-2 text-sm space-y-1">
+            {#each selectedUsers as u (u.uuid)}
+                <li>{u.name}</li>
+            {/each}
+        </ul>
+        <div class="modal-action">
+            <button
+                type="button"
+                class="btn btn-ghost"
+                onclick={closeBulkRoleAuthorityConfirm}>いいえ</button>
+            <button
+                type="button"
+                class="btn btn-primary"
+                onclick={submitBulkRoleAuthorityConfirm}>はい</button>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button type="button" onclick={closeBulkRoleAuthorityConfirm}
+            >close</button>
     </form>
 </dialog>
 

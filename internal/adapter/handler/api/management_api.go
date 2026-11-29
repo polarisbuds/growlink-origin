@@ -111,6 +111,34 @@ func (h *Handler) SuspendManagementUsers(c *echo.Context) error {
 	return c.JSON(http.StatusOK, map[string]string{"ok": "true"})
 }
 
+func (h *Handler) SetManagementUsersAuthority(c *echo.Context) error {
+	var req struct {
+		UUIDs     []string `json:"uuids"`
+		Authority string   `json:"authority"`
+	}
+	if err := c.Bind(&req); err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+	}
+	if err := h.deps.Management.UserAdmin.SetUsersAuthority(req.UUIDs, req.Authority); err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
+	}
+	return c.JSON(http.StatusOK, map[string]string{"ok": "true"})
+}
+
+func (h *Handler) SetManagementUsersSystemRole(c *echo.Context) error {
+	var req struct {
+		UUIDs      []string `json:"uuids"`
+		SystemRole string   `json:"systemRole"`
+	}
+	if err := c.Bind(&req); err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+	}
+	if err := h.deps.Management.UserAdmin.SetUsersSystemRole(req.UUIDs, req.SystemRole); err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
+	}
+	return c.JSON(http.StatusOK, map[string]string{"ok": "true"})
+}
+
 func (h *Handler) DeleteManagementUserIcon(c *echo.Context) error {
 	userID, err := h.deps.Management.OrgAdmin.ResolveUserID(c.Param("uuid"))
 	if respErr := managementUUIDResolveError(c, err); respErr != nil {

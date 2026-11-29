@@ -710,6 +710,55 @@ func (uc *UserAdmin) SetUsersSuspended(uuids []string, suspended bool) (err erro
 	return uc.userRepo.SetSuspendedByIDs(ids, suspended)
 }
 
+func (uc *UserAdmin) setUserIDsByUUIDs(uuids []string) (ids []uint, err error) {
+	if len(uuids) == 0 {
+		return nil, fmt.Errorf("対象のユーザが選択されていません")
+	}
+	users, err := uc.userRepo.GetByUUIDs(uuids)
+	if err != nil {
+		return nil, err
+	}
+	ids = make([]uint, len(users))
+	for idx, user := range users {
+		ids[idx] = user.ID
+	}
+	return ids, nil
+}
+
+func (uc *UserAdmin) SetUsersAuthority(uuids []string, authority string) (err error) {
+	const op = "user_admin_usecase.SetUsersAuthority"
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	defer func() {
+		done(err)
+	}()
+	parsed, err := valueobject.ParseAuthority(authority)
+	if err != nil {
+		return err
+	}
+	ids, err := uc.setUserIDsByUUIDs(uuids)
+	if err != nil {
+		return err
+	}
+	return uc.userRepo.SetAuthorityByIDs(ids, parsed.Int())
+}
+
+func (uc *UserAdmin) SetUsersSystemRole(uuids []string, systemRole string) (err error) {
+	const op = "user_admin_usecase.SetUsersSystemRole"
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	defer func() {
+		done(err)
+	}()
+	parsed, err := valueobject.ParseSystemRole(systemRole)
+	if err != nil {
+		return err
+	}
+	ids, err := uc.setUserIDsByUUIDs(uuids)
+	if err != nil {
+		return err
+	}
+	return uc.userRepo.SetSystemRoleByIDs(ids, parsed.Int())
+}
+
 func ValidateLineWorksLocalID(id string) error {
 	if strings.Contains(id, "@") {
 		return fmt.Errorf("LINE WORKS ID に @ を含めることはできません")

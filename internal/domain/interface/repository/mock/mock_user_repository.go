@@ -466,6 +466,44 @@ func (c *MockUserRepositoryGetByUUIDsCall) DoAndReturn(f func([]string) ([]entit
 	return c
 }
 
+// SetAuthorityByIDs mocks base method.
+func (m *MockUserRepository) SetAuthorityByIDs(ids []uint, authority int) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SetAuthorityByIDs", ids, authority)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// SetAuthorityByIDs indicates an expected call of SetAuthorityByIDs.
+func (mr *MockUserRepositoryMockRecorder) SetAuthorityByIDs(ids, authority any) *MockUserRepositorySetAuthorityByIDsCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetAuthorityByIDs", reflect.TypeOf((*MockUserRepository)(nil).SetAuthorityByIDs), ids, authority)
+	return &MockUserRepositorySetAuthorityByIDsCall{Call: call}
+}
+
+// MockUserRepositorySetAuthorityByIDsCall wrap *gomock.Call
+type MockUserRepositorySetAuthorityByIDsCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockUserRepositorySetAuthorityByIDsCall) Return(arg0 error) *MockUserRepositorySetAuthorityByIDsCall {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockUserRepositorySetAuthorityByIDsCall) Do(f func([]uint, int) error) *MockUserRepositorySetAuthorityByIDsCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockUserRepositorySetAuthorityByIDsCall) DoAndReturn(f func([]uint, int) error) *MockUserRepositorySetAuthorityByIDsCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // SetSuspendedByIDs mocks base method.
 func (m *MockUserRepository) SetSuspendedByIDs(ids []uint, suspended bool) error {
 	m.ctrl.T.Helper()
@@ -500,6 +538,44 @@ func (c *MockUserRepositorySetSuspendedByIDsCall) Do(f func([]uint, bool) error)
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
 func (c *MockUserRepositorySetSuspendedByIDsCall) DoAndReturn(f func([]uint, bool) error) *MockUserRepositorySetSuspendedByIDsCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// SetSystemRoleByIDs mocks base method.
+func (m *MockUserRepository) SetSystemRoleByIDs(ids []uint, systemRole int) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SetSystemRoleByIDs", ids, systemRole)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// SetSystemRoleByIDs indicates an expected call of SetSystemRoleByIDs.
+func (mr *MockUserRepositoryMockRecorder) SetSystemRoleByIDs(ids, systemRole any) *MockUserRepositorySetSystemRoleByIDsCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetSystemRoleByIDs", reflect.TypeOf((*MockUserRepository)(nil).SetSystemRoleByIDs), ids, systemRole)
+	return &MockUserRepositorySetSystemRoleByIDsCall{Call: call}
+}
+
+// MockUserRepositorySetSystemRoleByIDsCall wrap *gomock.Call
+type MockUserRepositorySetSystemRoleByIDsCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockUserRepositorySetSystemRoleByIDsCall) Return(arg0 error) *MockUserRepositorySetSystemRoleByIDsCall {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockUserRepositorySetSystemRoleByIDsCall) Do(f func([]uint, int) error) *MockUserRepositorySetSystemRoleByIDsCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockUserRepositorySetSystemRoleByIDsCall) DoAndReturn(f func([]uint, int) error) *MockUserRepositorySetSystemRoleByIDsCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

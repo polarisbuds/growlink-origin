@@ -197,6 +197,26 @@ func (repo *UserRepository) SetSuspendedByIDs(ids []uint, suspended bool) (err e
 	return nil
 }
 
+func (repo *UserRepository) SetAuthorityByIDs(ids []uint, authority int) (err error) {
+	if len(ids) == 0 {
+		return nil
+	}
+	if _, err = gorm.G[entity.User](repo.db).Where("id IN ?", ids).Update(repo.ctx, "authority", authority); err != nil {
+		return fmt.Errorf("ユーザの権限の更新に失敗しました: %w", err)
+	}
+	return nil
+}
+
+func (repo *UserRepository) SetSystemRoleByIDs(ids []uint, systemRole int) (err error) {
+	if len(ids) == 0 {
+		return nil
+	}
+	if _, err = gorm.G[entity.User](repo.db).Where("id IN ?", ids).Update(repo.ctx, "system_role", systemRole); err != nil {
+		return fmt.Errorf("ユーザのロールの更新に失敗しました: %w", err)
+	}
+	return nil
+}
+
 func (repo *UserRepository) UpdateByID(user *entity.User) (err error) {
 	const op = "userre_pository.UpdateByID"
 	if user == nil {

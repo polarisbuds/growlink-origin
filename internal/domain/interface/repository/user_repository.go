@@ -20,6 +20,8 @@ type UserRepository interface {
 	GetAll() ([]entity.User, error)
 	GetByFilter(textQuery string, departmentMemberUUIDs []string, suspended *bool) (filteredUsers []entity.User, err error)
 	SetSuspendedByIDs(ids []uint, suspended bool) error
+	SetAuthorityByIDs(ids []uint, authority int) error
+	SetSystemRoleByIDs(ids []uint, systemRole int) error
 	Create(user *entity.User) error
 	UpdateByID(user *entity.User) error
 	UpdateColumns(id uint, columns map[string]any) error
