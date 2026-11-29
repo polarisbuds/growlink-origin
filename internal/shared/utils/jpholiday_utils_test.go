@@ -76,6 +76,43 @@ func TestIsHoliday(t *testing.T) {
 	}
 }
 
+func TestIsRestDay(t *testing.T) {
+	loc := time.FixedZone("JST", 9*60*60)
+	tests := []struct {
+		name string
+		t    time.Time
+		want bool
+	}{
+		{
+			name: "元旦は休み",
+			t:    time.Date(2026, time.January, 1, 12, 0, 0, 0, loc),
+			want: true,
+		},
+		{
+			name: "土曜は休み",
+			t:    time.Date(2026, time.January, 3, 10, 0, 0, 0, loc),
+			want: true,
+		},
+		{
+			name: "日曜は休み",
+			t:    time.Date(2026, time.January, 4, 10, 0, 0, 0, loc),
+			want: true,
+		},
+		{
+			name: "平日は休みではない",
+			t:    time.Date(2026, time.January, 2, 12, 0, 0, 0, loc),
+			want: false,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := IsRestDay(tt.t); got != tt.want {
+				t.Errorf("IsRestDay() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestGetNextWeekdays(t *testing.T) {
 	type args struct {
 		day time.Time

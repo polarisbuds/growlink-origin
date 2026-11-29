@@ -273,6 +273,10 @@ func runPeriodicReminder(remindSettingUC *remind_settings_usecase.RemindSettings
 			return
 		}
 		now := time.Now()
+		if utils.IsRestDay(now) {
+			slog.Debug("remind skipped: rest day")
+			return
+		}
 		if !utils.MatchesRemindInterval(now, remindSetting.NotifyStartWeek, remindSetting.NotifyIntervalDays) {
 			slog.Debug("remind skipped: cycle does not match today",
 				"notifyStartWeek", remindSetting.NotifyStartWeek,
