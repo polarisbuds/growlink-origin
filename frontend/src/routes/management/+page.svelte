@@ -231,8 +231,17 @@
     let createRoleForm = $state({ name: "" });
     let editRoleOpen = $state(false);
     let editRoleForm = $state({ uuid: "", name: "" });
-    let expandedAllDept = $state(false);
     let expandedDeptUuids = $state<Set<string>>(new Set());
+
+    function orgTreeDepartmentUuids(tree: OrgTreeNode[]): string[] {
+        return tree.filter((n) => n.kind === "department").map((n) => n.uuid);
+    }
+
+    let expandedAllDept = $derived.by(() => {
+        const deptUuids = orgTreeDepartmentUuids(orgTree);
+        if (deptUuids.length === 0) return false;
+        return deptUuids.every((uuid) => expandedDeptUuids.has(uuid));
+    });
     let orgModalOpen = $state(false);
     let orgDetail = $state<OrgDetail | null>(null);
     let orgEditMode = $state(false);
@@ -975,7 +984,7 @@
         return (u.name || "?").slice(0, 1);
     }
 
-    function initExpandDept() {
+    function collapseDeptToRootLevel() {
         expandedDeptUuids = new Set(
             orgTree
                 .filter((n) => n.kind === "department" && n.depth < 1)
@@ -983,10 +992,32 @@
         );
     }
 
+    function expandAllDept() {
+        expandedDeptUuids = new Set(orgTreeDepartmentUuids(orgTree));
+    }
+
+    function syncExpandedAfterOrgTreeLoad() {
+        const deptUuids = orgTreeDepartmentUuids(orgTree);
+        if (deptUuids.length === 0) {
+            expandedDeptUuids = new Set();
+            return;
+        }
+        const valid = new Set(deptUuids);
+        const hadAll = deptUuids.every((uuid) => expandedDeptUuids.has(uuid));
+        if (hadAll) {
+            expandedDeptUuids = new Set(deptUuids);
+            return;
+        }
+        const next = new Set<string>();
+        for (const uuid of expandedDeptUuids) {
+            if (valid.has(uuid)) next.add(uuid);
+        }
+        expandedDeptUuids = next;
+    }
+
     function toggleExpandAllDept() {
-        if (expandedAllDept) initExpandDept();
-        else expandedDeptUuids = new Set(orgTree.map((n) => n.uuid));
-        expandedAllDept = !expandedAllDept;
+        if (expandedAllDept) collapseDeptToRootLevel();
+        else expandAllDept();
     }
 
     async function loadAllUsers() {
@@ -1031,6 +1062,7 @@
         } catch {
             if (!silent) orgTree = [];
         }
+        syncExpandedAfterOrgTreeLoad();
         if (!silent) orgLoading = false;
     }
 
@@ -2025,7 +2057,7 @@
             loadRemind(),
             loadLineWorksMessages(),
         ]);
-        initExpandDept();
+        expandAllDept();
         userFilterSignatureMounted = userFilterSignature;
         await reloadUsersFromPageOne();
     });
