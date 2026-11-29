@@ -131,21 +131,21 @@
                                 </p>
                                 {#if row.topic?.description}
                                     <p
-                                        class="mt-1 whitespace-pre-wrap text-sm text-base-content/60">
+                                        class="mt-1 whitespace-pre-wrap text-sm text-base-content/60 break-all">
                                         {row.topic.description}
                                     </p>
                                 {/if}
                             </div>
                         </div>
                         <div class="mt-4 flex flex-row gap-4 ml-12">
-                            <div class="flex-1">
+                            <div class="flex-1 min-h-0">
                                 <p
                                     class="text-xs font-semibold text-base-content/60">
                                     メンティー
                                 </p>
                                 {#if row.menteeAnswer?.content}
                                     <p
-                                        class="mt-1 whitespace-pre-wrap text-sm text-base-content/80">
+                                        class="mt-1 whitespace-pre-wrap text-sm text-base-content/80 break-all">
                                         {row.menteeAnswer.content}
                                     </p>
                                 {:else}
@@ -155,14 +155,14 @@
                                     </p>
                                 {/if}
                             </div>
-                            <div class="flex-1">
+                            <div class="flex-1 min-h-0">
                                 <p
                                     class="text-xs font-semibold text-base-content/60">
                                     メンター
                                 </p>
                                 {#if row.mentorAnswer?.content}
                                     <p
-                                        class="mt-1 whitespace-pre-wrap text-sm text-base-content/80">
+                                        class="mt-1 whitespace-pre-wrap text-sm text-base-content/80 break-all">
                                         {row.mentorAnswer.content}
                                     </p>
                                 {:else}
@@ -202,7 +202,7 @@
                                             {/if}
                                         </div>
                                         <p
-                                            class="mt-2 whitespace-pre-wrap text-sm">
+                                            class="mt-2 whitespace-pre-wrap text-sm break-all">
                                             {c.content}
                                         </p>
                                     </li>
