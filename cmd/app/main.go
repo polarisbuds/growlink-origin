@@ -11,6 +11,7 @@ import (
 	"growlink/internal/adapter/handler"
 	"growlink/internal/application/usecase/authenticate_usecase"
 	"growlink/internal/application/usecase/lineworks_usecase"
+	"growlink/internal/application/usecase/log_usecase"
 	"growlink/internal/application/usecase/management_usecase"
 	"growlink/internal/application/usecase/management_usecase/line_works_messages_usecase"
 	meeting_mng_usecase "growlink/internal/application/usecase/management_usecase/meeting_management_usecase"
@@ -68,6 +69,17 @@ func main() {
 	}()
 	slog.SetDefault(logs.App)
 
+	logRepo, err := repository.NewLogRepository(config.GetLogDir())
+	if err != nil {
+		slog.Error("failed to open log directory", "err", err)
+		os.Exit(1)
+	}
+	defer func() {
+		if err := logRepo.Close(); err != nil {
+			slog.Error("failed to close log directory", "err", err)
+		}
+	}()
+
 	maxProc := runtime.GOMAXPROCS(runtime.NumCPU() / 2)
 	slog.Info("Use processor limit", "maxProc", maxProc)
 
@@ -111,20 +123,21 @@ func main() {
 		ldapClient = ldap.NewClient(ldapSetting)
 	}
 
-	setting, ok, err := lineworks.Load()
-	if err != nil {
-		slog.Error("Line WorksのAPIの設定の読込に失敗しました: %w", slog.String("err", err.Error()))
-		os.Exit(2)
-	}
-	if !ok {
-		slog.Error("Line WorksのAPIの設定取得に失敗しました")
-		os.Exit(2)
-	}
-	client, err := lineworks.NewClient(setting)
-	if err != nil {
-		slog.Error("Line Worksのクライアント作成に失敗しました: %w", slog.String("err", err.Error()))
-		os.Exit(2)
-	}
+	// setting, ok, err := lineworks.Load()
+	// if err != nil {
+	// 	slog.Error("Line WorksのAPIの設定の読込に失敗しました: %w", slog.String("err", err.Error()))
+	// 	os.Exit(2)
+	// }
+	// if !ok {
+	// 	slog.Error("Line WorksのAPIの設定取得に失敗しました")
+	// 	os.Exit(2)
+	// }
+	// client, err := lineworks.NewClient(setting)
+	// if err != nil {
+	// 	slog.Error("Line Worksのクライアント作成に失敗しました: %w", slog.String("err", err.Error()))
+	// 	os.Exit(2)
+	// }
+	client, _ := lineworks.NewClient(lineworks.Setting{})
 
 	authUC := authenticate_usecase.NewAuthUsecase(ldapClient, userRepo, deptRepo, deptMemberRepo)
 	answerCommenter := meeting_usecase.NewAnswerCommenterUsecase(answerCommentRepo)
@@ -227,6 +240,7 @@ func main() {
 		RoleRepo:       roleRepo,
 		Planning:       planningAccess,
 		LineWorks:      lineworks_usecase.New(client, lineWorksMessageSettingRepo, meetingRepo, pairingRepo),
+		Log:            log_usecase.NewLogUsecase(logRepo),
 	}
 
 	handler.RegisterRoutes(ec, deps, logs.Audit)

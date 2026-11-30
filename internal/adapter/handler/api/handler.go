@@ -3,6 +3,7 @@ package api
 import (
 	authenticate_usecase "growlink/internal/application/usecase/authenticate_usecase"
 	lineworks_usecase "growlink/internal/application/usecase/lineworks_usecase"
+	"growlink/internal/application/usecase/log_usecase"
 	management_usecase "growlink/internal/application/usecase/management_usecase"
 	"growlink/internal/application/usecase/meeting_usecase"
 	"growlink/internal/application/usecase/pairing_usecase"
@@ -21,6 +22,7 @@ type Deps struct {
 	Profile    *setting_usecase.ProfileUsecase
 	Planning   *planning_usecase.PlanningAccessUsecase
 	Lineworks  *lineworks_usecase.LineWorksUsecase
+	Log        *log_usecase.LogUsecase
 }
 
 type Handler struct {

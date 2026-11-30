@@ -7,6 +7,7 @@
     import CalendarDays from "lucide-svelte/icons/calendar-days";
     import Shield from "lucide-svelte/icons/shield";
     import BarChart2 from "lucide-svelte/icons/bar-chart-2";
+    import ScrollText from "lucide-svelte/icons/scroll-text";
     import Settings from "lucide-svelte/icons/settings";
     import { goto } from "$app/navigation";
     import { fade } from "svelte/transition";
@@ -18,6 +19,7 @@
         "calendar-days": CalendarDays,
         shield: Shield,
         "bar-chart-2": BarChart2,
+        "scroll-text": ScrollText,
         settings: Settings,
     };
 

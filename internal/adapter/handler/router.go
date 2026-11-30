@@ -7,6 +7,7 @@ import (
 	"growlink/internal/adapter/handler/page"
 	authenticate_usecase "growlink/internal/application/usecase/authenticate_usecase"
 	"growlink/internal/application/usecase/lineworks_usecase"
+	"growlink/internal/application/usecase/log_usecase"
 	management_usecase "growlink/internal/application/usecase/management_usecase"
 	"growlink/internal/application/usecase/meeting_usecase"
 	"growlink/internal/application/usecase/pairing_usecase"
@@ -38,6 +39,7 @@ type Deps struct {
 	RoleRepo       repository_interface.RoleRepository
 	Planning       *planning_usecase.PlanningAccessUsecase
 	LineWorks      *lineworks_usecase.LineWorksUsecase
+	Log            *log_usecase.LogUsecase
 }
 
 func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
@@ -64,6 +66,7 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 		Profile:    deps.Profile,
 		Planning:   deps.Planning,
 		Lineworks:  deps.LineWorks,
+		Log:        deps.Log,
 	})
 
 	e.GET("/login", ph.LoginPage)
@@ -95,6 +98,7 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 
 	auth.GET("/setting", spa, auditLogging(auditLogger, false))
 	auth.GET("/management", spa, SystemAdminPage(), auditLogging(auditLogger, false))
+	auth.GET("/logs", spa, SystemAdminPage(), auditLogging(auditLogger, false))
 	auth.GET("/progress", spa, ProgressPage(), auditLogging(auditLogger, false))
 	auth.GET("/logout", ph.LogoutPage, auditLogging(auditLogger, true))
 
@@ -150,6 +154,10 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 	apiAuth.GET("/progress/departments", ah.ProgressDepartments, ProgressAPI(), auditLogging(auditLogger, false))
 	apiAuth.GET("/progress/detail/:uuid", ah.ProgressDetail, ProgressAPI(), auditLogging(auditLogger, false))
 	apiAuth.GET("/progress/done-trend", ah.ProgressDoneTrend, ProgressAPI(), auditLogging(auditLogger, false))
+
+	apiAuth.GET("/logs/dates", ah.ListLogDates, SystemAdminAPI(), auditLogging(auditLogger, false))
+	apiAuth.POST("/logs/download", ah.IssueLogDownload, SystemAdminAPI(), auditLogging(auditLogger, false))
+	apiAuth.GET("/logs/download/:key", ah.StreamLogDownload, SystemAdminAPI(), auditLogging(auditLogger, false))
 
 	apiAuth.GET("/setting/profile", ah.GetProfile, auditLogging(auditLogger, false))
 	apiAuth.PUT("/setting", ah.UpdateSetting, auditLogging(auditLogger, false))
