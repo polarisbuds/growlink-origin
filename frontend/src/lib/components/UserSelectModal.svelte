@@ -111,6 +111,10 @@
         }
 
         list.sort((a, b) => {
+            const aSel = selectedUuids.some((uuid) => uuid === a.uuid);
+            const bSel = selectedUuids.some((uuid) => uuid === b.uuid);
+            if (aSel !== bSel) return a ? -1 : 1;
+
             const da = a.departmentNames || "";
             const db = b.departmentNames || "";
             const c = da.localeCompare(db, "ja");
@@ -129,10 +133,7 @@
     });
 
     let pageRows = $derived(
-        filteredRows.slice(
-            (page - 1) * USER_PAGE_SIZE,
-            page * USER_PAGE_SIZE,
-        ),
+        filteredRows.slice((page - 1) * USER_PAGE_SIZE, page * USER_PAGE_SIZE),
     );
 
     let allPageSelected = $derived(
@@ -205,7 +206,8 @@
 <svelte:window onkeydown={onWindowKeydown} />
 
 <dialog bind:this={dialogEl} class="modal" class:modal-open={open}>
-    <div class="modal-box flex max-h-[85vh] max-w-4xl flex-col !overflow-hidden p-0 {boxClass}">
+    <div
+        class="modal-box flex max-h-[85vh] max-w-4xl flex-col !overflow-hidden p-0 {boxClass}">
         <div
             class="flex shrink-0 items-center justify-between gap-2 border-b border-base-200 px-6 py-4">
             <h3 class="text-lg font-bold">{title}</h3>
@@ -221,7 +223,7 @@
                 <label class="form-control">
                     <span class="label-text text-xs">名前</span>
                     <MultiCheckSelect
-                        pickRootId={pickRootId}
+                        {pickRootId}
                         items={users}
                         bind:selectedUuids={filterNameUuids}
                         labelOf={userLabelOf}

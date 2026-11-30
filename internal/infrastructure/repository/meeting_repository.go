@@ -290,31 +290,7 @@ func (repo *MeetingRepository) ReplaceSharers(meetingID uint, userIDs []uint) (e
 	}
 
 	err = repo.db.WithContext(repo.ctx).Transaction(func(tx *gorm.DB) error {
-		existing, err := gorm.G[entity.MeetingSharer](tx).
-			Where("meeting_id = ?", meetingID).
-			Find(repo.ctx)
-		if err != nil {
-			return err
-		}
-		have := map[uint]struct{}{}
-		for _, row := range existing {
-			have[row.UserID] = struct{}{}
-			if _, ok := want[row.UserID]; !ok {
-				if _, err = gorm.G[entity.MeetingSharer](tx).Where("id = ?", row.ID).Delete(repo.ctx); err != nil {
-					return err
-				}
-			}
-		}
-		for uid := range want {
-			if _, ok := have[uid]; ok {
-				continue
-			}
-			sharer := entity.MeetingSharer{MeetingID: meetingID, UserID: uid}
-			if err = gorm.G[entity.MeetingSharer](tx).Create(repo.ctx, &sharer); err != nil {
-				return err
-			}
-		}
-		return nil
+		return replaceSharersOnTx(repo.ctx, tx, meetingID, want)
 	})
 	if err != nil {
 		return fmt.Errorf("ミーティング共有者の更新に失敗しました: %w", err)
@@ -329,6 +305,107 @@ func (repo *MeetingRepository) Delete(meetingIDs ...uint) (err error) {
 
 	if _, err = gorm.G[entity.Meeting](repo.db).Where("id IN ?", meetingIDs).Delete(repo.ctx); err != nil {
 		return fmt.Errorf("ミーティングの削除に失敗しました: %w", err)
+	}
+	return nil
+}
+
+func (repo *MeetingRepository) Deletes(meetingIDs []uint) (err error) {
+	if len(meetingIDs) == 0 {
+		return nil
+	}
+	err = repo.db.WithContext(repo.ctx).Transaction(func(tx *gorm.DB) error {
+		if _, err := gorm.G[entity.Meeting](tx).Where("id IN ?", meetingIDs).Delete(repo.ctx); err != nil {
+			return err
+		}
+		return nil
+	})
+	if err != nil {
+		return fmt.Errorf("ミーティングの削除に失敗しました: %w", err)
+	}
+	return nil
+}
+
+func (repo *MeetingRepository) UpdateTemplates(meetingIDs []uint, templateID uint) (err error) {
+	if len(meetingIDs) == 0 {
+		return nil
+	}
+	err = repo.db.WithContext(repo.ctx).Transaction(func(tx *gorm.DB) error {
+		if _, err := gorm.G[entity.Meeting](tx).Where("id IN ?", meetingIDs).Update(repo.ctx, "template_id", templateID); err != nil {
+			return err
+		}
+		return nil
+	})
+	if err != nil {
+		return fmt.Errorf("使用するテンプレートの更新に失敗しました: %w", err)
+	}
+	return nil
+}
+
+func (repo *MeetingRepository) UpdateImplementDates(meetingIDs []uint, implementDate time.Time) (err error) {
+	if len(meetingIDs) == 0 {
+		return nil
+	}
+	err = repo.db.WithContext(repo.ctx).Transaction(func(tx *gorm.DB) error {
+		if _, err := gorm.G[entity.Meeting](tx).Where("id IN ?", meetingIDs).Update(repo.ctx, "implemented_at", implementDate); err != nil {
+			return err
+		}
+		return nil
+	})
+	if err != nil {
+		return fmt.Errorf("実施予定日の更新に失敗しました: %w", err)
+	}
+	return nil
+}
+
+func (repo *MeetingRepository) ReplaceSharersBulk(meetingIDs []uint, userIDs []uint) (err error) {
+	if len(meetingIDs) == 0 {
+		return nil
+	}
+	want := map[uint]struct{}{}
+	for _, uid := range userIDs {
+		if uid == 0 {
+			continue
+		}
+		want[uid] = struct{}{}
+	}
+	err = repo.db.WithContext(repo.ctx).Transaction(func(tx *gorm.DB) error {
+		for _, meetingID := range meetingIDs {
+			if err := replaceSharersOnTx(repo.ctx, tx, meetingID, want); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		return fmt.Errorf("ミーティング共有者の更新に失敗しました: %w", err)
+	}
+	return nil
+}
+
+func replaceSharersOnTx(ctx context.Context, tx *gorm.DB, meetingID uint, want map[uint]struct{}) error {
+	existing, err := gorm.G[entity.MeetingSharer](tx).
+		Where("meeting_id = ?", meetingID).
+		Find(ctx)
+	if err != nil {
+		return err
+	}
+	have := map[uint]struct{}{}
+	for _, row := range existing {
+		have[row.UserID] = struct{}{}
+		if _, ok := want[row.UserID]; !ok {
+			if _, err = gorm.G[entity.MeetingSharer](tx).Where("id = ?", row.ID).Delete(ctx); err != nil {
+				return err
+			}
+		}
+	}
+	for uid := range want {
+		if _, ok := have[uid]; ok {
+			continue
+		}
+		sharer := entity.MeetingSharer{MeetingID: meetingID, UserID: uid}
+		if err = gorm.G[entity.MeetingSharer](tx).Create(ctx, &sharer); err != nil {
+			return err
+		}
 	}
 	return nil
 }

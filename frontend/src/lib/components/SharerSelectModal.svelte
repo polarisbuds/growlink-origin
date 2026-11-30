@@ -129,7 +129,14 @@
     });
 
     let pageRows = $derived(
-        filteredRows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+        filteredRows
+            .sort((r1, r2) => {
+                const r1Sel = selectedUuids.some((uuid) => uuid === r1.uuid);
+                const r2Sel = selectedUuids.some((uuid) => uuid === r2.uuid);
+                if (r1Sel !== r2Sel) return r1Sel ? -1 : 1;
+                return r1.name.localeCompare(r2.name, "ja");
+            })
+            .slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
     );
 
     let allPageSelected = $derived(

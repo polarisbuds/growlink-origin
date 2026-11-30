@@ -273,7 +273,7 @@
     />
 </label>
 
-<div class="mt-6 space-y-2">
+<div class="mt-4 space-y-2">
     {#if templates.length === 0}
         <div
             class="rounded-3xl border border-base-300 bg-base-100 p-12 text-center text-sm text-base-content/50"

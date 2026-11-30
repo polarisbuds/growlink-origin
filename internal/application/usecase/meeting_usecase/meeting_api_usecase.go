@@ -147,7 +147,7 @@ func (uc *MeetingAPIUsecase) GetMeetingDetail(
 		flags.ViewerRole = MeetingViewerRole(meeting, viewerID)
 		flags.CanWriteAnswers = CanWriteMeetingAnswers(meeting, viewerID)
 		flags.CanWriteTopicComments = CanWriteTopicComments(meeting, viewerID)
-		flags.CanEditSharers = CanEditMeetingSharers(meeting, viewerID)
+		flags.CanEditSharers = CanEditMeetingSharers(meeting, viewerID, role)
 	}
 	return &MeetingDetailOutput{
 		MeetingUUID: meetingUUID.String(),
@@ -247,12 +247,17 @@ type SharerCandidate struct {
 	Email string `json:"email"`
 }
 
-func (uc *MeetingAPIUsecase) ListSharerCandidates(meetingUUID uuid.UUID, viewerID uint, query string) ([]SharerCandidate, error) {
+func (uc *MeetingAPIUsecase) ListSharerCandidates(
+	meetingUUID uuid.UUID,
+	viewerID uint,
+	systemRole valueobject.SystemRole,
+	query string,
+) ([]SharerCandidate, error) {
 	meeting, err := uc.loadMeetingByUUID(meetingUUID)
 	if err != nil {
 		return nil, err
 	}
-	if !CanEditMeetingSharers(meeting, viewerID) {
+	if !CanEditMeetingSharers(meeting, viewerID, systemRole) {
 		return nil, ErrMeetingForbidden
 	}
 	users, err := uc.userRepo.GetAll()

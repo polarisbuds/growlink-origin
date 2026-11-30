@@ -217,7 +217,12 @@ func (h *Handler) UpdateMeetingSharers(c *echo.Context) error {
 	if err := c.Bind(&req); err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
 	}
-	sharers, err := h.deps.Management.MeetingUpdater.ReplaceSharersByMeetingUUID(id, claims.UserID, req.SharerUserUuids)
+	sharers, err := h.deps.Management.MeetingUpdater.ReplaceSharersByMeetingUUID(
+		id,
+		claims.UserID,
+		claims.SystemRole,
+		req.SharerUserUuids,
+	)
 	if err != nil {
 		return meetingAPIError(c, err)
 	}
@@ -233,8 +238,8 @@ func (h *Handler) ListMeetingSharerCandidates(c *echo.Context) error {
 	if err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid uuid"})
 	}
-	q := strings.TrimSpace(c.QueryParam("q"))
-	candidates, err := h.deps.Meeting.API.ListSharerCandidates(id, claims.UserID, q)
+	query := strings.TrimSpace(c.QueryParam("q"))
+	candidates, err := h.deps.Meeting.API.ListSharerCandidates(id, claims.UserID, claims.SystemRole, query)
 	if err != nil {
 		return meetingAPIError(c, err)
 	}

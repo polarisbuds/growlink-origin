@@ -84,7 +84,9 @@
         }
 
         if (filterDeptUuid) {
-            const department = departments.find((d) => d.uuid === filterDeptUuid);
+            const department = departments.find(
+                (d) => d.uuid === filterDeptUuid,
+            );
             const departmentName = department?.name || "";
             list = list.filter((u) => u.departmentNames === departmentName);
         }
@@ -95,6 +97,10 @@
         }
 
         list.sort((a, b) => {
+            const aSel = selectedUuids.some((uuid) => uuid === a.uuid);
+            const bSel = selectedUuids.some((uuid) => uuid === b.uuid);
+            if (aSel !== bSel) return aSel ? -1 : 1;
+
             const da = a.departmentNames || "";
             const db = b.departmentNames || "";
             const c = da.localeCompare(db, "ja");
@@ -120,8 +126,7 @@
     );
 
     let allPageSelected = $derived(
-        pageRows.length > 0 &&
-            pageRows.every((u) => draftUuids.has(u.uuid)),
+        pageRows.length > 0 && pageRows.every((u) => draftUuids.has(u.uuid)),
     );
 
     function userLabelOf(u: MenteePickerUser) {
@@ -179,7 +184,8 @@
 <svelte:window onkeydown={onWindowKeydown} />
 
 <dialog bind:this={dialogEl} class="modal" class:modal-open={open}>
-    <div class="modal-box flex max-h-[85vh] max-w-4xl flex-col !overflow-hidden p-0 {boxClass}">
+    <div
+        class="modal-box flex max-h-[85vh] max-w-4xl flex-col !overflow-hidden p-0 {boxClass}">
         <div
             class="flex shrink-0 items-center justify-between gap-2 border-b border-base-200 px-6 py-4">
             <h3 class="text-lg font-bold">{title}</h3>
@@ -230,8 +236,7 @@
 
             <div class="overflow-x-auto rounded-2xl border border-base-300">
                 {#if filteredRows.length === 0}
-                    <div
-                        class="p-8 text-center text-sm text-base-content/50">
+                    <div class="p-8 text-center text-sm text-base-content/50">
                         該当する人員がありません
                     </div>
                 {:else}
@@ -322,10 +327,8 @@
 
         <div
             class="modal-action shrink-0 border-t border-base-200 p-4 flex justify-end">
-            <button
-                type="button"
-                class="btn btn-primary"
-                onclick={apply}>適用</button>
+            <button type="button" class="btn btn-primary" onclick={apply}
+                >適用</button>
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">

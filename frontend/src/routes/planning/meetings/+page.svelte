@@ -1,12 +1,19 @@
 <script lang="ts">
+    import { fade } from "svelte/transition";
     import { onMount } from "svelte";
     import { api } from "$lib/api";
     import PlanningTabs from "$lib/components/PlanningTabs.svelte";
     import MultiCheckSelect from "$lib/components/MultiCheckSelect.svelte";
     import ChevronRight from "lucide-svelte/icons/chevron-right";
+    import ChevronDown from "lucide-svelte/icons/chevron-down";
     import Plus from "lucide-svelte/icons/plus";
     import { formatDate } from "$lib/meeting-helpers";
+    import { showToast } from "$lib/toast";
     import { statusBadge, statusLabel } from "$lib/status";
+    import TemplateSelectModal, {
+        type TemplatePickerTemplate,
+    } from "$lib/components/TemplateSelectModal.svelte";
+    import SharerSelectModal from "$lib/components/SharerSelectModal.svelte";
     import {
         buildUserDepartmentMaps,
         departmentNameForUser,
@@ -35,9 +42,29 @@
     };
 
     const PAGE_SIZE = 20;
+    const STATUS_PENDING = 1;
+    const STATUS_DRAFT = 2;
+    const STATUS_DONE = 3;
+
+    type SelectedMeeting = { uuid: string; status: number };
+    type DirectoryTeam = {
+        uuid: string;
+        name: string;
+        departmentUuid: string;
+    };
 
     let directoryUsers = $state<PlanningDirectoryUser[]>([]);
     let departments = $state<{ uuid: string; name: string }[]>([]);
+    let teams = $state<DirectoryTeam[]>([]);
+    let templates = $state<TemplatePickerTemplate[]>([]);
+
+    let selectedMeetings = $state<SelectedMeeting[]>([]);
+    let templateModalOpen = $state(false);
+    let sharerModalOpen = $state(false);
+    let dateModalOpen = $state(false);
+    let bulkDeleteOpen = $state(false);
+    let bulkDateValue = $state("");
+    let bulkApplying = $state(false);
 
     let filterMentorUuids = $state<string[]>([]);
     let filterMenteeUuids = $state<string[]>([]);
@@ -59,6 +86,168 @@
     let displayedMeetings = $derived(pageCache.get(currentPage) ?? []);
     let lastPage = $derived(lastPageForTotal(total, PAGE_SIZE));
     let pagerPages = $derived(visiblePageNumbers(currentPage, lastPage));
+
+    let canBulkAction = $derived(selectedMeetings.length > 0);
+    let selectedUuids = $derived(selectedMeetings.map((m) => m.uuid));
+    let canBulkTemplate = $derived(
+        canBulkAction &&
+            selectedMeetings.every((m) => m.status === STATUS_PENDING),
+    );
+    let canBulkDelete = $derived(
+        canBulkAction &&
+            selectedMeetings.every(
+                (m) => m.status === STATUS_PENDING || m.status === STATUS_DRAFT,
+            ),
+    );
+    let canBulkImplementDate = $derived(
+        canBulkAction &&
+            selectedMeetings.every((m) => m.status !== STATUS_DONE),
+    );
+    let pageAllSelected = $derived(
+        displayedMeetings.length > 0 &&
+            displayedMeetings.every((m) => isMeetingSelected(m.uuid)),
+    );
+
+    function isMeetingSelected(uuid: string) {
+        return selectedMeetings.some((m) => m.uuid === uuid);
+    }
+
+    function toggleMeetingSelection(m: Meeting, checked: boolean) {
+        if (checked) {
+            if (isMeetingSelected(m.uuid)) return;
+            selectedMeetings = [
+                ...selectedMeetings,
+                { uuid: m.uuid, status: m.status },
+            ];
+            return;
+        }
+        selectedMeetings = selectedMeetings.filter((x) => x.uuid !== m.uuid);
+    }
+
+    function togglePageSelection() {
+        if (pageAllSelected) {
+            const onPage = new Set(displayedMeetings.map((m) => m.uuid));
+            selectedMeetings = selectedMeetings.filter(
+                (m) => !onPage.has(m.uuid),
+            );
+            return;
+        }
+        const next = [...selectedMeetings];
+        const have = new Set(next.map((m) => m.uuid));
+        for (let i = 0; i < displayedMeetings.length; i++) {
+            const row = displayedMeetings[i];
+            if (have.has(row.uuid)) continue;
+            next.push({ uuid: row.uuid, status: row.status });
+            have.add(row.uuid);
+        }
+        selectedMeetings = next;
+    }
+
+    async function ensureTemplates() {
+        if (templates.length > 0) return;
+        templates = await api<TemplatePickerTemplate[]>(
+            "GET",
+            "/api/v1/templates",
+        );
+    }
+
+    async function openBulkTemplate() {
+        if (!canBulkTemplate) return;
+        await ensureTemplates();
+        templateModalOpen = true;
+    }
+
+    function openBulkSharer() {
+        if (!canBulkAction) return;
+        sharerModalOpen = true;
+    }
+
+    function openBulkDate() {
+        if (!canBulkImplementDate) return;
+        bulkDateValue = "";
+        dateModalOpen = true;
+    }
+
+    function askBulkDelete() {
+        if (!canBulkDelete) return;
+        bulkDeleteOpen = true;
+    }
+
+    async function afterBulkSuccess(message: string) {
+        selectedMeetings = [];
+        showToast(message);
+        await reloadFromPageOne();
+    }
+
+    async function applyBulkTemplate(templateUuid: string) {
+        bulkApplying = true;
+        templateModalOpen = false;
+        try {
+            await api("POST", "/api/v1/meetings/bulk/template", {
+                meetingUuids: selectedUuids,
+                templateUuid,
+            });
+            await afterBulkSuccess("テンプレートを変更しました");
+        } catch {
+            showToast("テンプレートの変更に失敗しました", "error");
+        } finally {
+            bulkApplying = false;
+        }
+    }
+
+    async function applyBulkSharers(sharerUserUuids: string[]) {
+        bulkApplying = true;
+        sharerModalOpen = false;
+        try {
+            await api("POST", "/api/v1/meetings/bulk/sharers", {
+                meetingUuids: selectedUuids,
+                sharerUserUuids,
+            });
+            await afterBulkSuccess("共有者を変更しました");
+        } catch {
+            showToast("共有者の変更に失敗しました", "error");
+        } finally {
+            bulkApplying = false;
+        }
+    }
+
+    async function applyBulkDate() {
+        if (!bulkDateValue.trim()) {
+            showToast("実施日を選択してください", "error");
+            return;
+        }
+        bulkApplying = true;
+        dateModalOpen = false;
+        try {
+            await api("POST", "/api/v1/meetings/bulk/implemented-at", {
+                meetingUuids: selectedUuids,
+                implementedAt: bulkDateValue,
+            });
+            await afterBulkSuccess("実施日を変更しました");
+        } catch {
+            showToast("実施日の変更に失敗しました", "error");
+        } finally {
+            bulkApplying = false;
+        }
+    }
+
+    async function confirmBulkDelete() {
+        bulkApplying = true;
+        bulkDeleteOpen = false;
+        try {
+            await api("POST", "/api/v1/meetings/bulk/delete", {
+                meetingUuids: selectedUuids,
+            });
+            const n = selectedUuids.length;
+            await afterBulkSuccess(
+                n === 1 ? "面談を削除しました" : `${n} 件の面談を削除しました`,
+            );
+        } catch {
+            showToast("削除に失敗しました", "error");
+        } finally {
+            bulkApplying = false;
+        }
+    }
 
     function listQuery(page: number): MeetingListQuery {
         return {
@@ -191,13 +380,26 @@
         const dir = await api<{
             users?: PlanningDirectoryUser[];
             departments?: { uuid: string; name: string }[];
+            teams?: DirectoryTeam[];
         }>("GET", "/api/v1/planning/directory");
         directoryUsers = dir.users || [];
         departments = dir.departments || [];
+        teams = (dir.teams || []).map((t) => ({
+            uuid: t.uuid,
+            name: t.name,
+            departmentUuid: t.departmentUuid,
+        }));
         filterSignatureMounted = filterSignature;
         await reloadFromPageOne();
     });
 </script>
+
+<svelte:window
+    onkeydown={(e: KeyboardEvent) => {
+        if (e.key !== "Escape") return;
+        bulkDeleteOpen = false;
+        if (!templateModalOpen && !sharerModalOpen) dateModalOpen = false;
+    }} />
 
 <svelte:head><title>全ての面談 - Growlink</title></svelte:head>
 
@@ -206,7 +408,51 @@
         <h1 class="font-display text-2xl font-semibold">面談一覧</h1>
         <p class="mt-1 text-sm text-base-content/60">組織内の面談を一覧表示</p>
     </div>
-    <div class="flex justify-end items-center">
+    <div class="flex flex-wrap justify-end items-center">
+        <!-- {#if selectedMeetings.length > 0}
+            <span class="text-sm text-base-content/60" transition:fade
+                >{selectedMeetings.length} 件選択中</span>
+        {/if}
+        <div class="dropdown dropdown-end">
+            <button
+                type="button"
+                tabindex="0"
+                class="btn btn-outline btn-sm gap-1 shrink-0"
+                disabled={!canBulkAction || bulkApplying}>
+                操作
+                <ChevronDown class="h-4 w-4 opacity-60" />
+            </button>
+            <ul
+                role="menu"
+                tabindex="0"
+                class="menu dropdown-content z-50 mt-2 w-44 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
+                <li>
+                    <button
+                        type="button"
+                        disabled={!canBulkTemplate}
+                        onclick={openBulkTemplate}>テンプレート変更</button>
+                </li>
+                <li>
+                    <button
+                        type="button"
+                        disabled={!canBulkAction}
+                        onclick={openBulkSharer}>共有者変更</button>
+                </li>
+                <li>
+                    <button
+                        type="button"
+                        disabled={!canBulkImplementDate}
+                        onclick={openBulkDate}>実施日変更</button>
+                </li>
+                <li>
+                    <button
+                        type="button"
+                        class="text-error"
+                        disabled={!canBulkDelete}
+                        onclick={askBulkDelete}>削除</button>
+                </li>
+            </ul>
+        </div> -->
         <a href="/planning/meetings/new" class="btn btn-sm btn-primary">
             <Plus></Plus>
             新規作成
@@ -244,7 +490,7 @@
             labelOf={departmentOptionLabel}
             placeholder="すべて" />
     </label>
-    <div class="grid grid-cols-4 gap-2 sm:col-span-3 items-center">
+    <div class="grid grid-cols-7 gap-2 sm:col-span-3 items-center">
         <label class="form-control h-full">
             <span class="label-text text-xs">状態</span>
             <select
@@ -257,14 +503,14 @@
                 <option value="3">完了</option>
             </select>
         </label>
-        <label class="form-control">
+        <label class="form-control col-span-2">
             <span class="label-text text-xs">実施日（から）</span>
             <input
                 type="date"
                 class="input input-bordered input-sm h-full"
                 bind:value={filterDateFrom} />
         </label>
-        <label class="form-control">
+        <label class="form-control col-span-2">
             <span class="label-text text-xs">実施日（まで）</span>
             <input
                 type="date"
@@ -273,17 +519,59 @@
         </label>
         <label
             class="form-control cursor-pointer flex flex-col gap-1 h-12 items-center">
-            <span class="label-text text-xs">削除済ペアを含む</span>
+            <span class="label-text text-xs">削除済表示</span>
             <input
                 type="checkbox"
                 class="checkbox checkbox-sm self-center"
                 bind:checked={includeDeleted} />
         </label>
+        <div>
+            <div class="dropdown dropdown-end">
+                <button
+                    type="button"
+                    tabindex="0"
+                    class="btn btn-outline btn-sm gap-1 shrink-0"
+                    disabled={!canBulkAction || bulkApplying}>
+                    操作
+                    <ChevronDown class="h-4 w-4 opacity-60" />
+                </button>
+                <ul
+                    role="menu"
+                    tabindex="0"
+                    class="menu dropdown-content z-50 mt-2 w-44 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
+                    <li>
+                        <button
+                            type="button"
+                            disabled={!canBulkTemplate}
+                            onclick={openBulkTemplate}>テンプレート変更</button>
+                    </li>
+                    <li>
+                        <button
+                            type="button"
+                            disabled={!canBulkAction}
+                            onclick={openBulkSharer}>共有者変更</button>
+                    </li>
+                    <li>
+                        <button
+                            type="button"
+                            disabled={!canBulkImplementDate}
+                            onclick={openBulkDate}>実施日変更</button>
+                    </li>
+                    <li>
+                        <button
+                            type="button"
+                            class="text-error"
+                            disabled={!canBulkDelete}
+                            onclick={askBulkDelete}>削除</button>
+                    </li>
+                </ul>
+            </div>
+        </div>
     </div>
 </div>
 
 <div
-    class="mt-6 overflow-hidden rounded-3xl border border-base-300 bg-base-100 shadow-sm">
+    class="mt-4 overflow-hidden rounded-3xl border border-base-300 bg-base-100 shadow-sm">
     {#if listLoading && displayedMeetings.length === 0}
         <div class="p-12 text-center text-sm text-base-content/50">
             読み込み中…
@@ -296,6 +584,17 @@
         <table class="table table-pin-rows max-h-full">
             <thead>
                 <tr class="text-base-content/70">
+                    <th class="w-10">
+                        <input
+                            type="checkbox"
+                            class="checkbox checkbox-sm"
+                            checked={pageAllSelected}
+                            aria-label="ページ内をすべて選択"
+                            onclick={(e) => {
+                                e.stopPropagation();
+                                togglePageSelection();
+                            }} />
+                    </th>
                     <th class="font-semibold">部署</th>
                     <th class="font-semibold">メンター</th>
                     <th class="font-semibold">部署</th>
@@ -327,6 +626,21 @@
                     <tr
                         class="hover:bg-base-200/40 cursor-pointer"
                         onclick={() => goto("/meeting/" + m.uuid)}>
+                        <td onclick={(e) => e.stopPropagation()}>
+                            <input
+                                type="checkbox"
+                                class="checkbox checkbox-sm"
+                                checked={isMeetingSelected(m.uuid)}
+                                aria-label="選択"
+                                onclick={(e) => {
+                                    e.stopPropagation();
+                                    toggleMeetingSelection(
+                                        m,
+                                        (e.currentTarget as HTMLInputElement)
+                                            .checked,
+                                    );
+                                }} />
+                        </td>
                         <td class="text-sm"
                             >{departmentNameForUser(
                                 m.pairing?.mentor?.uuid,
@@ -401,3 +715,76 @@
         <span class="ml-2 text-base-content/60">全 {total} 件</span>
     </div>
 {/if}
+
+<TemplateSelectModal
+    open={templateModalOpen}
+    {templates}
+    selectedUuid=""
+    onApply={(uuid) => void applyBulkTemplate(uuid)}
+    onClose={() => {
+        templateModalOpen = false;
+    }} />
+
+<SharerSelectModal
+    open={sharerModalOpen}
+    title="共有者を選択"
+    users={directoryUsers}
+    {departments}
+    {teams}
+    selectedUuids={[]}
+    pickRootId="meeting-list-sharer"
+    onApply={(uuids) => void applyBulkSharers(uuids)}
+    onClose={() => {
+        sharerModalOpen = false;
+    }} />
+
+<dialog class="modal" class:modal-open={dateModalOpen}>
+    <div class="modal-box">
+        <h3 class="font-bold text-lg">実施日を変更</h3>
+        <label class="form-control mt-4">
+            <span class="label-text text-xs">実施日</span>
+            <input
+                type="date"
+                class="input input-bordered"
+                bind:value={bulkDateValue} />
+        </label>
+        <div class="modal-action">
+            <button
+                type="button"
+                class="btn btn-ghost"
+                onclick={() => (dateModalOpen = false)}>キャンセル</button>
+            <button
+                type="button"
+                class="btn btn-primary"
+                disabled={bulkApplying}
+                onclick={() => void applyBulkDate()}>適用</button>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button type="button" onclick={() => (dateModalOpen = false)}
+            >close</button>
+    </form>
+</dialog>
+
+<dialog class="modal" class:modal-open={bulkDeleteOpen}>
+    <div class="modal-box">
+        <h3 class="font-bold text-lg">
+            選択した {selectedMeetings.length} 件の面談を削除しますか？
+        </h3>
+        <div class="modal-action">
+            <button
+                type="button"
+                class="btn btn-ghost"
+                onclick={() => (bulkDeleteOpen = false)}>いいえ</button>
+            <button
+                type="button"
+                class="btn btn-error"
+                disabled={bulkApplying}
+                onclick={() => void confirmBulkDelete()}>はい</button>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button type="button" onclick={() => (bulkDeleteOpen = false)}
+            >close</button>
+    </form>
+</dialog>

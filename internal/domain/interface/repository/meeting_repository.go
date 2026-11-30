@@ -47,7 +47,12 @@ type MeetingRepository interface {
 	GetBetweenDates(from, to time.Time) ([]entity.Meeting, error)
 
 	Delete(meetingIDs ...uint) error
+	Deletes(meetingIDs []uint) error
+
+	UpdateTemplates(meetingIDs []uint, templateID uint) error
+	UpdateImplementDates(meetingIDs []uint, implementDate time.Time) error
 
 	GetMeetingIDsBySharerUserID(userID uint) ([]uint, error)
 	ReplaceSharers(meetingID uint, userIDs []uint) error
+	ReplaceSharersBulk(meetingIDs []uint, userIDs []uint) error
 }

@@ -12,6 +12,7 @@
         type MeetingPayload,
         type DualTopicRow,
         type MeetingUserRef,
+        menteeTargetLabel,
     } from "$lib/meeting-helpers";
     import { statusBadge, statusLabel } from "$lib/status";
 
@@ -110,33 +111,32 @@
                 class="btn btn-ghost btn-sm btn-outline">戻る</button>
         </div>
     </div>
-    {#if hideContentBeforeSubmit}
-        <div
-            class="mt-6 max-w-2xl rounded-3xl border border-dashed border-base-300 bg-base-100 p-10 text-center text-sm text-base-content/60">
-            提出後に閲覧できます
-        </div>
-    {:else}
-        <div class="mt-6 flex flex-col gap-6 lg:flex-row lg:items-start">
-            <div class="min-w-0 flex-1 space-y-4">
-                {#each rows as row (rowKey(row))}
-                    <div
-                        class="rounded-3xl border border-base-300 bg-base-100 p-5 shadow-sm">
-                        <div class="flex items-start gap-2">
-                            <span
-                                class="badge badge-primary badge-outline shrink-0 max-w-12"
-                                >Q{row.displayNo}</span>
-                            <div class="min-w-0 flex-1">
-                                <p class="font-medium leading-relaxed">
-                                    {row.topic?.question || "質問"}
+    <div class="mt-6 flex flex-col gap-6 lg:flex-row lg:items-start">
+        <div class="min-w-0 flex-1 space-y-4">
+            {#each rows as row (rowKey(row))}
+                <div
+                    class="rounded-3xl border border-base-300 bg-base-100 p-5 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span
+                            class="badge badge-primary badge-outline shrink-0 max-w-12 mt-1">Q{row.displayNo}</span>
+                        <div class="min-w-0 flex-1">
+                            <p class="font-medium leading-relaxed">
+                                {row.topic?.question || "質問"}
+                            </p>
+                            {#if row.topic?.description}
+                                <p
+                                    class="mt-1 whitespace-pre-wrap text-sm text-base-content/60 break-all">
+                                    {row.topic.description}
                                 </p>
-                                {#if row.topic?.description}
-                                    <p
-                                        class="mt-1 whitespace-pre-wrap text-sm text-base-content/60 break-all">
-                                        {row.topic.description}
-                                    </p>
-                                {/if}
-                            </div>
+                            {/if}
                         </div>
+                    </div>
+                    {#if hideContentBeforeSubmit}
+                        <div class="mt-4 flex flex-row gap-4 ml-12">
+                            {meeting?.pairing?.mentee?.name ?? "メンティー"} の記入待ちです。<br />
+                            提出後に閲覧できます。
+                        </div>
+                    {:else}
                         <div class="mt-4 flex flex-row gap-4 ml-12">
                             <div class="flex-1 min-h-0">
                                 <p
@@ -173,87 +173,86 @@
                                 {/if}
                             </div>
                         </div>
-                    </div>
-                {/each}
+                    {/if}
+                </div>
+            {/each}
 
-                {#if done}
-                    <div
-                        class="rounded-3xl border border-base-300 bg-base-100 p-5 shadow-sm">
-                        <h2 class="font-semibold">ミーティングコメント</h2>
-                        {#if (payload.meetingComments || []).length > 0}
-                            <ul class="mt-4 space-y-3">
-                                {#each payload.meetingComments || [] as c (c.uuid)}
-                                    <li
-                                        class="rounded-2xl border border-base-300 bg-base-200/30 p-4">
-                                        <div
-                                            class="flex flex-wrap items-center gap-2 text-xs text-base-content/60">
+            {#if done}
+                <div
+                    class="rounded-3xl border border-base-300 bg-base-100 p-5 shadow-sm">
+                    <h2 class="font-semibold">ミーティングコメント</h2>
+                    {#if (payload.meetingComments || []).length > 0}
+                        <ul class="mt-4 space-y-3">
+                            {#each payload.meetingComments || [] as c (c.uuid)}
+                                <li
+                                    class="rounded-2xl border border-base-300 bg-base-200/30 p-4">
+                                    <div
+                                        class="flex flex-wrap items-center gap-2 text-xs text-base-content/60">
+                                        <span
+                                            class="font-medium text-base-content"
+                                            >{c.user?.name || "ユーザ"}</span>
+                                        <span
+                                            >{formatCommentDate(
+                                                c.createdAt,
+                                            )}</span>
+                                        {#if c.isLimited}
                                             <span
-                                                class="font-medium text-base-content"
-                                                >{c.user?.name ||
-                                                    "ユーザ"}</span>
-                                            <span
-                                                >{formatCommentDate(
-                                                    c.createdAt,
-                                                )}</span>
-                                            {#if c.isLimited}
-                                                <span
-                                                    class="badge badge-warning badge-outline badge-xs"
-                                                    >限定公開</span>
-                                            {/if}
-                                        </div>
-                                        <p
-                                            class="mt-2 whitespace-pre-wrap text-sm break-all">
-                                            {c.content}
-                                        </p>
-                                    </li>
-                                {/each}
-                            </ul>
-                        {:else}
-                            <p class="mt-3 text-sm text-base-content/50">
-                                コメントはまだありません
-                            </p>
-                        {/if}
-                        <p class="mt-4 text-xs text-base-content/60">
-                            ペア以外への共有や限定公開が選べます
+                                                class="badge badge-warning badge-outline badge-xs"
+                                                >限定公開</span>
+                                        {/if}
+                                    </div>
+                                    <p
+                                        class="mt-2 whitespace-pre-wrap text-sm break-all">
+                                        {c.content}
+                                    </p>
+                                </li>
+                            {/each}
+                        </ul>
+                    {:else}
+                        <p class="mt-3 text-sm text-base-content/50">
+                            コメントはまだありません
                         </p>
-                        <textarea
-                            class="textarea textarea-bordered mt-3 w-full placeholder-current"
-                            rows="2"
-                            bind:value={comment}
-                            placeholder="コメント"></textarea>
-                        <div class="mt-3 flex flex-col gap-2">
-                            <div
-                                class="flex flex-1 flex-wrap gap-2 justify-end">
-                                <button
-                                    type="button"
-                                    class="btn btn-sm btn-primary"
-                                    onclick={() => postComment(false)}
-                                    >コメント投稿</button>
-                                <button
-                                    type="button"
-                                    class="btn btn-sm btn-outline"
-                                    onclick={() => postComment(true)}
-                                    >限定公開コメント</button>
-                            </div>
-                            <div class="flex flex-1 justify-end">
-                                <p class="text-xs text-base-content/50">
-                                    限定公開はペア（メンター・メンティ）のみが閲覧できます
-                                </p>
-                            </div>
+                    {/if}
+                    <p class="mt-4 text-xs text-base-content/60">
+                        ペア以外への共有や限定公開が選べます
+                    </p>
+                    <textarea
+                        class="textarea textarea-bordered mt-3 w-full placeholder-current"
+                        rows="2"
+                        bind:value={comment}
+                        placeholder="コメント"></textarea>
+                    <div class="mt-3 flex flex-col gap-2">
+                        <div class="flex flex-1 flex-wrap gap-2 justify-end">
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-primary"
+                                onclick={() => postComment(false)}
+                                >コメント投稿</button>
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-outline"
+                                onclick={() => postComment(true)}
+                                >限定公開コメント</button>
+                        </div>
+                        <div class="flex flex-1 justify-end">
+                            <p class="text-xs text-base-content/50">
+                                限定公開はペア（メンター・メンティ）のみが閲覧できます
+                            </p>
                         </div>
                     </div>
-                {/if}
-            </div>
-
-            <MeetingSidePanel
-                bind:open={panelOpen}
-                {uuid}
-                bind:implementedDate
-                mentor={meeting?.pairing?.mentor}
-                mentee={meeting?.pairing?.mentee}
-                bind:sharers
-                canEditSharers={!!payload.canEditSharers}
-                {canEditImplementedDate} />
+                </div>
+            {/if}
         </div>
-    {/if}
+
+        <MeetingSidePanel
+            bind:open={panelOpen}
+            {uuid}
+            bind:implementedDate
+            mentor={meeting?.pairing?.mentor}
+            mentee={meeting?.pairing?.mentee}
+            bind:sharers
+            canEditSharers={!!payload.canEditSharers}
+            {canEditImplementedDate}
+            statusIsDone={done} />
+    </div>
 {/if}

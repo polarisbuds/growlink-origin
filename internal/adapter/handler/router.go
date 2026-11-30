@@ -13,6 +13,7 @@ import (
 	"growlink/internal/application/usecase/planning_usecase"
 	"growlink/internal/application/usecase/setting_usecase"
 	repository_interface "growlink/internal/domain/interface/repository"
+	"growlink/internal/shared/config"
 
 	"github.com/labstack/echo/v5"
 )
@@ -43,7 +44,7 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 	e.File("/favicon.ico", "favicon.ico")
 	e.Static("/static", "static")
 	e.Static("/_app", "static/app/_app")
-	e.Static("/uploads", "uploads", JWTConfig(auditLogger), ActiveUserCheck(deps.UserRepo, auditLogger))
+	e.Static("/uploads", config.GetUploadDir(), JWTConfig(auditLogger), ActiveUserCheck(deps.UserRepo, auditLogger))
 
 	ph := page.New(page.Deps{
 		Meeting:     deps.Meeting,
@@ -114,6 +115,10 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 	apiAuth.POST("/meetings/:uuid/meeting-comment", ah.PostMeetingComment, auditLogging(auditLogger, false))
 	apiAuth.POST("/meetings/answer-comment", ah.PostAnswerComment, auditLogging(auditLogger, false))
 	apiAuth.GET("/meetings/all", ah.ListMeetingsAll, auditLogging(auditLogger, false))
+	apiAuth.POST("/meetings/bulk/template", ah.BulkMeetingsChangeTemplate, auditLogging(auditLogger, false))
+	apiAuth.POST("/meetings/bulk/sharers", ah.BulkMeetingsReplaceSharers, auditLogging(auditLogger, false))
+	apiAuth.POST("/meetings/bulk/implemented-at", ah.BulkMeetingsChangeImplementedAt, auditLogging(auditLogger, false))
+	apiAuth.POST("/meetings/bulk/delete", ah.BulkMeetingsDelete, auditLogging(auditLogger, false))
 	apiAuth.POST("/meetings", ah.CreateMeeting, auditLogging(auditLogger, false))
 	apiAuth.POST("/meetings/all", ah.CreateMeetingByAll, auditLogging(auditLogger, false))
 	apiAuth.POST("/meetings/month", ah.CreateMeetingMonthly, auditLogging(auditLogger, false))

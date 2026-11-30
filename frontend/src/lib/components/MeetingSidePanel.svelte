@@ -10,6 +10,7 @@
     import WorkspacePerson from "$lib/components/WorkspacePerson.svelte";
     import PanelRightClose from "lucide-svelte/icons/panel-right-close";
     import PanelRightOpen from "lucide-svelte/icons/panel-right-open";
+    import { onMount, untrack } from "svelte";
 
     type DirectoryTeam = {
         uuid: string;
@@ -26,6 +27,7 @@
         sharers = $bindable([] as MeetingUserRef[]),
         canEditSharers = false,
         canEditImplementedDate = false,
+        statusIsDone = false,
     }: {
         open?: boolean;
         uuid: string | undefined;
@@ -35,6 +37,7 @@
         sharers?: MeetingUserRef[];
         canEditSharers?: boolean;
         canEditImplementedDate?: boolean;
+        statusIsDone?: boolean;
     } = $props();
 
     let sharerModalOpen = $state(false);
@@ -64,7 +67,9 @@
 
     $effect(() => {
         sharers;
-        savedImplementedDate = implementedDate;
+        untrack(() => {
+            savedImplementedDate = implementedDate;
+        });
     });
 
     async function loadDirectoryIfNeeded() {
@@ -206,24 +211,32 @@
                 </dd>
             </div>
             <div>
-                <dt class="text-base-content/60">実施予定日</dt>
+                <dt class="text-base-content/60">
+                    {statusIsDone ? "実施日" : "実施予定日"}
+                </dt>
                 <dd class="mt-1">
                     {#if canEditImplementedDate}
                         <input
                             type="date"
-                            class="input input-bordered input-sm w-full"
+                            class="input input-bordered input-sm w-full {statusIsDone
+                                ? 'disabled'
+                                : ''}"
+                            disabled={statusIsDone}
                             bind:value={implementedDate} />
-                        <button
-                            type="button"
-                            class="btn btn-outline btn-sm mt-2 w-full"
-                            disabled={savingImplementedDate ||
-                                !implementedDate ||
-                                implementedDateUnchanged}
-                            onclick={saveImplementedDate}>
-                            {savingImplementedDate
-                                ? "保存中…"
-                                : "実施予定日を保存"}
-                        </button>
+                        {#if !statusIsDone}
+                            <button
+                                type="button"
+                                class="btn btn-outline btn-sm mt-2 w-full"
+                                disabled={statusIsDone ||
+                                    savingImplementedDate ||
+                                    !implementedDate ||
+                                    implementedDateUnchanged}
+                                onclick={saveImplementedDate}>
+                                {savingImplementedDate
+                                    ? "保存中…"
+                                    : "実施予定日を保存"}
+                            </button>
+                        {/if}
                     {:else}
                         <span class="font-medium"
                             >{formatDate(implementedDate)}</span>

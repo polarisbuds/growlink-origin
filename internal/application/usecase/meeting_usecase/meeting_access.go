@@ -148,9 +148,12 @@ func CanCancelMeetingSubmit(meeting *entity.Meeting, viewerID uint) bool {
 	return MeetingViewerRole(meeting, viewerID) == "mentee"
 }
 
-func CanEditMeetingSharers(meeting *entity.Meeting, viewerID uint) bool {
+func CanEditMeetingSharers(meeting *entity.Meeting, viewerID uint, systemRole valueobject.SystemRole) bool {
 	if meeting == nil || viewerID == 0 {
 		return false
+	}
+	if systemRole == valueobject.SystemRoleAdmin {
+		return true
 	}
 	role := MeetingViewerRole(meeting, viewerID)
 	return role == "mentor" || role == "mentee"
@@ -160,7 +163,7 @@ func CanEditMeetingImplementedDate(meeting *entity.Meeting, viewerID uint, syste
 	if meeting == nil || viewerID == 0 {
 		return false
 	}
-	if CanEditMeetingSharers(meeting, viewerID) {
+	if CanEditMeetingSharers(meeting, viewerID, systemRole) {
 		return true
 	}
 	if systemRole == valueobject.SystemRoleAdmin {

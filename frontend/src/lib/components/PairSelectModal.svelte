@@ -127,7 +127,8 @@
             const nameSet = new Set(filterNameUuids);
             list = list.filter(
                 (r) =>
-                    (r.mentorUserUuid != null && nameSet.has(r.mentorUserUuid)) ||
+                    (r.mentorUserUuid != null &&
+                        nameSet.has(r.mentorUserUuid)) ||
                     (r.menteeUserUuid != null && nameSet.has(r.menteeUserUuid)),
             );
         }
@@ -153,6 +154,10 @@
         }
 
         list.sort((a, b) => {
+            const aSel = selectedUuids.some((uuid) => uuid === a.pairing.uuid);
+            const bSel = selectedUuids.some((uuid) => uuid === b.pairing.uuid);
+            if (aSel !== bSel) return aSel ? -1 : 1;
+
             const da = departmentNameForUser(a.menteeUserUuid, deptMaps) || "";
             const db = departmentNameForUser(b.menteeUserUuid, deptMaps) || "";
             const c = da.localeCompare(db, "ja");
@@ -171,10 +176,7 @@
     });
 
     let pageRows = $derived(
-        filteredRows.slice(
-            (page - 1) * PAIR_PAGE_SIZE,
-            page * PAIR_PAGE_SIZE,
-        ),
+        filteredRows.slice((page - 1) * PAIR_PAGE_SIZE, page * PAIR_PAGE_SIZE),
     );
 
     let pagePairingUuids = $derived([
@@ -242,7 +244,8 @@
 <svelte:window onkeydown={onWindowKeydown} />
 
 <dialog bind:this={dialogEl} class="modal" class:modal-open={open}>
-    <div class="modal-box flex max-h-[85vh] max-w-6xl flex-col !overflow-hidden p-0 {boxClass}">
+    <div
+        class="modal-box flex max-h-[85vh] max-w-6xl flex-col !overflow-hidden p-0 {boxClass}">
         <div
             class="flex shrink-0 items-center justify-between gap-2 border-b border-base-200 px-6 py-4">
             <h3 class="text-lg font-bold">{title}</h3>

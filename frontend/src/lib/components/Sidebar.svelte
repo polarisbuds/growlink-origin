@@ -75,16 +75,16 @@
             </button>
         {/each}
     </nav>
-    <div class="mt-auto shrink-0 border-t border-base-300 p-3">
+    <div class="mt-auto shrink-0 border-t border-base-300 p-3 overflow-x-hidden">
         <button
-            class="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium transition {navLinkClass(navSettings.active)}"
+            class="flex h-11 w-full items-center gap-3 rounded-xl px-4 text-sm font-medium transition whitespace-nowrap {navLinkClass(navSettings.active)}"
             onclick={() => {
                 onNavClick();
                 goto(navSettings.href);
             }}>
             <Settings class="h-5 w-5 shrink-0" />
             {#if expanded}
-                <span transition:fade class="whitespace-nowrap">{navSettings.label}</span>
+                <span class="whitespace-nowrap" transition:fade>{navSettings.label}</span>
             {/if}
         </button>
     </div>

@@ -5,16 +5,22 @@ import (
 
 	meeting_usecase "growlink/internal/application/usecase/meeting_usecase"
 	outputmodel "growlink/internal/application/model/output_model"
+	"growlink/internal/domain/valueobject"
 
 	"github.com/google/uuid"
 )
 
-func (uc *MeetingUpdater) ReplaceSharersByMeetingUUID(meetingUUID uuid.UUID, viewerID uint, sharerUUIDs []string) ([]outputmodel.UserOutput, error) {
+func (uc *MeetingUpdater) ReplaceSharersByMeetingUUID(
+	meetingUUID uuid.UUID,
+	viewerID uint,
+	systemRole valueobject.SystemRole,
+	sharerUUIDs []string,
+) ([]outputmodel.UserOutput, error) {
 	meeting, err := uc.meetingRepo.GetByUUID(meetingUUID)
 	if err != nil {
 		return nil, err
 	}
-	if !meeting_usecase.CanEditMeetingSharers(meeting, viewerID) {
+	if !meeting_usecase.CanEditMeetingSharers(meeting, viewerID, systemRole) {
 		return nil, fmt.Errorf("forbidden")
 	}
 	sharerIDs, err := uc.resolveUserUUIDs(sharerUUIDs)

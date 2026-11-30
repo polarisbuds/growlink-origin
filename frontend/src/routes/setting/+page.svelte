@@ -45,7 +45,7 @@
         form = {
             name: profile.name || "",
             email: profile.email || "",
-            lineWorksId: profile.lineWorksId || "",
+            lineWorksId: profile.lineWorksId?.split("@")[0] ?? "",
             remindEnabled: !!profile.remindEnabled,
         };
         imageUri = profile.imageUri ?? null;

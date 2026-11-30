@@ -280,6 +280,9 @@ func (uc *OrgAdmin) GetDepartmentDetail(id uint) (ret0 *outputmodel.OrgDetailOut
 		for idx, row := range deptMembers {
 			name := ""
 			if row.User != nil {
+				if row.User.Suspended { // TODO; アカウント停止・削除の境界を定義しないといけない。一旦アカウント停止ユーザは非表示
+					continue
+				}
 				name = row.User.Name
 			}
 			title := "メンバー"
@@ -408,6 +411,9 @@ func (uc *OrgAdmin) GetTeamDetail(id uint) (ret0 *outputmodel.OrgDetailOutput, e
 		for idx, m := range members {
 			name := ""
 			if m.Member != nil {
+				if m.Member.Suspended { // TODO; アカウント停止・削除の境界を定義しないといけない。一旦アカウント停止ユーザは非表示
+					continue
+				}
 				name = m.Member.Name
 			}
 			title := "メンバー"

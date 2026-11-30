@@ -24,11 +24,11 @@ func (repo *MeetingRepository) pairingListSubquery(f repository_interface.Meetin
 	var chain gorm.ChainInterface[entity.Pairing]
 	if f.IncludeDeleted {
 		chain = gorm.G[entity.Pairing](repo.unscoped).Select("id").
-			Where("is_temporary = ?", false).
 			Scopes(func(stmt *gorm.Statement) { stmt.Unscoped = true })
 	} else {
-		chain = gorm.G[entity.Pairing](repo.db).Select("id").Where("is_temporary = ?", false)
+		chain = gorm.G[entity.Pairing](repo.db).Select("id").Scopes(func(stmt *gorm.Statement) {})
 	}
+
 	if len(f.MentorUUIDs) > 0 {
 		mentors := gorm.G[entity.User](repo.db).Select("id").Where("uuid IN ?", f.MentorUUIDs)
 		chain = chain.Where("mentor_id IN (?)", mentors)
@@ -87,7 +87,9 @@ func (repo *MeetingRepository) GetByFilter(f repository_interface.MeetingListFil
 		base = repo.unscoped
 	}
 	chain := preloadBasic(gorm.G[entity.Meeting](base).Scopes(func(stmt *gorm.Statement) {
-		stmt.Unscoped = true
+		if f.IncludeDeleted {
+			stmt.Unscoped = true
+		}
 	}).Order("id DESC"))
 	chain = applyMeetingListFilter(chain, f, subq)
 
