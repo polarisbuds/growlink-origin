@@ -118,8 +118,6 @@ func (uc *MeetingListUsecase) ListSharedMeetings(userID uint) (ret0 []outputmode
 		exclude[m.ID] = struct{}{}
 	}
 
-	var shared []outputmodel.MeetingOutput
-
 	meetingIDs, err := uc.meetingRepo.GetMeetingIDsBySharerUserID(userID)
 	if err != nil {
 		return nil, fmt.Errorf("共有ミーティングの取得に失敗しました: %w", err)
@@ -128,8 +126,9 @@ func (uc *MeetingListUsecase) ListSharedMeetings(userID uint) (ret0 []outputmode
 	if err != nil {
 		return nil, fmt.Errorf("ミーティングの検索に失敗しました: %w", err)
 	}
-	for _, meeting := range meetings {
-		shared = append(shared, converter.MeetingEntityToOutput(meeting))
+	shared := make([]outputmodel.MeetingOutput, len(meetings))
+	for idx, meeting := range meetings {
+		shared[idx] = converter.MeetingEntityToOutput(meeting)
 	}
 
 	filtered := make([]outputmodel.MeetingOutput, 0, len(shared))
