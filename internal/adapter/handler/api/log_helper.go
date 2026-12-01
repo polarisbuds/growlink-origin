@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 
+	"growlink/internal/adapter/handler/authctx"
 	logutils "growlink/internal/shared/logUtils"
 
 	"github.com/labstack/echo/v5"
@@ -24,8 +25,19 @@ func logHandlerInfo(ctx context.Context, op, msg string, attrs ...any) {
 
 func handlerAttrs(c *echo.Context) []any {
 	req := c.Request()
-	return []any{
+	operatorUUID := ""
+	if claims := authctx.Claims(c); claims != nil {
+		operatorUUID = claims.UUID
+	}
+	attrs := []any{
 		slog.String("method", req.Method),
 		slog.String("path", req.URL.Path),
 	}
+	return append(attrs, logutils.RequestIdentityAttrs(
+		operatorUUID,
+		req.URL.Path,
+		c.Param("uuid"),
+		req.URL.Query().Get("departmentUuids"),
+		req.URL.Query().Get("targetKind"),
+	)...)
 }

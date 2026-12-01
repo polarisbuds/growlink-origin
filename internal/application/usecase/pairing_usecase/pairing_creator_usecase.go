@@ -5,6 +5,7 @@ import (
 	"fmt"
 	repository_interface "growlink/internal/domain/interface/repository"
 	logutils "growlink/internal/shared/logUtils"
+	"log/slog"
 )
 
 type PairingCreatorUsecase struct {
@@ -21,7 +22,10 @@ func NewPairingCreatorUsecase(pairingRepo repository_interface.PairingRepository
 
 func (uc *PairingCreatorUsecase) PairingCreator(menteeID, mentorID uint) (err error) {
 	const op = "pairing_usecase.PairingCreator"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("mentee_user_id", uint64(menteeID)),
+		slog.Uint64("mentor_user_id", uint64(mentorID)),
+	)
 	defer func() {
 		done(err)
 	}()

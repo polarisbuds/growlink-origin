@@ -3,6 +3,7 @@ package line_works_messages_usecase
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"strings"
 
 	outputmodel "growlink/internal/application/model/output_model"
@@ -62,7 +63,9 @@ type UpdateLineWorksMessagesInput struct {
 
 func (uc *LineWorksMessages) Update(updateUserID uint, input UpdateLineWorksMessagesInput) (err error) {
 	const op = "line_works_messages_usecase.Update"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("operator_user_id", uint64(updateUserID)),
+	)
 	defer func() {
 		done(err)
 	}()

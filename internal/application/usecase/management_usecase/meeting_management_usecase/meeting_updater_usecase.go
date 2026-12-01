@@ -7,6 +7,7 @@ import (
 	inputmodel "growlink/internal/application/model/input_model"
 	repository_interface "growlink/internal/domain/interface/repository"
 	logutils "growlink/internal/shared/logUtils"
+	"log/slog"
 	"time"
 )
 
@@ -24,7 +25,9 @@ func NewMeetingUpdater(meetingRepo repository_interface.MeetingRepository, userR
 
 func (uc *MeetingUpdater) Update(meetindID uint, meeting inputmodel.MeetingInput) (err error) {
 	const op = "meeting_mng_usecase.Update"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("meeting_id", uint64(meetindID)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -36,7 +39,10 @@ func (uc *MeetingUpdater) Update(meetindID uint, meeting inputmodel.MeetingInput
 
 func (uc *MeetingUpdater) ChangeImplementDate(meetingID uint, implementDate time.Time) (err error) {
 	const op = "meeting_mng_usecase.ChangeImplementDate"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("meeting_id", uint64(meetingID)),
+		slog.Time("implement_date", implementDate),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -48,7 +54,10 @@ func (uc *MeetingUpdater) ChangeImplementDate(meetingID uint, implementDate time
 
 func (uc *MeetingUpdater) ChangePairing(meetingID, newPairingID uint) (err error) {
 	const op = "meeting_mng_usecase.ChangePairing"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("meeting_id", uint64(meetingID)),
+		slog.Uint64("pairing_id", uint64(newPairingID)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -60,7 +69,10 @@ func (uc *MeetingUpdater) ChangePairing(meetingID, newPairingID uint) (err error
 
 func (uc *MeetingUpdater) ChangeTemplate(meetingID, newTemplateID uint) (err error) {
 	const op = "meeting_mng_usecase.ChangeTemplate"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("meeting_id", uint64(meetingID)),
+		slog.Uint64("template_id", uint64(newTemplateID)),
+	)
 	defer func() {
 		done(err)
 	}()

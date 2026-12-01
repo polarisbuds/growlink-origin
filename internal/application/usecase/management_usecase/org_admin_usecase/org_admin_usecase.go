@@ -8,6 +8,7 @@ import (
 	repository_interface "growlink/internal/domain/interface/repository"
 	"growlink/internal/domain/valueobject"
 	logutils "growlink/internal/shared/logUtils"
+	"log/slog"
 	"slices"
 	"strings"
 	"sync"
@@ -262,7 +263,9 @@ func subtreeDeptIDs(childMap map[uint][]uint, deptID uint) []uint {
 
 func (uc *OrgAdmin) GetDepartmentDetail(id uint) (ret0 *outputmodel.OrgDetailOutput, err error) {
 	const op = "org_admin_usecase.GetDepartmentDetail"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("department_id", uint64(id)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -393,7 +396,9 @@ func (uc *OrgAdmin) departmentMeta(id uint) (isRoot bool, childIDs []uint, err e
 
 func (uc *OrgAdmin) GetTeamDetail(id uint) (ret0 *outputmodel.OrgDetailOutput, err error) {
 	const op = "org_admin_usecase.GetTeamDetail"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("team_id", uint64(id)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -460,7 +465,13 @@ type UpdateDepartmentInput struct {
 
 func (uc *OrgAdmin) UpdateDepartment(id uint, input UpdateDepartmentInput) (err error) {
 	const op = "org_admin_usecase.UpdateDepartment"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("department_id", uint64(id)),
+		slog.String("head_user_uuid", input.HeadUserUUID),
+		slog.Any("manager_user_uuids", input.ManagerUserUUIDs),
+		slog.Any("user_uuids", input.UserUUIDs),
+		slog.Any("child_department_uuids", input.ChildDepartmentUUIDs),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -724,7 +735,11 @@ type CreateTeamInput struct {
 
 func (uc *OrgAdmin) CreateTeam(input CreateTeamInput) (ret0 *outputmodel.TeamOptionOutput, err error) {
 	const op = "org_admin_usecase.CreateTeam"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.String("department_uuid", input.DepartmentUUID),
+		slog.String("leader_uuid", input.LeaderUUID),
+		slog.Any("member_uuids", input.MemberUUIDs),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -785,7 +800,11 @@ type UpdateTeamInput struct {
 
 func (uc *OrgAdmin) UpdateTeam(id uint, input UpdateTeamInput) (err error) {
 	const op = "org_admin_usecase.UpdateTeam"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("team_id", uint64(id)),
+		slog.String("leader_uuid", input.LeaderUUID),
+		slog.Any("member_uuids", input.MemberUUIDs),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -884,7 +903,9 @@ func (uc *OrgAdmin) applyTeamLeaderOnly(teamID uint, leaderID uint) error {
 
 func (uc *OrgAdmin) DeleteDepartment(id uint) (err error) {
 	const op = "org_admin_usecase.DeleteDepartment"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("department_id", uint64(id)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -932,7 +953,9 @@ func (uc *OrgAdmin) DeleteDepartment(id uint) (err error) {
 
 func (uc *OrgAdmin) DeleteTeam(id uint) (err error) {
 	const op = "org_admin_usecase.DeleteTeam"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("team_id", uint64(id)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -958,7 +981,12 @@ type CreateDepartmentInput struct {
 
 func (uc *OrgAdmin) CreateDepartment(input CreateDepartmentInput) (ret0 *outputmodel.DepartmentOptionOutput, err error) {
 	const op = "org_admin_usecase.CreateDepartment"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.String("parent_department_uuid", input.ParentDepartmentUUID),
+		slog.String("head_user_uuid", input.HeadUserUUID),
+		slog.Any("manager_user_uuids", input.ManagerUserUUIDs),
+		slog.Any("user_uuids", input.UserUUIDs),
+	)
 	defer func() {
 		done(err)
 	}()

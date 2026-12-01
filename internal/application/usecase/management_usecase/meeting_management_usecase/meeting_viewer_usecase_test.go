@@ -3,8 +3,8 @@ package meeting_mng_usecase_test
 import (
 	"testing"
 
-	meeting_mng_usecase "growlink/internal/application/usecase/management_usecase/meeting_management_usecase"
 	outputmodel "growlink/internal/application/model/output_model"
+	meeting_mng_usecase "growlink/internal/application/usecase/management_usecase/meeting_management_usecase"
 	"growlink/internal/domain/entity"
 	repomock "growlink/internal/domain/interface/repository/mock"
 
@@ -124,8 +124,8 @@ func TestMeetingViewer_ListMeetingsByTeam(t *testing.T) {
 		assertFn    func(t *testing.T, got []outputmodel.MeetingOutput)
 	}{
 		{
-			name:   "通常系_チームメンバーのミーティングを取得",
-			teamID: validTeamID,
+			name:    "通常系_チームメンバーのミーティングを取得",
+			teamID:  validTeamID,
 			wantErr: false,
 			setup: func(m *meetingViewerMocks) {
 				m.teamMember.EXPECT().GetByTeamID(validTeamID).Return([]entity.TeamMember{
@@ -139,8 +139,8 @@ func TestMeetingViewer_ListMeetingsByTeam(t *testing.T) {
 			},
 		},
 		{
-			name:   "通常系_チームメンバーが空",
-			teamID: validTeamID,
+			name:    "通常系_チームメンバーが空",
+			teamID:  validTeamID,
 			wantErr: false,
 			setup: func(m *meetingViewerMocks) {
 				m.teamMember.EXPECT().GetByTeamID(validTeamID).Return([]entity.TeamMember{}, nil)

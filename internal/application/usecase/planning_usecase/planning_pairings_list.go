@@ -3,6 +3,7 @@ package planning_usecase
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"slices"
 
 	outputmodel "growlink/internal/application/model/output_model"
@@ -203,7 +204,15 @@ func (uc *PlanningAccessUsecase) ListPairingsForManagementFiltered(
 	filter PlanningPairingsListFilter,
 ) (ret0 []outputmodel.PairingOutput, err error) {
 	const op = "planning_usecase.ListPairingsForManagementFiltered"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(userID)),
+		slog.Int("authority", int(authority)),
+		slog.Int("system_role", int(systemRole)),
+		slog.Any("department_uuids", filter.DepartmentUUIDs),
+		slog.Any("mentor_uuids", filter.MentorUUIDs),
+		slog.Any("mentee_uuids", filter.MenteeUUIDs),
+		slog.Any("team_uuids", filter.TeamUUIDs),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -218,7 +227,15 @@ func (uc *PlanningAccessUsecase) ListPairingsForManagementPaged(
 	page int,
 ) (ret0 outputmodel.PlanningPairingsPageOutput, err error) {
 	const op = "planning_usecase.ListPairingsForManagementPaged"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(userID)),
+		slog.Int("authority", int(authority)),
+		slog.Int("system_role", int(systemRole)),
+		slog.Any("department_uuids", filter.DepartmentUUIDs),
+		slog.Any("mentor_uuids", filter.MentorUUIDs),
+		slog.Any("mentee_uuids", filter.MenteeUUIDs),
+		slog.Any("team_uuids", filter.TeamUUIDs),
+	)
 	defer func() {
 		done(err)
 	}()

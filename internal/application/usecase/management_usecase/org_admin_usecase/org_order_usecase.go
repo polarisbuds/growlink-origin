@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"growlink/internal/domain/entity"
 	logutils "growlink/internal/shared/logUtils"
+	"log/slog"
 	"strings"
 
 	"github.com/google/uuid"
@@ -18,7 +19,10 @@ type MoveOrgOrderInput struct {
 
 func (uc *OrgAdmin) MoveOrder(input MoveOrgOrderInput) (err error) {
 	const op = "org_admin_usecase.MoveOrder"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.String("target_kind", input.Kind),
+		slog.String("target_uuid", input.UUID),
+	)
 	defer func() {
 		done(err)
 	}()

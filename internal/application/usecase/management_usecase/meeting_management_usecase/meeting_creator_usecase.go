@@ -10,6 +10,7 @@ import (
 	"growlink/internal/domain/valueobject"
 	logutils "growlink/internal/shared/logUtils"
 	"growlink/internal/shared/utils"
+	"log/slog"
 	"sync"
 	"time"
 )
@@ -85,7 +86,14 @@ func excludeTemporaryPairings(pairings []entity.Pairing) []entity.Pairing {
 
 func (uc *MeetingCreator) CreatePlannedMeetings(mentorID, templateID uint, menteeIDs []uint, implementDate time.Time, createdByUserID uint, sharerUserIDs []uint) (ret0 []outputmodel.MeetingOutput, err error) {
 	const op = "meeting_mng_usecase.CreatePlannedMeetings"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("mentor_user_id", uint64(mentorID)),
+		slog.Uint64("template_id", uint64(templateID)),
+		slog.Any("mentee_user_ids", menteeIDs),
+		slog.Time("implement_date", implementDate),
+		slog.Uint64("operator_user_id", uint64(createdByUserID)),
+		slog.Any("sharer_user_ids", sharerUserIDs),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -127,7 +135,15 @@ func (uc *MeetingCreator) CreatePlannedMeetings(mentorID, templateID uint, mente
 
 func (uc *MeetingCreator) CreateMeetingEveryMonth(mentorID, templateID uint, menteeIDs []uint, from, to time.Time, createdByUserID uint, sharerUserIDs []uint) (ret0 []outputmodel.MeetingOutput, err error) {
 	const op = "meeting_mng_usecase.CreateMeetingEveryMonth"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("mentor_user_id", uint64(mentorID)),
+		slog.Uint64("template_id", uint64(templateID)),
+		slog.Any("mentee_user_ids", menteeIDs),
+		slog.Time("from", from),
+		slog.Time("to", to),
+		slog.Uint64("operator_user_id", uint64(createdByUserID)),
+		slog.Any("sharer_user_ids", sharerUserIDs),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -202,7 +218,17 @@ func (uc *MeetingCreator) CreateMeetingEveryMonth(mentorID, templateID uint, men
 
 func (uc *MeetingCreator) CreateMeetingEveryMonthWeekday(mentorID, templateID uint, menteeIDs []uint, from, to time.Time, week int, weekday time.Weekday, createdByUserID uint, sharerUserIDs []uint) (ret0 []outputmodel.MeetingOutput, err error) {
 	const op = "meeting_mng_usecase.CreateMeetingEveryMonthWeekday"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("mentor_user_id", uint64(mentorID)),
+		slog.Uint64("template_id", uint64(templateID)),
+		slog.Any("mentee_user_ids", menteeIDs),
+		slog.Time("from", from),
+		slog.Time("to", to),
+		slog.Int("week", week),
+		slog.Int("weekday", int(weekday)),
+		slog.Uint64("operator_user_id", uint64(createdByUserID)),
+		slog.Any("sharer_user_ids", sharerUserIDs),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -277,7 +303,16 @@ func (uc *MeetingCreator) CreateMeetingEveryMonthWeekday(mentorID, templateID ui
 
 func (uc *MeetingCreator) CreateMeetingEveryMonthByPairings(templateID uint, from, to time.Time, week int, weekday time.Weekday, createdByUserID uint, sharerUserIDs []uint, pairingIDs []uint) (ret0 []outputmodel.MeetingOutput, err error) {
 	const op = "meeting_mng_usecase.CreateMeetingEveryMonthByPairings"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("template_id", uint64(templateID)),
+		slog.Time("from", from),
+		slog.Time("to", to),
+		slog.Int("week", week),
+		slog.Int("weekday", int(weekday)),
+		slog.Uint64("operator_user_id", uint64(createdByUserID)),
+		slog.Any("sharer_user_ids", sharerUserIDs),
+		slog.Any("pairing_ids", pairingIDs),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -343,7 +378,13 @@ func (uc *MeetingCreator) CreateMeetingEveryMonthByPairings(templateID uint, fro
 
 func (uc *MeetingCreator) CreateMeeting(pairingID, templateID uint, implementDate time.Time, createdByUserID uint, sharerUserIDs []uint) (ret0 *outputmodel.MeetingOutput, err error) {
 	const op = "meeting_mng_usecase.CreateMeeting"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("pairing_id", uint64(pairingID)),
+		slog.Uint64("template_id", uint64(templateID)),
+		slog.Time("implement_date", implementDate),
+		slog.Uint64("operator_user_id", uint64(createdByUserID)),
+		slog.Any("sharer_user_ids", sharerUserIDs),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -365,7 +406,13 @@ func (uc *MeetingCreator) CreateMeeting(pairingID, templateID uint, implementDat
 
 func (uc *MeetingCreator) CreateMeetingByAll(templateID uint, implementDate time.Time, createdByUserID uint, sharerUserIDs []uint, pairingIDs []uint) (ret0 []outputmodel.MeetingOutput, err error) {
 	const op = "meeting_mng_usecase.CreateMeetingByAll"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("template_id", uint64(templateID)),
+		slog.Time("implement_date", implementDate),
+		slog.Uint64("operator_user_id", uint64(createdByUserID)),
+		slog.Any("sharer_user_ids", sharerUserIDs),
+		slog.Any("pairing_ids", pairingIDs),
+	)
 	defer func() {
 		done(err)
 	}()

@@ -3,6 +3,7 @@ package progress_mng_usecase
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"slices"
 	"time"
 
@@ -88,7 +89,11 @@ func sortDetailMeetings(rows []outputmodel.ProgressDepartmentDetailPairMeetingOu
 
 func (uc *ProgressViewer) Detail(targetKind, targetUUID string, filter ProgressFilter) (ret0 *outputmodel.ProgressDepartmentDetailOutput, err error) {
 	const op = "progress_mng_usecase.Detail"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.String("target_kind", targetKind),
+		slog.String("target_uuid", targetUUID),
+		slog.Uint64("user_id", uint64(filter.ViewerID)),
+	)
 	defer func() {
 		done(err)
 	}()

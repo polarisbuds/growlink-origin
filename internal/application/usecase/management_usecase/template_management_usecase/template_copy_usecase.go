@@ -3,6 +3,7 @@ package template_mng_usecase
 import (
 	"context"
 	"fmt"
+	"log/slog"
 
 	inputmodel "growlink/internal/application/model/input_model"
 	repository_interface "growlink/internal/domain/interface/repository"
@@ -25,7 +26,10 @@ func NewTemplateCopier(templateRepo repository_interface.TemplateRepository, top
 
 func (uc *TemplateCopier) CopyTemplate(sourceID uint, newTitle string, newCreatorID uint) (err error) {
 	const op = "template_mng_usecase.CopyTemplate"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("template_id", uint64(sourceID)),
+		slog.Uint64("operator_user_id", uint64(newCreatorID)),
+	)
 	defer func() {
 		done(err)
 	}()

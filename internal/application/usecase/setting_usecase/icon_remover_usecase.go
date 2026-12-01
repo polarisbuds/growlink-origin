@@ -25,7 +25,9 @@ func NewIconRemoverUsecase(
 func (uc *IconRemoverUsecase) RemoveIcon(userID uint) (err error) {
 	const op = "setting_usecase.RemoveIcon"
 	ctx := context.Background()
-	done := logutils.Begin(ctx, logutils.LayerUsecase, op)
+	done := logutils.Begin(ctx, logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(userID)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -36,7 +38,11 @@ func (uc *IconRemoverUsecase) RemoveIcon(userID uint) (err error) {
 
 	if filename := user.ImageURI; filename != nil {
 		name := *filename
-		logutils.Info(ctx, logutils.LayerUsecase, op, "ユーザアイコンの削除を実施します。", slog.String("filename", name))
+		logutils.Info(ctx, logutils.LayerUsecase, op, "ユーザアイコンの削除を実施します。",
+			slog.String("filename", name),
+			slog.Uint64("user_id", uint64(userID)),
+			slog.String("user_uuid", user.UUID.String()),
+		)
 
 		isExists, err := uc.uploadFileRepository.Exists(name)
 		if err != nil {

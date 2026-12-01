@@ -4,10 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"strings"
 
-	repository_interface "growlink/internal/domain/interface/repository"
 	"growlink/internal/domain/entity"
+	repository_interface "growlink/internal/domain/interface/repository"
 	logutils "growlink/internal/shared/logUtils"
 
 	"github.com/google/uuid"
@@ -15,9 +16,9 @@ import (
 )
 
 var (
-	ErrRoleNameEmpty   = errors.New("役職名を入力してください")
-	ErrRoleNameInUse   = errors.New("同じ名前の役職が既に存在します")
-	ErrRoleHasMembers  = errors.New("この役職はユーザに割り当てられているため削除できません")
+	ErrRoleNameEmpty  = errors.New("役職名を入力してください")
+	ErrRoleNameInUse  = errors.New("同じ名前の役職が既に存在します")
+	ErrRoleHasMembers = errors.New("この役職はユーザに割り当てられているため削除できません")
 )
 
 type RoleOptionOutput struct {
@@ -76,7 +77,9 @@ func (uc *RoleAdmin) Create(name string) (ret0 *RoleOptionOutput, err error) {
 
 func (uc *RoleAdmin) Update(roleUUID uuid.UUID, name string) (ret0 *RoleOptionOutput, err error) {
 	const op = "role_admin_usecase.Update"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.String("role_uuid", roleUUID.String()),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -110,7 +113,9 @@ func (uc *RoleAdmin) Update(roleUUID uuid.UUID, name string) (ret0 *RoleOptionOu
 
 func (uc *RoleAdmin) DeleteByUUID(roleUUID uuid.UUID) (err error) {
 	const op = "role_admin_usecase.DeleteByUUID"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.String("role_uuid", roleUUID.String()),
+	)
 	defer func() {
 		done(err)
 	}()

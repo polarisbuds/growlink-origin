@@ -19,14 +19,14 @@ const (
 )
 
 var (
-	errGetAnswerFailed      = errors.New("get answer failed")
-	errGetByMeetingFailed   = errors.New("get by meeting failed")
-	errSubmitsFailed        = errors.New("submits failed")
-	errUpdateStatusFailed   = errors.New("update status failed")
-	errGetCommentFailed     = errors.New("get comment failed")
-	errPostCommentFailed    = errors.New("post comment failed")
-	errUpdateCommentFailed  = errors.New("update comment failed")
-	errDeleteCommentFailed  = errors.New("delete comment failed")
+	errGetAnswerFailed     = errors.New("get answer failed")
+	errGetByMeetingFailed  = errors.New("get by meeting failed")
+	errSubmitsFailed       = errors.New("submits failed")
+	errUpdateStatusFailed  = errors.New("update status failed")
+	errGetCommentFailed    = errors.New("get comment failed")
+	errPostCommentFailed   = errors.New("post comment failed")
+	errUpdateCommentFailed = errors.New("update comment failed")
+	errDeleteCommentFailed = errors.New("delete comment failed")
 )
 
 func newTestAnswer(id, meetingID uint, content string) *entity.Answer {

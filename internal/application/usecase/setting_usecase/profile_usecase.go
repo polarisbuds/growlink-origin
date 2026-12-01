@@ -2,6 +2,7 @@ package setting_usecase
 
 import (
 	"context"
+	"log/slog"
 
 	user_admin_usecase "growlink/internal/application/usecase/management_usecase/user_admin_usecase"
 	"growlink/internal/domain/entity"
@@ -31,7 +32,9 @@ func NewProfileUsecase(userRepo repository_interface.UserRepository) *ProfileUse
 
 func (uc *ProfileUsecase) GetProfile(userID uint) (ret0 *ProfileOutput, err error) {
 	const op = "setting_usecase.GetProfile"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(userID)),
+	)
 	defer func() { done(err) }()
 	user, err := uc.userRepo.GetByID(userID)
 	if err != nil {

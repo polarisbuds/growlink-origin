@@ -2,6 +2,7 @@ package planning_usecase
 
 import (
 	"context"
+	"log/slog"
 	"slices"
 	"time"
 
@@ -174,7 +175,14 @@ func (uc *PlanningAccessUsecase) ListPlanningMeetingsPaged(
 	dirDesc bool,
 ) (ret0 outputmodel.PlanningMeetingsPageOutput, err error) {
 	const op = "planning_usecase.ListPlanningMeetingsPaged"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(userID)),
+		slog.Int("authority", int(authority)),
+		slog.Int("system_role", int(systemRole)),
+		slog.Any("department_uuids", filter.DepartmentUUIDs),
+		slog.Any("mentor_uuids", filter.MentorUUIDs),
+		slog.Any("mentee_uuids", filter.MenteeUUIDs),
+	)
 	defer func() {
 		done(err)
 	}()

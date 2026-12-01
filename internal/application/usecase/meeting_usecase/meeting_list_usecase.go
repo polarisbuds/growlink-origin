@@ -3,6 +3,7 @@ package meeting_usecase
 import (
 	"context"
 	"fmt"
+	"log/slog"
 
 	"growlink/internal/application/converter"
 	outputmodel "growlink/internal/application/model/output_model"
@@ -44,7 +45,9 @@ func dedupeMeetings(meetings []outputmodel.MeetingOutput) []outputmodel.MeetingO
 
 func (uc *MeetingListUsecase) ListMyMeeting(userID uint) (ret0 []outputmodel.MeetingOutput, err error) {
 	const op = "meeting_usecase.ListMyMeeting"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(userID)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -65,7 +68,9 @@ func (uc *MeetingListUsecase) ListMyMeeting(userID uint) (ret0 []outputmodel.Mee
 
 func (uc *MeetingListUsecase) ListInvolvedMeetings(userID uint) (ret0 []outputmodel.MeetingOutput, err error) {
 	const op = "meeting_usecase.ListInvolvedMeetings"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(userID)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -105,7 +110,9 @@ func (uc *MeetingListUsecase) ListInvolvedMeetings(userID uint) (ret0 []outputmo
 
 func (uc *MeetingListUsecase) ListSharedMeetings(userID uint) (ret0 []outputmodel.MeetingOutput, err error) {
 	const op = "meeting_usecase.ListSharedMeetings"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(userID)),
+	)
 	defer func() {
 		done(err)
 	}()

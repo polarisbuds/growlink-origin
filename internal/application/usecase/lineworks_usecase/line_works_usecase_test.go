@@ -108,12 +108,12 @@ func TestSendByKindWithLineWorksID(t *testing.T) {
 	meeting, pairing, claims := newNotifyFixture(mentorLineWorksID, menteeLineWorksID)
 	content := "本文"
 	cases := []struct {
-		name    string
-		kind    valueobject.LineWorksMessageKind
-		call    func(uc *LineWorksUsecase) error
-		wantIDs       string
-		meetingLoads  int
-		pairingLoads  int
+		name         string
+		kind         valueobject.LineWorksMessageKind
+		call         func(uc *LineWorksUsecase) error
+		wantIDs      string
+		meetingLoads int
+		pairingLoads int
 	}{
 		{
 			name: "提出はメンター",

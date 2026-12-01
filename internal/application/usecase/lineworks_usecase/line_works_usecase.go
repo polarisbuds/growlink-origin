@@ -209,7 +209,10 @@ func (uc *LineWorksUsecase) getRequireInfoByMeetingUUIDs(uuids []uuid.UUID) (res
 
 func (uc *LineWorksUsecase) SendSubmitMsg(ctx context.Context, claims *auth.CustomClaims, meetingUUID uuid.UUID) (err error) {
 	const op = "lineworks_usecase.SendSubmitMsg"
-	done := logutils.Begin(ctx, logutils.LayerUsecase, op)
+	done := logutils.Begin(ctx, logutils.LayerUsecase, op,
+		slog.String("operator_uuid", claims.UUID),
+		slog.String("meeting_uuid", meetingUUID.String()),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -219,7 +222,10 @@ func (uc *LineWorksUsecase) SendSubmitMsg(ctx context.Context, claims *auth.Cust
 
 func (uc *LineWorksUsecase) SendCancelSubmittedMsg(ctx context.Context, claims *auth.CustomClaims, meetingUUID uuid.UUID) (err error) {
 	const op = "lineworks_usecase.SencCancelSubmittedMsg"
-	done := logutils.Begin(ctx, logutils.LayerUsecase, op)
+	done := logutils.Begin(ctx, logutils.LayerUsecase, op,
+		slog.String("operator_uuid", claims.UUID),
+		slog.String("meeting_uuid", meetingUUID.String()),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -229,7 +235,10 @@ func (uc *LineWorksUsecase) SendCancelSubmittedMsg(ctx context.Context, claims *
 
 func (uc *LineWorksUsecase) SendUnsubmittedMsg(ctx context.Context, claims *auth.CustomClaims, meetingUUID uuid.UUID) (err error) {
 	const op = "lineworks_usecase.SendUnsubmittedMsg"
-	done := logutils.Begin(ctx, logutils.LayerUsecase, op)
+	done := logutils.Begin(ctx, logutils.LayerUsecase, op,
+		slog.String("operator_uuid", claims.UUID),
+		slog.String("meeting_uuid", meetingUUID.String()),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -239,7 +248,9 @@ func (uc *LineWorksUsecase) SendUnsubmittedMsg(ctx context.Context, claims *auth
 
 func (uc *LineWorksUsecase) SendUnsubmittedMsgBySystem(ctx context.Context, meetingUUID uuid.UUID) (err error) {
 	const op = "lineworks_usecase.SendUnsubmittedMsgBySystem"
-	done := logutils.Begin(ctx, logutils.LayerUsecase, op)
+	done := logutils.Begin(ctx, logutils.LayerUsecase, op,
+		slog.String("meeting_uuid", meetingUUID.String()),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -248,7 +259,10 @@ func (uc *LineWorksUsecase) SendUnsubmittedMsgBySystem(ctx context.Context, meet
 
 func (uc *LineWorksUsecase) SendNotConductedMsg(ctx context.Context, claims *auth.CustomClaims, meetingUUID uuid.UUID) (err error) {
 	const op = "lineworks_usecase.SendNotConductedMsg"
-	done := logutils.Begin(ctx, logutils.LayerUsecase, op)
+	done := logutils.Begin(ctx, logutils.LayerUsecase, op,
+		slog.String("operator_uuid", claims.UUID),
+		slog.String("meeting_uuid", meetingUUID.String()),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -258,7 +272,9 @@ func (uc *LineWorksUsecase) SendNotConductedMsg(ctx context.Context, claims *aut
 
 func (uc *LineWorksUsecase) SendNotConductedMsgBySystem(ctx context.Context, meetingUUID uuid.UUID) (err error) {
 	const op = "lineworks_usecase.SendNotConductedMsgBySystem"
-	done := logutils.Begin(ctx, logutils.LayerUsecase, op)
+	done := logutils.Begin(ctx, logutils.LayerUsecase, op,
+		slog.String("meeting_uuid", meetingUUID.String()),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -268,7 +284,10 @@ func (uc *LineWorksUsecase) SendNotConductedMsgBySystem(ctx context.Context, mee
 
 func (uc *LineWorksUsecase) SendCreateMeetingMsg(ctx context.Context, claims *auth.CustomClaims, meetingUUID uuid.UUID) (err error) {
 	const op = "lineworks_usecase.SendCreateMeetingMsg"
-	done := logutils.Begin(ctx, logutils.LayerUsecase, op)
+	done := logutils.Begin(ctx, logutils.LayerUsecase, op,
+		slog.String("operator_uuid", claims.UUID),
+		slog.String("meeting_uuid", meetingUUID.String()),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -294,7 +313,10 @@ func (uc *LineWorksUsecase) SendCreateMeetingMsg(ctx context.Context, claims *au
 
 func (uc *LineWorksUsecase) SendCreateMeetingMsgs(ctx context.Context, claims *auth.CustomClaims, meetingUUIDs []uuid.UUID) (err error) {
 	const op = "lineworks_usecase.SendCreateMeetingMsg"
-	done := logutils.Begin(ctx, logutils.LayerUsecase, op)
+	done := logutils.Begin(ctx, logutils.LayerUsecase, op,
+		slog.String("operator_uuid", claims.UUID),
+		slog.Any("meeting_uuids", meetingUUIDs),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -342,14 +364,20 @@ func (uc *LineWorksUsecase) SendCreateMeetingMsgs(ctx context.Context, claims *a
 	}
 
 	if waitErr := errors.Join(sendErrs...); waitErr != nil {
-		logutils.Error(ctx, logutils.LayerRepository, op, "LINE WORKSへの通知処理に失敗しました", slog.String("err", waitErr.Error()))
+		logutils.Error(ctx, logutils.LayerRepository, op, "LINE WORKSへの通知処理に失敗しました",
+			slog.String("err", waitErr.Error()),
+			slog.String("operator_uuid", claims.UUID),
+			slog.Any("meeting_uuids", meetingUUIDs),
+		)
 	}
 	return nil
 }
 
 func (uc *LineWorksUsecase) SendCreateMeetingMsgsBySystem(ctx context.Context, meetingUUIDs []uuid.UUID) (err error) {
 	const op = "lineworks_usecase.SendCreateMeetingMsgsBySystem"
-	done := logutils.Begin(ctx, logutils.LayerUsecase, op)
+	done := logutils.Begin(ctx, logutils.LayerUsecase, op,
+		slog.Any("meeting_uuids", meetingUUIDs),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -359,7 +387,10 @@ func (uc *LineWorksUsecase) SendCreateMeetingMsgsBySystem(ctx context.Context, m
 
 func (uc *LineWorksUsecase) SendChangeImplementedAtMsg(ctx context.Context, claims *auth.CustomClaims, meetingUUID uuid.UUID) (err error) {
 	const op = "lineworks_usecase.SendChangeImplementDate"
-	done := logutils.Begin(ctx, logutils.LayerUsecase, op)
+	done := logutils.Begin(ctx, logutils.LayerUsecase, op,
+		slog.String("operator_uuid", claims.UUID),
+		slog.String("meeting_uuid", meetingUUID.String()),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -374,7 +405,11 @@ func (uc *LineWorksUsecase) sendBoth(ctx context.Context, claims *auth.CustomCla
 	}
 	meeting, pairing := info.meeting, info.pairing
 	if pairing == nil {
-		slog.Warn("ペアリングの情報が存在しませんでした", slog.String("meetings.uuid", meetingUUID.String()))
+		slog.Warn("ペアリングの情報が存在しませんでした",
+			slog.String("meetings.uuid", meetingUUID.String()),
+			slog.String("operator_uuid", claims.UUID),
+			slog.String("meeting_uuid", meetingUUID.String()),
+		)
 		return nil
 	}
 
@@ -386,18 +421,33 @@ func (uc *LineWorksUsecase) sendBoth(ctx context.Context, claims *auth.CustomCla
 		sendUserLineWorksIDs = append(sendUserLineWorksIDs, menteeLineWorksID)
 	}
 	if len(sendUserLineWorksIDs) == 0 {
-		slog.Error("LINE WORKSのIDが設定されていません", slog.Any("uuids", sendUserLineWorksIDs))
+		slog.Error("LINE WORKSのIDが設定されていません",
+			slog.Any("uuids", sendUserLineWorksIDs),
+			slog.String("operator_uuid", claims.UUID),
+			slog.String("meeting_uuid", meetingUUID.String()),
+			slog.String("pairing_uuid", pairing.UUID.String()),
+		)
 		return nil
 	}
 
 	notifyMessage, err := uc.lineWorksMessageSettingRepo.GetLineWorksMessageByKind(ctx, kind)
 	if err != nil {
-		slog.Error(fmt.Sprintf("%s文の取得に失敗しました", kind.DefaultTitle()), slog.String("err", err.Error()))
+		slog.Error(fmt.Sprintf("%s文の取得に失敗しました", kind.DefaultTitle()),
+			slog.String("err", err.Error()),
+			slog.String("operator_uuid", claims.UUID),
+			slog.String("meeting_uuid", meetingUUID.String()),
+			slog.String("pairing_uuid", pairing.UUID.String()),
+		)
 		return err
 	}
 	message := uc.embededdingMessageTemplate(notifyMessage.Content, claims, meeting, pairing, isEmbeddedDirectLink)
 	if err := uc.SendMessage(ctx, sendUserLineWorksIDs, message); err != nil {
-		slog.Error(fmt.Sprintf("%sに失敗しました", kind.DefaultTitle()), slog.String("err", err.Error()))
+		slog.Error(fmt.Sprintf("%sに失敗しました", kind.DefaultTitle()),
+			slog.String("err", err.Error()),
+			slog.String("operator_uuid", claims.UUID),
+			slog.String("meeting_uuid", meetingUUID.String()),
+			slog.String("pairing_uuid", pairing.UUID.String()),
+		)
 		return err
 	}
 	return nil
@@ -410,22 +460,41 @@ func (uc *LineWorksUsecase) sendMentor(ctx context.Context, claims *auth.CustomC
 	}
 	meeting, pairing := info.meeting, info.pairing
 	if pairing == nil {
-		slog.Error("ペアリングの情報が存在しません", slog.String("meetings.uuid", meetingUUID.String()))
+		slog.Error("ペアリングの情報が存在しません",
+			slog.String("meetings.uuid", meetingUUID.String()),
+			slog.String("operator_uuid", claims.UUID),
+			slog.String("meeting_uuid", meetingUUID.String()),
+		)
 		return nil
 	}
 	if pairing.Mentor.LineWorksID == "" {
-		slog.Error("メンターのLINE WORKSのIDが設定されていません", slog.String("mentor.uuid", pairing.Mentor.UUID.String()))
+		slog.Error("メンターのLINE WORKSのIDが設定されていません",
+			slog.String("mentor.uuid", pairing.Mentor.UUID.String()),
+			slog.String("operator_uuid", claims.UUID),
+			slog.String("meeting_uuid", meetingUUID.String()),
+			slog.String("pairing_uuid", pairing.UUID.String()),
+		)
 		return nil
 	}
 
 	notifyMessage, err := uc.lineWorksMessageSettingRepo.GetLineWorksMessageByKind(ctx, kind)
 	if err != nil {
-		slog.Error(fmt.Sprintf("%s文の取得に失敗しました", kind.DefaultTitle()), slog.String("err", err.Error()))
+		slog.Error(fmt.Sprintf("%s文の取得に失敗しました", kind.DefaultTitle()),
+			slog.String("err", err.Error()),
+			slog.String("operator_uuid", claims.UUID),
+			slog.String("meeting_uuid", meetingUUID.String()),
+			slog.String("pairing_uuid", pairing.UUID.String()),
+		)
 		return err
 	}
 	message := uc.embededdingMessageTemplate(notifyMessage.Content, claims, meeting, pairing, isEmbeddedDirectLink)
 	if err := uc.client.SendUserMessage(ctx, pairing.Mentor.LineWorksID, message); err != nil {
-		slog.Error(fmt.Sprintf("%sに失敗しました", kind.DefaultTitle()), slog.String("err", err.Error()))
+		slog.Error(fmt.Sprintf("%sに失敗しました", kind.DefaultTitle()),
+			slog.String("err", err.Error()),
+			slog.String("operator_uuid", claims.UUID),
+			slog.String("meeting_uuid", meetingUUID.String()),
+			slog.String("pairing_uuid", pairing.UUID.String()),
+		)
 		return err
 	}
 	return nil
@@ -438,21 +507,40 @@ func (uc *LineWorksUsecase) sendMentee(ctx context.Context, claims *auth.CustomC
 	}
 	meeting, pairing := info.meeting, info.pairing
 	if pairing == nil {
-		slog.Error("ペアリングの情報が存在しません", slog.String("meetings.uuid", meetingUUID.String()))
+		slog.Error("ペアリングの情報が存在しません",
+			slog.String("meetings.uuid", meetingUUID.String()),
+			slog.String("operator_uuid", claims.UUID),
+			slog.String("meeting_uuid", meetingUUID.String()),
+		)
 		return nil
 	}
 	if pairing.Mentee.LineWorksID == "" {
-		slog.Error("メンティーのLINE WORKSのIDが設定されていません", slog.String("mentor.uuid", pairing.Mentor.UUID.String()))
+		slog.Error("メンティーのLINE WORKSのIDが設定されていません",
+			slog.String("mentor.uuid", pairing.Mentor.UUID.String()),
+			slog.String("operator_uuid", claims.UUID),
+			slog.String("meeting_uuid", meetingUUID.String()),
+			slog.String("pairing_uuid", pairing.UUID.String()),
+		)
 		return nil
 	}
 
 	notifyMessage, err := uc.lineWorksMessageSettingRepo.GetLineWorksMessageByKind(ctx, kind)
 	if err != nil {
-		slog.Error(fmt.Sprintf("%s文の取得に失敗しました", kind.DefaultTitle()), slog.String("err", err.Error()))
+		slog.Error(fmt.Sprintf("%s文の取得に失敗しました", kind.DefaultTitle()),
+			slog.String("err", err.Error()),
+			slog.String("operator_uuid", claims.UUID),
+			slog.String("meeting_uuid", meetingUUID.String()),
+			slog.String("pairing_uuid", pairing.UUID.String()),
+		)
 	}
 	message := uc.embededdingMessageTemplate(notifyMessage.Content, claims, meeting, pairing, isEmbeddedDirectLink)
 	if err := uc.client.SendUserMessage(ctx, pairing.Mentee.LineWorksID, message); err != nil {
-		slog.Error(fmt.Sprintf("%sに失敗しました", kind.DefaultTitle()), slog.String("err", err.Error()))
+		slog.Error(fmt.Sprintf("%sに失敗しました", kind.DefaultTitle()),
+			slog.String("err", err.Error()),
+			slog.String("operator_uuid", claims.UUID),
+			slog.String("meeting_uuid", meetingUUID.String()),
+			slog.String("pairing_uuid", pairing.UUID.String()),
+		)
 	}
 	return nil
 }
@@ -475,7 +563,10 @@ func (uc *LineWorksUsecase) sendPrepared(
 
 	notifyMessage, err := uc.lineWorksMessageSettingRepo.GetLineWorksMessageByKind(ctx, kind)
 	if err != nil {
-		slog.Error(fmt.Sprintf("%s文の取得に失敗しました", kind.DefaultTitle()), slog.String("err", err.Error()))
+		slog.Error(fmt.Sprintf("%s文の取得に失敗しました", kind.DefaultTitle()),
+			slog.String("err", err.Error()),
+			slog.String("operator_uuid", claims.UUID),
+		)
 		return err
 	}
 
@@ -506,6 +597,9 @@ func (uc *LineWorksUsecase) sendPrepared(
 			if sendErr != nil {
 				slog.Error(fmt.Sprintf("%sに失敗しました", kind.DefaultTitle()),
 					slog.String("meetings.uuid", meeting.UUID.String()),
+					slog.String("meeting_uuid", meeting.UUID.String()),
+					slog.String("pairing_uuid", pairing.UUID.String()),
+					slog.String("operator_uuid", claims.UUID),
 					slog.String("err", sendErr.Error()))
 			}
 			return sendErr
@@ -526,11 +620,20 @@ func (uc *LineWorksUsecase) sendMentors(
 		pairing := info.pairing
 		meeting := info.meeting
 		if meeting == nil || pairing == nil {
-			slog.Error("ペアリングの情報が存在しません", slog.String("meetings.uuid", meetingUUIDStr(meeting)))
+			slog.Error("ペアリングの情報が存在しません",
+				slog.String("meetings.uuid", meetingUUIDStr(meeting)),
+				slog.String("meeting_uuid", meetingUUIDStr(meeting)),
+				slog.String("operator_uuid", claims.UUID),
+			)
 			continue
 		}
 		if pairing.Mentor == nil || pairing.Mentor.LineWorksID == "" {
-			slog.Error("メンターのLINE WORKSのIDが設定されていません", slog.String("meetings.uuid", meeting.UUID.String()))
+			slog.Error("メンターのLINE WORKSのIDが設定されていません",
+				slog.String("meetings.uuid", meeting.UUID.String()),
+				slog.String("meeting_uuid", meeting.UUID.String()),
+				slog.String("pairing_uuid", pairing.UUID.String()),
+				slog.String("operator_uuid", claims.UUID),
+			)
 			continue
 		}
 		deliveries = append(deliveries, lineWorksPreparedDelivery{
@@ -554,11 +657,20 @@ func (uc *LineWorksUsecase) sendMentees(
 		pairing := info.pairing
 		meeting := info.meeting
 		if meeting == nil || pairing == nil {
-			slog.Error("ペアリングの情報が存在しません", slog.String("meetings.uuid", meetingUUIDStr(meeting)))
+			slog.Error("ペアリングの情報が存在しません",
+				slog.String("meetings.uuid", meetingUUIDStr(meeting)),
+				slog.String("meeting_uuid", meetingUUIDStr(meeting)),
+				slog.String("operator_uuid", claims.UUID),
+			)
 			continue
 		}
 		if pairing.Mentee == nil || pairing.Mentee.LineWorksID == "" {
-			slog.Error("メンティーのLINE WORKSのIDが設定されていません", slog.String("meetings.uuid", meeting.UUID.String()))
+			slog.Error("メンティーのLINE WORKSのIDが設定されていません",
+				slog.String("meetings.uuid", meeting.UUID.String()),
+				slog.String("meeting_uuid", meeting.UUID.String()),
+				slog.String("pairing_uuid", pairing.UUID.String()),
+				slog.String("operator_uuid", claims.UUID),
+			)
 			continue
 		}
 		deliveries = append(deliveries, lineWorksPreparedDelivery{
@@ -581,7 +693,11 @@ func (uc *LineWorksUsecase) sendBoths(
 		pairing := info.pairing
 		meeting := info.meeting
 		if meeting == nil || pairing == nil {
-			slog.Warn("ペアリングの情報が存在しませんでした", slog.String("meetings.uuid", meetingUUIDStr(meeting)))
+			slog.Warn("ペアリングの情報が存在しませんでした",
+				slog.String("meetings.uuid", meetingUUIDStr(meeting)),
+				slog.String("meeting_uuid", meetingUUIDStr(meeting)),
+				slog.String("operator_uuid", claims.UUID),
+			)
 			continue
 		}
 		sendUserLineWorksIDs := make([]string, 0, 2)
@@ -596,7 +712,12 @@ func (uc *LineWorksUsecase) sendBoths(
 			}
 		}
 		if len(sendUserLineWorksIDs) == 0 {
-			slog.Error("LINE WORKSのIDが設定されていません", slog.String("meetings.uuid", meeting.UUID.String()))
+			slog.Error("LINE WORKSのIDが設定されていません",
+				slog.String("meetings.uuid", meeting.UUID.String()),
+				slog.String("meeting_uuid", meeting.UUID.String()),
+				slog.String("pairing_uuid", pairing.UUID.String()),
+				slog.String("operator_uuid", claims.UUID),
+			)
 			continue
 		}
 		deliveries = append(deliveries, lineWorksPreparedDelivery{
@@ -705,11 +826,19 @@ func (uc *LineWorksUsecase) SendOverdueMeetingReminders(ctx context.Context) (er
 
 	claims := systemClaims()
 	if sendErr := uc.sendMentees(ctx, claims, toMentee, valueobject.LineWorksMessageKindUnsubmitted, true); sendErr != nil {
-		slog.Error("未提出リマインド送信失敗", slog.String("err", sendErr.Error()))
+		slog.Error("未提出リマインド送信失敗",
+			slog.String("err", sendErr.Error()),
+			slog.String("operator_uuid", claims.UUID),
+			slog.Any("meeting_uuids", meetingUUIDs),
+		)
 		errs = append(errs, sendErr)
 	}
 	if sendErr := uc.sendMentors(ctx, claims, toMentor, valueobject.LineWorksMessageKindNotConducted, true); sendErr != nil {
-		slog.Error("未実施リマインド送信失敗", slog.String("err", sendErr.Error()))
+		slog.Error("未実施リマインド送信失敗",
+			slog.String("err", sendErr.Error()),
+			slog.String("operator_uuid", claims.UUID),
+			slog.Any("meeting_uuids", meetingUUIDs),
+		)
 		errs = append(errs, sendErr)
 	}
 

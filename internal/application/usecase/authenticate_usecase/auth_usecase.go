@@ -39,7 +39,9 @@ func NewAuthUsecase(ldapClient ldap_interface.LDAPClient, userRepo repository_in
 
 func (uc *AuthUsecase) LoginLDAP(ctx context.Context, email, password string) (ret0 string, ret1 outputmodel.UserOutput, err error) {
 	const op = opAuth + ".LoginLDAP"
-	done := logutils.Begin(ctx, logutils.LayerUsecase, op)
+	done := logutils.Begin(ctx, logutils.LayerUsecase, op,
+		slog.String("email", email),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -102,13 +104,19 @@ func (uc *AuthUsecase) LoginLDAP(ctx context.Context, email, password string) (r
 	if err != nil {
 		return "", outputmodel.UserOutput{}, err
 	}
-	logutils.Info(ctx, logutils.LayerUsecase, op, "ログイン成功", slog.String("method", "ldap"), slog.Uint64("user_id", uint64(user.ID)))
+	logutils.Info(ctx, logutils.LayerUsecase, op, "ログイン成功",
+		slog.String("method", "ldap"),
+		slog.Uint64("user_id", uint64(user.ID)),
+		slog.String("operator_uuid", user.UUID.String()),
+	)
 	return token, converter.UserEntityToOutput(*user), nil
 }
 
 func (uc *AuthUsecase) LoginBasic(ctx context.Context, email, password string) (ret0 string, ret1 outputmodel.UserOutput, err error) {
 	const op = opAuth + ".LoginBasic"
-	done := logutils.Begin(ctx, logutils.LayerUsecase, op)
+	done := logutils.Begin(ctx, logutils.LayerUsecase, op,
+		slog.String("email", email),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -130,7 +138,11 @@ func (uc *AuthUsecase) LoginBasic(ctx context.Context, email, password string) (
 	if err != nil {
 		return "", outputmodel.UserOutput{}, err
 	}
-	logutils.Info(ctx, logutils.LayerUsecase, op, "ログイン成功", slog.String("method", "basic"), slog.Uint64("user_id", uint64(user.ID)))
+	logutils.Info(ctx, logutils.LayerUsecase, op, "ログイン成功",
+		slog.String("method", "basic"),
+		slog.Uint64("user_id", uint64(user.ID)),
+		slog.String("operator_uuid", user.UUID.String()),
+	)
 	return token, converter.UserEntityToOutput(*user), nil
 }
 
@@ -202,6 +214,10 @@ func (uc *AuthUsecase) ensureDepartmentFromLDAP(ctx context.Context, ldapDepartm
 		logutils.Error(ctx, logutils.LayerUsecase, op, "LDAP部署の作成失敗", slog.String("department", name), slog.String("err", err.Error()))
 		return 0, err
 	}
-	logutils.Info(ctx, logutils.LayerUsecase, op, "LDAP部署を追加", slog.String("department", name), slog.Uint64("department_id", uint64(newDept.ID)))
+	logutils.Info(ctx, logutils.LayerUsecase, op, "LDAP部署を追加",
+		slog.String("department", name),
+		slog.Uint64("department_id", uint64(newDept.ID)),
+		slog.String("department_uuid", newDept.UUID.String()),
+	)
 	return newDept.ID, nil
 }

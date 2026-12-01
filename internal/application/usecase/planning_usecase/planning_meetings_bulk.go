@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"time"
 
 	meeting_usecase "growlink/internal/application/usecase/meeting_usecase"
@@ -15,9 +16,9 @@ import (
 )
 
 var (
-	ErrMeetingBulkEmpty        = errors.New("meeting uuids required")
-	ErrMeetingBulkNotFound     = errors.New("meeting not found")
-	ErrMeetingBulkForbidden    = errors.New("forbidden")
+	ErrMeetingBulkEmpty         = errors.New("meeting uuids required")
+	ErrMeetingBulkNotFound      = errors.New("meeting not found")
+	ErrMeetingBulkForbidden     = errors.New("forbidden")
 	ErrMeetingBulkInvalidStatus = errors.New("invalid status for bulk operation")
 )
 
@@ -29,7 +30,13 @@ func (uc *PlanningAccessUsecase) BulkChangeTemplate(
 	templateID uint,
 ) (err error) {
 	const op = "planning_usecase.BulkChangeTemplate"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(userID)),
+		slog.Int("authority", int(authority)),
+		slog.Int("system_role", int(systemRole)),
+		slog.Any("meeting_uuids", meetingUUIDs),
+		slog.Uint64("template_id", uint64(templateID)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -52,7 +59,13 @@ func (uc *PlanningAccessUsecase) BulkReplaceSharers(
 	sharerUserIDs []uint,
 ) (err error) {
 	const op = "planning_usecase.BulkReplaceSharers"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(userID)),
+		slog.Int("authority", int(authority)),
+		slog.Int("system_role", int(systemRole)),
+		slog.Any("meeting_uuids", meetingUUIDs),
+		slog.Any("sharer_user_ids", sharerUserIDs),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -75,7 +88,13 @@ func (uc *PlanningAccessUsecase) BulkChangeImplementDate(
 	implementDate time.Time,
 ) (uuids []uuid.UUID, err error) {
 	const op = "planning_usecase.BulkChangeImplementDate"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(userID)),
+		slog.Int("authority", int(authority)),
+		slog.Int("system_role", int(systemRole)),
+		slog.Any("meeting_uuids", meetingUUIDs),
+		slog.Time("implement_date", implementDate),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -107,7 +126,12 @@ func (uc *PlanningAccessUsecase) BulkDeleteMeetings(
 	meetingUUIDs []uuid.UUID,
 ) (err error) {
 	const op = "planning_usecase.BulkDeleteMeetings"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(userID)),
+		slog.Int("authority", int(authority)),
+		slog.Int("system_role", int(systemRole)),
+		slog.Any("meeting_uuids", meetingUUIDs),
+	)
 	defer func() {
 		done(err)
 	}()

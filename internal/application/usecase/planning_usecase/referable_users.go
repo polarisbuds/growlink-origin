@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"growlink/internal/domain/valueobject"
 	logutils "growlink/internal/shared/logUtils"
+	"log/slog"
 	"maps"
 
 	"golang.org/x/sync/errgroup"
@@ -18,7 +19,10 @@ func fullPlanningAccess(systemRole valueobject.SystemRole) bool {
 // nil map means unrestricted (system admin / analyst).
 func (uc *PlanningAccessUsecase) ReferableUserIDs(userID uint, systemRole valueobject.SystemRole) (ret0 map[uint]bool, err error) {
 	const op = "planning_usecase.ReferableUserIDs"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(userID)),
+		slog.Int("system_role", int(systemRole)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -105,7 +109,9 @@ func (uc *PlanningAccessUsecase) ReferableUserIDs(userID uint, systemRole valueo
 // LeaderTeamIDs returns teams where the user is team leader (IsReader).
 func (uc *PlanningAccessUsecase) LeaderTeamIDs(userID uint) (ret0 []uint, err error) {
 	const op = "planning_usecase.LeaderTeamIDs"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(userID)),
+	)
 	defer func() {
 		done(err)
 	}()

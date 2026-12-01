@@ -3,6 +3,7 @@ package meeting_usecase
 import (
 	"context"
 	"fmt"
+	"log/slog"
 
 	"growlink/internal/application/converter"
 	outputmodel "growlink/internal/application/model/output_model"
@@ -25,7 +26,10 @@ func NewSubmitterUsecase(meetingRepo repository_interface.MeetingRepository, ans
 
 func (uc *SubmitterUsecase) Submit(meetingID uint, answers []outputmodel.AnswerOutput, nextStatus valueobject.MeetingStatus) (err error) {
 	const op = "meeting_usecase.Submit"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("meeting_id", uint64(meetingID)),
+		slog.String("meeting_status", nextStatus.String()),
+	)
 	defer func() {
 		done(err)
 	}()

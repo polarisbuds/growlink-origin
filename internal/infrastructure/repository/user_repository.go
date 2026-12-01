@@ -31,7 +31,11 @@ func (repo *UserRepository) AttachImageBase64(user *entity.User) {
 	}
 	dataURL, err := readImageDataURL(repo.uploadDir, *user.ImageURI)
 	if err != nil {
-		logutils.Warn(repo.ctx, logutils.LayerRepository, op, "ユーザアイコンのBase64変換に失敗しました", slog.String("filename", *user.ImageURI), slog.String("err", err.Error()))
+		logutils.Warn(repo.ctx, logutils.LayerRepository, op, "ユーザアイコンのBase64変換に失敗しました",
+			slog.String("filename", *user.ImageURI),
+			slog.String("user_uuid", user.UUID.String()),
+			slog.String("err", err.Error()),
+		)
 		return
 	}
 	user.ImageBase64 = dataURL

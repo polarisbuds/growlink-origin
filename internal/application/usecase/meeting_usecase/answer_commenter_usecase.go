@@ -6,6 +6,7 @@ import (
 	"growlink/internal/domain/entity"
 	repository_interface "growlink/internal/domain/interface/repository"
 	logutils "growlink/internal/shared/logUtils"
+	"log/slog"
 )
 
 type AnswerCommenterUsecase struct {
@@ -20,7 +21,9 @@ func NewAnswerCommenterUsecase(answerCommentRepo repository_interface.AnswerComm
 
 func (uc *AnswerCommenterUsecase) GetComment(commentID uint) (ret0 *entity.AnswerComment, err error) {
 	const op = "meeting_usecase.GetComment"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("comment_id", uint64(commentID)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -36,7 +39,10 @@ func (uc *AnswerCommenterUsecase) GetComment(commentID uint) (ret0 *entity.Answe
 
 func (uc *AnswerCommenterUsecase) PostComment(answerID, userID uint, content string) (err error) {
 	const op = "meeting_usecase.PostComment"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("answer_id", uint64(answerID)),
+		slog.Uint64("user_id", uint64(userID)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -45,7 +51,10 @@ func (uc *AnswerCommenterUsecase) PostComment(answerID, userID uint, content str
 
 func (uc *AnswerCommenterUsecase) SaveComment(answerID, userID uint, content string) (err error) {
 	const op = "meeting_usecase.SaveComment"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("answer_id", uint64(answerID)),
+		slog.Uint64("user_id", uint64(userID)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -74,7 +83,9 @@ func (uc *AnswerCommenterUsecase) SaveComment(answerID, userID uint, content str
 
 func (uc *AnswerCommenterUsecase) EditComment(commentID uint, content string) (err error) {
 	const op = "meeting_usecase.EditComment"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("comment_id", uint64(commentID)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -86,7 +97,9 @@ func (uc *AnswerCommenterUsecase) EditComment(commentID uint, content string) (e
 
 func (uc *AnswerCommenterUsecase) DeleteComment(commentID uint) (err error) {
 	const op = "meeting_usecase.DeleteComment"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("comment_id", uint64(commentID)),
+	)
 	defer func() {
 		done(err)
 	}()

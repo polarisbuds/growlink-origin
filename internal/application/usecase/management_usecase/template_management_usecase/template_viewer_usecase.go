@@ -7,6 +7,7 @@ import (
 	outputmodel "growlink/internal/application/model/output_model"
 	repository_interface "growlink/internal/domain/interface/repository"
 	logutils "growlink/internal/shared/logUtils"
+	"log/slog"
 
 	"github.com/google/uuid"
 )
@@ -36,7 +37,9 @@ func (uc *TemplateViewer) ListTemplate() (ret0 []outputmodel.TemplateOutput, err
 
 func (uc *TemplateViewer) GetTemplateByUUID(templateUUID uuid.UUID) (ret0 *outputmodel.TemplateOutput, err error) {
 	const op = "template_mng_usecase.GetTemplateByUUID"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.String("template_uuid", templateUUID.String()),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -50,7 +53,9 @@ func (uc *TemplateViewer) GetTemplateByUUID(templateUUID uuid.UUID) (ret0 *outpu
 
 func (uc *TemplateViewer) GetTemplate(templateID uint) (ret0 *outputmodel.TemplateOutput, err error) {
 	const op = "template_mng_usecase.GetTemplate"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("template_id", uint64(templateID)),
+	)
 	defer func() {
 		done(err)
 	}()

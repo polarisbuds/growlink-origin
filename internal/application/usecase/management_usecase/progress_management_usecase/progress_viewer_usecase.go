@@ -3,6 +3,7 @@ package progress_mng_usecase
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"slices"
 	"time"
 
@@ -105,7 +106,9 @@ func (uc *ProgressViewer) filterMeetings(meetings []entity.Meeting, filter Progr
 
 func (uc *ProgressViewer) Summary(filter ProgressFilter) (ret0 *outputmodel.ProgressSummaryOutput, err error) {
 	const op = "progress_mng_usecase.Summary"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(filter.ViewerID)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -161,7 +164,10 @@ func menteeName(m *entity.Meeting) string {
 
 func (uc *ProgressViewer) Breakdown(group string, filter ProgressFilter) (ret0 []outputmodel.ProgressBreakdownRowOutput, err error) {
 	const op = "progress_mng_usecase.Breakdown"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.String("group", group),
+		slog.Uint64("user_id", uint64(filter.ViewerID)),
+	)
 	defer func() {
 		done(err)
 	}()

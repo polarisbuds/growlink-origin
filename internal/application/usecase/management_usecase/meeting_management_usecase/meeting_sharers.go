@@ -3,8 +3,8 @@ package meeting_mng_usecase
 import (
 	"fmt"
 
-	meeting_usecase "growlink/internal/application/usecase/meeting_usecase"
 	outputmodel "growlink/internal/application/model/output_model"
+	meeting_usecase "growlink/internal/application/usecase/meeting_usecase"
 	"growlink/internal/domain/valueobject"
 
 	"github.com/google/uuid"

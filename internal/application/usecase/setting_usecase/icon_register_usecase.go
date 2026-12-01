@@ -29,7 +29,9 @@ func NewIconRegisterUsecase(
 
 func (uc *IconRegisterUsecase) RegistIcon(userID uint, name string, content io.Reader) (err error) {
 	const op = "setting_usecase.RegistIcon"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(userID)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -64,7 +66,11 @@ func (uc *IconRegisterUsecase) RegistIcon(userID uint, name string, content io.R
 
 	if oldFilename != nil && *oldFilename != filename {
 		name := *oldFilename
-		slog.Info("古いユーザアイコンの削除を実施します。", slog.String("filename", name))
+		slog.Info("古いユーザアイコンの削除を実施します。",
+			slog.String("filename", name),
+			slog.Uint64("user_id", uint64(userID)),
+			slog.String("user_uuid", user.UUID.String()),
+		)
 
 		isExists, err := uc.uploadFileRepository.Exists(name)
 		if err != nil {

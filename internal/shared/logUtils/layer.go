@@ -3,6 +3,7 @@ package logutils
 import (
 	"context"
 	"log/slog"
+	"strings"
 	"time"
 )
 
@@ -51,9 +52,47 @@ func Begin(ctx context.Context, layer, op string, startAttrs ...any) DoneFunc {
 	return func(err error) {
 		elapsed := time.Since(start)
 		if err != nil {
-			Error(ctx, layer, op, "処理失敗", slog.String("err", err.Error()), slog.Duration("elapsed", elapsed))
+			attrs := make([]any, 0, 2+len(startAttrs))
+			attrs = append(attrs, slog.String("err", err.Error()), slog.Duration("elapsed", elapsed))
+			attrs = append(attrs, startAttrs...)
+			Error(ctx, layer, op, "処理失敗", attrs...)
 			return
 		}
-		Info(ctx, layer, op, "処理終了", slog.Duration("elapsed", elapsed))
+		attrs := make([]any, 0, 1+len(startAttrs))
+		attrs = append(attrs, slog.Duration("elapsed", elapsed))
+		attrs = append(attrs, startAttrs...)
+		Info(ctx, layer, op, "処理終了", attrs...)
+	}
+}
+
+// RequestIdentityAttrs はリクエストログへ操作者・面談・ペア・部署のUUIDを足す。
+func RequestIdentityAttrs(operatorUUID, path, resourceUUID, departmentUUIDs, targetKind string) []any {
+	attrs := make([]any, 0, 4)
+	if operatorUUID != "" {
+		attrs = append(attrs, slog.String("operator_uuid", operatorUUID))
+	}
+	if resourceUUID != "" {
+		attrs = append(attrs, resourceUUIDAttr(path, resourceUUID, targetKind))
+	}
+	if departmentUUIDs != "" {
+		attrs = append(attrs, slog.String("department_uuids", departmentUUIDs))
+	}
+	return attrs
+}
+
+func resourceUUIDAttr(path, resourceUUID, targetKind string) slog.Attr {
+	switch {
+	case strings.Contains(path, "/meetings/") || strings.Contains(path, "/meeting/"):
+		return slog.String("meeting_uuid", resourceUUID)
+	case strings.Contains(path, "/pairings/"):
+		return slog.String("pairing_uuid", resourceUUID)
+	case strings.Contains(path, "/departments/"):
+		return slog.String("department_uuid", resourceUUID)
+	case strings.Contains(path, "/progress/detail/") && targetKind == "department":
+		return slog.String("department_uuid", resourceUUID)
+	case strings.Contains(path, "/users/") || strings.Contains(path, "/avatar/"):
+		return slog.String("user_uuid", resourceUUID)
+	default:
+		return slog.String("resource_uuid", resourceUUID)
 	}
 }

@@ -8,6 +8,7 @@ import (
 	"growlink/internal/domain/entity"
 	repository_interface "growlink/internal/domain/interface/repository"
 	logutils "growlink/internal/shared/logUtils"
+	"log/slog"
 )
 
 type TemplateCreator struct {
@@ -25,7 +26,9 @@ func NewTemplateCreator(templateRepo repository_interface.TemplateRepository,
 
 func (uc *TemplateCreator) CreateTemplate(input inputmodel.TemplateInput, userID uint) (err error) {
 	const op = "template_mng_usecase.CreateTemplate"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(userID)),
+	)
 	defer func() {
 		done(err)
 	}()

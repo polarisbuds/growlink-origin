@@ -3,6 +3,7 @@ package planning_usecase
 import (
 	"context"
 	"fmt"
+	"log/slog"
 
 	"growlink/internal/application/converter"
 	outputmodel "growlink/internal/application/model/output_model"
@@ -143,7 +144,11 @@ func (uc *PlanningAccessUsecase) meetingsForPairings(pairings []entity.Pairing) 
 
 func (uc *PlanningAccessUsecase) ListPlanningMeetings(userID uint, authority valueobject.Authority, systemRole valueobject.SystemRole) (ret0 []outputmodel.MeetingOutput, err error) {
 	const op = "planning_usecase.ListPlanningMeetings"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(userID)),
+		slog.Int("authority", int(authority)),
+		slog.Int("system_role", int(systemRole)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -219,7 +224,12 @@ func (uc *PlanningAccessUsecase) ListPlanningMeetings(userID uint, authority val
 
 func (uc *PlanningAccessUsecase) CanViewPlanningMeeting(userID uint, authority valueobject.Authority, systemRole valueobject.SystemRole, meetingID uint) (ret0 bool, err error) {
 	const op = "planning_usecase.CanViewPlanningMeeting"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(userID)),
+		slog.Int("authority", int(authority)),
+		slog.Int("system_role", int(systemRole)),
+		slog.Uint64("meeting_id", uint64(meetingID)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -240,7 +250,11 @@ func (uc *PlanningAccessUsecase) CanViewPlanningMeeting(userID uint, authority v
 
 func (uc *PlanningAccessUsecase) HasPairManagementAccess(userID uint, authority valueobject.Authority, systemRole valueobject.SystemRole) (ret0 bool, err error) {
 	const op = "planning_usecase.HasPairManagementAccess"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(userID)),
+		slog.Int("authority", int(authority)),
+		slog.Int("system_role", int(systemRole)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -256,7 +270,11 @@ func (uc *PlanningAccessUsecase) HasPairManagementAccess(userID uint, authority 
 
 func (uc *PlanningAccessUsecase) ListPairingsForManagement(userID uint, authority valueobject.Authority, systemRole valueobject.SystemRole) (ret0 []outputmodel.PairingOutput, err error) {
 	const op = "planning_usecase.ListPairingsForManagement"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(userID)),
+		slog.Int("authority", int(authority)),
+		slog.Int("system_role", int(systemRole)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -282,7 +300,11 @@ func (uc *PlanningAccessUsecase) listPairManagementScopedPairings(userID uint, a
 
 func (uc *PlanningAccessUsecase) ListPairingsForMeeting(userID uint, authority valueobject.Authority, systemRole valueobject.SystemRole) (ret0 []outputmodel.PairingOutput, err error) {
 	const op = "planning_usecase.ListPairingsForMeeting"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(userID)),
+		slog.Int("authority", int(authority)),
+		slog.Int("system_role", int(systemRole)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -512,7 +534,11 @@ func (uc *PlanningAccessUsecase) listPairingsByMenteeIDs(ids []uint) ([]outputmo
 
 func (uc *PlanningAccessUsecase) CanSpecifyPairMeeting(userID uint, systemRole valueobject.SystemRole, authority valueobject.Authority) (ret0 bool, err error) {
 	const op = "planning_usecase.CanSpecifyPairMeeting"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(userID)),
+		slog.Int("system_role", int(systemRole)),
+		slog.Int("authority", int(authority)),
+	)
 	defer func() {
 		done(err)
 	}()

@@ -3,6 +3,7 @@ package progress_mng_usecase
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"slices"
 
 	outputmodel "growlink/internal/application/model/output_model"
@@ -403,7 +404,9 @@ func buildTeamRowsForDepartment(
 
 func (uc *ProgressViewer) DepartmentTable(filter ProgressFilter) (ret0 *outputmodel.ProgressDepartmentTableOutput, err error) {
 	const op = "progress_mng_usecase.DepartmentTable"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(filter.ViewerID)),
+	)
 	defer func() {
 		done(err)
 	}()

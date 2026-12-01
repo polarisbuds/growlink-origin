@@ -3,6 +3,7 @@ package meeting_usecase
 import (
 	"context"
 	"fmt"
+	"log/slog"
 
 	"growlink/internal/application/converter"
 	outputmodel "growlink/internal/application/model/output_model"
@@ -25,7 +26,9 @@ func NewDraftSaverUsecase(meetingRepo repository_interface.MeetingRepository, an
 
 func (uc *DraftSaverUsecase) SaveDraft(meetingID uint, answers []outputmodel.AnswerOutput, keepMeetingStatus bool) (err error) {
 	const op = "meeting_usecase.SaveDraft"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("meeting_id", uint64(meetingID)),
+	)
 	defer func() {
 		done(err)
 	}()

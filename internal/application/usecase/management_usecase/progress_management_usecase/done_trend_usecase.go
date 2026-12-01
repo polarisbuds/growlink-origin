@@ -3,6 +3,7 @@ package progress_mng_usecase
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"time"
 
 	outputmodel "growlink/internal/application/model/output_model"
@@ -59,7 +60,9 @@ func enumerateMonthWindows(rangeFrom, rangeTo time.Time) []monthWindow {
 
 func (uc *ProgressViewer) DoneTrendByMonth(filter ProgressFilter) (ret0 []outputmodel.ProgressDoneMonthOutput, err error) {
 	const op = "progress_mng_usecase.DoneTrendByMonth"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(filter.ViewerID)),
+	)
 	defer func() {
 		done(err)
 	}()

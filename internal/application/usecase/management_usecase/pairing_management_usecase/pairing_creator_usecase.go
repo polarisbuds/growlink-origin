@@ -3,6 +3,7 @@ package pairing_mng_usecase
 import (
 	"context"
 	"fmt"
+	"log/slog"
 
 	inputmodel "growlink/internal/application/model/input_model"
 	"growlink/internal/domain/entity"
@@ -26,7 +27,10 @@ func NewPairingCreator(pairingRepo repository_interface.PairingRepository, userR
 
 func (uc PairingCreator) CreatePairing(menteeID, mentorID uint) (err error) {
 	const op = "pairing_mng_usecase.CreatePairing"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("mentee_user_id", uint64(menteeID)),
+		slog.Uint64("mentor_user_id", uint64(mentorID)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -38,7 +42,11 @@ func (uc PairingCreator) CreatePairing(menteeID, mentorID uint) (err error) {
 
 func (uc PairingCreator) CreatePairingFromInput(input inputmodel.PairingInput, createdByUserID uint) (err error) {
 	const op = "pairing_mng_usecase.CreatePairingFromInput"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.String("mentor_uuid", input.MentorUuid),
+		slog.Uint64("mentor_user_id", uint64(input.MentorID)),
+		slog.Uint64("operator_user_id", uint64(createdByUserID)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -73,7 +81,10 @@ func (uc PairingCreator) CreatePairingFromInput(input inputmodel.PairingInput, c
 
 func (uc PairingCreator) CreatePairingsFromBulk(input inputmodel.PairingBulkInput, createdByUserID uint) (err error) {
 	const op = "pairing_mng_usecase.CreatePairingsFromBulk"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Int("group_count", len(input.Groups)),
+		slog.Uint64("operator_user_id", uint64(createdByUserID)),
+	)
 	defer func() { done(err) }()
 	if len(input.Groups) == 0 {
 		return fmt.Errorf("対象が指定されていません")

@@ -336,20 +336,20 @@ func runPeriodicMeetingCreator(meetingUC *meeting_mng_usecase.MeetingCreator, pa
 		implementeDate := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.Local)
 		meetings, err := meetingUC.CreateMeetingByAll(template.ID, implementeDate, 1, nil, pairingIDs)
 		if err != nil {
-			slog.Error("failed periodically meeting create", "err", err)
+			slog.Error("failed periodically meeting create", "err", err, slog.Any("pairing_ids", pairingIDs), slog.Uint64("template_id", uint64(template.ID)))
 		}
 		meetingUUIDs := make([]uuid.UUID, len(meetings))
 		for idx, meeting := range meetings {
 			id, err := uuid.Parse(meeting.UUID)
 			if err != nil {
-				slog.Error("cannot parse uuid", "err", err)
+				slog.Error("cannot parse uuid", "err", err, slog.String("meeting_uuid", meeting.UUID))
 				return
 			}
 			meetingUUIDs[idx] = id
 		}
 
 		if err := notifyUC.SendCreateMeetingMsgsBySystem(context.Background(), meetingUUIDs); err != nil {
-			slog.Error("failed create meeting", "err", err)
+			slog.Error("failed create meeting", "err", err, slog.Any("meeting_uuids", meetingUUIDs))
 			return
 		}
 	}

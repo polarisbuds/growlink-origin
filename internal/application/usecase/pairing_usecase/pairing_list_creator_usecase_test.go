@@ -3,8 +3,8 @@ package pairing_usecase_test
 import (
 	"testing"
 
-	"growlink/internal/application/usecase/pairing_usecase"
 	outputmodel "growlink/internal/application/model/output_model"
+	"growlink/internal/application/usecase/pairing_usecase"
 	"growlink/internal/domain/entity"
 	repomock "growlink/internal/domain/interface/repository/mock"
 

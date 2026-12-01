@@ -3,6 +3,7 @@ package meeting_usecase
 import (
 	"context"
 	"fmt"
+	"log/slog"
 
 	repository_interface "growlink/internal/domain/interface/repository"
 	"growlink/internal/domain/valueobject"
@@ -39,7 +40,11 @@ func (uc *MentorMeetingCompleterUsecase) Complete(
 	comments []MentorTopicCommentInput,
 ) (err error) {
 	const op = "meeting_usecase.Complete"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("meeting_id", uint64(meetingID)),
+		slog.Uint64("mentor_user_id", uint64(mentorUserID)),
+		slog.Uint64("mentee_user_id", uint64(menteeUserID)),
+	)
 	defer func() {
 		done(err)
 	}()

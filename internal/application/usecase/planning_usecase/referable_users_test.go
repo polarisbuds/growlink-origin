@@ -145,4 +145,3 @@ func TestHasPairManagementAccess_NoScope(t *testing.T) {
 	require.NoError(t, err)
 	require.False(t, ok)
 }
-

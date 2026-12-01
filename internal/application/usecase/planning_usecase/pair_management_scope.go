@@ -4,13 +4,18 @@ import (
 	"context"
 	"growlink/internal/domain/valueobject"
 	logutils "growlink/internal/shared/logUtils"
+	"log/slog"
 )
 
 // PairManagementScopeUserIDs returns user IDs whose pairings may be viewed or managed
 // (boss dept scope, team leader scope, and mentor mentees for general users).
 func (uc *PlanningAccessUsecase) PairManagementScopeUserIDs(userID uint, authority valueobject.Authority, systemRole valueobject.SystemRole) (ret0 map[uint]bool, err error) {
 	const op = "planning_usecase.PairManagementScopeUserIDs"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(userID)),
+		slog.Int("authority", int(authority)),
+		slog.Int("system_role", int(systemRole)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -71,7 +76,12 @@ func (uc *PlanningAccessUsecase) PairManagementScopeUserIDs(userID uint, authori
 
 func (uc *PlanningAccessUsecase) CanManagePairingMentee(userID uint, authority valueobject.Authority, systemRole valueobject.SystemRole, menteeID uint) (ret0 bool, err error) {
 	const op = "planning_usecase.CanManagePairingMentee"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(userID)),
+		slog.Int("authority", int(authority)),
+		slog.Int("system_role", int(systemRole)),
+		slog.Uint64("mentee_user_id", uint64(menteeID)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -87,7 +97,13 @@ func (uc *PlanningAccessUsecase) CanManagePairingMentee(userID uint, authority v
 
 func (uc *PlanningAccessUsecase) CanBreakPairing(userID uint, authority valueobject.Authority, systemRole valueobject.SystemRole, createdByUserID, menteeID uint) (ret0 bool, err error) {
 	const op = "planning_usecase.CanBreakPairing"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(userID)),
+		slog.Int("authority", int(authority)),
+		slog.Int("system_role", int(systemRole)),
+		slog.Uint64("operator_user_id", uint64(createdByUserID)),
+		slog.Uint64("mentee_user_id", uint64(menteeID)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -102,7 +118,11 @@ func (uc *PlanningAccessUsecase) CanBreakPairing(userID uint, authority valueobj
 
 func (uc *PlanningAccessUsecase) PairCreationScopeUserUUIDs(userID uint, authority valueobject.Authority, systemRole valueobject.SystemRole) (ret0 map[string]bool, err error) {
 	const op = "planning_usecase.PairCreationScopeUserUUIDs"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(userID)),
+		slog.Int("authority", int(authority)),
+		slog.Int("system_role", int(systemRole)),
+	)
 	defer func() {
 		done(err)
 	}()

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	repository_interface "growlink/internal/domain/interface/repository"
 	logutils "growlink/internal/shared/logUtils"
+	"log/slog"
 )
 
 type PairingDeleter struct {
@@ -19,7 +20,9 @@ func NewPairingDeleter(pairingRepo repository_interface.PairingRepository) *Pair
 
 func (uc *PairingDeleter) BreakPairing(pairingID uint) (err error) {
 	const op = "pairing_mng_usecase.BreakPairing"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("pairing_id", uint64(pairingID)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -31,7 +34,9 @@ func (uc *PairingDeleter) BreakPairing(pairingID uint) (err error) {
 
 func (uc *PairingDeleter) BreakPairings(pairingIDs ...uint) (err error) {
 	const op = "pairing_mng_usecase.BreakPairings"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Any("pairing_ids", pairingIDs),
+	)
 	defer func() {
 		done(err)
 	}()

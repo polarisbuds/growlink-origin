@@ -48,11 +48,11 @@ func TestDraftSaverUsecase_SaveDraft(t *testing.T) {
 		assertFn          draftSaverAssertFn
 	}{
 		{
-			name:      "通常系_下書き保存",
+			name:              "通常系_下書き保存",
 			keepMeetingStatus: false,
-			meetingID: validMeetingID,
-			answers:   answers,
-			wantErr:   false,
+			meetingID:         validMeetingID,
+			answers:           answers,
+			wantErr:           false,
 			setup: func(_ *testing.T, meeting *repomock.MockMeetingRepository, answer *repomock.MockAnswerRepository, cap *draftSaverCaptures) {
 				answer.EXPECT().Submits(gomock.Any()).DoAndReturn(func(submitted []entity.Answer) ([]entity.Answer, error) {
 					cap.submittedAnswers = submitted
@@ -75,23 +75,23 @@ func TestDraftSaverUsecase_SaveDraft(t *testing.T) {
 			},
 		},
 		{
-			name:        "異常系_回答保存失敗",
+			name:              "異常系_回答保存失敗",
 			keepMeetingStatus: false,
-			meetingID:   validMeetingID,
-			answers:     answers,
-			wantErr:     true,
-			errContains: "回答の下書き保存に失敗しました",
+			meetingID:         validMeetingID,
+			answers:           answers,
+			wantErr:           true,
+			errContains:       "回答の下書き保存に失敗しました",
 			setup: func(_ *testing.T, _ *repomock.MockMeetingRepository, answer *repomock.MockAnswerRepository, _ *draftSaverCaptures) {
 				answer.EXPECT().Submits(gomock.Any()).Return(nil, errSubmitsFailed)
 			},
 		},
 		{
-			name:        "異常系_ステータス更新失敗",
+			name:              "異常系_ステータス更新失敗",
 			keepMeetingStatus: false,
-			meetingID:   validMeetingID,
-			answers:     answers,
-			wantErr:     true,
-			errContains: "下書き保存へのステータス更新に失敗しました",
+			meetingID:         validMeetingID,
+			answers:           answers,
+			wantErr:           true,
+			errContains:       "下書き保存へのステータス更新に失敗しました",
 			setup: func(_ *testing.T, meeting *repomock.MockMeetingRepository, answer *repomock.MockAnswerRepository, _ *draftSaverCaptures) {
 				answer.EXPECT().Submits(gomock.Any()).Return(answers, nil)
 				meeting.EXPECT().UpdateStatus(validMeetingID, valueobject.MeetingStatusDraft).Return(errUpdateStatusFailed)

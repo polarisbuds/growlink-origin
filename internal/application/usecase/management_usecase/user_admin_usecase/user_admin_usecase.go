@@ -11,6 +11,7 @@ import (
 	"growlink/internal/shared/config"
 	"growlink/internal/shared/crypto"
 	logutils "growlink/internal/shared/logUtils"
+	"log/slog"
 	"strings"
 
 	"github.com/google/uuid"
@@ -92,7 +93,9 @@ func (f ManagementUsersListFilter) suspendedFilter() *bool {
 
 func (uc *UserAdmin) ListUsersPaged(filter ManagementUsersListFilter, page, size int) (ret0 outputmodel.ManagementUsersPageOutput, err error) {
 	const op = "user_admin_usecase.ListUsersPaged"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Any("department_uuids", filter.DepartmentUUIDs),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -396,7 +399,9 @@ type CreateUserInput struct {
 
 func (uc *UserAdmin) CreateUser(input CreateUserInput) (ret0 *outputmodel.ManagementUserOutput, err error) {
 	const op = "user_admin_usecase.CreateUser"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Any("department_assignments", input.Departments),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -479,7 +484,10 @@ type UpdateUserInput struct {
 
 func (uc *UserAdmin) UpdateUser(userID uint, input UpdateUserInput) (err error) {
 	const op = "user_admin_usecase.UpdateUser"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("user_id", uint64(userID)),
+		slog.Any("department_assignments", input.Departments),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -691,7 +699,10 @@ func (uc *UserAdmin) syncTeamMemberships(userID uint, resolvedTeams []teamAssign
 
 func (uc *UserAdmin) SetUsersSuspended(uuids []string, suspended bool) (err error) {
 	const op = "user_admin_usecase.SetUsersSuspended"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Any("user_uuids", uuids),
+		slog.Bool("suspended", suspended),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -727,7 +738,10 @@ func (uc *UserAdmin) setUserIDsByUUIDs(uuids []string) (ids []uint, err error) {
 
 func (uc *UserAdmin) SetUsersAuthority(uuids []string, authority string) (err error) {
 	const op = "user_admin_usecase.SetUsersAuthority"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Any("user_uuids", uuids),
+		slog.String("authority", authority),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -744,7 +758,10 @@ func (uc *UserAdmin) SetUsersAuthority(uuids []string, authority string) (err er
 
 func (uc *UserAdmin) SetUsersSystemRole(uuids []string, systemRole string) (err error) {
 	const op = "user_admin_usecase.SetUsersSystemRole"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Any("user_uuids", uuids),
+		slog.String("system_role", systemRole),
+	)
 	defer func() {
 		done(err)
 	}()

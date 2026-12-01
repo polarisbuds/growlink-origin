@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"time"
 
-	progress_mng_usecase "growlink/internal/application/usecase/management_usecase/progress_management_usecase"
 	"growlink/internal/adapter/handler/authctx"
+	progress_mng_usecase "growlink/internal/application/usecase/management_usecase/progress_management_usecase"
 
 	"github.com/labstack/echo/v5"
 )
@@ -37,7 +37,7 @@ func progressFilterFromRequest(c *echo.Context) (progress_mng_usecase.ProgressFi
 		return filter, err
 	}
 	if to != nil {
-		end := to.Add(24*time.Hour).Add(-time.Nanosecond)
+		end := to.Add(24 * time.Hour).Add(-time.Nanosecond)
 		to = &end
 	}
 	filter.From = from

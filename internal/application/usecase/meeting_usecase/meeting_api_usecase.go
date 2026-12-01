@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 
 	"growlink/internal/application/converter"
 	outputmodel "growlink/internal/application/model/output_model"
@@ -231,7 +232,10 @@ func (uc *MeetingAPIUsecase) PostMeetingCommentByUUID(meetingUUID uuid.UUID, vie
 
 func (uc *MeetingAPIUsecase) PostAnswerCommentByAnswerUUID(answerUUID uuid.UUID, viewerID uint, content string) error {
 	const op = "meeting_usecase.PostAnswerCommentByAnswerUUID"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.String("answer_uuid", answerUUID.String()),
+		slog.Uint64("user_id", uint64(viewerID)),
+	)
 	var err error
 	defer func() { done(err) }()
 	answer, err := uc.answerRepo.GetByUUID(answerUUID)

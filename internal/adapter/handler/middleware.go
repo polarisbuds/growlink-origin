@@ -10,6 +10,7 @@ import (
 	"growlink/internal/domain/valueobject"
 	"growlink/internal/shared/auth"
 	"growlink/internal/shared/config"
+	logutils "growlink/internal/shared/logUtils"
 
 	"github.com/golang-jwt/jwt/v5"
 	echojwt "github.com/labstack/echo-jwt/v5"
@@ -217,9 +218,20 @@ func auditLogging(auditLogger *slog.Logger, beforeAuth bool) echo.MiddlewareFunc
 				slog.String("path", req.URL.Path),
 				slog.String("remote_addr", req.RemoteAddr),
 			}
+			operatorUUID := ""
+			if claims := authctx.Claims(c); claims != nil {
+				operatorUUID = claims.UUID
+			}
 			if !beforeAuth {
 				attrs = append(attrs, slog.Any("claims", authctx.Claims(c)))
 			}
+			attrs = append(attrs, logutils.RequestIdentityAttrs(
+				operatorUUID,
+				req.URL.Path,
+				c.Param("uuid"),
+				req.URL.Query().Get("departmentUuids"),
+				req.URL.Query().Get("targetKind"),
+			)...)
 			auditLogger.Info("request", attrs...)
 			return next(c)
 		}

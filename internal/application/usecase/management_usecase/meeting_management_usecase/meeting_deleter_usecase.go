@@ -3,6 +3,8 @@ package meeting_mng_usecase
 import (
 	"context"
 	"fmt"
+	"log/slog"
+
 	repository_interface "growlink/internal/domain/interface/repository"
 	logutils "growlink/internal/shared/logUtils"
 )
@@ -19,7 +21,9 @@ func NewMeetingDeleter(meetingRepo repository_interface.MeetingRepository) *Meet
 
 func (uc *MeetingDeleter) DeleteMeeting(meetingIDs ...uint) (ret0 bool, err error) {
 	const op = "meeting_mng_usecase.DeleteMeeting"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Any("meeting_ids", meetingIDs),
+	)
 	defer func() {
 		done(err)
 	}()

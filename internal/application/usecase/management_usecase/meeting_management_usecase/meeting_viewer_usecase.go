@@ -7,6 +7,7 @@ import (
 	outputmodel "growlink/internal/application/model/output_model"
 	repository_interface "growlink/internal/domain/interface/repository"
 	logutils "growlink/internal/shared/logUtils"
+	"log/slog"
 	"sync"
 )
 
@@ -33,7 +34,9 @@ func NewMeetingViewer(
 
 func (uc *MeetingViewer) ListMeetingsByMentor(mentorID uint) (ret0 []outputmodel.MeetingOutput, err error) {
 	const op = "meeting_mng_usecase.ListMeetingsByMentor"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("mentor_user_id", uint64(mentorID)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -74,7 +77,9 @@ func (uc *MeetingViewer) ListMeetingsByMentor(mentorID uint) (ret0 []outputmodel
 
 func (uc *MeetingViewer) ListMeetingsByTeam(teamID uint) (ret0 []outputmodel.MeetingOutput, err error) {
 	const op = "meeting_mng_usecase.ListMeetingsByTeam"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("team_id", uint64(teamID)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -122,7 +127,9 @@ func (uc *MeetingViewer) ListMeetingsByTeam(teamID uint) (ret0 []outputmodel.Mee
 
 func (uc *MeetingViewer) ListMeetingsByDepartment(departmentID uint) (ret0 []outputmodel.MeetingOutput, err error) {
 	const op = "meeting_mng_usecase.ListMeetingsByDepartment"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("department_id", uint64(departmentID)),
+	)
 	defer func() {
 		done(err)
 	}()

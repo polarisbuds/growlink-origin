@@ -59,6 +59,31 @@ func TestBegin_success(t *testing.T) {
 	}
 }
 
+func TestBegin_attrsOnStartAndEnd(t *testing.T) {
+	var buf bytes.Buffer
+	captureLogger(&buf)
+
+	done := Begin(context.Background(), LayerUsecase, "meeting_usecase.Submit",
+		slog.String("operator_uuid", "user-1"),
+		slog.String("meeting_uuid", "meet-1"),
+	)
+	done(nil)
+
+	lines := strings.Split(strings.TrimSpace(buf.String()), "\n")
+	if len(lines) != 2 {
+		t.Fatalf("lines: %d", len(lines))
+	}
+	for _, line := range lines {
+		var rec map[string]any
+		if err := json.Unmarshal([]byte(line), &rec); err != nil {
+			t.Fatal(err)
+		}
+		if rec["operator_uuid"] != "user-1" || rec["meeting_uuid"] != "meet-1" {
+			t.Fatalf("attrs: %+v", rec)
+		}
+	}
+}
+
 func TestBegin_failure(t *testing.T) {
 	var buf bytes.Buffer
 	captureLogger(&buf)

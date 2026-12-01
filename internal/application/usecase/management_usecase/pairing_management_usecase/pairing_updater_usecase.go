@@ -3,6 +3,7 @@ package pairing_mng_usecase
 import (
 	"context"
 	"fmt"
+	"log/slog"
 
 	inputmodel "growlink/internal/application/model/input_model"
 	"growlink/internal/domain/entity"
@@ -22,7 +23,11 @@ func NewPairingUpdater(pairingRepo repository_interface.PairingRepository) *Pair
 
 func (uc *PairingUpdater) UpdatePairing(pairingID uint, input inputmodel.PairingInput) (err error) {
 	const op = "pairing_mng_usecase.UpdatePairing"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("pairing_id", uint64(pairingID)),
+		slog.String("mentor_uuid", input.MentorUuid),
+		slog.Uint64("mentor_user_id", uint64(input.MentorID)),
+	)
 	defer func() {
 		done(err)
 	}()

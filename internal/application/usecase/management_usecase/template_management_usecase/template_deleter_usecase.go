@@ -5,6 +5,7 @@ import (
 	"fmt"
 	repository_interface "growlink/internal/domain/interface/repository"
 	logutils "growlink/internal/shared/logUtils"
+	"log/slog"
 )
 
 type TemplateDeleter struct {
@@ -21,7 +22,9 @@ func NewTemplateDeleter(templateRepo repository_interface.TemplateRepository, to
 
 func (uc *TemplateDeleter) DeleteTemplate(templateID uint) (err error) {
 	const op = "template_mng_usecase.DeleteTemplate"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("template_id", uint64(templateID)),
+	)
 	defer func() {
 		done(err)
 	}()

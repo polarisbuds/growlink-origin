@@ -3,6 +3,7 @@ package pairing_usecase
 import (
 	"context"
 	"fmt"
+	"log/slog"
 
 	"growlink/internal/application/converter"
 	outputmodel "growlink/internal/application/model/output_model"
@@ -24,7 +25,9 @@ func NewPairingListCreatorUsecase(pairingRepo repository_interface.PairingReposi
 
 func (uc *PairingListCreatorUsecase) CreatePairList(mentorID uint) (menteeList []outputmodel.UserOutput, err error) {
 	const op = "pairing_usecase.CreatePairList"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("mentor_user_id", uint64(mentorID)),
+	)
 	defer func() {
 		done(err)
 	}()

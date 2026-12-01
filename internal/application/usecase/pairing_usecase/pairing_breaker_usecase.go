@@ -4,6 +4,7 @@ import (
 	"context"
 	repository_interface "growlink/internal/domain/interface/repository"
 	"growlink/internal/shared/logUtils"
+	"log/slog"
 )
 
 type PairingBreakerUsecase struct {
@@ -20,7 +21,9 @@ func NewPairingBreakerUsecase(pairingRepo repository_interface.PairingRepository
 
 func (uc *PairingBreakerUsecase) BreakPairByMenteeID(menteeID uint) bool {
 	const op = "pairing_usecase.BreakPairByMenteeID"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("mentee_user_id", uint64(menteeID)),
+	)
 	defer func() {
 		done(nil)
 	}()

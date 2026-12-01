@@ -3,6 +3,7 @@ package pairing_mng_usecase
 import (
 	"context"
 	"fmt"
+	"log/slog"
 
 	"growlink/internal/application/converter"
 	outputmodel "growlink/internal/application/model/output_model"
@@ -40,7 +41,9 @@ func NewPairingViewer(
 
 func (uc *PairingViewer) GetPairingByUUID(pairingUUID uuid.UUID) (ret0 *outputmodel.PairingOutput, err error) {
 	const op = "pairing_mng_usecase.GetPairingByUUID"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.String("pairing_uuid", pairingUUID.String()),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -54,7 +57,9 @@ func (uc *PairingViewer) GetPairingByUUID(pairingUUID uuid.UUID) (ret0 *outputmo
 
 func (uc *PairingViewer) GetPairing(pairingID uint) (ret0 *outputmodel.PairingOutput, err error) {
 	const op = "pairing_mng_usecase.GetPairing"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("pairing_id", uint64(pairingID)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -104,7 +109,9 @@ func (uc *PairingViewer) ListPairingsByAllExTemporary() (ret0 []outputmodel.Pair
 
 func (uc *PairingViewer) ListPairingsByMentor(mentorID uint) (ret0 []outputmodel.PairingOutput, err error) {
 	const op = "pairing_mng_usecase.ListPairingsByMentor"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("mentor_user_id", uint64(mentorID)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -117,7 +124,9 @@ func (uc *PairingViewer) ListPairingsByMentor(mentorID uint) (ret0 []outputmodel
 
 func (uc *PairingViewer) ListPairingsByTeam(teamID uint) (ret0 []outputmodel.PairingOutput, err error) {
 	const op = "pairing_mng_usecase.ListPairingsByTeam"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("team_id", uint64(teamID)),
+	)
 	defer func() {
 		done(err)
 	}()
@@ -166,7 +175,9 @@ func (uc *PairingViewer) ListPairingsByTeam(teamID uint) (ret0 []outputmodel.Pai
 
 func (uc *PairingViewer) ListPairingsByDepartment(departmentID uint) (ret0 []outputmodel.PairingOutput, err error) {
 	const op = "pairing_mng_usecase.ListPairingsByDepartment"
-	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Uint64("department_id", uint64(departmentID)),
+	)
 	defer func() {
 		done(err)
 	}()
