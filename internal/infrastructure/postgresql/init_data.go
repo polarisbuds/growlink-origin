@@ -14,15 +14,15 @@ var initRoleNames = []string{
 }
 
 const (
-	initAdminName  = "システム管理者"
-	initAdminEmail = "system_admin@growlink.pub"
+	initAdminName     = "システム管理者"
+	initAdminEmail    = "system_admin@growlink.pub"
 	initTemplateTitle = "1on1_PSTC"
 )
 
 func genInitData(db *gorm.DB) error {
 	var count int64
 	if err := db.Model(&entity.SystemSettings{}).Count(&count).Error; err != nil {
-		return err
+		return fmt.Errorf("初期データの確認に失敗しました: %w", err)
 	}
 	if count > 0 {
 		return nil
@@ -71,14 +71,14 @@ func genInitData(db *gorm.DB) error {
 		}
 
 		settings := &entity.SystemSettings{
-			MeetingWeek:          1,
-			MeetingWeekday:       1,
-			DefaultTemplateID:    template.ID,
-			LogOutputPath:        "",
-			LogFilePrefix:        "",
-			NotifyStartWeek:      1,
+			MeetingWeek:        1,
+			MeetingWeekday:     1,
+			DefaultTemplateID:  template.ID,
+			LogOutputPath:      "",
+			LogFilePrefix:      "",
+			NotifyStartWeek:    1,
 			NotifyIntervalDays: 1,
-			NotifyTime:           "09:00",
+			NotifyTime:         "09:00",
 		}
 		if err := tx.Create(settings).Error; err != nil {
 			return fmt.Errorf("genInitData: system settings: %w", err)

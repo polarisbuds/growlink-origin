@@ -47,7 +47,7 @@ func (repo *UserRepository) GetByEmail(email string) (ret0 *entity.User, err err
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, gorm.ErrRecordNotFound
 		}
-		return nil, err
+		return nil, fmt.Errorf("メールアドレス指定でのユーザ取得に失敗しました: %w", err)
 	}
 	return &user, nil
 }

@@ -1,6 +1,7 @@
 package logger
 
 import (
+	"fmt"
 	"path/filepath"
 	"sync"
 	"time"
@@ -45,7 +46,7 @@ func (w *dailyWriter) Write(p []byte) (int, error) {
 
 	if w.inner == nil || w.date != date {
 		if err := w.rotateLocked(date); err != nil {
-			return 0, err
+			return 0, fmt.Errorf("ログファイルの切り替えに失敗しました: %w", err)
 		}
 	}
 	return w.inner.Write(p)
@@ -60,13 +61,16 @@ func (w *dailyWriter) Close() error {
 	err := w.inner.Close()
 	w.inner = nil
 	w.date = ""
-	return err
+	if err != nil {
+		return fmt.Errorf("ログファイルのクローズに失敗しました: %w", err)
+	}
+	return nil
 }
 
 func (w *dailyWriter) rotateLocked(date string) error {
 	if w.inner != nil {
 		if err := w.inner.Close(); err != nil {
-			return err
+			return fmt.Errorf("ログファイルのクローズに失敗しました: %w", err)
 		}
 	}
 

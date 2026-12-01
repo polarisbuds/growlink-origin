@@ -17,7 +17,7 @@ import (
 func genSeed(db *gorm.DB) error {
 	var count int64
 	if err := db.Model(&entity.Role{}).Count(&count).Error; err != nil {
-		return err
+		return fmt.Errorf("開発用初期データの確認に失敗しました: %w", err)
 	}
 	if count > 0 {
 		return nil
@@ -34,14 +34,14 @@ func genSeed(db *gorm.DB) error {
 		roleBoss := &entity.Role{Name: "部長"}
 		roleOwner := &entity.Role{Name: "オーナー"}
 		if err := tx.Create([]*entity.Role{roleGeneral, roleBoss, roleOwner}).Error; err != nil {
-			return err
+			return fmt.Errorf("開発用ロールの作成に失敗しました: %w", err)
 		}
 
 		deptHQ := &entity.Department{Name: "本社"}
 		deptDev := &entity.Department{Name: "開発部"}
 		deptSales := &entity.Department{Name: "営業部"}
 		if err := tx.Create([]*entity.Department{deptHQ, deptDev, deptSales}).Error; err != nil {
-			return err
+			return fmt.Errorf("開発用部署の作成に失敗しました: %w", err)
 		}
 
 		owner := &entity.User{
@@ -108,7 +108,7 @@ func genSeed(db *gorm.DB) error {
 			salesMentee, team1, team2, team3, team4, pure1, pure2,
 		}
 		if err := tx.Create(users).Error; err != nil {
-			return err
+			return fmt.Errorf("開発用ユーザの作成に失敗しました: %w", err)
 		}
 
 		deptMembers := []*entity.DepartmentMember{
@@ -136,29 +136,29 @@ func genSeed(db *gorm.DB) error {
 			{DepartmentID: deptSales.ID, UserID: salesMentee.ID, RoleID: roleGeneral.ID},
 		}
 		if err := tx.Create(deptMembers).Error; err != nil {
-			return err
+			return fmt.Errorf("開発用部署所属の作成に失敗しました: %w", err)
 		}
 
 		if err := tx.Create([]*entity.DepartmentHierarchy{
 			{ParentDepartmentID: deptHQ.ID, ChildDepartmentID: deptDev.ID},
 			{ParentDepartmentID: deptHQ.ID, ChildDepartmentID: deptSales.ID},
 		}).Error; err != nil {
-			return err
+			return fmt.Errorf("開発用部署階層の作成に失敗しました: %w", err)
 		}
 
 		if err := tx.Model(&entity.Department{}).Where("id = ?", deptHQ.ID).Update("head_user_id", hqHead.ID).Error; err != nil {
-			return err
+			return fmt.Errorf("開発用部署責任者の設定に失敗しました: %w", err)
 		}
 		if err := tx.Model(&entity.Department{}).Where("id = ?", deptDev.ID).Update("head_user_id", devHead.ID).Error; err != nil {
-			return err
+			return fmt.Errorf("開発用部署責任者の設定に失敗しました: %w", err)
 		}
 		if err := tx.Model(&entity.Department{}).Where("id = ?", deptSales.ID).Update("head_user_id", salesHead.ID).Error; err != nil {
-			return err
+			return fmt.Errorf("開発用部署責任者の設定に失敗しました: %w", err)
 		}
 
 		team := &entity.Team{Name: "開発チームA", DepartmentID: deptDev.ID}
 		if err := tx.Create(team).Error; err != nil {
-			return err
+			return fmt.Errorf("開発用チームの作成に失敗しました: %w", err)
 		}
 		if err := tx.Create([]*entity.TeamMember{
 			{TeamID: team.ID, MemberID: teamLeader.ID, IsReader: true},
@@ -168,7 +168,7 @@ func genSeed(db *gorm.DB) error {
 			{TeamID: team.ID, MemberID: team3.ID, IsReader: false},
 			{TeamID: team.ID, MemberID: team4.ID, IsReader: false},
 		}).Error; err != nil {
-			return err
+			return fmt.Errorf("開発用チーム所属の作成に失敗しました: %w", err)
 		}
 
 		template := &entity.Template{
@@ -179,12 +179,12 @@ func genSeed(db *gorm.DB) error {
 			UserID:      owner.ID,
 		}
 		if err := tx.Create(template).Error; err != nil {
-			return err
+			return fmt.Errorf("開発用テンプレートの作成に失敗しました: %w", err)
 		}
 		topicRequired := &entity.Topic{DisplayNo: 1, Question: "今月の成果", IsRequire: true, TemplateID: template.ID}
 		topicOptional := &entity.Topic{DisplayNo: 2, Question: "困っていること", IsRequire: false, TemplateID: template.ID}
 		if err := tx.Create([]*entity.Topic{topicRequired, topicOptional}).Error; err != nil {
-			return err
+			return fmt.Errorf("開発用トピックの作成に失敗しました: %w", err)
 		}
 
 		templateCheckin := &entity.Template{
@@ -194,25 +194,25 @@ func genSeed(db *gorm.DB) error {
 			UserID:      devHead.ID,
 		}
 		if err := tx.Create(templateCheckin).Error; err != nil {
-			return err
+			return fmt.Errorf("開発用テンプレートの作成に失敗しました: %w", err)
 		}
 		topicCheckinGoal := &entity.Topic{DisplayNo: 1, Question: "今週の目標", IsRequire: true, TemplateID: templateCheckin.ID}
 		topicCheckinBlocker := &entity.Topic{DisplayNo: 2, Question: "ブロッカーはありますか", IsRequire: false, TemplateID: templateCheckin.ID}
 		if err := tx.Create([]*entity.Topic{topicCheckinGoal, topicCheckinBlocker}).Error; err != nil {
-			return err
+			return fmt.Errorf("開発用トピックの作成に失敗しました: %w", err)
 		}
 
 		if err := tx.Create(&entity.SystemSettings{
-			MeetingWeek:       1,
-			MeetingWeekday:    1,
-			DefaultTemplateID: template.ID,
-			LogOutputPath:     "",
-			LogFilePrefix:     "",
+			MeetingWeek:        1,
+			MeetingWeekday:     1,
+			DefaultTemplateID:  template.ID,
+			LogOutputPath:      "",
+			LogFilePrefix:      "",
 			NotifyStartWeek:    1,
 			NotifyIntervalDays: 1,
 			NotifyTime:         "09:00",
 		}).Error; err != nil {
-			return err
+			return fmt.Errorf("開発用システム設定の作成に失敗しました: %w", err)
 		}
 
 		type pairDef struct {
@@ -239,7 +239,7 @@ func genSeed(db *gorm.DB) error {
 			})
 		}
 		if err := tx.Create(pairings).Error; err != nil {
-			return err
+			return fmt.Errorf("開発用ペアの作成に失敗しました: %w", err)
 		}
 
 		now := time.Now()
@@ -258,7 +258,7 @@ func genSeed(db *gorm.DB) error {
 			})
 		}
 		if err := tx.Create(doneMeetings).Error; err != nil {
-			return err
+			return fmt.Errorf("開発用面談の作成に失敗しました: %w", err)
 		}
 
 		pendingMeetings := make([]*entity.Meeting, 0, 6)
@@ -277,7 +277,7 @@ func genSeed(db *gorm.DB) error {
 			})
 		}
 		if err := tx.Create(pendingMeetings).Error; err != nil {
-			return err
+			return fmt.Errorf("開発用面談の作成に失敗しました: %w", err)
 		}
 
 		// 開発責任者の面談（本社責任者→開発責任者）を共有者へ
@@ -285,7 +285,7 @@ func genSeed(db *gorm.DB) error {
 			MeetingID: doneMeetings[0].ID,
 			UserID:    sharer.ID,
 		}).Error; err != nil {
-			return err
+			return fmt.Errorf("開発用面談共有者の作成に失敗しました: %w", err)
 		}
 
 		answers := make([]*entity.Answer, 0, 8)
@@ -307,7 +307,7 @@ func genSeed(db *gorm.DB) error {
 			)
 		}
 		if err := tx.Create(answers).Error; err != nil {
-			return err
+			return fmt.Errorf("開発用回答の作成に失敗しました: %w", err)
 		}
 
 		if err := tx.Create([]*entity.MeetingComment{
@@ -324,7 +324,7 @@ func genSeed(db *gorm.DB) error {
 				UserID:    devHead.ID,
 			},
 		}).Error; err != nil {
-			return err
+			return fmt.Errorf("開発用面談コメントの作成に失敗しました: %w", err)
 		}
 
 		c0 := "良い進捗です。"
@@ -333,7 +333,7 @@ func genSeed(db *gorm.DB) error {
 			{Content: &c0, AnswerID: answers[0].ID, UserID: hqHead.ID},
 			{Content: &c1, AnswerID: answers[2].ID, UserID: devHead.ID},
 		}).Error; err != nil {
-			return err
+			return fmt.Errorf("開発用回答コメントの作成に失敗しました: %w", err)
 		}
 
 		return nil

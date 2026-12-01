@@ -32,7 +32,7 @@ func readImageDataURL(uploadDir, filename string) (*string, error) {
 		if os.IsNotExist(err) {
 			return nil, nil
 		}
-		return nil, err
+		return nil, fmt.Errorf("ユーザアイコンの読み込みに失敗しました: %w", err)
 	}
 	mime := mimeTypeFromFilename(safeName)
 	encoded := base64.StdEncoding.EncodeToString(data)

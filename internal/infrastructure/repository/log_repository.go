@@ -40,7 +40,7 @@ func (repo *LogRepository) Close() error {
 
 func (repo *LogRepository) ListByFilter(ctx context.Context, prefixes []string, from, to time.Time) ([]string, error) {
 	if err := ctx.Err(); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("ログ一覧の取得に失敗しました: %w", err)
 	}
 	files, err := repo.scan()
 	if err != nil {
@@ -51,7 +51,7 @@ func (repo *LogRepository) ListByFilter(ctx context.Context, prefixes []string, 
 
 func (repo *LogRepository) Open(ctx context.Context, name string) (io.ReadCloser, error) {
 	if err := ctx.Err(); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("ログファイルのオープンに失敗しました: %w", err)
 	}
 	if _, _, ok := parseLogName(name); !ok {
 		return nil, fmt.Errorf("許可されていないログファイル名です")

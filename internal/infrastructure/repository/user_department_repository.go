@@ -74,7 +74,7 @@ func (repo *DepartmentDepartmentRepository) SyncDepartmentMembers(departmentID u
 	}
 	var existing []entity.DepartmentMember
 	if err := repo.db.WithContext(repo.ctx).Where("department_id = ?", departmentID).Find(&existing).Error; err != nil {
-		return err
+		return fmt.Errorf("部署メンバーの取得に失敗しました: %w", err)
 	}
 	have := map[uint]uint{}
 	for _, row := range existing {
@@ -83,7 +83,7 @@ func (repo *DepartmentDepartmentRepository) SyncDepartmentMembers(departmentID u
 	for uid := range have {
 		if !want[uid] {
 			if err := repo.db.WithContext(repo.ctx).Delete(&entity.DepartmentMember{}, have[uid]).Error; err != nil {
-				return err
+				return fmt.Errorf("部署メンバーの削除に失敗しました: %w", err)
 			}
 		}
 	}
@@ -93,7 +93,7 @@ func (repo *DepartmentDepartmentRepository) SyncDepartmentMembers(departmentID u
 				UserID:       uid,
 				DepartmentID: departmentID,
 			}).Error; err != nil {
-				return err
+				return fmt.Errorf("部署メンバーの追加に失敗しました: %w", err)
 			}
 		}
 	}
@@ -106,7 +106,7 @@ func (repo *DepartmentDepartmentRepository) SyncDepartmentMembers(departmentID u
 			user.DepartmentID = departmentID
 			if err := repo.db.WithContext(repo.ctx).Model(&entity.User{}).Where("id = ?", uid).
 				Update("department_id", departmentID).Error; err != nil {
-				return err
+				return fmt.Errorf("ユーザの部署更新に失敗しました: %w", err)
 			}
 		}
 	}

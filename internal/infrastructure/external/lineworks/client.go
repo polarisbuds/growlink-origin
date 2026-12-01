@@ -79,18 +79,18 @@ func (c *Client) postMessage(ctx context.Context, endpoint, text string, allowRe
 		},
 	})
 	if err != nil {
-		return 0, err
+		return 0, fmt.Errorf("LINE WORKS送信本文の作成に失敗しました: %w", err)
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, strings.NewReader(string(payload)))
 	if err != nil {
-		return 0, err
+		return 0, fmt.Errorf("LINE WORKS送信リクエストの作成に失敗しました: %w", err)
 	}
 	req.Header.Set("Authorization", "Bearer "+token)
 	req.Header.Set("Content-Type", "application/json")
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
-		return 0, err
+		return 0, fmt.Errorf("LINE WORKSへのメッセージ送信に失敗しました: %w", err)
 	}
 	defer resp.Body.Close()
 	_, _ = io.Copy(io.Discard, resp.Body)
@@ -183,13 +183,17 @@ func parseExpiresIn(raw json.RawMessage) (int64, error) {
 	if raw[0] == '"' {
 		var s string
 		if err := json.Unmarshal(raw, &s); err != nil {
-			return 0, err
+			return 0, fmt.Errorf("LINE WORKSトークン期限の解釈に失敗しました: %w", err)
 		}
-		return strconv.ParseInt(s, 10, 64)
+		n, err := strconv.ParseInt(s, 10, 64)
+		if err != nil {
+			return 0, fmt.Errorf("LINE WORKSトークン期限の解釈に失敗しました: %w", err)
+		}
+		return n, nil
 	}
 	var n int64
 	if err := json.Unmarshal(raw, &n); err != nil {
-		return 0, err
+		return 0, fmt.Errorf("LINE WORKSトークン期限の解釈に失敗しました: %w", err)
 	}
 	return n, nil
 }
@@ -203,5 +207,9 @@ func (c *Client) signAssertion() (string, error) {
 		"exp": now.Add(time.Hour).Unix(),
 	}
 	token := jwt.NewWithClaims(jwt.SigningMethodRS256, claims)
-	return token.SignedString(c.key)
+	signed, err := token.SignedString(c.key)
+	if err != nil {
+		return "", fmt.Errorf("LINE WORKS認証アサーションの署名に失敗しました: %w", err)
+	}
+	return signed, nil
 }
