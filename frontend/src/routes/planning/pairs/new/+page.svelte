@@ -84,7 +84,7 @@
             users?: DirectoryUser[];
             departments?: { uuid: string; name: string }[];
             teams?: DirectoryTeam[];
-        }>("GET", "/api/v1/planning/directory");
+        }>("GET", "/api/v1/planning/directory?pairCreation=1");
         users = data.users || [];
         departments = data.departments || [];
         teams = (data.teams || []).map((t) => ({
@@ -92,6 +92,9 @@
             name: t.name,
             departmentUuid: t.departmentUuid,
         }));
+        if (users.length === 0) {
+            await goto("/planning/pairs");
+        }
     });
 
     async function requestSave() {

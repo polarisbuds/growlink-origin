@@ -42,16 +42,6 @@ func dedupeMeetings(meetings []outputmodel.MeetingOutput) []outputmodel.MeetingO
 	return out
 }
 
-func userIsMentorOrMenteeInPairing(userID uint, pairing entity.Pairing) bool {
-	if pairing.MentorID == userID {
-		return true
-	}
-	if pairing.MenteeID == userID {
-		return true
-	}
-	return false
-}
-
 func (uc *MeetingListUsecase) ListMyMeeting(userID uint) (ret0 []outputmodel.MeetingOutput, err error) {
 	const op = "meeting_usecase.ListMyMeeting"
 	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
@@ -79,23 +69,37 @@ func (uc *MeetingListUsecase) ListInvolvedMeetings(userID uint) (ret0 []outputmo
 	defer func() {
 		done(err)
 	}()
-	pairings, err := uc.pairingRepo.GetAll()
+
+	pairingsByMenteeID, err := uc.pairingRepo.GetByMenteeIDContainsTemporaryPair(userID)
 	if err != nil {
-		return nil, fmt.Errorf("ペアリング一覧の取得に失敗しました: %w", err)
+		return nil, fmt.Errorf("メンティーID指定でのペアリング一覧の取得に失敗しました: %w", err)
+	}
+	pairingsByMentorID, err := uc.pairingRepo.GetByMentorIDContainsTemporaryPair(userID)
+	if err != nil {
+		return nil, fmt.Errorf("メンターID指定でのペアリング一覧の取得に失敗しました: %w", err)
 	}
 
-	// TODO; ループでの取得は非効率。pairingRepo.GetMentorID(),pairingRepo.GetMenteeID()を取得し結果をマージする
-	all := []outputmodel.MeetingOutput{}
-	for _, p := range pairings {
-		if !userIsMentorOrMenteeInPairing(userID, p) {
-			continue
-		}
-		meetings, err := uc.meetingRepo.GetByPairingID(p.ID)
-		if err != nil {
-			return nil, err
-		}
-		all = append(all, converter.MeetingEntitiesToOutputs(meetings)...)
+	pairings := make([]entity.Pairing, len(pairingsByMenteeID)+len(pairingsByMentorID))
+	copy(pairings, pairingsByMenteeID)
+	copy(pairings[len(pairingsByMenteeID):], pairingsByMentorID)
+	if len(pairings) == 0 {
+		return []outputmodel.MeetingOutput{}, nil
 	}
+
+	pairingIDs := make([]uint, len(pairings))
+	for idx, pairing := range pairings {
+		pairingIDs[idx] = pairing.ID
+	}
+
+	meetings, err := uc.meetingRepo.GetByPairingIDs(pairingIDs)
+	if err != nil {
+		return nil, fmt.Errorf("ペアリングID指定での面談情報取得に失敗しました: %w", err)
+	}
+	// TODO; ソート順の考慮
+	// slices.SortFunc(meetings, func(m1, m2 entity.Meeting) int {
+	// })
+
+	all := converter.MeetingEntitiesToOutputs(meetings)
 	return dedupeMeetings(all), nil
 }
 

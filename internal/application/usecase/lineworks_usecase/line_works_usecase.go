@@ -74,34 +74,76 @@ func (uc *LineWorksUsecase) SendMessage(ctx context.Context, lineworksIDs []stri
 	return errors.Join(errs...)
 }
 
+const (
+	UPD_NAME          = "[upd_name]"
+	UPD_MAIL          = "[upd_mail]"
+	MENTEE_NAME       = "[mentee]"
+	MENTOR_NAME       = "[mentor]"
+	IMP_YEAR          = "[year]"
+	IMP_MONTH         = "[month]"
+	IMP_DAY           = "[day]"
+	URL               = "[url]"
+	AUTO_NOTIFY_START = "{#auto}"
+	AUTO_NOTIFY_END   = "{/auto}"
+)
+
+func cutByAutoNotifyOnly(msg string) string {
+	var builder strings.Builder
+	builder.Grow(len(msg))
+	pos := 0
+	for {
+		idx := strings.Index(msg[pos:], AUTO_NOTIFY_START)
+		if idx == -1 {
+			builder.WriteString(msg[pos:])
+			break
+		}
+		builder.WriteString(msg[pos : pos+idx])
+		searchFrom := pos + idx + len(AUTO_NOTIFY_START)
+		endIdx := strings.Index(msg[searchFrom:], AUTO_NOTIFY_END)
+		if endIdx == -1 {
+			builder.WriteString(msg[pos+idx:])
+			break
+		}
+
+		pos = searchFrom + endIdx + len(AUTO_NOTIFY_END)
+		if strings.HasPrefix(msg[pos:], "\r\n") {
+			pos += 2
+		} else if strings.HasPrefix(msg[pos:], "\n") {
+			pos += 1
+		}
+	}
+
+	return builder.String()
+}
+
 func (uc *LineWorksUsecase) embededdingMessageTemplate(msg string, claims *auth.CustomClaims, meeting *entity.Meeting, pairing *entity.Pairing, isEmbeddedDirectLink bool) string {
 	result := msg
-	if strings.Contains(result, "[iam_name]") {
-		result = strings.ReplaceAll(result, "[iam_name]", claims.Name)
+	if strings.Contains(result, UPD_NAME) {
+		result = strings.ReplaceAll(result, UPD_NAME, claims.Name)
 	}
-	if strings.Contains(result, "[iam_mail]") {
-		result = strings.ReplaceAll(result, "[iam_mail]", claims.Email)
+	if strings.Contains(result, UPD_MAIL) {
+		result = strings.ReplaceAll(result, UPD_MAIL, claims.Email)
 	}
-	if strings.Contains(result, "[mentee]") {
-		result = strings.ReplaceAll(result, "[mentee]", pairing.Mentee.Name)
+	if strings.Contains(result, MENTEE_NAME) {
+		result = strings.ReplaceAll(result, MENTEE_NAME, pairing.Mentee.Name)
 	}
-	if strings.Contains(result, "[mentor]") {
-		result = strings.ReplaceAll(result, "[mentor]", pairing.Mentor.Name)
+	if strings.Contains(result, MENTOR_NAME) {
+		result = strings.ReplaceAll(result, MENTOR_NAME, pairing.Mentor.Name)
 	}
-	if strings.Contains(result, "[year]") {
-		result = strings.ReplaceAll(result, "[year]", meeting.ImplementedAt.Format("2006"))
+	if strings.Contains(result, IMP_YEAR) {
+		result = strings.ReplaceAll(result, IMP_YEAR, meeting.ImplementedAt.Format("2006"))
 	}
-	if strings.Contains(result, "[month]") {
-		result = strings.ReplaceAll(result, "[month]", meeting.ImplementedAt.Format("01"))
+	if strings.Contains(result, IMP_MONTH) {
+		result = strings.ReplaceAll(result, IMP_MONTH, meeting.ImplementedAt.Format("01"))
 	}
-	if strings.Contains(result, "[day]") {
-		result = strings.ReplaceAll(result, "[day]", meeting.ImplementedAt.Format("02"))
+	if strings.Contains(result, IMP_DAY) {
+		result = strings.ReplaceAll(result, IMP_DAY, meeting.ImplementedAt.Format("02"))
 	}
-	if strings.Contains(result, "[url]") {
+	if strings.Contains(result, URL) {
 		if isEmbeddedDirectLink {
-			result = strings.ReplaceAll(result, "[url]", fmt.Sprintf("%s/meeting/%s ", uc.base, meeting.UUID.String()))
+			result = strings.ReplaceAll(result, URL, fmt.Sprintf("%s/meeting/%s ", uc.base, meeting.UUID.String()))
 		} else {
-			result = strings.ReplaceAll(result, "[url]", uc.base)
+			result = strings.ReplaceAll(result, URL, uc.base)
 		}
 	}
 	return result
@@ -114,17 +156,55 @@ func systemClaims() *auth.CustomClaims {
 	}
 }
 
-func (uc *LineWorksUsecase) getRequireInfo(meetingUUID uuid.UUID) (meeting *entity.Meeting, pairing *entity.Pairing, err error) {
-	meeting, err = uc.meetingRepo.GetByUUID(meetingUUID)
+type lineWorksMessageRquireInfo struct {
+	meeting *entity.Meeting
+	pairing *entity.Pairing
+}
+
+func (uc *LineWorksUsecase) getRequireInfo(meetingUUID uuid.UUID) (result lineWorksMessageRquireInfo, err error) {
+	meeting, err := uc.meetingRepo.GetByUUID(meetingUUID)
 	if err != nil {
-		return nil, nil, fmt.Errorf("ミーティングの取得に失敗しました: %w", err)
+		return lineWorksMessageRquireInfo{}, fmt.Errorf("ミーティングの取得に失敗しました: %w", err)
 	}
 
-	pairing, err = uc.pairingRepo.Get(meeting.PairingID)
+	pairing, err := uc.pairingRepo.Get(meeting.PairingID)
 	if err != nil {
-		return nil, nil, fmt.Errorf("ペアリングの取得に失敗しました: %w", err)
+		return lineWorksMessageRquireInfo{}, fmt.Errorf("ペアリングの取得に失敗しました: %w", err)
 	}
-	return meeting, pairing, nil
+	return lineWorksMessageRquireInfo{
+		meeting: meeting,
+		pairing: pairing,
+	}, nil
+}
+
+func (uc *LineWorksUsecase) getRequireInfoByMeetingUUIDs(uuids []uuid.UUID) (result []lineWorksMessageRquireInfo, err error) {
+	meetings, err := uc.meetingRepo.GetByUUIDs(uuids)
+	if err != nil {
+		return nil, fmt.Errorf("ミーティングの取得に失敗しました: %w", err)
+	}
+	pairingIDs := make([]uint, len(meetings))
+	for idx, meeting := range meetings {
+		pairingIDs[idx] = meeting.PairingID
+	}
+	pairings, err := uc.pairingRepo.GetByIDs(pairingIDs)
+	if err != nil {
+		return nil, fmt.Errorf("ペアリングの取得に失敗しました: %w", err)
+	}
+	pairingByID := make(map[uint]*entity.Pairing, len(pairings))
+	for idx := range pairings {
+		pairingByID[pairings[idx].ID] = &pairings[idx]
+	}
+
+	res := make([]lineWorksMessageRquireInfo, 0, len(meetings))
+	for idx := range meetings {
+		meeting := &meetings[idx]
+		pairing, ok := pairingByID[meeting.PairingID]
+		if !ok {
+			continue
+		}
+		res = append(res, lineWorksMessageRquireInfo{meeting: meeting, pairing: pairing})
+	}
+	return res, nil
 }
 
 func (uc *LineWorksUsecase) SendSubmitMsg(ctx context.Context, claims *auth.CustomClaims, meetingUUID uuid.UUID) (err error) {
@@ -193,7 +273,23 @@ func (uc *LineWorksUsecase) SendCreateMeetingMsg(ctx context.Context, claims *au
 		done(err)
 	}()
 
-	return uc.sendMentee(ctx, claims, meetingUUID, valueobject.LineWorksMessageKindCreateMeeting, true)
+	meeting, err := uc.meetingRepo.GetByUUID(meetingUUID)
+	if err != nil {
+		return fmt.Errorf("面談情報の取得に失敗しました: %w", err)
+	}
+
+	menteeUUID := meeting.Pairing.Mentee.UUID.String()
+	mentorUUID := meeting.Pairing.Mentor.UUID.String()
+	if menteeUUID == claims.UUID {
+		// 面談の作成者がメンティーであった場合は、メンターへのみ通知を送信する
+		return uc.sendMentor(ctx, claims, meetingUUID, valueobject.LineWorksMessageKindCreateMeeting, true)
+	} else if mentorUUID == claims.UUID {
+		// 面談の作成者がメンターであった場合は、メンティーへのみ通知を送信する
+		return uc.sendMentee(ctx, claims, meetingUUID, valueobject.LineWorksMessageKindCreateMeeting, true)
+	} else {
+		// それ以外の場合は、システムの自動作成の想定。どちらにも通知される必要がある。
+		return uc.sendBoth(ctx, claims, meetingUUID, valueobject.LineWorksMessageKindCreateMeeting, true)
+	}
 }
 
 func (uc *LineWorksUsecase) SendCreateMeetingMsgs(ctx context.Context, claims *auth.CustomClaims, meetingUUIDs []uuid.UUID) (err error) {
@@ -203,23 +299,50 @@ func (uc *LineWorksUsecase) SendCreateMeetingMsgs(ctx context.Context, claims *a
 		done(err)
 	}()
 
-	sem := semaphore.NewWeighted(3)
-	bg := context.WithoutCancel(ctx)
-	group, gctx := errgroup.WithContext(bg)
-	for _, meetingUUID := range meetingUUIDs {
-		sem.Acquire(gctx, 1)
-		group.Go(func() error {
-			defer sem.Release(1)
-			if err := uc.sendMentee(gctx, claims, meetingUUID, valueobject.LineWorksMessageKindCreateMeeting, true); err != nil {
-				return err
-			}
-			time.Sleep(time.Second)
-			return nil
-		})
+	if len(meetingUUIDs) == 0 {
+		return nil
 	}
 
-	if err := group.Wait(); err != nil {
-		logutils.Error(ctx, logutils.LayerRepository, op, "LINE WORKSへの通知処理に失敗しました", slog.String("err", err.Error()))
+	infos, err := uc.getRequireInfoByMeetingUUIDs(meetingUUIDs)
+	if err != nil {
+		return err
+	}
+
+	toMentor := make([]lineWorksMessageRquireInfo, 0, len(infos))
+	toMentee := make([]lineWorksMessageRquireInfo, 0, len(infos))
+	toBoth := make([]lineWorksMessageRquireInfo, 0, len(infos))
+	kind := valueobject.LineWorksMessageKindCreateMeeting
+	for _, info := range infos {
+		if info.pairing == nil || info.pairing.Mentee == nil || info.pairing.Mentor == nil {
+			continue
+		}
+		menteeUUID := info.pairing.Mentee.UUID.String()
+		mentorUUID := info.pairing.Mentor.UUID.String()
+		if menteeUUID == claims.UUID {
+			// 面談の作成者がメンティーであった場合は、メンターへのみ通知を送信する
+			toMentor = append(toMentor, info)
+		} else if mentorUUID == claims.UUID {
+			// 面談の作成者がメンターであった場合は、メンティーへのみ通知を送信する
+			toMentee = append(toMentee, info)
+		} else {
+			// それ以外の場合は、システムの自動作成の想定。どちらにも通知される必要がある。
+			toBoth = append(toBoth, info)
+		}
+	}
+
+	var sendErrs []error
+	if sendErr := uc.sendMentors(ctx, claims, toMentor, kind, true); sendErr != nil {
+		sendErrs = append(sendErrs, sendErr)
+	}
+	if sendErr := uc.sendMentees(ctx, claims, toMentee, kind, true); sendErr != nil {
+		sendErrs = append(sendErrs, sendErr)
+	}
+	if sendErr := uc.sendBoths(ctx, claims, toBoth, kind, true); sendErr != nil {
+		sendErrs = append(sendErrs, sendErr)
+	}
+
+	if waitErr := errors.Join(sendErrs...); waitErr != nil {
+		logutils.Error(ctx, logutils.LayerRepository, op, "LINE WORKSへの通知処理に失敗しました", slog.String("err", waitErr.Error()))
 	}
 	return nil
 }
@@ -245,10 +368,11 @@ func (uc *LineWorksUsecase) SendChangeImplementedAtMsg(ctx context.Context, clai
 }
 
 func (uc *LineWorksUsecase) sendBoth(ctx context.Context, claims *auth.CustomClaims, meetingUUID uuid.UUID, kind valueobject.LineWorksMessageKind, isEmbeddedDirectLink bool) (err error) {
-	meeting, pairing, err := uc.getRequireInfo(meetingUUID)
+	info, err := uc.getRequireInfo(meetingUUID)
 	if err != nil {
 		return err
 	}
+	meeting, pairing := info.meeting, info.pairing
 	if pairing == nil {
 		slog.Warn("ペアリングの情報が存在しませんでした", slog.String("meetings.uuid", meetingUUID.String()))
 		return nil
@@ -280,10 +404,11 @@ func (uc *LineWorksUsecase) sendBoth(ctx context.Context, claims *auth.CustomCla
 }
 
 func (uc *LineWorksUsecase) sendMentor(ctx context.Context, claims *auth.CustomClaims, meetingUUID uuid.UUID, kind valueobject.LineWorksMessageKind, isEmbeddedDirectLink bool) (err error) {
-	meeting, pairing, err := uc.getRequireInfo(meetingUUID)
+	info, err := uc.getRequireInfo(meetingUUID)
 	if err != nil {
 		return err
 	}
+	meeting, pairing := info.meeting, info.pairing
 	if pairing == nil {
 		slog.Error("ペアリングの情報が存在しません", slog.String("meetings.uuid", meetingUUID.String()))
 		return nil
@@ -307,10 +432,11 @@ func (uc *LineWorksUsecase) sendMentor(ctx context.Context, claims *auth.CustomC
 }
 
 func (uc *LineWorksUsecase) sendMentee(ctx context.Context, claims *auth.CustomClaims, meetingUUID uuid.UUID, kind valueobject.LineWorksMessageKind, isEmbeddedDirectLink bool) (err error) {
-	meeting, pairing, err := uc.getRequireInfo(meetingUUID)
+	info, err := uc.getRequireInfo(meetingUUID)
 	if err != nil {
 		return err
 	}
+	meeting, pairing := info.meeting, info.pairing
 	if pairing == nil {
 		slog.Error("ペアリングの情報が存在しません", slog.String("meetings.uuid", meetingUUID.String()))
 		return nil
@@ -329,6 +455,163 @@ func (uc *LineWorksUsecase) sendMentee(ctx context.Context, claims *auth.CustomC
 		slog.Error(fmt.Sprintf("%sに失敗しました", kind.DefaultTitle()), slog.String("err", err.Error()))
 	}
 	return nil
+}
+
+type lineWorksPreparedDelivery struct {
+	info         lineWorksMessageRquireInfo
+	lineWorksIDs []string
+}
+
+func (uc *LineWorksUsecase) sendPrepared(
+	ctx context.Context,
+	claims *auth.CustomClaims,
+	deliveries []lineWorksPreparedDelivery,
+	kind valueobject.LineWorksMessageKind,
+	isEmbeddedDirectLink bool,
+) error {
+	if len(deliveries) == 0 {
+		return nil
+	}
+
+	notifyMessage, err := uc.lineWorksMessageSettingRepo.GetLineWorksMessageByKind(ctx, kind)
+	if err != nil {
+		slog.Error(fmt.Sprintf("%s文の取得に失敗しました", kind.DefaultTitle()), slog.String("err", err.Error()))
+		return err
+	}
+
+	sem := semaphore.NewWeighted(3)
+	bg := context.WithoutCancel(ctx)
+	group, gctx := errgroup.WithContext(bg)
+	for idx := range deliveries {
+		sem.Acquire(gctx, 1)
+		group.Go(func() error {
+			defer sem.Release(1)
+			delivery := deliveries[idx]
+			meeting := delivery.info.meeting
+			pairing := delivery.info.pairing
+			if meeting == nil || pairing == nil {
+				return nil
+			}
+			if len(delivery.lineWorksIDs) == 0 {
+				return nil
+			}
+			message := uc.embededdingMessageTemplate(notifyMessage.Content, claims, meeting, pairing, isEmbeddedDirectLink)
+			var sendErr error
+			if len(delivery.lineWorksIDs) == 1 {
+				sendErr = uc.client.SendUserMessage(gctx, delivery.lineWorksIDs[0], message)
+			} else {
+				sendErr = uc.SendMessage(gctx, delivery.lineWorksIDs, message)
+			}
+			time.Sleep(time.Second)
+			if sendErr != nil {
+				slog.Error(fmt.Sprintf("%sに失敗しました", kind.DefaultTitle()),
+					slog.String("meetings.uuid", meeting.UUID.String()),
+					slog.String("err", sendErr.Error()))
+			}
+			return sendErr
+		})
+	}
+	return group.Wait()
+}
+
+func (uc *LineWorksUsecase) sendMentors(
+	ctx context.Context,
+	claims *auth.CustomClaims,
+	infos []lineWorksMessageRquireInfo,
+	kind valueobject.LineWorksMessageKind,
+	isEmbeddedDirectLink bool) error {
+	deliveries := make([]lineWorksPreparedDelivery, 0, len(infos))
+	for idx := range infos {
+		info := infos[idx]
+		pairing := info.pairing
+		meeting := info.meeting
+		if meeting == nil || pairing == nil {
+			slog.Error("ペアリングの情報が存在しません", slog.String("meetings.uuid", meetingUUIDStr(meeting)))
+			continue
+		}
+		if pairing.Mentor == nil || pairing.Mentor.LineWorksID == "" {
+			slog.Error("メンターのLINE WORKSのIDが設定されていません", slog.String("meetings.uuid", meeting.UUID.String()))
+			continue
+		}
+		deliveries = append(deliveries, lineWorksPreparedDelivery{
+			info:         info,
+			lineWorksIDs: []string{pairing.Mentor.LineWorksID},
+		})
+	}
+	return uc.sendPrepared(ctx, claims, deliveries, kind, isEmbeddedDirectLink)
+}
+
+func (uc *LineWorksUsecase) sendMentees(
+	ctx context.Context,
+	claims *auth.CustomClaims,
+	infos []lineWorksMessageRquireInfo,
+	kind valueobject.LineWorksMessageKind,
+	isEmbeddedDirectLink bool,
+) error {
+	deliveries := make([]lineWorksPreparedDelivery, 0, len(infos))
+	for idx := range infos {
+		info := infos[idx]
+		pairing := info.pairing
+		meeting := info.meeting
+		if meeting == nil || pairing == nil {
+			slog.Error("ペアリングの情報が存在しません", slog.String("meetings.uuid", meetingUUIDStr(meeting)))
+			continue
+		}
+		if pairing.Mentee == nil || pairing.Mentee.LineWorksID == "" {
+			slog.Error("メンティーのLINE WORKSのIDが設定されていません", slog.String("meetings.uuid", meeting.UUID.String()))
+			continue
+		}
+		deliveries = append(deliveries, lineWorksPreparedDelivery{
+			info:         info,
+			lineWorksIDs: []string{pairing.Mentee.LineWorksID},
+		})
+	}
+	return uc.sendPrepared(ctx, claims, deliveries, kind, isEmbeddedDirectLink)
+}
+
+func (uc *LineWorksUsecase) sendBoths(
+	ctx context.Context,
+	claims *auth.CustomClaims,
+	infos []lineWorksMessageRquireInfo,
+	kind valueobject.LineWorksMessageKind,
+	isEmbeddedDirectLink bool,
+) error {
+	deliveries := make([]lineWorksPreparedDelivery, 0, len(infos))
+	for _, info := range infos {
+		pairing := info.pairing
+		meeting := info.meeting
+		if meeting == nil || pairing == nil {
+			slog.Warn("ペアリングの情報が存在しませんでした", slog.String("meetings.uuid", meetingUUIDStr(meeting)))
+			continue
+		}
+		sendUserLineWorksIDs := make([]string, 0, 2)
+		if pairing.Mentor != nil {
+			if mentorLineWorksID := pairing.Mentor.LineWorksID; mentorLineWorksID != "" {
+				sendUserLineWorksIDs = append(sendUserLineWorksIDs, mentorLineWorksID)
+			}
+		}
+		if pairing.Mentee != nil {
+			if menteeLineWorksID := pairing.Mentee.LineWorksID; menteeLineWorksID != "" {
+				sendUserLineWorksIDs = append(sendUserLineWorksIDs, menteeLineWorksID)
+			}
+		}
+		if len(sendUserLineWorksIDs) == 0 {
+			slog.Error("LINE WORKSのIDが設定されていません", slog.String("meetings.uuid", meeting.UUID.String()))
+			continue
+		}
+		deliveries = append(deliveries, lineWorksPreparedDelivery{
+			info:         info,
+			lineWorksIDs: sendUserLineWorksIDs,
+		})
+	}
+	return uc.sendPrepared(ctx, claims, deliveries, kind, isEmbeddedDirectLink)
+}
+
+func meetingUUIDStr(meeting *entity.Meeting) string {
+	if meeting == nil {
+		return ""
+	}
+	return meeting.UUID.String()
 }
 
 func (uc *LineWorksUsecase) SendOverdueMeetingReminders(ctx context.Context) (err error) {
@@ -384,34 +667,50 @@ func (uc *LineWorksUsecase) SendOverdueMeetingReminders(ctx context.Context) (er
 		}
 	}
 
-	sem := semaphore.NewWeighted(3)
-	bg := context.WithoutCancel(ctx)
-	group, gctx := errgroup.WithContext(bg)
-	for _, target := range targets {
-		sem.Acquire(gctx, 1)
-		group.Go(func() error {
-			defer sem.Release(1)
-			var sendErrs []error
-			if target.toMentee {
-				if sendErr := uc.SendUnsubmittedMsgBySystem(gctx, target.meetingUUID); sendErr != nil {
-					slog.Error("未提出リマインド送信失敗", slog.String("meeting", target.meetingUUID.String()), slog.String("err", sendErr.Error()))
-					sendErrs = append(sendErrs, sendErr)
-				}
-			}
-			if target.toMentor {
-				if sendErr := uc.SendNotConductedMsgBySystem(gctx, target.meetingUUID); sendErr != nil {
-					slog.Error("未実施リマインド送信失敗", slog.String("meeting", target.meetingUUID.String()), slog.String("err", sendErr.Error()))
-					sendErrs = append(sendErrs, sendErr)
-				}
-			}
-			time.Sleep(time.Second)
-			return errors.Join(sendErrs...)
-		})
+	if len(targets) == 0 {
+		return nil
 	}
 
-	if waitErr := group.Wait(); waitErr != nil {
-		logutils.Error(ctx, logutils.LayerUsecase, op, "LINE WORKSへのリマインド処理に失敗しました", slog.String("err", waitErr.Error()))
-		errs = append(errs, waitErr)
+	meetingUUIDs := make([]uuid.UUID, len(targets))
+	for idx, target := range targets {
+		meetingUUIDs[idx] = target.meetingUUID
+	}
+	infos, fetchErr := uc.getRequireInfoByMeetingUUIDs(meetingUUIDs)
+	if fetchErr != nil {
+		return fetchErr
+	}
+	infoByMeetingUUID := make(map[string]lineWorksMessageRquireInfo, len(infos))
+	for idx := range infos {
+		info := infos[idx]
+		if info.meeting == nil {
+			continue
+		}
+		infoByMeetingUUID[info.meeting.UUID.String()] = info
+	}
+
+	toMentee := make([]lineWorksMessageRquireInfo, 0, len(targets))
+	toMentor := make([]lineWorksMessageRquireInfo, 0, len(targets))
+	for _, target := range targets {
+		info, ok := infoByMeetingUUID[target.meetingUUID.String()]
+		if !ok {
+			continue
+		}
+		if target.toMentee {
+			toMentee = append(toMentee, info)
+		}
+		if target.toMentor {
+			toMentor = append(toMentor, info)
+		}
+	}
+
+	claims := systemClaims()
+	if sendErr := uc.sendMentees(ctx, claims, toMentee, valueobject.LineWorksMessageKindUnsubmitted, true); sendErr != nil {
+		slog.Error("未提出リマインド送信失敗", slog.String("err", sendErr.Error()))
+		errs = append(errs, sendErr)
+	}
+	if sendErr := uc.sendMentors(ctx, claims, toMentor, valueobject.LineWorksMessageKindNotConducted, true); sendErr != nil {
+		slog.Error("未実施リマインド送信失敗", slog.String("err", sendErr.Error()))
+		errs = append(errs, sendErr)
 	}
 
 	return errors.Join(errs...)

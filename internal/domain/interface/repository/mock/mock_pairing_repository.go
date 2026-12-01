@@ -471,6 +471,45 @@ func (c *MockPairingRepositoryGetByMenteeIDCall) DoAndReturn(f func(uint) ([]ent
 	return c
 }
 
+// GetByMenteeIDContainsTemporaryPair mocks base method.
+func (m *MockPairingRepository) GetByMenteeIDContainsTemporaryPair(menteeID uint) ([]entity.Pairing, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetByMenteeIDContainsTemporaryPair", menteeID)
+	ret0, _ := ret[0].([]entity.Pairing)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetByMenteeIDContainsTemporaryPair indicates an expected call of GetByMenteeIDContainsTemporaryPair.
+func (mr *MockPairingRepositoryMockRecorder) GetByMenteeIDContainsTemporaryPair(menteeID any) *MockPairingRepositoryGetByMenteeIDContainsTemporaryPairCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetByMenteeIDContainsTemporaryPair", reflect.TypeOf((*MockPairingRepository)(nil).GetByMenteeIDContainsTemporaryPair), menteeID)
+	return &MockPairingRepositoryGetByMenteeIDContainsTemporaryPairCall{Call: call}
+}
+
+// MockPairingRepositoryGetByMenteeIDContainsTemporaryPairCall wrap *gomock.Call
+type MockPairingRepositoryGetByMenteeIDContainsTemporaryPairCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockPairingRepositoryGetByMenteeIDContainsTemporaryPairCall) Return(arg0 []entity.Pairing, arg1 error) *MockPairingRepositoryGetByMenteeIDContainsTemporaryPairCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockPairingRepositoryGetByMenteeIDContainsTemporaryPairCall) Do(f func(uint) ([]entity.Pairing, error)) *MockPairingRepositoryGetByMenteeIDContainsTemporaryPairCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockPairingRepositoryGetByMenteeIDContainsTemporaryPairCall) DoAndReturn(f func(uint) ([]entity.Pairing, error)) *MockPairingRepositoryGetByMenteeIDContainsTemporaryPairCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // GetByMenteeIDs mocks base method.
 func (m *MockPairingRepository) GetByMenteeIDs(menteeIDs []uint) ([]entity.Pairing, error) {
 	m.ctrl.T.Helper()
@@ -545,6 +584,45 @@ func (c *MockPairingRepositoryGetByMentorIDCall) Do(f func(uint) ([]entity.Pairi
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
 func (c *MockPairingRepositoryGetByMentorIDCall) DoAndReturn(f func(uint) ([]entity.Pairing, error)) *MockPairingRepositoryGetByMentorIDCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// GetByMentorIDContainsTemporaryPair mocks base method.
+func (m *MockPairingRepository) GetByMentorIDContainsTemporaryPair(mentorID uint) ([]entity.Pairing, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetByMentorIDContainsTemporaryPair", mentorID)
+	ret0, _ := ret[0].([]entity.Pairing)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetByMentorIDContainsTemporaryPair indicates an expected call of GetByMentorIDContainsTemporaryPair.
+func (mr *MockPairingRepositoryMockRecorder) GetByMentorIDContainsTemporaryPair(mentorID any) *MockPairingRepositoryGetByMentorIDContainsTemporaryPairCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetByMentorIDContainsTemporaryPair", reflect.TypeOf((*MockPairingRepository)(nil).GetByMentorIDContainsTemporaryPair), mentorID)
+	return &MockPairingRepositoryGetByMentorIDContainsTemporaryPairCall{Call: call}
+}
+
+// MockPairingRepositoryGetByMentorIDContainsTemporaryPairCall wrap *gomock.Call
+type MockPairingRepositoryGetByMentorIDContainsTemporaryPairCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockPairingRepositoryGetByMentorIDContainsTemporaryPairCall) Return(mentees []entity.Pairing, err error) *MockPairingRepositoryGetByMentorIDContainsTemporaryPairCall {
+	c.Call = c.Call.Return(mentees, err)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockPairingRepositoryGetByMentorIDContainsTemporaryPairCall) Do(f func(uint) ([]entity.Pairing, error)) *MockPairingRepositoryGetByMentorIDContainsTemporaryPairCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockPairingRepositoryGetByMentorIDContainsTemporaryPairCall) DoAndReturn(f func(uint) ([]entity.Pairing, error)) *MockPairingRepositoryGetByMentorIDContainsTemporaryPairCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

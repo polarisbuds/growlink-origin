@@ -5,10 +5,12 @@
     import { ensureSession, getAvatar } from "$lib/session";
     import { page } from "$app/state";
     import { Plus } from "lucide-svelte";
+    import { api } from "$lib/api";
 
     let { children } = $props();
 
     let allowed = $state(false);
+    let canCreatePair = $state(false);
 
     let showListHeader = $derived(
         allowed && /^\/planning\/pairs?\/?$/.test(page.url.pathname),
@@ -24,6 +26,14 @@
             return;
         }
         allowed = true;
+        const data = await api<{ users?: { uuid: string }[] }>(
+            "GET",
+            "/api/v1/planning/directory?pairCreation=1",
+        );
+        canCreatePair = (data.users?.length ?? 0) > 0;
+        if (!canCreatePair && /^\/planning\/pairs\/new\/?$/.test(page.url.pathname)) {
+            await goto("/planning/pairs");
+        }
     });
 </script>
 
@@ -36,12 +46,14 @@
                     メンターとメンティの 1:1 ペア
                 </p>
             </div>
-            <div class="flex justify-end items-center">
-                <a class="btn btn-primary btn-sm" href="/planning/pairs/new">
-                    <Plus></Plus>
-                    新規作成
-                </a>
-            </div>
+            {#if canCreatePair}
+                <div class="flex justify-end items-center">
+                    <a class="btn btn-primary btn-sm" href="/planning/pairs/new">
+                        <Plus></Plus>
+                        新規作成
+                    </a>
+                </div>
+            {/if}
         </div>
     {/if}
     {#if showTabs}

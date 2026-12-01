@@ -20,14 +20,18 @@ import (
 )
 
 type Deps struct {
-	Auth           *authenticate_usecase.AuthUsecase
-	Meeting        meeting_usecase.Bundle
-	Management     management_usecase.Bundle
-	Pairing        *pairing_usecase.PairingListCreatorUsecase
-	PairingBrk     *pairing_usecase.PairingBreakerUsecase
-	Setting        *setting_usecase.IconRegisterUsecase
-	SettingRm      *setting_usecase.IconRemoverUsecase
-	Profile        *setting_usecase.ProfileUsecase
+	Auth       *authenticate_usecase.AuthUsecase
+	Meeting    meeting_usecase.Bundle
+	Management management_usecase.Bundle
+	Pairing    *pairing_usecase.PairingListCreatorUsecase
+	PairingBrk *pairing_usecase.PairingBreakerUsecase
+	Setting    *setting_usecase.IconRegisterUsecase
+	SettingRm  *setting_usecase.IconRemoverUsecase
+	Profile    *setting_usecase.ProfileUsecase
+	Planning   *planning_usecase.PlanningAccessUsecase
+	LineWorks  *lineworks_usecase.LineWorksUsecase
+	Log        *log_usecase.LogUsecase
+
 	MeetingRepo    repository_interface.MeetingRepository
 	AnswerRepo     repository_interface.AnswerRepository
 	PairingRepo    repository_interface.PairingRepository
@@ -37,9 +41,6 @@ type Deps struct {
 	TeamMemberRepo repository_interface.TeamMemberRepository
 	DepartmentRepo repository_interface.DepartmentRepository
 	RoleRepo       repository_interface.RoleRepository
-	Planning       *planning_usecase.PlanningAccessUsecase
-	LineWorks      *lineworks_usecase.LineWorksUsecase
-	Log            *log_usecase.LogUsecase
 }
 
 func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
@@ -48,13 +49,6 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 	e.Static("/_app", "static/app/_app")
 	e.Static("/uploads", config.GetUploadDir(), JWTConfig(auditLogger), ActiveUserCheck(deps.UserRepo, auditLogger))
 
-	ph := page.New(page.Deps{
-		Meeting:     deps.Meeting,
-		Management:  deps.Management,
-		Auth:        deps.Auth,
-		UserRepo:    deps.UserRepo,
-		MeetingRepo: deps.MeetingRepo,
-	})
 	ah := api.New(api.Deps{
 		Auth:       deps.Auth,
 		Meeting:    deps.Meeting,
@@ -69,6 +63,11 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 		Log:        deps.Log,
 	})
 
+	// ログインページのみGoサーバで担当
+	ph := page.New(page.Deps{
+		Auth:     deps.Auth,
+		UserRepo: deps.UserRepo,
+	})
 	e.GET("/login", ph.LoginPage)
 	e.POST("/api/v1/login", ah.Login, auditLogging(auditLogger, true))
 
@@ -88,17 +87,9 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 	auth.GET("/planning/templates/new", spa, auditLogging(auditLogger, false))
 	auth.GET("/planning/templates/:uuid", spa, auditLogging(auditLogger, false))
 
-	auth.GET("/meeting/all", redirectPage("/planning/meetings"), auditLogging(auditLogger, false))
-	auth.GET("/pairing", redirectPage("/planning/pairs"), auditLogging(auditLogger, false))
-	auth.GET("/pairing/new", redirectPage("/planning/pairs/new"), auditLogging(auditLogger, false))
-	auth.GET("/pairing/:uuid/edit", redirectPage("/planning/pairs"), auditLogging(auditLogger, false))
-	auth.GET("/template", redirectPage("/planning/templates"), auditLogging(auditLogger, false))
-	auth.GET("/template/new", redirectPage("/planning/templates/new"), auditLogging(auditLogger, false))
-	auth.GET("/template/:uuid", redirectPage("/planning/templates"), auditLogging(auditLogger, false))
-
 	auth.GET("/setting", spa, auditLogging(auditLogger, false))
 	auth.GET("/management", spa, SystemAdminPage(), auditLogging(auditLogger, false))
-	auth.GET("/logs", spa, SystemAdminPage(), auditLogging(auditLogger, false))
+	auth.GET("/log", spa, SystemAdminPage(), auditLogging(auditLogger, false))
 	auth.GET("/progress", spa, ProgressPage(), auditLogging(auditLogger, false))
 	auth.GET("/logout", ph.LogoutPage, auditLogging(auditLogger, true))
 
@@ -155,9 +146,9 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 	apiAuth.GET("/progress/detail/:uuid", ah.ProgressDetail, ProgressAPI(), auditLogging(auditLogger, false))
 	apiAuth.GET("/progress/done-trend", ah.ProgressDoneTrend, ProgressAPI(), auditLogging(auditLogger, false))
 
-	apiAuth.GET("/logs/dates", ah.ListLogDates, SystemAdminAPI(), auditLogging(auditLogger, false))
-	apiAuth.POST("/logs/download", ah.IssueLogDownload, SystemAdminAPI(), auditLogging(auditLogger, false))
-	apiAuth.GET("/logs/download/:key", ah.StreamLogDownload, SystemAdminAPI(), auditLogging(auditLogger, false))
+	apiAuth.GET("/log/dates", ah.ListLogDates, SystemAdminAPI(), auditLogging(auditLogger, false))
+	apiAuth.POST("/log/download", ah.IssueLogDownload, SystemAdminAPI(), auditLogging(auditLogger, false))
+	apiAuth.GET("/log/download/:key", ah.StreamLogDownload, SystemAdminAPI(), auditLogging(auditLogger, false))
 
 	apiAuth.GET("/setting/profile", ah.GetProfile, auditLogging(auditLogger, false))
 	apiAuth.PUT("/setting", ah.UpdateSetting, auditLogging(auditLogger, false))

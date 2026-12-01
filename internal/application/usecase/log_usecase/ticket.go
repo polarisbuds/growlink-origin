@@ -18,9 +18,7 @@ func (uc *LogUsecase) issueTicket(userUUID string, filter issueFilter) *IssueRes
 	key := uuid.NewString()
 	password := genPassword()
 	types := make([]string, len(filter.types))
-	for i := range filter.types {
-		types[i] = filter.types[i]
-	}
+	copy(types, filter.types)
 	ticket := entity.DownloadTicket{
 		Key:       key,
 		Password:  password,

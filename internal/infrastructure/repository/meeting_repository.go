@@ -59,10 +59,7 @@ func preloadBasic(chain gorm.ChainInterface[entity.Meeting]) gorm.ChainInterface
 }
 
 func (repo *MeetingRepository) GetAll() (ret0 []entity.Meeting, err error) {
-	meetings, err := preloadBasic(gorm.G[entity.Meeting](repo.db).Scopes(func(stmt *gorm.Statement) {
-		stmt.Unscoped = true
-	}).Order("id DESC")).
-		Find(repo.ctx)
+	meetings, err := preloadBasic(gorm.G[entity.Meeting](repo.db).Order("id DESC")).Find(repo.ctx)
 	if err != nil {
 		return nil, fmt.Errorf("ミーティング情報の全取得に失敗しました: %w", err)
 	}

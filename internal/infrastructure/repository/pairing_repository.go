@@ -173,6 +173,19 @@ func (repo *PairingRepository) GetByMenteeID(menteeID uint) (ret0 []entity.Pairi
 	return pairings, nil
 }
 
+func (repo *PairingRepository) GetByMenteeIDContainsTemporaryPair(menteeID uint) (ret0 []entity.Pairing, err error) {
+	pairings, err := gorm.G[entity.Pairing](repo.db).
+		Where("mentee_id = ?", menteeID).
+		Order("id ASC").
+		Preload("Mentee", nil).
+		Preload("Mentor", nil).
+		Find(repo.ctx)
+	if err != nil {
+		return nil, fmt.Errorf("メンティーID指定でのペアリング取得に失敗しました: %w", err)
+	}
+	return pairings, nil
+}
+
 func (repo *PairingRepository) GetByMenteeIDs(menteeIDs []uint) (ret0 []entity.Pairing, err error) {
 	pairings, err := gorm.G[entity.Pairing](repo.db).
 		Where("mentee_id IN ? AND is_temporary = ?", menteeIDs, false).
@@ -190,6 +203,19 @@ func (repo *PairingRepository) GetByMentorID(mentorID uint) (ret0 []entity.Pairi
 	pairings, err := gorm.G[entity.Pairing](repo.db).
 		Where("mentor_id = ?", mentorID).
 		Not("is_temporary = ?", true).
+		Order("id ASC").
+		Preload("Mentee", nil).
+		Preload("Mentor", nil).
+		Find(repo.ctx)
+	if err != nil {
+		return nil, fmt.Errorf("メンターID指定でのペアリング取得に失敗しました: %w", err)
+	}
+	return pairings, nil
+}
+
+func (repo *PairingRepository) GetByMentorIDContainsTemporaryPair(mentorID uint) (ret0 []entity.Pairing, err error) {
+	pairings, err := gorm.G[entity.Pairing](repo.db).
+		Where("mentor_id = ?", mentorID).
 		Order("id ASC").
 		Preload("Mentee", nil).
 		Preload("Mentor", nil).

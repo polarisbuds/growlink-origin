@@ -24,10 +24,10 @@ export function buildNavigation(pathname: string, me: AvatarMe): NavItem[] {
 			active: pathname.startsWith('/management')
 		});
 		nav.push({
-			href: '/logs',
+			href: '/log',
 			label: 'ログ',
 			icon: 'scroll-text',
-			active: pathname.startsWith('/logs')
+			active: pathname.startsWith('/log')
 		});
 	}
 	if (me.isAnalyst || me.isSystemAdmin) {

@@ -8,19 +8,14 @@ import (
 
 	"growlink/internal/adapter/handler/authctx"
 	authenticate_usecase "growlink/internal/application/usecase/authenticate_usecase"
-	management_usecase "growlink/internal/application/usecase/management_usecase"
-	"growlink/internal/application/usecase/meeting_usecase"
 	repository_interface "growlink/internal/domain/interface/repository"
 
 	"github.com/labstack/echo/v5"
 )
 
 type Deps struct {
-	Meeting     meeting_usecase.Bundle
-	Management  management_usecase.Bundle
-	Auth        *authenticate_usecase.AuthUsecase
-	UserRepo    repository_interface.UserRepository
-	MeetingRepo repository_interface.MeetingRepository
+	Auth     *authenticate_usecase.AuthUsecase
+	UserRepo repository_interface.UserRepository
 }
 
 type Handler struct {

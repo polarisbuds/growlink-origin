@@ -7,6 +7,7 @@ import (
 	repomock "growlink/internal/domain/interface/repository/mock"
 	"growlink/internal/domain/valueobject"
 
+	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/mock/gomock"
 	"gorm.io/gorm"
@@ -143,4 +144,78 @@ func TestHasPairManagementAccess_Authority_Owner(t *testing.T) {
 	ok, err := uc.HasPairManagementAccess(9, valueobject.AuthorityOwner, valueobject.SystemRoleNone)
 	require.NoError(t, err)
 	require.True(t, ok)
+}
+
+func TestPairCreationScopeUserUUIDs_AdminUnrestricted(t *testing.T) {
+	uc := &PlanningAccessUsecase{}
+	scope, err := uc.PairCreationScopeUserUUIDs(1, valueobject.AuthorityGeneral, valueobject.SystemRoleAdmin)
+	require.NoError(t, err)
+	require.Nil(t, scope)
+}
+
+func TestPairCreationScopeUserUUIDs_OwnerUnrestricted(t *testing.T) {
+	uc := &PlanningAccessUsecase{}
+	scope, err := uc.PairCreationScopeUserUUIDs(1, valueobject.AuthorityOwner, valueobject.SystemRoleNone)
+	require.NoError(t, err)
+	require.Nil(t, scope)
+}
+
+func TestPairCreationScopeUserUUIDs_MenteeOnlyEmpty(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	teamMember := repomock.NewMockTeamMemberRepository(ctrl)
+	teamMember.EXPECT().GetByMemberID(uint(7)).Return(nil, nil)
+	pairing := repomock.NewMockPairingRepository(ctrl)
+	pairing.EXPECT().GetByMentorID(uint(7)).Return(nil, nil)
+
+	uc := &PlanningAccessUsecase{teamMemberRepo: teamMember, pairingRepo: pairing}
+	scope, err := uc.PairCreationScopeUserUUIDs(7, valueobject.AuthorityGeneral, valueobject.SystemRoleNone)
+	require.NoError(t, err)
+	require.NotNil(t, scope)
+	require.Empty(t, scope)
+}
+
+func TestPairCreationScopeUserUUIDs_BossSameDepartment(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	uuidA := uuid.MustParse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+	uuidB := uuid.MustParse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb")
+	deptMember := repomock.NewMockDepartmentMemberRepository(ctrl)
+	deptMember.EXPECT().GetByUserID(uint(5)).Return([]entity.DepartmentMember{
+		{DepartmentID: 1, UserID: 5},
+	}, nil)
+	deptMember.EXPECT().GetByDepartmentIDs([]uint{1}).Return(map[uint][]entity.DepartmentMember{
+		1: {
+			{DepartmentID: 1, UserID: 5, User: &entity.User{Model: gorm.Model{ID: 5}, UUID: uuidA}},
+			{DepartmentID: 1, UserID: 6, User: &entity.User{Model: gorm.Model{ID: 6}, UUID: uuidB}},
+		},
+	}, nil)
+
+	uc := &PlanningAccessUsecase{deptMemberRepo: deptMember}
+	scope, err := uc.PairCreationScopeUserUUIDs(5, valueobject.AuthorityBoss, valueobject.SystemRoleNone)
+	require.NoError(t, err)
+	require.True(t, scope[uuidA.String()])
+	require.True(t, scope[uuidB.String()])
+}
+
+func TestPairCreationScopeUserUUIDs_TeamLeaderSameDepartment(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	uuidPeer := uuid.MustParse("cccccccc-cccc-cccc-cccc-cccccccccccc")
+	deptMember := repomock.NewMockDepartmentMemberRepository(ctrl)
+	deptMember.EXPECT().GetByUserID(uint(3)).Return([]entity.DepartmentMember{
+		{DepartmentID: 2, UserID: 3},
+	}, nil)
+	deptMember.EXPECT().GetByDepartmentIDs([]uint{2}).Return(map[uint][]entity.DepartmentMember{
+		2: {
+			{DepartmentID: 2, UserID: 3, User: &entity.User{Model: gorm.Model{ID: 3}, UUID: uuid.New()}},
+			{DepartmentID: 2, UserID: 8, User: &entity.User{Model: gorm.Model{ID: 8}, UUID: uuidPeer}},
+		},
+	}, nil)
+	teamMember := repomock.NewMockTeamMemberRepository(ctrl)
+	teamMember.EXPECT().GetByMemberID(uint(3)).Return([]entity.TeamMember{
+		{TeamID: 10, MemberID: 3, IsReader: true},
+	}, nil)
+
+	uc := &PlanningAccessUsecase{deptMemberRepo: deptMember, teamMemberRepo: teamMember}
+	scope, err := uc.PairCreationScopeUserUUIDs(3, valueobject.AuthorityGeneral, valueobject.SystemRoleNone)
+	require.NoError(t, err)
+	require.True(t, scope[uuidPeer.String()])
 }

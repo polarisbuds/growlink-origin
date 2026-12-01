@@ -95,23 +95,21 @@ func (h *Handler) CreatePairing(c *echo.Context) error {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
 	}
 
-	menteeUUIDs := make([]string, len(req.Targets))
-	for idx, pairingTarget := range req.Targets {
-		menteeUUIDs[idx] = pairingTarget.TargetUuid
-	}
-
-	menteeIDs, err := h.deps.Management.OrgAdmin.ResolveUserIDs(menteeUUIDs)
+	scope, err := h.deps.Planning.PairCreationScopeUserUUIDs(claims.UserID, claims.Authority, authctx.SystemRole(c))
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid target uuid"})
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
-
-	for _, menteeID := range menteeIDs {
-		ok, err := h.deps.Planning.CanManagePairingMentee(claims.UserID, claims.Authority, claims.SystemRole, menteeID)
-		if err != nil {
-			return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
-		}
-		if !ok {
+	if scope != nil {
+		if len(scope) == 0 {
 			return c.JSON(http.StatusForbidden, map[string]string{"error": "forbidden"})
+		}
+		if !scope[req.MentorUuid] {
+			return c.JSON(http.StatusForbidden, map[string]string{"error": "forbidden"})
+		}
+		for _, target := range req.Targets {
+			if !scope[target.TargetUuid] {
+				return c.JSON(http.StatusForbidden, map[string]string{"error": "forbidden"})
+			}
 		}
 	}
 	if err := h.deps.Management.PairingCreator.CreatePairingFromInput(req, claims.UserID); err != nil {
