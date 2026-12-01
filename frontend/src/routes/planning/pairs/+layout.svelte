@@ -4,13 +4,16 @@
     import PlanningTabs from "$lib/components/PlanningTabs.svelte";
     import { ensureSession, getAvatar } from "$lib/session";
     import { page } from "$app/state";
-    import { Plus } from "lucide-svelte";
+    import { ChevronDown, Plus } from "lucide-svelte";
     import { api } from "$lib/api";
+    import PairBulkImportModal from "$lib/components/PairBulkImportModal.svelte";
 
     let { children } = $props();
 
     let allowed = $state(false);
     let canCreatePair = $state(false);
+    let importOpen = $state(false);
+    let importFormat = $state<"csv" | "json">("csv");
 
     let showListHeader = $derived(
         allowed && /^\/planning\/pairs?\/?$/.test(page.url.pathname),
@@ -35,6 +38,12 @@
             await goto("/planning/pairs");
         }
     });
+
+    function openImport(format: "csv" | "json") {
+        (document.activeElement as HTMLElement | null)?.blur();
+        importFormat = format;
+        importOpen = true;
+    }
 </script>
 
 {#if allowed}
@@ -47,7 +56,25 @@
                 </p>
             </div>
             {#if canCreatePair}
-                <div class="flex justify-end items-center">
+                <div class="flex justify-end items-center gap-2">
+                    <div class="dropdown dropdown-end">
+                        <button
+                            type="button"
+                            tabindex="0"
+                            class="btn btn-outline btn-sm gap-1">
+                            一括登録
+                            <ChevronDown class="h-4 w-4 opacity-60" />
+                        </button>
+                        <ul
+                            class="menu dropdown-content z-50 mt-2 w-36 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
+                            <li>
+                                <button type="button" onclick={() => openImport("csv")}>CSV</button>
+                            </li>
+                            <li>
+                                <button type="button" onclick={() => openImport("json")}>JSON</button>
+                            </li>
+                        </ul>
+                    </div>
                     <a class="btn btn-primary btn-sm" href="/planning/pairs/new">
                         <Plus></Plus>
                         新規作成
@@ -60,4 +87,8 @@
         <PlanningTabs active="pairs" />
     {/if}
     {@render children()}
+    <PairBulkImportModal
+        open={importOpen}
+        format={importFormat}
+        onClose={() => (importOpen = false)} />
 {/if}

@@ -28,6 +28,7 @@
         type PairingsPageResponse,
         type PairingListQuery,
     } from "$lib/planning-pairings-pager";
+    import { pairingListRefresh } from "$lib/pairing-list-refresh";
 
     type ViewMode = "individual" | "department";
 
@@ -263,6 +264,20 @@
         }),
     );
     let filterSignatureMounted = "";
+    let refreshSeen = -1;
+
+    $effect(() => {
+        const version = $pairingListRefresh;
+        if (version === refreshSeen) return;
+        const first = refreshSeen < 0;
+        refreshSeen = version;
+        if (first) return;
+        if (viewMode === "individual") {
+            void reloadFromPageOne();
+        } else {
+            void reloadDepartmentView();
+        }
+    });
 
     $effect(() => {
         const sig = filterSignature;

@@ -70,3 +70,25 @@ func (uc PairingCreator) CreatePairingFromInput(input inputmodel.PairingInput, c
 	}
 	return nil
 }
+
+func (uc PairingCreator) CreatePairingsFromBulk(input inputmodel.PairingBulkInput, createdByUserID uint) (err error) {
+	const op = "pairing_mng_usecase.CreatePairingsFromBulk"
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	defer func() { done(err) }()
+	if len(input.Groups) == 0 {
+		return fmt.Errorf("対象が指定されていません")
+	}
+	users, err := uc.usersByBulkUUID(input.Groups)
+	if err != nil {
+		return err
+	}
+	existing, err := uc.existingBulkPairKeys(input.Groups, users)
+	if err != nil {
+		return err
+	}
+	issues := bulkPairIssues(input.Groups, users, existing)
+	if err = bulkIssuesError(issues); err != nil {
+		return err
+	}
+	return uc.pairingRepo.CreatePairings(newBulkPairings(input.Groups, users, createdByUserID))
+}

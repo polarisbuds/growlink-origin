@@ -15,3 +15,18 @@ type PairingInput struct {
 func (in PairingInput) ResolvedTargets() []PairingTargetInput {
 	return in.Targets
 }
+
+type PairingBulkPersonInput struct {
+	Uuid  string `json:"uuid"`
+	Name  string `json:"name"`
+	Email string `json:"email"`
+}
+
+type PairingBulkGroupInput struct {
+	Mentor  PairingBulkPersonInput   `json:"mentor"`
+	Mentees []PairingBulkPersonInput `json:"mentees"`
+}
+
+type PairingBulkInput struct {
+	Groups []PairingBulkGroupInput `json:"groups"`
+}

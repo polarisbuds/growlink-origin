@@ -6,6 +6,7 @@ import (
 
 	"growlink/internal/adapter/handler/authctx"
 	inputmodel "growlink/internal/application/model/input_model"
+	pairing_mng_usecase "growlink/internal/application/usecase/management_usecase/pairing_management_usecase"
 	planning_usecase "growlink/internal/application/usecase/planning_usecase"
 
 	"github.com/google/uuid"
@@ -195,6 +196,70 @@ func (h *Handler) DeletePairing(c *echo.Context) error {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
 	return c.JSON(http.StatusOK, map[string]string{"ok": "true"})
+}
+
+func (h *Handler) CreatePairingsBulk(c *echo.Context) error {
+	claims := authctx.Claims(c)
+	if claims == nil {
+		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+	}
+	var req inputmodel.PairingBulkInput
+	if err := c.Bind(&req); err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+	}
+	if len(req.Groups) == 0 {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "groups are required"})
+	}
+	if err := h.pairingBulkScopeError(c, req.Groups); err != nil {
+		if errors.Is(err, errPairingBulkForbidden) {
+			return c.JSON(http.StatusForbidden, map[string]string{"error": "forbidden"})
+		}
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+	}
+	err := h.deps.Management.PairingCreator.CreatePairingsFromBulk(req, claims.UserID)
+	return writePairingBulkResult(c, err)
+}
+
+var errPairingBulkForbidden = errors.New("forbidden")
+
+func (h *Handler) pairingBulkScopeError(c *echo.Context, groups []inputmodel.PairingBulkGroupInput) error {
+	claims := authctx.Claims(c)
+	scope, err := h.deps.Planning.PairCreationScopeUserUUIDs(claims.UserID, claims.Authority, authctx.SystemRole(c))
+	if err != nil {
+		return err
+	}
+	if scope == nil || bulkGroupsInScope(scope, groups) {
+		return nil
+	}
+	return errPairingBulkForbidden
+}
+
+func bulkGroupsInScope(scope map[string]bool, groups []inputmodel.PairingBulkGroupInput) bool {
+	if len(scope) == 0 {
+		return false
+	}
+	for i := range groups {
+		if !scope[groups[i].Mentor.Uuid] {
+			return false
+		}
+		for j := range groups[i].Mentees {
+			if !scope[groups[i].Mentees[j].Uuid] {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+func writePairingBulkResult(c *echo.Context, err error) error {
+	if err == nil {
+		return c.JSON(http.StatusOK, map[string]string{"ok": "true"})
+	}
+	var bulkErr *pairing_mng_usecase.PairingBulkError
+	if errors.As(err, &bulkErr) {
+		return c.JSON(http.StatusBadRequest, map[string]any{"errors": bulkErr.Rows})
+	}
+	return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 }
 
 func validatePairingInput(req *inputmodel.PairingInput) error {

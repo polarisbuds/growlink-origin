@@ -33,6 +33,19 @@ func (repo *PairingRepository) CreatePairing(menteeID, mentorID, createdByUserID
 	return newPair, nil
 }
 
+func (repo *PairingRepository) CreatePairings(pairs []entity.Pairing) (err error) {
+	if len(pairs) == 0 {
+		return nil
+	}
+	err = repo.db.WithContext(repo.ctx).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Create(&pairs).Error; err != nil {
+			return fmt.Errorf("ペアリングの一括作成に失敗しました: %w", err)
+		}
+		return nil
+	})
+	return err
+}
+
 func (repo *PairingRepository) CreateTemporaryPairing(menteeID, mentorID, createdByUserID uint) (ret0 *entity.Pairing, err error) {
 	newPair := &entity.Pairing{
 		MentorID:        mentorID,
