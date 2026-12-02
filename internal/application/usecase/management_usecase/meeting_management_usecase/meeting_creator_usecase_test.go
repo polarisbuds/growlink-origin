@@ -1,6 +1,7 @@
 package meeting_mng_usecase_test
 
 import (
+	"sort"
 	"sync"
 	"testing"
 	"time"
@@ -179,6 +180,44 @@ func TestMeetingCreator_CreatePlannedMeetings(t *testing.T) {
 		_, err := uc.CreatePlannedMeetings(mentorID, validTemplateID, []uint{mentorID}, implementDate, 1, nil)
 		require.Error(t, err)
 	})
+}
+
+func TestMeetingCreator_CreateMeetingEveryMonthKeepsFirstOfMonth(t *testing.T) {
+	jst := time.FixedZone("JST", 9*60*60)
+	from := time.Date(2026, time.January, 15, 10, 0, 0, 0, jst)
+	to := time.Date(2026, time.March, 2, 0, 0, 0, 0, jst)
+	want := []time.Time{
+		time.Date(2026, time.January, 1, 0, 0, 0, 0, jst),
+		time.Date(2026, time.February, 1, 0, 0, 0, 0, jst),
+		time.Date(2026, time.March, 1, 0, 0, 0, 0, jst),
+	}
+
+	uc, meetingRepo, pairingRepo := newMeetingCreator(t)
+	var (
+		mux      sync.Mutex
+		captured []time.Time
+	)
+	pairingRepo.EXPECT().CreateTemporaryPairing(validMenteeID, validMentorID, uint(1)).Return(newTestPairing(pairingID1, validMenteeID, validMentorID), nil)
+	meetingRepo.EXPECT().Create(gomock.Any()).DoAndReturn(func(m *entity.Meeting) (*entity.Meeting, error) {
+		if m.ImplementedAt == nil {
+			return nil, errCreateMeetingFailed
+		}
+		mux.Lock()
+		captured = append(captured, *m.ImplementedAt)
+		mux.Unlock()
+		created := *m
+		created.ID = meetingID1
+		return &created, nil
+	}).Times(len(want))
+
+	got, err := uc.CreateMeetingEveryMonth(validMentorID, validTemplateID, []uint{validMenteeID}, from, to, 1, nil)
+	require.NoError(t, err)
+	require.Len(t, got, len(want))
+	require.Len(t, captured, len(want))
+	sort.Slice(captured, func(i, j int) bool { return captured[i].Before(captured[j]) })
+	for idx := range want {
+		assert.True(t, captured[idx].Equal(want[idx]), "got %v, want %v", captured[idx], want[idx])
+	}
 }
 
 func TestMeetingCreator_CreateMeetingEveryMonth(t *testing.T) {

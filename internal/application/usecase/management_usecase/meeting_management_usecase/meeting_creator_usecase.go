@@ -185,8 +185,9 @@ func (uc *MeetingCreator) CreateMeetingEveryMonth(mentorID, templateID uint, men
 			pairingID := pairingID
 			go func(pairingID uint, ec chan<- error) {
 				defer wg.Done()
+				at := implementDate
 				meeting, err := uc.meetingRepo.Create(&entity.Meeting{
-					ImplementedAt:   implementedAtPtr(implementDate),
+					ImplementedAt:   &at,
 					Status:          valueobject.MeetingStatusPending,
 					TemplateID:      templateID,
 					PairingID:       pairingID,

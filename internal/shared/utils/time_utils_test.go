@@ -184,6 +184,27 @@ func TestListSpecificWeekdays(t *testing.T) {
 	})
 }
 
+func TestListSpecificMonth(t *testing.T) {
+	jst := time.FixedZone("JST", 9*60*60)
+	from := time.Date(2026, time.January, 15, 15, 4, 5, 0, jst)
+	to := time.Date(2026, time.March, 20, 8, 0, 0, 0, jst)
+
+	got := ListSpecificMonth(from, to)
+	want := []time.Time{
+		time.Date(2026, time.January, 1, 0, 0, 0, 0, jst),
+		time.Date(2026, time.February, 1, 0, 0, 0, 0, jst),
+		time.Date(2026, time.March, 1, 0, 0, 0, 0, jst),
+	}
+	if len(got) != len(want) {
+		t.Fatalf("len = %d, want %d", len(got), len(want))
+	}
+	for idx := range want {
+		if !got[idx].Equal(want[idx]) || got[idx].Location() != want[idx].Location() {
+			t.Errorf("got[%d] = %v (%s), want %v (%s)", idx, got[idx], got[idx].Location(), want[idx], want[idx].Location())
+		}
+	}
+}
+
 func TestMatchesRemindInterval(t *testing.T) {
 	loc := time.FixedZone("JST", 9*60*60)
 	// 2026年11月: 第2月曜は 11/9（日曜は11/1）

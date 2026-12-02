@@ -122,8 +122,8 @@ func (h *Handler) CreateMeetingMonth(c *echo.Context) error {
 	if !ok {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid to"})
 	}
-	fromMonth := time.Date(fromDate.Year(), fromDate.Month(), 1, 0, 0, 0, 0, fromDate.Location())
-	toMonth := time.Date(toDate.Year(), toDate.Month(), 1, 0, 0, 0, 0, toDate.Location())
+	fromMonth := time.Date(fromDate.Year(), fromDate.Month(), 1, 0, 0, 0, 0, time.Local)
+	toMonth := time.Date(toDate.Year(), toDate.Month(), 1, 0, 0, 0, 0, time.Local)
 	if fromMonth.After(toMonth) {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "from must not be after to"})
 	}
@@ -131,8 +131,8 @@ func (h *Handler) CreateMeetingMonth(c *echo.Context) error {
 		req.MentorID,
 		req.TemplateID,
 		req.MenteeIDs,
-		fromDate,
-		toDate,
+		fromMonth,
+		toMonth,
 		claims.UserID,
 		req.SharerUserIDs,
 	)

@@ -47,8 +47,13 @@ func ListSpecificMonth(from, to time.Time) []time.Time {
 	loc := from.Location()
 	cursor := time.Date(from.Year(), from.Month(), 1, 0, 0, 0, 0, loc)
 	end := time.Date(to.Year(), to.Month(), 1, 0, 0, 0, 0, loc)
-	out := []time.Time{}
-	for !cursor.After(end) {
+	months := (end.Year()-cursor.Year())*12 + int(end.Month()-cursor.Month()) + 1
+	if months < 1 {
+		return []time.Time{}
+	}
+	out := make([]time.Time, months)
+	for idx := 0; idx < months; idx++ {
+		out[idx] = cursor
 		cursor = cursor.AddDate(0, 1, 0)
 	}
 	return out
