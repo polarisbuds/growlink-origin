@@ -508,14 +508,18 @@
             class="btn btn-sm"
             class:btn-primary={target === "manual"}
             class:btn-outline={target !== "manual"}
-            onclick={() => onTargetChange("manual")}>作成</button>
+            onclick={() => onTargetChange("manual")}>
+            作成
+        </button>
         {#if canSpecifyPair}
             <button
                 type="button"
                 class="btn btn-sm"
                 class:btn-primary={target === "pair"}
                 class:btn-outline={target !== "pair"}
-                onclick={() => onTargetChange("pair")}>ペア指定</button>
+                onclick={() => onTargetChange("pair")}>
+                ペア指定
+            </button>
         {/if}
     </div>
     <div
@@ -529,8 +533,9 @@
                 <button
                     type="button"
                     class="btn btn-outline btn-xs"
-                    onclick={() => (templateModalOpen = true)}
-                    >テンプレートを選択</button>
+                    onclick={() => (templateModalOpen = true)}>
+                    テンプレートを選択
+                </button>
             </div>
             <p class="mt-2 text-sm">
                 {selectedTemplate?.title || "未選択"}
@@ -591,11 +596,12 @@
                                                 {row.mentorName}
                                             </span>
                                         </td>
-                                        <td
-                                            >{departmentNameForUser(
+                                        <td>
+                                            {departmentNameForUser(
                                                 row.mentorUserUuid,
                                                 deptMaps,
-                                            ) || "—"}</td>
+                                            ) || "—"}
+                                        </td>
                                         <td>
                                             <span
                                                 class="flex items-center gap-2">
@@ -607,16 +613,18 @@
                                                 {row.menteeName}
                                             </span>
                                         </td>
-                                        <td
-                                            >{departmentNameForUser(
+                                        <td>
+                                            {departmentNameForUser(
                                                 row.menteeUserUuid,
                                                 deptMaps,
-                                            ) || "—"}</td>
-                                        <td
-                                            >{teamNameForUser(
+                                            ) || "—"}
+                                        </td>
+                                        <td>
+                                            {teamNameForUser(
                                                 row.menteeUserUuid,
                                                 teamMaps,
-                                            ) || "—"}</td>
+                                            ) || "—"}
+                                        </td>
                                     </tr>
                                 {/each}
                             </tbody>
@@ -632,11 +640,14 @@
                                     (selectedPairTablePage = Math.max(
                                         1,
                                         selectedPairTablePage - 1,
-                                    ))}>前へ</button>
+                                    ))}>
+                                前へ
+                            </button>
                             <span
-                                class="btn btn-sm join-item btn-disabled pointer-events-none"
-                                >{selectedPairTablePage} /
-                                {selectedPairPageCount}</span>
+                                class="btn btn-sm join-item btn-disabled pointer-events-none">
+                                {selectedPairTablePage} /
+                                {selectedPairPageCount}
+                            </span>
                             <button
                                 type="button"
                                 class="btn btn-sm join-item"
@@ -646,7 +657,9 @@
                                     (selectedPairTablePage = Math.min(
                                         selectedPairPageCount,
                                         selectedPairTablePage + 1,
-                                    ))}>次へ</button>
+                                    ))}>
+                                次へ
+                            </button>
                         </div>
                     {/if}
                     <p class="text-xs text-base-content/60">
@@ -662,8 +675,9 @@
                         <button
                             type="button"
                             class="btn btn-outline btn-xs mt-1 w-fit"
-                            onclick={() => (mentorModalOpen = true)}
-                            >メンターを選択</button>
+                            onclick={() => (mentorModalOpen = true)}>
+                            メンターを選択
+                        </button>
                     </div>
                     {#if !selectedMentorUser}
                         <p class="text-sm text-base-content/50">未選択</p>
@@ -710,38 +724,43 @@
                     <div class="form-control">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex">
-                                <span class="label-text font-medium"
-                                    >メンティ</span>
+                                <span class="label-text font-medium">
+                                    メンティ
+                                </span>
                             </div>
                             <div class="flex gap-2 items-end">
                                 <button
                                     type="button"
                                     class="btn btn-outline btn-xs mt-1 w-fit"
-                                    onclick={() => (menteeModalOpen = true)}
-                                    >メンティを選択</button>
+                                    onclick={() => (menteeModalOpen = true)}>
+                                    メンティを選択
+                                </button>
                                 {#if departments.length > 0}
                                     <button
                                         type="button"
                                         class="btn btn-outline btn-xs"
                                         onclick={() =>
-                                            (departmentModalOpen = true)}
-                                        >部署指定</button>
+                                            (departmentModalOpen = true)}>
+                                        部署指定
+                                    </button>
                                 {/if}
                                 {#if teamsWithMembers.length > 0}
                                     <button
                                         type="button"
                                         class="btn btn-outline btn-xs"
                                         onclick={() =>
-                                            (teamPickModalOpen = true)}
-                                        >チーム指定</button>
+                                            (teamPickModalOpen = true)}>
+                                        チーム指定
+                                    </button>
                                 {/if}
                                 {#if managedTeams.length > 0}
                                     <button
                                         type="button"
                                         class="btn btn-outline btn-xs"
                                         onclick={() =>
-                                            (managedTeamModalOpen = true)}
-                                        >管理チーム選択</button>
+                                            (managedTeamModalOpen = true)}>
+                                        管理チーム選択
+                                    </button>
                                 {/if}
                             </div>
                         </div>
@@ -797,11 +816,14 @@
                                         (selectedMenteeTablePage = Math.max(
                                             1,
                                             selectedMenteeTablePage - 1,
-                                        ))}>前へ</button>
+                                        ))}>
+                                    前へ
+                                </button>
                                 <span
-                                    class="btn btn-sm join-item btn-disabled pointer-events-none"
-                                    >{selectedMenteeTablePage} /
-                                    {selectedMenteePageCount}</span>
+                                    class="btn btn-sm join-item btn-disabled pointer-events-none">
+                                    {selectedMenteeTablePage} /
+                                    {selectedMenteePageCount}
+                                </span>
                                 <button
                                     type="button"
                                     class="btn btn-sm join-item"
@@ -811,7 +833,9 @@
                                         (selectedMenteeTablePage = Math.min(
                                             selectedMenteePageCount,
                                             selectedMenteeTablePage + 1,
-                                        ))}>次へ</button>
+                                        ))}>
+                                    次へ
+                                </button>
                             </div>
                         {/if}
                     {/if}
@@ -824,8 +848,9 @@
                 <button
                     type="button"
                     class="btn btn-outline btn-xs mt-1 w-fit"
-                    onclick={() => (sharerModalOpen = true)}
-                    >共有者を選択</button>
+                    onclick={() => (sharerModalOpen = true)}>
+                    共有者を選択
+                </button>
             </div>
             {#if selectedSharerRows.length === 0}
                 <p class="text-sm text-base-content/50">未選択</p>
@@ -867,11 +892,14 @@
                                 (selectedSharerTablePage = Math.max(
                                     1,
                                     selectedSharerTablePage - 1,
-                                ))}>前へ</button>
+                                ))}>
+                            前へ
+                        </button>
                         <span
-                            class="btn btn-sm join-item btn-disabled pointer-events-none"
-                            >{selectedSharerTablePage} /
-                            {selectedSharerPageCount}</span>
+                            class="btn btn-sm join-item btn-disabled pointer-events-none">
+                            {selectedSharerTablePage} /
+                            {selectedSharerPageCount}
+                        </span>
                         <button
                             type="button"
                             class="btn btn-sm join-item"
@@ -881,7 +909,9 @@
                                 (selectedSharerTablePage = Math.min(
                                     selectedSharerPageCount,
                                     selectedSharerTablePage + 1,
-                                ))}>次へ</button>
+                                ))}>
+                            次へ
+                        </button>
                     </div>
                 {/if}
                 <p class="text-xs text-base-content/60">
@@ -900,22 +930,25 @@
                         class="btn btn-sm join-item"
                         class:btn-primary={schedule === "date"}
                         class:btn-outline={schedule !== "date"}
-                        onclick={() => onScheduleChange("date")}
-                        >日付指定</button>
+                        onclick={() => onScheduleChange("date")}>
+                        日付指定
+                    </button>
                     <button
                         type="button"
                         class="btn btn-sm join-item"
                         class:btn-primary={schedule === "month"}
                         class:btn-outline={schedule !== "month"}
-                        onclick={() => onScheduleChange("month")}
-                        >年月指定</button>
+                        onclick={() => onScheduleChange("month")}>
+                        年月指定
+                    </button>
                     <button
                         type="button"
                         class="btn btn-sm join-item"
                         class:btn-primary={schedule === "monthly"}
                         class:btn-outline={schedule !== "monthly"}
-                        onclick={() => onScheduleChange("monthly")}
-                        >繰り返し</button>
+                        onclick={() => onScheduleChange("monthly")}>
+                        繰り返し
+                    </button>
                 </div>
             </div>
 
@@ -992,9 +1025,12 @@
                 type="button"
                 class="btn btn-primary"
                 disabled={submitting}
-                onclick={submit}>{submitLabel()}</button>
-            <a href="/planning/meetings" class="btn btn-ghost　btn-outline"
-                >戻る</a>
+                onclick={submit}>
+                {submitLabel()}
+            </button>
+            <a href="/planning/meetings" class="btn btn-ghost　btn-outline">
+                戻る
+            </a>
         </div>
     </div>
 </main>
@@ -1081,7 +1117,7 @@
         pairModalOpen = false;
     }} />
 
-<dialog class="modal" class:modal-open={departmentModalOpen}>
+<dialog class="modal backdrop-blur-sm" class:modal-open={departmentModalOpen}>
     <div
         class="modal-box flex min-h-80 max-h-[85vh] max-w-lg flex-col !overflow-hidden">
         <h3 class="text-lg font-bold shrink-0">部署指定</h3>
@@ -1102,7 +1138,9 @@
             <button
                 type="button"
                 class="btn"
-                onclick={() => (departmentModalOpen = false)}>閉じる</button>
+                onclick={() => (departmentModalOpen = false)}>
+                閉じる
+            </button>
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">
@@ -1113,7 +1151,7 @@
     </form>
 </dialog>
 
-<dialog class="modal" class:modal-open={teamPickModalOpen}>
+<dialog class="modal backdrop-blur-sm" class:modal-open={teamPickModalOpen}>
     <div
         class="modal-box flex min-h-80 max-h-[85vh] max-w-lg flex-col !overflow-hidden">
         <h3 class="text-lg font-bold shrink-0">チーム指定</h3>
@@ -1134,7 +1172,9 @@
             <button
                 type="button"
                 class="btn"
-                onclick={() => (teamPickModalOpen = false)}>閉じる</button>
+                onclick={() => (teamPickModalOpen = false)}>
+                閉じる
+            </button>
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">
@@ -1145,7 +1185,7 @@
     </form>
 </dialog>
 
-<dialog class="modal" class:modal-open={managedTeamModalOpen}>
+<dialog class="modal backdrop-blur-sm" class:modal-open={managedTeamModalOpen}>
     <div
         class="modal-box flex min-h-80 max-h-[85vh] max-w-lg flex-col !overflow-hidden">
         <h3 class="text-lg font-bold shrink-0">管理チーム選択</h3>
@@ -1166,7 +1206,9 @@
             <button
                 type="button"
                 class="btn"
-                onclick={() => (managedTeamModalOpen = false)}>閉じる</button>
+                onclick={() => (managedTeamModalOpen = false)}>
+                閉じる
+            </button>
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">

@@ -11,6 +11,7 @@ import (
 type PairingRepository interface {
 	CreatePairing(menteeID, mentorID, createdByUserID uint) (*entity.Pairing, error)
 	CreatePairings(pairs []entity.Pairing) error
+	CreatePairingsWithSharers(pairs []entity.Pairing, sharerUserIDs [][]uint) error
 	CreateTemporaryPairing(menteeID, mentorID, createdByUserID uint) (*entity.Pairing, error)
 	BreakPairing(pairingID uint) error
 	BreakPairings(pairingID ...uint) error

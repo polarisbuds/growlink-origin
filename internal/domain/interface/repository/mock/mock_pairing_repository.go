@@ -236,6 +236,44 @@ func (c *MockPairingRepositoryCreatePairingsCall) DoAndReturn(f func([]entity.Pa
 	return c
 }
 
+// CreatePairingsWithSharers mocks base method.
+func (m *MockPairingRepository) CreatePairingsWithSharers(pairs []entity.Pairing, sharerUserIDs [][]uint) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreatePairingsWithSharers", pairs, sharerUserIDs)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// CreatePairingsWithSharers indicates an expected call of CreatePairingsWithSharers.
+func (mr *MockPairingRepositoryMockRecorder) CreatePairingsWithSharers(pairs, sharerUserIDs any) *MockPairingRepositoryCreatePairingsWithSharersCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreatePairingsWithSharers", reflect.TypeOf((*MockPairingRepository)(nil).CreatePairingsWithSharers), pairs, sharerUserIDs)
+	return &MockPairingRepositoryCreatePairingsWithSharersCall{Call: call}
+}
+
+// MockPairingRepositoryCreatePairingsWithSharersCall wrap *gomock.Call
+type MockPairingRepositoryCreatePairingsWithSharersCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockPairingRepositoryCreatePairingsWithSharersCall) Return(arg0 error) *MockPairingRepositoryCreatePairingsWithSharersCall {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockPairingRepositoryCreatePairingsWithSharersCall) Do(f func([]entity.Pairing, [][]uint) error) *MockPairingRepositoryCreatePairingsWithSharersCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockPairingRepositoryCreatePairingsWithSharersCall) DoAndReturn(f func([]entity.Pairing, [][]uint) error) *MockPairingRepositoryCreatePairingsWithSharersCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // CreateTemporaryPairing mocks base method.
 func (m *MockPairingRepository) CreateTemporaryPairing(menteeID, mentorID, createdByUserID uint) (*entity.Pairing, error) {
 	m.ctrl.T.Helper()

@@ -14,6 +14,8 @@ type UserRepository interface {
 	GetByUUIDs(userUUIDs []string) ([]entity.User, error)
 	AttachImageBase64(user *entity.User)
 	GetByEmail(email string) (*entity.User, error)
+	GetByEmails(emails []string) ([]entity.User, error)
+	GetByNames(names []string) ([]entity.User, error)
 	GetByIDs(ids []uint) ([]entity.User, error)
 	GetActiveUsersByIDs(ids []uint) ([]entity.User, error)
 	GetByDepartmentID(departmentID uint) ([]entity.User, error)

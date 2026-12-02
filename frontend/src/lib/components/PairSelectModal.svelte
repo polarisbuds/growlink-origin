@@ -243,7 +243,7 @@
 
 <svelte:window onkeydown={onWindowKeydown} />
 
-<dialog bind:this={dialogEl} class="modal" class:modal-open={open}>
+<dialog bind:this={dialogEl} class="modal backdrop-blur-sm" class:modal-open={open}>
     <div
         class="modal-box flex max-h-[85vh] max-w-6xl flex-col !overflow-hidden p-0 {boxClass}">
         <div

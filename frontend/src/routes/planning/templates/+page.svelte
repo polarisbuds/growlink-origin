@@ -243,8 +243,7 @@
 <svelte:head><title>テンプレート - Growlink</title></svelte:head>
 
 <svelte:window
-    onkeydown={(e: KeyboardEvent) => e.key === "Escape" && closeModal()}
-/>
+    onkeydown={(e: KeyboardEvent) => e.key === "Escape" && closeModal()} />
 
 <div class="flex flex-wrap items-center justify-between gap-2">
     <div>
@@ -269,21 +268,18 @@
         type="search"
         class="grow"
         placeholder="タイトルで検索"
-        bind:value={titleSearch}
-    />
+        bind:value={titleSearch} />
 </label>
 
 <div class="mt-4 space-y-2">
     {#if templates.length === 0}
         <div
-            class="rounded-3xl border border-base-300 bg-base-100 p-12 text-center text-sm text-base-content/50"
-        >
+            class="rounded-3xl border border-base-300 bg-base-100 p-12 text-center text-sm text-base-content/50">
             テンプレートがありません
         </div>
     {:else if displayedTemplates.length === 0}
         <div
-            class="rounded-3xl border border-base-300 bg-base-100 p-12 text-center text-sm text-base-content/50"
-        >
+            class="rounded-3xl border border-base-300 bg-base-100 p-12 text-center text-sm text-base-content/50">
             該当するテンプレートがありません
         </div>
     {:else}
@@ -293,48 +289,46 @@
                 tabindex="0"
                 class="group cursor-pointer rounded-2xl border border-base-300 bg-base-100 p-4 shadow-sm transition-all hover:border-primary/50 hover:shadow-md"
                 onclick={() => openView(t)}
-                onkeydown={(e) => e.key === "Enter" && openView(t)}
-            >
+                onkeydown={(e) => e.key === "Enter" && openView(t)}>
                 <div class="flex min-w-0 items-center justify-between gap-3">
                     <div class="flex min-w-0 items-center gap-2">
                         <span class="badge badge-ghost shrink-0">#{idx}</span>
                         <span class="truncate font-medium">{t.title}</span>
                         {#if t.isSample}
-                            <span class="badge badge-outline shrink-0"
-                                >サンプル</span
-                            >
+                            <span class="badge badge-outline shrink-0">
+                                サンプル
+                            </span>
                         {/if}
                         {#if t.isDefault}
                             <span
-                                class="badge badge-info badge-outline shrink-0"
-                                >デフォルト</span
-                            >
+                                class="badge badge-info badge-outline shrink-0">
+                                デフォルト
+                            </span>
                         {/if}
                         {#if t.isLock}
                             <span
-                                class="badge badge-warning badge-outline shrink-0"
-                                >ロック</span
-                            >
+                                class="badge badge-warning badge-outline shrink-0">
+                                ロック
+                            </span>
                         {/if}
                     </div>
                     <div
                         class="flex shrink-0 items-center gap-2"
                         onclick={(e) => e.stopPropagation()}
-                        role="presentation"
-                    >
-                        <span class="text-xs text-base-content/50"
-                            >作成者: {t.creatorName || "—"}</span
-                        >
+                        role="presentation">
+                        <span class="text-xs text-base-content/50">
+                            作成者: {t.creatorName || "—"}
+                        </span>
                         <button
                             type="button"
                             class="btn btn-xs btn-outline"
-                            onclick={() => copy(t)}>コピー</button
-                        >
+                            onclick={() => copy(t)}>
+                            コピー
+                        </button>
                     </div>
                 </div>
                 <p
-                    class="mt-1 text-sm text-base-content/60 whitespace-pre-wrap line-clamp-3"
-                >
+                    class="mt-1 text-sm text-base-content/60 whitespace-pre-wrap line-clamp-3">
                     {t.description?.trim() || "—"}
                 </p>
             </div>
@@ -342,13 +336,11 @@
     {/if}
 </div>
 
-<dialog class="modal" class:modal-open={modalOpen}>
+<dialog class="modal backdrop-blur-sm" class:modal-open={modalOpen}>
     <div
-        class="modal-box flex min-h-[50vh] max-h-[85vh] max-w-2xl flex-col !overflow-hidden p-0"
-    >
+        class="modal-box flex min-h-[50vh] max-h-[85vh] max-w-2xl flex-col !overflow-hidden p-0">
         <div
-            class="flex shrink-0 items-start justify-between gap-2 border-b border-base-200 p-6 pb-2"
-        >
+            class="flex shrink-0 items-start justify-between gap-2 border-b border-base-200 p-6 pb-2">
             <div class="min-w-0">
                 {#if editMode}
                     <h3 class="truncate text-lg font-bold">テンプレート編集</h3>
@@ -356,8 +348,7 @@
                     <h3 class="truncate text-lg font-bold">{active?.title}</h3>
                     {#if active?.description}
                         <p
-                            class="mt-1 text-sm text-base-content/60 whitespace-pre-wrap"
-                        >
+                            class="mt-1 text-sm text-base-content/60 whitespace-pre-wrap">
                             {active.description}
                         </p>
                     {/if}
@@ -369,30 +360,33 @@
                         <button
                             type="button"
                             class="btn btn-sm btn-warning btn-outline"
-                            onclick={() => setTemplateLock(false)}
-                            >ロック解除</button
-                        >
+                            onclick={() => setTemplateLock(false)}>
+                            ロック解除
+                        </button>
                     {:else}
                         <button
                             type="button"
                             class="btn btn-sm btn-warning btn-outline"
-                            onclick={() => setTemplateLock(true)}>ロック</button
-                        >
+                            onclick={() => setTemplateLock(true)}>
+                            ロック
+                        </button>
                     {/if}
                 {/if}
                 {#if !editMode && canEditDelete(active)}
                     <button
                         type="button"
                         class="btn btn-sm btn-outline"
-                        onclick={startEdit}>編集</button
-                    >
+                        onclick={startEdit}>
+                        編集
+                    </button>
                 {/if}
                 <button
                     type="button"
                     class="btn btn-sm btn-circle btn-ghost"
                     aria-label="閉じる"
-                    onclick={closeModal}>×</button
-                >
+                    onclick={closeModal}>
+                    ×
+                </button>
             </div>
         </div>
         {#if !editMode}
@@ -402,13 +396,16 @@
                         class="mb-3 rounded-2xl border border-base-300 bg-base-200/30 p-4">
                         <div class="flex items-start gap-2">
                             <span
-                                class="badge badge-primary badge-outline shrink-0">Q{topic.displayNo}</span>
+                                class="badge badge-primary badge-outline shrink-0">
+                                Q{topic.displayNo}
+                            </span>
                             <div class="min-w-0 flex-1">
                                 <p class="text-sm leading-relaxed">
                                     {topic.question}
                                 </p>
                                 {#if topic.description}
-                                    <p class="mt-1 whitespace-pre-wrap text-xs text-base-content/60">
+                                    <p
+                                        class="mt-1 whitespace-pre-wrap text-xs text-base-content/60">
                                         {topic.description}
                                     </p>
                                 {/if}
@@ -439,16 +436,14 @@
                                 setTemplateDefault(
                                     (e.currentTarget as HTMLInputElement)
                                         .checked,
-                                )}
-                        />
+                                )} />
                     </label>
                 {/if}
                 <label class="form-control">
                     <span class="label-text font-medium">タイトル</span>
                     <input
                         class="input input-bordered"
-                        bind:value={editForm.title}
-                    />
+                        bind:value={editForm.title} />
                 </label>
                 <label class="form-control">
                     <span class="label-text font-medium">説明</span>
@@ -460,15 +455,13 @@
                 </label>
                 {#each editForm.topics as topic, i (i)}
                     <div
-                        class="flex items-center gap-2 rounded-2xl border border-base-300 p-2"
-                    >
+                        class="flex items-center gap-2 rounded-2xl border border-base-300 p-2">
                         <span class="badge badge-ghost shrink-0">Q{i + 1}</span>
                         <div class="min-w-0 flex-1 space-y-1">
                             <input
                                 class="input input-bordered input-sm w-full placeholder-current"
                                 bind:value={topic.question}
-                                placeholder="質問文"
-                            />
+                                placeholder="質問文" />
                             <textarea
                                 class="textarea textarea-bordered textarea-sm min-h-[2.5rem] w-full placeholder-current"
                                 rows="2"
@@ -479,8 +472,7 @@
                             <input
                                 type="checkbox"
                                 class="checkbox checkbox-sm"
-                                bind:checked={topic.isRequire}
-                            />
+                                bind:checked={topic.isRequire} />
                             <span class="label-text text-xs">必須</span>
                         </label>
                         <button
@@ -488,39 +480,45 @@
                             class="btn btn-ghost btn-xs btn-square text-error"
                             title="削除"
                             disabled={editForm.topics.length <= 1}
-                            onclick={() => removeTopic(i)}>×</button
-                        >
+                            onclick={() => removeTopic(i)}>
+                            ×
+                        </button>
                     </div>
                 {/each}
                 <button
                     type="button"
                     class="btn btn-outline btn-sm w-full"
-                    onclick={addTopic}>質問を追加</button
-                >
+                    onclick={addTopic}>
+                    質問を追加
+                </button>
             </div>
         {/if}
         <div
-            class="modal-action shrink-0 border-t border-base-200 p-4 flex w-full justify-between items-center"
-        >
+            class="modal-action shrink-0 border-t border-base-200 p-4 flex w-full justify-between items-center">
             <div>
                 {#if canEditDelete(active)}
                     <button
                         type="button"
                         class="btn btn-error btn-outline"
-                        onclick={askDelete}>削除</button
-                    >
+                        onclick={askDelete}>
+                        削除
+                    </button>
                 {/if}
             </div>
             <div class="gap-2 flex justify-end">
-                <button type="button" class="btn btn-ghost" onclick={closeModal}
-                    >閉じる</button
-                >
+                <button
+                    type="button"
+                    class="btn btn-ghost"
+                    onclick={closeModal}>
+                    閉じる
+                </button>
                 {#if editMode}
                     <button
                         type="button"
                         class="btn btn-primary"
-                        onclick={saveEdit}>保存</button
-                    >
+                        onclick={saveEdit}>
+                        保存
+                    </button>
                 {/if}
             </div>
         </div>
@@ -530,7 +528,7 @@
     </form>
 </dialog>
 
-<dialog class="modal" class:modal-open={deleteOpen}>
+<dialog class="modal backdrop-blur-sm" class:modal-open={deleteOpen}>
     <div class="modal-box max-h-[85vh]">
         <h3 class="font-bold">削除の確認</h3>
         <p class="py-4 text-sm text-base-content/80">
@@ -540,15 +538,17 @@
             <button
                 type="button"
                 class="btn btn-ghost"
-                onclick={() => (deleteOpen = false)}>キャンセル</button
-            >
-            <button type="button" class="btn btn-error" onclick={confirmDelete}
-                >削除確定</button
-            >
+                onclick={() => (deleteOpen = false)}>
+                キャンセル
+            </button>
+            <button type="button" class="btn btn-error" onclick={confirmDelete}>
+                削除確定
+            </button>
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">
-        <button type="button" onclick={() => (deleteOpen = false)}>close</button
-        >
+        <button type="button" onclick={() => (deleteOpen = false)}>
+            close
+        </button>
     </form>
 </dialog>

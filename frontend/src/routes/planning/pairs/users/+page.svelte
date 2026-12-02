@@ -203,13 +203,17 @@
             class="btn btn-sm join-item"
             class:btn-primary={viewMode === "individual"}
             class:btn-outline={viewMode !== "individual"}
-            onclick={() => (viewMode = "individual")}>個人</button>
+            onclick={() => (viewMode = "individual")}>
+            個人
+        </button>
         <button
             type="button"
             class="btn btn-sm join-item"
             class:btn-primary={viewMode === "department"}
             class:btn-outline={viewMode !== "department"}
-            onclick={() => (viewMode = "department")}>部署</button>
+            onclick={() => (viewMode = "department")}>
+            部署
+        </button>
     </div>
 </div>
 
@@ -247,56 +251,41 @@
                 <button
                     type="button"
                     class="font-semibold hover:text-primary"
-                    onclick={() => onToggle("mentorDept")}
-                    >部署{sortIndicator(
-                        "mentorDept",
-                        activeKey,
-                        activeDir,
-                    )}</button>
+                    onclick={() => onToggle("mentorDept")}>
+                    部署{sortIndicator("mentorDept", activeKey, activeDir)}
+                </button>
             </th>
             <th>
                 <button
                     type="button"
                     class="font-semibold hover:text-primary"
-                    onclick={() => onToggle("mentor")}
-                    >メンター{sortIndicator(
-                        "mentor",
-                        activeKey,
-                        activeDir,
-                    )}</button>
+                    onclick={() => onToggle("mentor")}>
+                    メンター{sortIndicator("mentor", activeKey, activeDir)}
+                </button>
             </th>
             <th>
                 <button
                     type="button"
                     class="font-semibold hover:text-primary"
-                    onclick={() => onToggle("menteeDept")}
-                    >部署{sortIndicator(
-                        "menteeDept",
-                        activeKey,
-                        activeDir,
-                    )}</button>
+                    onclick={() => onToggle("menteeDept")}>
+                    部署{sortIndicator("menteeDept", activeKey, activeDir)}
+                </button>
             </th>
             <th>
                 <button
                     type="button"
                     class="font-semibold hover:text-primary"
-                    onclick={() => onToggle("mentee")}
-                    >メンティ{sortIndicator(
-                        "mentee",
-                        activeKey,
-                        activeDir,
-                    )}</button>
+                    onclick={() => onToggle("mentee")}>
+                    メンティ{sortIndicator("mentee", activeKey, activeDir)}
+                </button>
             </th>
             <th>
                 <button
                     type="button"
                     class="font-semibold hover:text-primary"
-                    onclick={() => onToggle("menteeTeam")}
-                    >チーム{sortIndicator(
-                        "menteeTeam",
-                        activeKey,
-                        activeDir,
-                    )}</button>
+                    onclick={() => onToggle("menteeTeam")}>
+                    チーム{sortIndicator("menteeTeam", activeKey, activeDir)}
+                </button>
             </th>
             <th></th>
         </tr>
@@ -313,8 +302,9 @@
                 (u) => u.uuid === row.menteeUserUuid,
             )}
             <tr class="hover:bg-base-200/40">
-                <td class="text-sm"
-                    >{departmentNameForUser(row.mentorUserUuid, deptMaps)}</td>
+                <td class="text-sm">
+                    {departmentNameForUser(row.mentorUserUuid, deptMaps)}
+                </td>
                 <td>
                     <span class="flex gap-2 items-center">
                         <Icon
@@ -325,8 +315,9 @@
                         {row.mentorName}
                     </span>
                 </td>
-                <td class="text-sm"
-                    >{departmentNameForUser(row.menteeUserUuid, deptMaps)}</td>
+                <td class="text-sm">
+                    {departmentNameForUser(row.menteeUserUuid, deptMaps)}
+                </td>
                 <td>
                     <span class="flex gap-2 items-center">
                         <Icon
@@ -344,7 +335,9 @@
                     <button
                         type="button"
                         class="btn btn-xs btn-error btn-outline"
-                        onclick={() => askDelete(row.pairing)}>削除</button>
+                        onclick={() => askDelete(row.pairing)}>
+                        削除
+                    </button>
                 </td>
             </tr>
         {/each}
@@ -391,20 +384,24 @@
     </div>
 {/if}
 
-<dialog class="modal" class:modal-open={deleteOpen}>
+<dialog class="modal backdrop-blur-sm" class:modal-open={deleteOpen}>
     <div class="modal-box">
         <h3 class="font-bold text-lg">ペアを削除しますか？</h3>
         <div class="modal-action">
             <button
                 type="button"
                 class="btn btn-ghost"
-                onclick={() => (deleteOpen = false)}>キャンセル</button>
-            <button type="button" class="btn btn-error" onclick={confirmDelete}
-                >削除</button>
+                onclick={() => (deleteOpen = false)}>
+                キャンセル
+            </button>
+            <button type="button" class="btn btn-error" onclick={confirmDelete}>
+                削除
+            </button>
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">
-        <button type="button" onclick={() => (deleteOpen = false)}
-            >close</button>
+        <button type="button" onclick={() => (deleteOpen = false)}>
+            close
+        </button>
     </form>
 </dialog>

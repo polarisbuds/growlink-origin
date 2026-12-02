@@ -52,6 +52,34 @@ func (repo *UserRepository) GetByEmail(email string) (ret0 *entity.User, err err
 	return &user, nil
 }
 
+func (repo *UserRepository) GetByEmails(emails []string) (ret0 []entity.User, err error) {
+	if len(emails) == 0 {
+		return []entity.User{}, nil
+	}
+	users, err := gorm.G[entity.User](repo.db).
+		Where("LOWER(email) IN ?", emails).
+		Order("id ASC").
+		Find(repo.ctx)
+	if err != nil {
+		return nil, fmt.Errorf("メールアドレス一覧でのユーザ取得に失敗しました: %w", err)
+	}
+	return users, nil
+}
+
+func (repo *UserRepository) GetByNames(names []string) (ret0 []entity.User, err error) {
+	if len(names) == 0 {
+		return []entity.User{}, nil
+	}
+	users, err := gorm.G[entity.User](repo.db).
+		Where("name IN ?", names).
+		Order("id ASC").
+		Find(repo.ctx)
+	if err != nil {
+		return nil, fmt.Errorf("氏名一覧でのユーザ取得に失敗しました: %w", err)
+	}
+	return users, nil
+}
+
 func (repo *UserRepository) Create(user *entity.User) (err error) {
 	if user == nil {
 		return fmt.Errorf("作成対象のユーザが空です")

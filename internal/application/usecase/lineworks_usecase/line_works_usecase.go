@@ -87,25 +87,60 @@ const (
 	AUTO_NOTIFY_END   = "{/auto}"
 )
 
-func cutByAutoNotifyOnly(msg string) string {
+const (
+	MENTOR_BLOCK_START = "{#mentor}"
+	MENTOR_BLOCK_END   = "{/mentor}"
+
+	MENTEE_BLOCK_START = "{#mentee}"
+	MENTEE_BLOCK_END   = "{/mentee}"
+)
+
+func cutOfControlSyntax(msg string, senderKind valueobject.LineWorksMessageSenderKind) (string, error) {
+	if msg == "" {
+		return "", nil
+	}
+
+	var targetBlockStart, targetBlockEnd string
+	var replaceBlockStartPlaceholder, replaceBlockEndPlaceholder string
+	switch senderKind {
+	case valueobject.SenderIsMentee:
+		// 送信者がメンティの場合、通知先はメンターのためメンティ向けのブロックを削除し、メンターのプレースホルダを削除
+		targetBlockStart, targetBlockEnd = MENTEE_BLOCK_START, MENTEE_BLOCK_END
+		replaceBlockStartPlaceholder, replaceBlockEndPlaceholder = MENTOR_BLOCK_START, MENTOR_BLOCK_END
+	case valueobject.SenderIsMentor:
+		// 送信者がメンターの場合、通知先はメンティのためメンター向けのブロックを削除し、メンターのプレースホルダを削除
+		targetBlockStart, targetBlockEnd = MENTOR_BLOCK_START, MENTOR_BLOCK_END
+		replaceBlockStartPlaceholder, replaceBlockEndPlaceholder = MENTEE_BLOCK_START, MENTEE_BLOCK_END
+	case valueobject.SenderIsSystem:
+		// 形式上システムのものを置いてあるが、呼び出し時に２回呼び出して対応するためエラーで落とす
+		return "", fmt.Errorf("Syntaxの削除ではシステムの権限を呼び出せません")
+	default:
+		return "", fmt.Errorf("unexpected CreatorKind: %#v", senderKind)
+	}
+	if !strings.Contains(msg, targetBlockStart) || !strings.Contains(msg, targetBlockEnd) {
+		return "", fmt.Errorf("placeholder not found or invalid")
+	}
+
 	var builder strings.Builder
 	builder.Grow(len(msg))
 	pos := 0
 	for {
-		idx := strings.Index(msg[pos:], AUTO_NOTIFY_START)
+		idx := strings.Index(msg[pos:], targetBlockStart)
 		if idx == -1 {
 			builder.WriteString(msg[pos:])
 			break
 		}
-		builder.WriteString(msg[pos : pos+idx])
-		searchFrom := pos + idx + len(AUTO_NOTIFY_START)
-		endIdx := strings.Index(msg[searchFrom:], AUTO_NOTIFY_END)
+		start := pos + idx
+		builder.WriteString(msg[pos:start])
+		searchFrom := start + len(targetBlockStart)
+		endIdx := strings.Index(msg[searchFrom:], targetBlockEnd)
 		if endIdx == -1 {
-			builder.WriteString(msg[pos+idx:])
+			builder.WriteString(msg[start:])
 			break
 		}
 
-		pos = searchFrom + endIdx + len(AUTO_NOTIFY_END)
+		// 終了タグまで削除。後ろが改行なら行末として飲み込み、文字があれば共通部分として残す
+		pos = searchFrom + endIdx + len(targetBlockEnd)
 		if strings.HasPrefix(msg[pos:], "\r\n") {
 			pos += 2
 		} else if strings.HasPrefix(msg[pos:], "\n") {
@@ -113,7 +148,52 @@ func cutByAutoNotifyOnly(msg string) string {
 		}
 	}
 
-	return builder.String()
+	result := stripBlockTags(builder.String(), replaceBlockStartPlaceholder, replaceBlockEndPlaceholder)
+	return result, nil
+}
+
+func stripBlockTags(msg, startTag, endTag string) string {
+	msg = strings.ReplaceAll(msg, startTag+"\r\n", "")
+	msg = strings.ReplaceAll(msg, startTag+"\n", "")
+	msg = strings.ReplaceAll(msg, startTag, "")
+	msg = strings.ReplaceAll(msg, "\r\n"+endTag, "")
+	msg = strings.ReplaceAll(msg, "\n"+endTag, "")
+	msg = strings.ReplaceAll(msg, endTag, "")
+	return msg
+}
+
+func senderKindForMessageCut(claims *auth.CustomClaims, pairing *entity.Pairing, lineWorksIDs []string) (valueobject.LineWorksMessageSenderKind, bool) {
+	if pairing == nil {
+		return 0, false
+	}
+	if pairing.MenteeID == claims.UserID {
+		return valueobject.SenderIsMentee, true
+	}
+	if pairing.MentorID == claims.UserID {
+		return valueobject.SenderIsMentor, true
+	}
+	if len(lineWorksIDs) != 1 {
+		return 0, false
+	}
+	recipientID := lineWorksIDs[0]
+	if pairing.Mentor != nil && recipientID == pairing.Mentor.LineWorksID {
+		return valueobject.SenderIsMentee, true
+	}
+	if pairing.Mentee != nil && recipientID == pairing.Mentee.LineWorksID {
+		return valueobject.SenderIsMentor, true
+	}
+	return 0, false
+}
+
+func isPairingMember(claims *auth.CustomClaims, pairing *entity.Pairing) bool {
+	if pairing == nil {
+		return false
+	}
+	return pairing.MenteeID == claims.UserID || pairing.MentorID == claims.UserID
+}
+
+func messageHasRoleBlocks(msg string) bool {
+	return strings.Contains(msg, MENTOR_BLOCK_START) || strings.Contains(msg, MENTEE_BLOCK_START)
 }
 
 func (uc *LineWorksUsecase) embededdingMessageTemplate(msg string, claims *auth.CustomClaims, meeting *entity.Meeting, pairing *entity.Pairing, isEmbeddedDirectLink bool) string {
@@ -151,8 +231,8 @@ func (uc *LineWorksUsecase) embededdingMessageTemplate(msg string, claims *auth.
 
 func systemClaims() *auth.CustomClaims {
 	return &auth.CustomClaims{
-		Name:  "システム",
-		Email: "system",
+		Name:  "システムの自動登録",
+		Email: "system_auto_register",
 	}
 }
 
@@ -300,7 +380,7 @@ func (uc *LineWorksUsecase) SendCreateMeetingMsg(ctx context.Context, claims *au
 	menteeUUID := meeting.Pairing.Mentee.UUID.String()
 	mentorUUID := meeting.Pairing.Mentor.UUID.String()
 	if menteeUUID == claims.UUID {
-		// 面談の作成者がメンティーであった場合は、メンターへのみ通知を送信する
+		// 面談の作成者がメンティであった場合は、メンターへのみ通知を送信する
 		return uc.sendMentor(ctx, claims, meetingUUID, valueobject.LineWorksMessageKindCreateMeeting, true)
 	} else if mentorUUID == claims.UUID {
 		// 面談の作成者がメンターであった場合は、メンティーへのみ通知を送信する
@@ -428,6 +508,10 @@ func (uc *LineWorksUsecase) sendBoth(ctx context.Context, claims *auth.CustomCla
 			slog.String("pairing_uuid", pairing.UUID.String()),
 		)
 		return nil
+	}
+
+	if !isPairingMember(claims, pairing) {
+		return uc.sendBoths(ctx, claims, []lineWorksMessageRquireInfo{info}, kind, isEmbeddedDirectLink)
 	}
 
 	notifyMessage, err := uc.lineWorksMessageSettingRepo.GetLineWorksMessageByKind(ctx, kind)
@@ -586,7 +670,20 @@ func (uc *LineWorksUsecase) sendPrepared(
 			if len(delivery.lineWorksIDs) == 0 {
 				return nil
 			}
-			message := uc.embededdingMessageTemplate(notifyMessage.Content, claims, meeting, pairing, isEmbeddedDirectLink)
+			message := notifyMessage.Content
+			if kind == valueobject.LineWorksMessageKindCreateMeeting || kind == valueobject.LineWorksMessageKindSetImplementDate {
+				if messageHasRoleBlocks(message) {
+					if senderKind, ok := senderKindForMessageCut(claims, pairing, delivery.lineWorksIDs); ok {
+						var cutErr error
+						message, cutErr = cutOfControlSyntax(message, senderKind)
+						if cutErr != nil {
+							return fmt.Errorf("メンター・メンティーブロックの置換に失敗しました: %w", cutErr)
+						}
+					}
+				}
+			}
+
+			message = uc.embededdingMessageTemplate(message, claims, meeting, pairing, isEmbeddedDirectLink)
 			var sendErr error
 			if len(delivery.lineWorksIDs) == 1 {
 				sendErr = uc.client.SendUserMessage(gctx, delivery.lineWorksIDs[0], message)
@@ -700,18 +797,26 @@ func (uc *LineWorksUsecase) sendBoths(
 			)
 			continue
 		}
-		sendUserLineWorksIDs := make([]string, 0, 2)
+		hasRecipient := false
 		if pairing.Mentor != nil {
 			if mentorLineWorksID := pairing.Mentor.LineWorksID; mentorLineWorksID != "" {
-				sendUserLineWorksIDs = append(sendUserLineWorksIDs, mentorLineWorksID)
+				hasRecipient = true
+				deliveries = append(deliveries, lineWorksPreparedDelivery{
+					info:         info,
+					lineWorksIDs: []string{mentorLineWorksID},
+				})
 			}
 		}
 		if pairing.Mentee != nil {
 			if menteeLineWorksID := pairing.Mentee.LineWorksID; menteeLineWorksID != "" {
-				sendUserLineWorksIDs = append(sendUserLineWorksIDs, menteeLineWorksID)
+				hasRecipient = true
+				deliveries = append(deliveries, lineWorksPreparedDelivery{
+					info:         info,
+					lineWorksIDs: []string{menteeLineWorksID},
+				})
 			}
 		}
-		if len(sendUserLineWorksIDs) == 0 {
+		if !hasRecipient {
 			slog.Error("LINE WORKSのIDが設定されていません",
 				slog.String("meetings.uuid", meeting.UUID.String()),
 				slog.String("meeting_uuid", meeting.UUID.String()),
@@ -720,10 +825,6 @@ func (uc *LineWorksUsecase) sendBoths(
 			)
 			continue
 		}
-		deliveries = append(deliveries, lineWorksPreparedDelivery{
-			info:         info,
-			lineWorksIDs: sendUserLineWorksIDs,
-		})
 	}
 	return uc.sendPrepared(ctx, claims, deliveries, kind, isEmbeddedDirectLink)
 }

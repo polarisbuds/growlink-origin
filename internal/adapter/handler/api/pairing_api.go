@@ -2,6 +2,7 @@ package api
 
 import (
 	"errors"
+	"io"
 	"net/http"
 
 	"growlink/internal/adapter/handler/authctx"
@@ -203,57 +204,39 @@ func (h *Handler) CreatePairingsBulk(c *echo.Context) error {
 	if claims == nil {
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
 	}
-	var req inputmodel.PairingBulkInput
-	if err := c.Bind(&req); err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+	file, err := c.FormFile("file")
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid file"})
 	}
-	if len(req.Groups) == 0 {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "groups are required"})
-	}
-	if err := h.pairingBulkScopeError(c, req.Groups); err != nil {
-		if errors.Is(err, errPairingBulkForbidden) {
-			return c.JSON(http.StatusForbidden, map[string]string{"error": "forbidden"})
-		}
+	src, err := file.Open()
+	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
-	err := h.deps.Management.PairingCreator.CreatePairingsFromBulk(req, claims.UserID)
-	return writePairingBulkResult(c, err)
-}
-
-var errPairingBulkForbidden = errors.New("forbidden")
-
-func (h *Handler) pairingBulkScopeError(c *echo.Context, groups []inputmodel.PairingBulkGroupInput) error {
-	claims := authctx.Claims(c)
-	scope, err := h.deps.Planning.PairCreationScopeUserUUIDs(claims.UserID, claims.Authority, authctx.SystemRole(c))
+	defer src.Close()
+	data, err := io.ReadAll(src)
 	if err != nil {
-		return err
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
-	if scope == nil || bulkGroupsInScope(scope, groups) {
-		return nil
+	format := c.FormValue("format")
+	scope, err := h.deps.Planning.PairCreationScopeUserUUIDs(
+		claims.UserID,
+		claims.Authority,
+		authctx.SystemRole(c),
+	)
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
-	return errPairingBulkForbidden
-}
-
-func bulkGroupsInScope(scope map[string]bool, groups []inputmodel.PairingBulkGroupInput) bool {
-	if len(scope) == 0 {
-		return false
-	}
-	for i := range groups {
-		if !scope[groups[i].Mentor.Uuid] {
-			return false
-		}
-		for j := range groups[i].Mentees {
-			if !scope[groups[i].Mentees[j].Uuid] {
-				return false
-			}
-		}
-	}
-	return true
+	err = h.deps.Management.PairingCreator.CreatePairingsFromFile(data, format, scope, claims.UserID)
+	return writePairingBulkResult(c, err)
 }
 
 func writePairingBulkResult(c *echo.Context, err error) error {
 	if err == nil {
 		return c.JSON(http.StatusOK, map[string]string{"ok": "true"})
+	}
+	var formatErr *pairing_mng_usecase.PairingBulkFormatError
+	if errors.As(err, &formatErr) {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": formatErr.Message})
 	}
 	var bulkErr *pairing_mng_usecase.PairingBulkError
 	if errors.As(err, &bulkErr) {

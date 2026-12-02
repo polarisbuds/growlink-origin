@@ -71,13 +71,14 @@
     }
 </script>
 
-<dialog class="modal" class:modal-open={open}>
+<dialog class="modal backdrop-blur-sm" class:modal-open={open}>
     <div
         class="modal-box flex max-h-[85vh] min-h-[50vh] max-w-4xl flex-col overflow-hidden! p-0">
         <div class="border-b border-base-200 px-6 py-4">
             <h2 class="text-lg font-semibold">{title || "進捗詳細"}</h2>
         </div>
-        <div class="flex flex-wrap items-end gap-3 border-b border-base-200 px-6 py-3">
+        <div
+            class="flex flex-wrap items-end gap-3 border-b border-base-200 px-6 py-3">
             <label class="form-control w-full min-w-[10rem] flex-1 sm:max-w-xs">
                 <span class="label-text text-xs">氏名</span>
                 <input
@@ -146,7 +147,9 @@
                                     <span
                                         class="badge badge-sm {statusBadge(
                                             row.status,
-                                        )}">{statusLabel(row.status)}</span>
+                                        )}">
+                                        {statusLabel(row.status)}
+                                    </span>
                                 </td>
                             </tr>
                         {/each}
@@ -168,8 +171,9 @@
                         {#if token === "ellipsis"}
                             <button
                                 type="button"
-                                class="btn btn-sm join-item btn-disabled pointer-events-none"
-                                >…</button>
+                                class="btn btn-sm join-item btn-disabled pointer-events-none">
+                                …
+                            </button>
                         {:else}
                             <button
                                 type="button"
@@ -184,16 +188,17 @@
                         type="button"
                         class="btn btn-sm join-item"
                         disabled={page >= pageCount}
-                        onclick={() =>
-                            (page = Math.min(pageCount, page + 1))}>
+                        onclick={() => (page = Math.min(pageCount, page + 1))}>
                         ›
                     </button>
                 </div>
             </div>
         {/if}
-        <div class="modal-action shrink-0 justify-end border-t border-base-200 px-6 py-4">
-            <button type="button" class="btn btn-sm" onclick={onClose}
-                >閉じる</button>
+        <div
+            class="modal-action shrink-0 justify-end border-t border-base-200 px-6 py-4">
+            <button type="button" class="btn btn-sm" onclick={onClose}>
+                閉じる
+            </button>
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">

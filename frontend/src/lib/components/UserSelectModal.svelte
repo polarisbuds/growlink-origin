@@ -205,7 +205,10 @@
 
 <svelte:window onkeydown={onWindowKeydown} />
 
-<dialog bind:this={dialogEl} class="modal" class:modal-open={open}>
+<dialog
+    bind:this={dialogEl}
+    class="modal backdrop-blur-sm"
+    class:modal-open={open}>
     <div
         class="modal-box flex max-h-[85vh] max-w-4xl flex-col !overflow-hidden p-0 {boxClass}">
         <div
@@ -215,7 +218,9 @@
                 type="button"
                 class="btn btn-sm btn-circle btn-ghost"
                 aria-label="閉じる"
-                onclick={discardClose}>×</button>
+                onclick={discardClose}>
+                ×
+            </button>
         </div>
 
         <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4">
@@ -325,18 +330,21 @@
                             type="button"
                             class="btn btn-sm join-item"
                             disabled={page <= 1}
-                            onclick={() => (page = Math.max(1, page - 1))}
-                            >前へ</button>
+                            onclick={() => (page = Math.max(1, page - 1))}>
+                            前へ
+                        </button>
                         <span
-                            class="btn btn-sm join-item btn-disabled pointer-events-none"
-                            >{page} / {pageCount}</span>
+                            class="btn btn-sm join-item btn-disabled pointer-events-none">
+                            {page} / {pageCount}
+                        </span>
                         <button
                             type="button"
                             class="btn btn-sm join-item"
                             disabled={page >= pageCount}
                             onclick={() =>
-                                (page = Math.min(pageCount, page + 1))}
-                            >次へ</button>
+                                (page = Math.min(pageCount, page + 1))}>
+                            次へ
+                        </button>
                     </div>
                 {/if}
             </div>
@@ -344,8 +352,9 @@
 
         <div
             class="modal-action shrink-0 border-t border-base-200 p-4 flex justify-end">
-            <button type="button" class="btn btn-primary" onclick={apply}
-                >適用</button>
+            <button type="button" class="btn btn-primary" onclick={apply}>
+                適用
+            </button>
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">

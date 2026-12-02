@@ -46,6 +46,47 @@ func (repo *PairingRepository) CreatePairings(pairs []entity.Pairing) (err error
 	return err
 }
 
+func (repo *PairingRepository) CreatePairingsWithSharers(pairs []entity.Pairing, sharerUserIDs [][]uint) (err error) {
+	if len(pairs) == 0 {
+		return nil
+	}
+	if len(pairs) != len(sharerUserIDs) {
+		return fmt.Errorf("ペア数と共有者情報の数が一致しません")
+	}
+	err = repo.db.WithContext(repo.ctx).Transaction(func(tx *gorm.DB) error {
+		if err := gorm.G[entity.Pairing](tx).CreateInBatches(repo.ctx, &pairs, len(pairs)); err != nil {
+			return fmt.Errorf("ペアリングの一括作成に失敗しました: %w", err)
+		}
+		sharerCount := 0
+		for i := range sharerUserIDs {
+			sharerCount += len(sharerUserIDs[i])
+		}
+		if sharerCount == 0 {
+			return nil
+		}
+		sharers := make([]entity.PairingSharer, sharerCount)
+		w := 0
+		for i := range pairs {
+			for _, uid := range sharerUserIDs[i] {
+				if uid == 0 {
+					continue
+				}
+				sharers[w] = entity.PairingSharer{PairingID: pairs[i].ID, UserID: uid}
+				w++
+			}
+		}
+		if w == 0 {
+			return nil
+		}
+		rows := sharers[:w]
+		if err := gorm.G[entity.PairingSharer](tx).CreateInBatches(repo.ctx, &rows, len(rows)); err != nil {
+			return fmt.Errorf("ペア共有者の作成に失敗しました: %w", err)
+		}
+		return nil
+	})
+	return err
+}
+
 func (repo *PairingRepository) CreateTemporaryPairing(menteeID, mentorID, createdByUserID uint) (ret0 *entity.Pairing, err error) {
 	newPair := &entity.Pairing{
 		MentorID:        mentorID,

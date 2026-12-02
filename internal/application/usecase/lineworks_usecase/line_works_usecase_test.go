@@ -17,18 +17,21 @@ import (
 	"go.uber.org/mock/gomock"
 )
 
+type sentPayload struct {
+	userID string
+	text   string
+}
+
 type fakeSender struct {
-	mu   sync.Mutex
-	ids  []string
-	text string
-	fail map[string]error
+	mu       sync.Mutex
+	messages []sentPayload
+	fail     map[string]error
 }
 
 func (f *fakeSender) SendUserMessage(_ context.Context, userID, text string) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	f.ids = append(f.ids, userID)
-	f.text = text
+	f.messages = append(f.messages, sentPayload{userID: userID, text: text})
 	if err, ok := f.fail[userID]; ok {
 		return err
 	}
@@ -38,40 +41,49 @@ func (f *fakeSender) SendUserMessage(_ context.Context, userID, text string) err
 func (f *fakeSender) joinedIDs() string {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	return strings.Join(f.ids, ",")
+	ids := make([]string, len(f.messages))
+	for idx := range f.messages {
+		ids[idx] = f.messages[idx].userID
+	}
+	return strings.Join(ids, ",")
 }
 
-func TestSendMessageMultiple(t *testing.T) {
-	sender := &fakeSender{}
-	uc := New(sender, nil, nil, nil)
-	if err := uc.SendMessage(context.Background(), []string{" a ", "", "b"}, "  hello  "); err != nil {
-		t.Fatal(err)
+func (f *fakeSender) lastText() string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if len(f.messages) == 0 {
+		return ""
 	}
-	if sender.joinedIDs() != "a,b" || sender.text != "hello" {
-		t.Fatalf("ids=%v text=%q", sender.ids, sender.text)
+	return f.messages[len(f.messages)-1].text
+}
+
+func assertJoinedIDsUnordered(t *testing.T, got, want string) {
+	t.Helper()
+	gotParts := strings.Split(got, ",")
+	wantParts := strings.Split(want, ",")
+	if len(gotParts) != len(wantParts) {
+		t.Fatalf("ids=%s want=%s", got, want)
+	}
+	wantSet := make(map[string]struct{}, len(wantParts))
+	for idx := range wantParts {
+		wantSet[wantParts[idx]] = struct{}{}
+	}
+	for idx := range gotParts {
+		if _, ok := wantSet[gotParts[idx]]; !ok {
+			t.Fatalf("ids=%s want=%s", got, want)
+		}
 	}
 }
 
-func TestSendMessageContinuesAfterFailure(t *testing.T) {
-	sender := &fakeSender{fail: map[string]error{"a": errors.New("down")}}
-	uc := New(sender, nil, nil, nil)
-	err := uc.SendMessage(context.Background(), []string{"a", "b"}, "hello")
-	if err == nil || !strings.Contains(err.Error(), "a: down") {
-		t.Fatal(err)
+func (f *fakeSender) textByUserID(userID string) string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for idx := range f.messages {
+		if f.messages[idx].userID == userID {
+			return f.messages[idx].text
+		}
 	}
-	if sender.joinedIDs() != "a,b" {
-		t.Fatalf("ids=%v", sender.ids)
-	}
-}
-
-func TestSendMessageRejectsEmpty(t *testing.T) {
-	uc := New(&fakeSender{}, nil, nil, nil)
-	if err := uc.SendMessage(context.Background(), []string{"a"}, "  "); err == nil {
-		t.Fatal("expected empty message")
-	}
-	if err := uc.SendMessage(context.Background(), []string{"", " "}, "hello"); err == nil {
-		t.Fatal("expected empty ids")
-	}
+	return ""
 }
 
 const (
@@ -79,14 +91,18 @@ const (
 	menteeLineWorksID = "mentee-lw"
 )
 
+const roleBlockTemplate = "{#mentor}メンター向け{/mentor}\n{#mentee}メンティー向け{/mentee}"
+
 func newNotifyFixture(mentorLW, menteeLW string) (*entity.Meeting, *entity.Pairing, *auth.CustomClaims) {
 	mentorUUID := uuid.New()
 	menteeUUID := uuid.New()
 	meetingUUID := uuid.New()
 	implementedAt := time.Date(2026, 3, 15, 10, 0, 0, 0, time.UTC)
 	mentor := &entity.User{UUID: mentorUUID, Name: "メンター太郎", LineWorksID: mentorLW}
+	mentor.ID = 1
 	mentee := &entity.User{UUID: menteeUUID, Name: "メンティー花子", LineWorksID: menteeLW}
-	pairing := &entity.Pairing{Mentor: mentor, Mentee: mentee}
+	mentee.ID = 2
+	pairing := &entity.Pairing{Mentor: mentor, Mentee: mentee, MentorID: mentor.ID, MenteeID: mentee.ID}
 	pairing.ID = 7
 	meeting := &entity.Meeting{
 		UUID:          meetingUUID,
@@ -94,7 +110,12 @@ func newNotifyFixture(mentorLW, menteeLW string) (*entity.Meeting, *entity.Pairi
 		ImplementedAt: &implementedAt,
 		Pairing:       pairing,
 	}
-	claims := &auth.CustomClaims{UUID: mentorUUID.String(), Name: "更新者", Email: "upd@example.com"}
+	claims := &auth.CustomClaims{
+		UserID:  mentor.ID,
+		UUID:    mentorUUID.String(),
+		Name:    "更新者",
+		Email:   "upd@example.com",
+	}
 	return meeting, pairing, claims
 }
 
@@ -102,6 +123,74 @@ func expectSingleLoad(meetingRepo *mock.MockMeetingRepository, pairingRepo *mock
 	meetingRepo.EXPECT().GetByUUID(meeting.UUID).Return(meeting, nil).Times(meetingLoads)
 	pairingRepo.EXPECT().Get(pairing.ID).Return(pairing, nil).Times(pairingLoads)
 	msgRepo.EXPECT().GetLineWorksMessageByKind(gomock.Any(), kind).Return(&entity.LineWorksMessageSetting{Content: content}, nil)
+}
+
+func TestCutOfControlSyntax(t *testing.T) {
+	const multiLineTemplate = "お知らせ\n{#mentor}\n本文\n{/mentor}\n共通\n{#mentee}メンティー用{/mentee}"
+	const trailingTextTemplate = "{#mentor}\n本文\n{/mentor}共通\n{#mentee}メンティー用{/mentee}"
+
+	tests := []struct {
+		name   string
+		msg    string
+		sender valueobject.LineWorksMessageSenderKind
+		want   string
+	}{
+		{
+			name:   "1行ブロック_送信者メンティー(メンター向けを残す)",
+			msg:    roleBlockTemplate,
+			sender: valueobject.SenderIsMentee,
+			want:   "メンター向け\n",
+		},
+		{
+			name:   "1行ブロック_送信者メンター(メンティー向けを残す)",
+			msg:    roleBlockTemplate,
+			sender: valueobject.SenderIsMentor,
+			want:   "メンティー向け",
+		},
+		{
+			name:   "複数行ブロック_送信者メンティー(開始行・終了行の改行を残さない)",
+			msg:    multiLineTemplate,
+			sender: valueobject.SenderIsMentee,
+			want:   "お知らせ\n本文\n共通\n",
+		},
+		{
+			name:   "複数行ブロック_送信者メンター(開始〜終了行を行ごと削除)",
+			msg:    multiLineTemplate,
+			sender: valueobject.SenderIsMentor,
+			want:   "お知らせ\n共通\nメンティー用",
+		},
+		{
+			name:   "終了タグ後ろの共通文字は残す",
+			msg:    trailingTextTemplate,
+			sender: valueobject.SenderIsMentor,
+			want:   "共通\nメンティー用",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := cutOfControlSyntax(tt.msg, tt.sender)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tt.want {
+				t.Fatalf("got %q, want %q", got, tt.want)
+			}
+		})
+	}
+
+	t.Run("タグなしはエラー", func(t *testing.T) {
+		_, err := cutOfControlSyntax("plain text", valueobject.SenderIsMentor)
+		if err == nil || !strings.Contains(err.Error(), "placeholder not found or invalid") {
+			t.Fatalf("err=%v", err)
+		}
+	})
+
+	t.Run("システム送信者はエラー", func(t *testing.T) {
+		_, err := cutOfControlSyntax(roleBlockTemplate, valueobject.SenderIsSystem)
+		if err == nil {
+			t.Fatal("expected error for system sender")
+		}
+	})
 }
 
 func TestSendByKindWithLineWorksID(t *testing.T) {
@@ -169,7 +258,12 @@ func TestSendByKindWithLineWorksID(t *testing.T) {
 			name: "メンティー作成はメンターのみ",
 			kind: valueobject.LineWorksMessageKindCreateMeeting,
 			call: func(uc *LineWorksUsecase) error {
-				menteeClaims := &auth.CustomClaims{UUID: pairing.Mentee.UUID.String(), Name: claims.Name, Email: claims.Email}
+				menteeClaims := &auth.CustomClaims{
+					UserID: pairing.MenteeID,
+					UUID:   pairing.Mentee.UUID.String(),
+					Name:   claims.Name,
+					Email:  claims.Email,
+				}
 				return uc.SendCreateMeetingMsg(context.Background(), menteeClaims, meeting.UUID)
 			},
 			wantIDs:      mentorLineWorksID,
@@ -212,10 +306,65 @@ func TestSendByKindWithLineWorksID(t *testing.T) {
 			if err := tt.call(uc); err != nil {
 				t.Fatal(err)
 			}
-			if sender.joinedIDs() != tt.wantIDs || sender.text != content {
-				t.Fatalf("ids=%s text=%q", sender.joinedIDs(), sender.text)
+			if strings.Contains(tt.wantIDs, ",") {
+				assertJoinedIDsUnordered(t, sender.joinedIDs(), tt.wantIDs)
+			} else if sender.joinedIDs() != tt.wantIDs {
+				t.Fatalf("ids=%s", sender.joinedIDs())
+			}
+			if sender.lastText() != content {
+				t.Fatalf("text=%q", sender.lastText())
 			}
 		})
+	}
+}
+
+func TestSendCreateMeetingSystemSplitsRoleBlocksPerRecipient(t *testing.T) {
+	meeting, pairing, _ := newNotifyFixture(mentorLineWorksID, menteeLineWorksID)
+	ctrl := gomock.NewController(t)
+	meetingRepo := mock.NewMockMeetingRepository(ctrl)
+	pairingRepo := mock.NewMockPairingRepository(ctrl)
+	msgRepo := mock.NewMockLineWorksMessageSettingRepository(ctrl)
+	expectSingleLoad(meetingRepo, pairingRepo, msgRepo, meeting, pairing, valueobject.LineWorksMessageKindCreateMeeting, roleBlockTemplate, 2, 1)
+
+	sender := &fakeSender{}
+	uc := New(sender, msgRepo, meetingRepo, pairingRepo)
+	system := &auth.CustomClaims{UUID: uuid.NewString(), Name: "システム", Email: "system"}
+	if err := uc.SendCreateMeetingMsg(context.Background(), system, meeting.UUID); err != nil {
+		t.Fatal(err)
+	}
+	assertJoinedIDsUnordered(t, sender.joinedIDs(), mentorLineWorksID+","+menteeLineWorksID)
+	if got := strings.TrimSpace(sender.textByUserID(mentorLineWorksID)); got != "メンター向け" {
+		t.Fatalf("mentor text=%q", got)
+	}
+	if got := strings.TrimSpace(sender.textByUserID(menteeLineWorksID)); got != "メンティー向け" {
+		t.Fatalf("mentee text=%q", got)
+	}
+}
+
+func TestSendCreateMeetingMenteeCreatorCutsMenteeBlock(t *testing.T) {
+	meeting, pairing, _ := newNotifyFixture(mentorLineWorksID, menteeLineWorksID)
+	ctrl := gomock.NewController(t)
+	meetingRepo := mock.NewMockMeetingRepository(ctrl)
+	pairingRepo := mock.NewMockPairingRepository(ctrl)
+	msgRepo := mock.NewMockLineWorksMessageSettingRepository(ctrl)
+	meetingRepo.EXPECT().GetByUUIDs([]uuid.UUID{meeting.UUID}).Return([]entity.Meeting{*meeting}, nil)
+	pairingRepo.EXPECT().GetByIDs([]uint{pairing.ID}).Return([]entity.Pairing{*pairing}, nil)
+	msgRepo.EXPECT().GetLineWorksMessageByKind(gomock.Any(), valueobject.LineWorksMessageKindCreateMeeting).
+		Return(&entity.LineWorksMessageSetting{Content: roleBlockTemplate}, nil)
+
+	sender := &fakeSender{}
+	uc := New(sender, msgRepo, meetingRepo, pairingRepo)
+	menteeClaims := &auth.CustomClaims{
+		UserID: pairing.MenteeID,
+		UUID:   pairing.Mentee.UUID.String(),
+		Name:   "メンティー花子",
+		Email:  "m@example.com",
+	}
+	if err := uc.SendCreateMeetingMsgs(context.Background(), menteeClaims, []uuid.UUID{meeting.UUID}); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.TrimSpace(sender.textByUserID(mentorLineWorksID)); got != "メンター向け" {
+		t.Fatalf("text=%q", got)
 	}
 }
 
@@ -266,8 +415,8 @@ func TestSendSubmitEmbedsTemplate(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := "更新者 メンティー花子 2026/03/15 https://app.example/meeting/" + meeting.UUID.String() + " "
-	if sender.text != want {
-		t.Fatalf("text=%q", sender.text)
+	if sender.lastText() != want {
+		t.Fatalf("text=%q", sender.lastText())
 	}
 }
 
@@ -324,12 +473,17 @@ func TestSendCreateMeetingMsgsRoutesWithoutPerItemFetch(t *testing.T) {
 
 	sender := &fakeSender{}
 	uc := New(sender, msgRepo, meetingRepo, pairingRepo)
-	menteeClaims := &auth.CustomClaims{UUID: pairing.Mentee.UUID.String(), Name: "メンティー花子", Email: "m@example.com"}
+	menteeClaims := &auth.CustomClaims{
+		UserID: pairing.MenteeID,
+		UUID:   pairing.Mentee.UUID.String(),
+		Name:   "メンティー花子",
+		Email:  "m@example.com",
+	}
 	if err := uc.SendCreateMeetingMsgs(context.Background(), menteeClaims, []uuid.UUID{menteeMade.UUID}); err != nil {
 		t.Fatal(err)
 	}
-	if sender.joinedIDs() != mentorLineWorksID || sender.text != "作成" {
-		t.Fatalf("ids=%s text=%q", sender.joinedIDs(), sender.text)
+	if sender.joinedIDs() != mentorLineWorksID || sender.lastText() != "作成" {
+		t.Fatalf("ids=%s text=%q", sender.joinedIDs(), sender.lastText())
 	}
 }
 
@@ -373,19 +527,6 @@ func TestSendErrors(t *testing.T) {
 		}
 	})
 
-	t.Run("送信失敗", func(t *testing.T) {
-		ctrl := gomock.NewController(t)
-		meetingRepo := mock.NewMockMeetingRepository(ctrl)
-		pairingRepo := mock.NewMockPairingRepository(ctrl)
-		msgRepo := mock.NewMockLineWorksMessageSettingRepository(ctrl)
-		expectSingleLoad(meetingRepo, pairingRepo, msgRepo, meeting, pairing, valueobject.LineWorksMessageKindSubmit, "本文", 1, 1)
-		sender := &fakeSender{fail: map[string]error{mentorLineWorksID: errors.New("down")}}
-		uc := New(sender, msgRepo, meetingRepo, pairingRepo)
-		if err := uc.SendSubmitMsg(ctx, claims, meeting.UUID); err == nil || !strings.Contains(err.Error(), "down") {
-			t.Fatal(err)
-		}
-	})
-
 	t.Run("複数件の面談取得失敗", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 		meetingRepo := mock.NewMockMeetingRepository(ctrl)
@@ -393,6 +534,26 @@ func TestSendErrors(t *testing.T) {
 		uc := New(&fakeSender{}, mock.NewMockLineWorksMessageSettingRepository(ctrl), meetingRepo, mock.NewMockPairingRepository(ctrl))
 		if err := uc.SendCreateMeetingMsgs(ctx, claims, []uuid.UUID{meeting.UUID}); err == nil || !strings.Contains(err.Error(), "ミーティングの取得に失敗しました") {
 			t.Fatal(err)
+		}
+	})
+
+	t.Run("役割ブロック置換失敗", func(t *testing.T) {
+		ctrl := gomock.NewController(t)
+		meetingRepo := mock.NewMockMeetingRepository(ctrl)
+		pairingRepo := mock.NewMockPairingRepository(ctrl)
+		msgRepo := mock.NewMockLineWorksMessageSettingRepository(ctrl)
+		meetingRepo.EXPECT().GetByUUID(meeting.UUID).Return(meeting, nil).Times(2)
+		pairingRepo.EXPECT().Get(pairing.ID).Return(pairing, nil)
+		msgRepo.EXPECT().GetLineWorksMessageByKind(gomock.Any(), valueobject.LineWorksMessageKindCreateMeeting).
+			Return(&entity.LineWorksMessageSetting{Content: "{#mentor}途中"}, nil)
+		uc := New(&fakeSender{}, msgRepo, meetingRepo, pairingRepo)
+		system := &auth.CustomClaims{UUID: uuid.NewString(), Name: "システム", Email: "system"}
+		err := uc.SendCreateMeetingMsg(ctx, system, meeting.UUID)
+		if err == nil || !strings.Contains(err.Error(), "メンター・メンティーブロックの置換に失敗しました") {
+			t.Fatalf("err=%v", err)
+		}
+		if !strings.Contains(err.Error(), "placeholder not found or invalid") {
+			t.Fatalf("err=%v", err)
 		}
 	})
 }

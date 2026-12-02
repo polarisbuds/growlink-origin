@@ -105,12 +105,14 @@
 
     function allRowsSelected(rows: PairingDisplayRow[]) {
         return (
-            rows.length > 0 &&
-            rows.every((r) => isPairSelected(r.pairing.uuid))
+            rows.length > 0 && rows.every((r) => isPairSelected(r.pairing.uuid))
         );
     }
 
-    function toggleAllPairsInTable(rows: PairingDisplayRow[], checked: boolean) {
+    function toggleAllPairsInTable(
+        rows: PairingDisplayRow[],
+        checked: boolean,
+    ) {
         const rowUuids = rows.map((r) => r.pairing.uuid);
         if (checked) {
             const set = new Set(selectedPairings.map((p) => p.uuid));
@@ -407,8 +409,9 @@
 
 {#snippet pairBulkActions()}
     {#if selectedPairings.length > 0}
-        <span class="text-sm text-base-content/60" transition:fade
-            >{selectedPairings.length} 件選択中</span>
+        <span class="text-sm text-base-content/60" transition:fade>
+            {selectedPairings.length} 件選択中
+        </span>
     {/if}
     <div class="dropdown dropdown-end">
         <button
@@ -426,14 +429,18 @@
                 <button
                     type="button"
                     disabled={!canBulkPairAction}
-                    onclick={openBulkShare}>共有者設定</button>
+                    onclick={openBulkShare}>
+                    共有者設定
+                </button>
             </li>
             <li>
                 <button
                     type="button"
                     class="text-error"
                     disabled={!canBulkPairAction}
-                    onclick={askBulkDelete}>削除</button>
+                    onclick={askBulkDelete}>
+                    削除
+                </button>
             </li>
         </ul>
     </div>
@@ -446,13 +453,17 @@
             class="btn btn-sm join-item"
             class:btn-primary={viewMode === "individual"}
             class:btn-outline={viewMode !== "individual"}
-            onclick={() => setViewMode("individual")}>個人</button>
+            onclick={() => setViewMode("individual")}>
+            個人
+        </button>
         <button
             type="button"
             class="btn btn-sm join-item"
             class:btn-primary={viewMode === "department"}
             class:btn-outline={viewMode !== "department"}
-            onclick={() => setViewMode("department")}>部署</button>
+            onclick={() => setViewMode("department")}>
+            部署
+        </button>
     </div>
     {#if !isSystemAdmin}
         <div class="flex items-center gap-3">
@@ -554,8 +565,9 @@
                                 (e.currentTarget as HTMLInputElement).checked,
                             )} />
                 </td>
-                <td class="text-sm"
-                    >{departmentNameForUser(row.mentorUserUuid, deptMaps)}</td>
+                <td class="text-sm">
+                    {departmentNameForUser(row.mentorUserUuid, deptMaps)}
+                </td>
                 <td>
                     <span class="flex gap-2 items-center">
                         <Icon
@@ -566,8 +578,9 @@
                         {row.mentorName}
                     </span>
                 </td>
-                <td class="text-sm"
-                    >{departmentNameForUser(row.menteeUserUuid, deptMaps)}</td>
+                <td class="text-sm">
+                    {departmentNameForUser(row.menteeUserUuid, deptMaps)}
+                </td>
                 <td>
                     <span class="flex gap-2 items-center">
                         <Icon
@@ -611,7 +624,9 @@
                 type="button"
                 class="btn btn-sm btn-ghost"
                 disabled={currentPage <= 1}
-                onclick={() => goToPage(currentPage - 1)}>前へ</button>
+                onclick={() => goToPage(currentPage - 1)}>
+                前へ
+            </button>
             {#each pagerPages.entries() as [idx, p] (typeof p === "number" ? p : `e-${p}-${idx}`)}
                 {#if p === "ellipsis"}
                     <span class="px-1 w-8 text-base-content/50">…</span>
@@ -621,14 +636,18 @@
                         class="btn btn-sm {p === currentPage
                             ? 'btn-primary'
                             : 'btn-ghost'}"
-                        onclick={() => goToPage(p)}>{p}</button>
+                        onclick={() => goToPage(p)}>
+                        {p}
+                    </button>
                 {/if}
             {/each}
             <button
                 type="button"
                 class="btn btn-sm btn-ghost"
                 disabled={currentPage >= lastPage}
-                onclick={() => goToPage(currentPage + 1)}>次へ</button>
+                onclick={() => goToPage(currentPage + 1)}>
+                次へ
+            </button>
             <span class="ml-2 text-base-content/60">全 {total} 件</span>
         </div>
     {/if}
@@ -675,7 +694,7 @@
     {teams}
     onClose={closeShare} />
 
-<dialog class="modal" class:modal-open={bulkDeleteOpen}>
+<dialog class="modal backdrop-blur-sm" class:modal-open={bulkDeleteOpen}>
     <div class="modal-box">
         <h3 class="font-bold text-lg">
             選択した {selectedPairings.length} 件のペアを削除しますか？
@@ -684,15 +703,20 @@
             <button
                 type="button"
                 class="btn btn-ghost"
-                onclick={() => (bulkDeleteOpen = false)}>キャンセル</button>
+                onclick={() => (bulkDeleteOpen = false)}>
+                キャンセル
+            </button>
             <button
                 type="button"
                 class="btn btn-error"
-                onclick={confirmBulkDelete}>削除</button>
+                onclick={confirmBulkDelete}>
+                削除
+            </button>
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">
-        <button type="button" onclick={() => (bulkDeleteOpen = false)}
-            >close</button>
+        <button type="button" onclick={() => (bulkDeleteOpen = false)}>
+            close
+        </button>
     </form>
 </dialog>

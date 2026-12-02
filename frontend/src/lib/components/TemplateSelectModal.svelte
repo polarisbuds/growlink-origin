@@ -87,7 +87,10 @@
 
 <svelte:window onkeydown={onWindowKeydown} />
 
-<dialog bind:this={dialogEl} class="modal" class:modal-open={open}>
+<dialog
+    bind:this={dialogEl}
+    class="modal backdrop-blur-sm"
+    class:modal-open={open}>
     <div
         class="modal-box flex max-h-[85vh] max-w-5xl flex-col !overflow-hidden p-0 {boxClass}">
         <div
@@ -97,7 +100,9 @@
                 type="button"
                 class="btn btn-sm btn-circle btn-ghost"
                 aria-label="閉じる"
-                onclick={onClose}>×</button>
+                onclick={onClose}>
+                ×
+            </button>
         </div>
 
         <div
@@ -156,18 +161,21 @@
                             type="button"
                             class="btn btn-sm join-item"
                             disabled={page <= 1}
-                            onclick={() => (page = Math.max(1, page - 1))}
-                            >前へ</button>
+                            onclick={() => (page = Math.max(1, page - 1))}>
+                            前へ
+                        </button>
                         <span
-                            class="btn btn-sm join-item btn-disabled pointer-events-none"
-                            >{page} / {pageCount}</span>
+                            class="btn btn-sm join-item btn-disabled pointer-events-none">
+                            {page} / {pageCount}
+                        </span>
                         <button
                             type="button"
                             class="btn btn-sm join-item"
                             disabled={page >= pageCount}
                             onclick={() =>
-                                (page = Math.min(pageCount, page + 1))}
-                            >次へ</button>
+                                (page = Math.min(pageCount, page + 1))}>
+                            次へ
+                        </button>
                     </div>
                 {/if}
             </div>
@@ -192,13 +200,15 @@
                                 class="rounded-xl border border-base-300 bg-base-200/30 p-3">
                                 <p class="text-sm">
                                     <span
-                                        class="badge badge-primary badge-outline badge-sm mr-1"
-                                        >Q{topic.displayNo}</span>
+                                        class="badge badge-primary badge-outline badge-sm mr-1">
+                                        Q{topic.displayNo}
+                                    </span>
                                     {topic.question}
                                     {#if topic.isRequire}
                                         <span
-                                            class="badge badge-error badge-outline badge-xs ml-1"
-                                            >必須</span>
+                                            class="badge badge-error badge-outline badge-xs ml-1">
+                                            必須
+                                        </span>
                                     {/if}
                                 </p>
                                 {#if topic.description}
@@ -223,7 +233,9 @@
                 type="button"
                 class="btn btn-primary"
                 disabled={!draftUuid}
-                onclick={() => onApply(draftUuid)}>適用</button>
+                onclick={() => onApply(draftUuid)}>
+                適用
+            </button>
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">

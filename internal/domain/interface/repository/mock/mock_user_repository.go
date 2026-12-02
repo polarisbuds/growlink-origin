@@ -271,6 +271,45 @@ func (c *MockUserRepositoryGetByEmailCall) DoAndReturn(f func(string) (*entity.U
 	return c
 }
 
+// GetByEmails mocks base method.
+func (m *MockUserRepository) GetByEmails(emails []string) ([]entity.User, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetByEmails", emails)
+	ret0, _ := ret[0].([]entity.User)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetByEmails indicates an expected call of GetByEmails.
+func (mr *MockUserRepositoryMockRecorder) GetByEmails(emails any) *MockUserRepositoryGetByEmailsCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetByEmails", reflect.TypeOf((*MockUserRepository)(nil).GetByEmails), emails)
+	return &MockUserRepositoryGetByEmailsCall{Call: call}
+}
+
+// MockUserRepositoryGetByEmailsCall wrap *gomock.Call
+type MockUserRepositoryGetByEmailsCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockUserRepositoryGetByEmailsCall) Return(arg0 []entity.User, arg1 error) *MockUserRepositoryGetByEmailsCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockUserRepositoryGetByEmailsCall) Do(f func([]string) ([]entity.User, error)) *MockUserRepositoryGetByEmailsCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockUserRepositoryGetByEmailsCall) DoAndReturn(f func([]string) ([]entity.User, error)) *MockUserRepositoryGetByEmailsCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // GetByFilter mocks base method.
 func (m *MockUserRepository) GetByFilter(textQuery string, departmentMemberUUIDs []string, suspended *bool) ([]entity.User, error) {
 	m.ctrl.T.Helper()
@@ -384,6 +423,45 @@ func (c *MockUserRepositoryGetByIDsCall) Do(f func([]uint) ([]entity.User, error
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
 func (c *MockUserRepositoryGetByIDsCall) DoAndReturn(f func([]uint) ([]entity.User, error)) *MockUserRepositoryGetByIDsCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// GetByNames mocks base method.
+func (m *MockUserRepository) GetByNames(names []string) ([]entity.User, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetByNames", names)
+	ret0, _ := ret[0].([]entity.User)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetByNames indicates an expected call of GetByNames.
+func (mr *MockUserRepositoryMockRecorder) GetByNames(names any) *MockUserRepositoryGetByNamesCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetByNames", reflect.TypeOf((*MockUserRepository)(nil).GetByNames), names)
+	return &MockUserRepositoryGetByNamesCall{Call: call}
+}
+
+// MockUserRepositoryGetByNamesCall wrap *gomock.Call
+type MockUserRepositoryGetByNamesCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockUserRepositoryGetByNamesCall) Return(arg0 []entity.User, arg1 error) *MockUserRepositoryGetByNamesCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockUserRepositoryGetByNamesCall) Do(f func([]string) ([]entity.User, error)) *MockUserRepositoryGetByNamesCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockUserRepositoryGetByNamesCall) DoAndReturn(f func([]string) ([]entity.User, error)) *MockUserRepositoryGetByNamesCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

@@ -186,7 +186,10 @@
 
 <svelte:window onkeydown={onWindowKeydown} />
 
-<dialog bind:this={dialogEl} class="modal" class:modal-open={open}>
+<dialog
+    bind:this={dialogEl}
+    class="modal backdrop-blur-sm"
+    class:modal-open={open}>
     <div
         class="modal-box flex max-h-[85vh] max-w-2xl flex-col !overflow-hidden p-0">
         <div
@@ -201,7 +204,9 @@
                 type="button"
                 class="btn btn-sm btn-circle btn-ghost"
                 aria-label="閉じる"
-                onclick={discardClose}>×</button>
+                onclick={discardClose}>
+                ×
+            </button>
         </div>
 
         <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4">
@@ -211,7 +216,9 @@
                     type="button"
                     class="btn btn-outline btn-xs"
                     disabled={loading}
-                    onclick={() => (pickerOpen = true)}>共有者を追加</button>
+                    onclick={() => (pickerOpen = true)}>
+                    共有者を追加
+                </button>
             </div>
 
             {#if loading}
@@ -254,19 +261,23 @@
                             class="btn btn-sm btn-ghost"
                             disabled={tablePage <= 1}
                             onclick={() =>
-                                (tablePage = Math.max(1, tablePage - 1))}
-                            >前へ</button>
+                                (tablePage = Math.max(1, tablePage - 1))}>
+                            前へ
+                        </button>
                         {#each tablePagerPages.entries() as [idx, p] (typeof p === "number" ? p : `ellipsis-${idx}`)}
                             {#if p === "ellipsis"}
-                                <span class="w-8 px-1 text-base-content/50"
-                                    >…</span>
+                                <span class="w-8 px-1 text-base-content/50">
+                                    …
+                                </span>
                             {:else}
                                 <button
                                     type="button"
                                     class="btn btn-sm {p === tablePage
                                         ? 'btn-primary'
                                         : 'btn-ghost'}"
-                                    onclick={() => (tablePage = p)}>{p}</button>
+                                    onclick={() => (tablePage = p)}>
+                                    {p}
+                                </button>
                             {/if}
                         {/each}
                         <button
@@ -277,7 +288,9 @@
                                 (tablePage = Math.min(
                                     tableLastPage,
                                     tablePage + 1,
-                                ))}>次へ</button>
+                                ))}>
+                            次へ
+                        </button>
                         <span class="ml-2 text-base-content/60">
                             全 {selectedRows.length} 件
                         </span>
@@ -296,12 +309,16 @@
                 type="button"
                 class="btn btn-ghost"
                 disabled={saving}
-                onclick={discardClose}>キャンセル</button>
+                onclick={discardClose}>
+                キャンセル
+            </button>
             <button
                 type="button"
                 class="btn btn-primary"
                 disabled={loading || saving}
-                onclick={save}>{saving ? "保存中…" : "保存"}</button>
+                onclick={save}>
+                {saving ? "保存中…" : "保存"}
+            </button>
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">

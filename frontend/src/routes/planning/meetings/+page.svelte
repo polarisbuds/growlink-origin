@@ -543,26 +543,34 @@
                         <button
                             type="button"
                             disabled={!canBulkTemplate}
-                            onclick={openBulkTemplate}>テンプレート変更</button>
+                            onclick={openBulkTemplate}>
+                            テンプレート変更
+                        </button>
                     </li>
                     <li>
                         <button
                             type="button"
                             disabled={!canBulkAction}
-                            onclick={openBulkSharer}>共有者変更</button>
+                            onclick={openBulkSharer}>
+                            共有者変更
+                        </button>
                     </li>
                     <li>
                         <button
                             type="button"
                             disabled={!canBulkImplementDate}
-                            onclick={openBulkDate}>実施日変更</button>
+                            onclick={openBulkDate}>
+                            実施日変更
+                        </button>
                     </li>
                     <li>
                         <button
                             type="button"
                             class="text-error"
                             disabled={!canBulkDelete}
-                            onclick={askBulkDelete}>削除</button>
+                            onclick={askBulkDelete}>
+                            削除
+                        </button>
                     </li>
                 </ul>
             </div>
@@ -605,12 +613,9 @@
                         <button
                             type="button"
                             class="font-semibold hover:text-primary"
-                            onclick={toggleDateDir}
-                            >実施日{sortIndicator(
-                                "date",
-                                "date",
-                                dateDir,
-                            )}</button>
+                            onclick={toggleDateDir}>
+                            実施日{sortIndicator("date", "date", dateDir)}
+                        </button>
                     </th>
                     <th></th>
                 </tr>
@@ -641,8 +646,8 @@
                                     );
                                 }} />
                         </td>
-                        <td class="text-sm"
-                            >{departmentNameForUser(
+                        <td class="text-sm">
+                            {departmentNameForUser(
                                 m.pairing?.mentor?.uuid,
                                 deptMaps,
                             )}
@@ -657,8 +662,8 @@
                                 {m.pairing?.mentor?.name}
                             </span>
                         </td>
-                        <td class="text-sm"
-                            >{departmentNameForUser(
+                        <td class="text-sm">
+                            {departmentNameForUser(
                                 m.pairing?.mentee?.uuid,
                                 deptMaps,
                             )}
@@ -675,13 +680,16 @@
                         </td>
                         <td>{m.template?.title || "—"}</td>
                         <td>
-                            <span class="badge badge-sm {statusBadge(m.status)}"
-                                >{statusLabel(m.status)}</span>
+                            <span
+                                class="badge badge-sm {statusBadge(m.status)}">
+                                {statusLabel(m.status)}
+                            </span>
                         </td>
                         <td>{formatDate(m.implementedAt)}</td>
                         <td>
                             <ChevronRight></ChevronRight>
-                        </td></tr>
+                        </td>
+                    </tr>
                 {/each}
             </tbody>
         </table>
@@ -694,7 +702,9 @@
             type="button"
             class="btn btn-sm btn-ghost"
             disabled={currentPage <= 1}
-            onclick={() => goToPage(currentPage - 1)}>前へ</button>
+            onclick={() => goToPage(currentPage - 1)}>
+            前へ
+        </button>
         {#each pagerPages.entries() as [idx, p] (typeof p === "number" ? p : `e-${p}-${idx}`)}
             {#if p === "ellipsis"}
                 <span class="px-1 w-8 text-base-content/50">…</span>
@@ -704,14 +714,18 @@
                     class="btn btn-sm {p === currentPage
                         ? 'btn-primary'
                         : 'btn-ghost'}"
-                    onclick={() => goToPage(p)}>{p}</button>
+                    onclick={() => goToPage(p)}>
+                    {p}
+                </button>
             {/if}
         {/each}
         <button
             type="button"
             class="btn btn-sm btn-ghost"
             disabled={currentPage >= lastPage}
-            onclick={() => goToPage(currentPage + 1)}>次へ</button>
+            onclick={() => goToPage(currentPage + 1)}>
+            次へ
+        </button>
         <span class="ml-2 text-base-content/60">全 {total} 件</span>
     </div>
 {/if}
@@ -738,7 +752,7 @@
         sharerModalOpen = false;
     }} />
 
-<dialog class="modal" class:modal-open={dateModalOpen}>
+<dialog class="modal backdrop-blur-sm" class:modal-open={dateModalOpen}>
     <div class="modal-box">
         <h3 class="font-bold text-lg">実施日を変更</h3>
         <label class="form-control mt-4">
@@ -752,21 +766,26 @@
             <button
                 type="button"
                 class="btn btn-ghost"
-                onclick={() => (dateModalOpen = false)}>キャンセル</button>
+                onclick={() => (dateModalOpen = false)}>
+                キャンセル
+            </button>
             <button
                 type="button"
                 class="btn btn-primary"
                 disabled={bulkApplying}
-                onclick={() => void applyBulkDate()}>適用</button>
+                onclick={() => void applyBulkDate()}>
+                適用
+            </button>
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">
-        <button type="button" onclick={() => (dateModalOpen = false)}
-            >close</button>
+        <button type="button" onclick={() => (dateModalOpen = false)}>
+            close
+        </button>
     </form>
 </dialog>
 
-<dialog class="modal" class:modal-open={bulkDeleteOpen}>
+<dialog class="modal backdrop-blur-sm" class:modal-open={bulkDeleteOpen}>
     <div class="modal-box">
         <h3 class="font-bold text-lg">
             選択した {selectedMeetings.length} 件の面談を削除しますか？
@@ -775,16 +794,21 @@
             <button
                 type="button"
                 class="btn btn-ghost"
-                onclick={() => (bulkDeleteOpen = false)}>いいえ</button>
+                onclick={() => (bulkDeleteOpen = false)}>
+                いいえ
+            </button>
             <button
                 type="button"
                 class="btn btn-error"
                 disabled={bulkApplying}
-                onclick={() => void confirmBulkDelete()}>はい</button>
+                onclick={() => void confirmBulkDelete()}>
+                はい
+            </button>
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">
-        <button type="button" onclick={() => (bulkDeleteOpen = false)}
-            >close</button>
+        <button type="button" onclick={() => (bulkDeleteOpen = false)}>
+            close
+        </button>
     </form>
 </dialog>

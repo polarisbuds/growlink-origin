@@ -190,6 +190,32 @@
         { label: `更新者名`, token: "[upd_name]" },
         { label: `更新者アドレス`, token: "[upd_mail]" },
     ] as const;
+    const LINE_WORKS_CTRL_PLACEHOLDERS = [
+        {
+            label: "メンター限定範囲(から)",
+            token: "{#mentor}",
+            target: "メンター",
+            hiddenTarget: "メンティ",
+        },
+        {
+            label: "メンター限定範囲(まで)",
+            token: "{/mentor}",
+            target: "メンター",
+            hiddenTarget: "メンティ",
+        },
+        {
+            label: "メンティ限定範囲(から)",
+            token: "{#mentee}",
+            target: "メンティ",
+            hiddenTarget: "メンター",
+        },
+        {
+            label: "メンティ限定範囲(まで)",
+            token: "{/mentee}",
+            target: "メンティ",
+            hiddenTarget: "メンター",
+        },
+    ] as const;
     let orgChildSearch = $state("");
     let orgTeamSearch = $state("");
     let orgMemberSearch = $state("");
@@ -589,6 +615,11 @@
     let userPagerPages = $derived(
         visiblePageNumbers(currentUserPage, userLastPage),
     );
+    let lineworksNotifyMessageIsInvalid = $derived(
+        isInvalidLineworksMessageContent(
+            lineWorksMessageContent(lineWorksMessageTab),
+        ),
+    );
     let lineworksNotifyMessage = $derived.by(() => {
         switch (lineWorksMessageTab) {
             case "未提出通知":
@@ -608,6 +639,31 @@
                 return "面談日の設定が更新されたことを通知する通知文です。「メンター」・「メンティー」ともに通知が送信されます。";
         }
     });
+
+    function isInvalidLineworksMessageContent(text: string): boolean {
+        const tagPattern = /\{#mentor\}|\{\/mentor\}|\{#mentee\}|\{\/mentee\}/g;
+        const stack: ("mentor" | "mentee")[] = [];
+        for (const match of text.matchAll(tagPattern)) {
+            const tag = match[0];
+            switch (tag) {
+                case "{#mentor}":
+                    if (stack.length > 0) return true;
+                    stack.push("mentor");
+                    break;
+                case "{#mentee}":
+                    if (stack.length > 0) return true;
+                    stack.push("mentee");
+                    break;
+                case "{/mentor}":
+                    if (stack.pop() !== "mentor") return true;
+                    break;
+                case "{/mentee}":
+                    if (stack.pop() !== "mentee") return true;
+                    break;
+            }
+        }
+        return stack.length !== 0;
+    }
 
     function userListQuery(page: number): ManagementUserListQuery {
         return {
@@ -2645,6 +2701,7 @@
                             role="tab"
                             class="tab"
                             class:tab-active={lineWorksMessageTab === t}
+                            disabled={lineworksNotifyMessageIsInvalid}
                             onclick={() => (lineWorksMessageTab = t)}>
                             {t}
                         </button>
@@ -2669,6 +2726,24 @@
                             </button>
                         {/each}
                     </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-sm font-medium text-base-content/70">
+                            制御
+                        </span>
+                        {#each LINE_WORKS_CTRL_PLACEHOLDERS as ph (ph.token)}
+                            <button
+                                type="button"
+                                class="btn btn-outline btn-xs tooltip"
+                                data-tip={`${ph.target}にのみ表示される範囲設定で、${ph.hiddenTarget}には表示されません。`}
+                                disabled={lineWorksMessageTab !==
+                                    "面談作成通知" &&
+                                    lineWorksMessageTab !== "面談日設定通知"}
+                                onclick={() =>
+                                    insertLineWorksPlaceholder(ph.token)}>
+                                {ph.label}
+                            </button>
+                        {/each}
+                    </div>
                     <label class="form-control">
                         <span class="label-text font-medium">本文</span>
                         <textarea
@@ -2683,10 +2758,18 @@
                             bind:this={lineWorksMessageBodyEl}></textarea>
                     </label>
                 </div>
-                <div class="flex justify-end pt-4">
+                <div class="flex justify-between pt-4">
+                    <div>
+                        {#if lineworksNotifyMessageIsInvalid}
+                            <p class="text-sm text-error" transition:fade>
+                                制御タグが閉じられていないか、入れ子になっています。修正するまでタブの移動と保存はできません。
+                            </p>
+                        {/if}
+                    </div>
                     <button
                         type="button"
                         class="btn btn-primary"
+                        disabled={lineworksNotifyMessageIsInvalid}
                         onclick={saveLineWorksMessages}>
                         保存
                     </button>
@@ -2696,7 +2779,7 @@
     </div>
 {/if}
 
-<dialog class="modal" class:modal-open={userModalOpen}>
+<dialog class="modal backdrop-blur-sm" class:modal-open={userModalOpen}>
     <div
         class="modal-box flex min-h-[50vh] max-h-[85vh] max-w-3xl flex-col overflow-hidden! p-0">
         <div
@@ -3039,7 +3122,7 @@
     </div>
 {/snippet}
 
-<dialog class="modal" class:modal-open={orgModalOpen}>
+<dialog class="modal backdrop-blur-sm" class:modal-open={orgModalOpen}>
     <div
         class="modal-box flex min-h-[50vh] max-h-[85vh] max-w-3xl flex-col overflow-hidden! p-0">
         <div
@@ -3224,7 +3307,7 @@
     </form>
 </dialog>
 
-<dialog class="modal" class:modal-open={bulkDeptTransferOpen}>
+<dialog class="modal backdrop-blur-sm" class:modal-open={bulkDeptTransferOpen}>
     <div
         class="modal-box flex min-h-[40vh] max-h-[85vh] max-w-lg flex-col overflow-hidden! p-0">
         <div class="p-6 pb-2 border-b border-base-200 shrink-0">
@@ -3350,7 +3433,7 @@
     </form>
 </dialog>
 
-<dialog class="modal" class:modal-open={createUserOpen}>
+<dialog class="modal backdrop-blur-sm" class:modal-open={createUserOpen}>
     <div
         class="modal-box flex min-h-[40vh] max-h-[85vh] max-w-lg flex-col overflow-hidden! p-0">
         <div class="p-6 pb-2 border-b border-base-200 shrink-0">
@@ -3472,7 +3555,7 @@
     </form>
 </dialog>
 
-<dialog class="modal" class:modal-open={createDeptOpen}>
+<dialog class="modal backdrop-blur-sm" class:modal-open={createDeptOpen}>
     <div
         class="modal-box flex min-h-[50vh] max-h-[85vh] max-w-3xl flex-col overflow-hidden! p-0">
         <div class="p-6 pb-2 border-b border-base-200 shrink-0">
@@ -3542,7 +3625,7 @@
     </form>
 </dialog>
 
-<dialog class="modal" class:modal-open={confirmOpen}>
+<dialog class="modal backdrop-blur-sm" class:modal-open={confirmOpen}>
     <div class="modal-box">
         <h3 class="font-bold">{confirmTitle}</h3>
         <p class="py-4 text-sm text-base-content/80">{confirmMessage}</p>
@@ -3565,7 +3648,9 @@
     </form>
 </dialog>
 
-<dialog class="modal" class:modal-open={bulkRoleAuthorityConfirmOpen}>
+<dialog
+    class="modal backdrop-blur-sm"
+    class:modal-open={bulkRoleAuthorityConfirmOpen}>
     <div class="modal-box max-w-lg">
         <h3 class="font-bold">確認</h3>
         <p class="pt-4 text-sm text-base-content/80">{bulkConfirmMessage}</p>
@@ -3597,7 +3682,7 @@
     </form>
 </dialog>
 
-<dialog class="modal" class:modal-open={createTeamOpen}>
+<dialog class="modal backdrop-blur-sm" class:modal-open={createTeamOpen}>
     <div
         class="modal-box flex min-h-[50vh] max-h-[85vh] max-w-3xl flex-col overflow-hidden! p-0">
         <div class="p-6 pb-2 border-b border-base-200 shrink-0">
@@ -3661,7 +3746,7 @@
     </form>
 </dialog>
 
-<dialog class="modal" class:modal-open={createRoleOpen}>
+<dialog class="modal backdrop-blur-sm" class:modal-open={createRoleOpen}>
     <div class="modal-box max-w-md">
         <h3 class="font-bold text-lg">役職を追加</h3>
         <label class="form-control mt-4">
@@ -3692,7 +3777,7 @@
     </form>
 </dialog>
 
-<dialog class="modal" class:modal-open={editRoleOpen}>
+<dialog class="modal backdrop-blur-sm" class:modal-open={editRoleOpen}>
     <div class="modal-box max-w-md">
         <h3 class="font-bold text-lg">役職名の変更</h3>
         <label class="form-control mt-4">

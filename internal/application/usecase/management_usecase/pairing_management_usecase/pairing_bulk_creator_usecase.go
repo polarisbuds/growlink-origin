@@ -162,7 +162,7 @@ func menteeBulkIssue(mentor *entity.User, mentorMsg string, in inputmodel.Pairin
 func lookupBulkUser(users map[string]*entity.User, in inputmodel.PairingBulkPersonInput) (*entity.User, string) {
 	user := users[bulkUserKey(in.Uuid)]
 	if user == nil || user.DeletedAt.Valid {
-		return nil, "ユーザーが見つかりません"
+		return nil, bulkResolvedPersonNotFoundMsg(in)
 	}
 	if user.Suspended {
 		return nil, "停止中のユーザーです"
@@ -246,6 +246,14 @@ func bulkPairCount(groups []inputmodel.PairingBulkGroupInput) int {
 
 func bulkUserKey(id string) string {
 	return strings.ToLower(strings.TrimSpace(id))
+}
+
+func bulkResolvedPersonNotFoundMsg(in inputmodel.PairingBulkPersonInput) string {
+	label := strings.TrimSpace(in.Email)
+	if label == "" {
+		label = strings.TrimSpace(in.Name)
+	}
+	return fmt.Sprintf("%s というユーザーは存在しません", label)
 }
 
 func joinBulkIssue(a, b string) string {

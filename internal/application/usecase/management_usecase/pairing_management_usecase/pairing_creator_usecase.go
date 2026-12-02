@@ -79,27 +79,55 @@ func (uc PairingCreator) CreatePairingFromInput(input inputmodel.PairingInput, c
 	return nil
 }
 
-func (uc PairingCreator) CreatePairingsFromBulk(input inputmodel.PairingBulkInput, createdByUserID uint) (err error) {
-	const op = "pairing_mng_usecase.CreatePairingsFromBulk"
+func (uc PairingCreator) CreatePairingsFromFile(
+	data []byte,
+	format string,
+	scope map[string]bool,
+	createdByUserID uint,
+) (err error) {
+	const op = "pairing_mng_usecase.CreatePairingsFromFile"
 	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
-		slog.Int("group_count", len(input.Groups)),
+		slog.String("format", format),
 		slog.Uint64("operator_user_id", uint64(createdByUserID)),
 	)
 	defer func() { done(err) }()
-	if len(input.Groups) == 0 {
+	groups, err := parseBulkPairFile(data, format)
+	if err != nil {
+		return err
+	}
+	return uc.createPairingsFromBulkFile(groups, scope, createdByUserID)
+}
+
+func (uc PairingCreator) createPairingsFromBulkFile(
+	groups []bulkFileGroup,
+	scope map[string]bool,
+	createdByUserID uint,
+) (err error) {
+	if len(groups) == 0 {
 		return fmt.Errorf("対象が指定されていません")
 	}
-	users, err := uc.usersByBulkUUID(input.Groups)
+	resolved, issues, groupSharers, err := uc.resolveBulkFileGroups(groups, scope)
 	if err != nil {
 		return err
 	}
-	existing, err := uc.existingBulkPairKeys(input.Groups, users)
+	users, err := uc.usersByBulkUUID(resolved.Groups)
 	if err != nil {
 		return err
 	}
-	issues := bulkPairIssues(input.Groups, users, existing)
+	existing, err := uc.existingBulkPairKeys(resolved.Groups, users)
+	if err != nil {
+		return err
+	}
+	pairIssues := bulkPairIssues(resolved.Groups, users, existing)
+	for i := range issues {
+		if issues[i] == "" {
+			issues[i] = pairIssues[i]
+		}
+	}
 	if err = bulkIssuesError(issues); err != nil {
 		return err
 	}
-	return uc.pairingRepo.CreatePairings(newBulkPairings(input.Groups, users, createdByUserID))
+	pairs := newBulkPairings(resolved.Groups, users, createdByUserID)
+	sharerUserIDs := expandGroupSharersToPairs(resolved.Groups, groupSharers)
+	return uc.pairingRepo.CreatePairingsWithSharers(pairs, sharerUserIDs)
 }
