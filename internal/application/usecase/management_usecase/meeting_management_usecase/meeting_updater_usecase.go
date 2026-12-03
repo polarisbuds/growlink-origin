@@ -52,6 +52,20 @@ func (uc *MeetingUpdater) ChangeImplementDate(meetingID uint, implementDate time
 	return nil
 }
 
+func (uc *MeetingUpdater) ClearImplementDateByMeetingIDs(meetingIDs []uint) (err error) {
+	const op = "meeting_mng_usecase.ClearImplementDateByMeetingIDs"
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Any("meeting_ids", meetingIDs),
+	)
+	defer func() {
+		done(err)
+	}()
+	if err = uc.meetingRepo.ClearImplementDateByUUIDs(meetingIDs); err != nil {
+		return fmt.Errorf("ミーティングの実施予定日のクリアに失敗しました: %w", err)
+	}
+	return nil
+}
+
 func (uc *MeetingUpdater) ChangePairing(meetingID, newPairingID uint) (err error) {
 	const op = "meeting_mng_usecase.ChangePairing"
 	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,

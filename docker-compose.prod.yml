@@ -18,6 +18,18 @@ services:
         depends_on:
             postgresql:
                 condition: service_healthy
+        healthcheck:
+            test:
+                [
+                    "CMD",
+                    "wget",
+                    "-qO-",
+                    "http://127.0.0.1:${PORT}/api/v1/health",
+                ]
+            interval: 30s
+            timeout: 5s
+            start_period: 30s
+            retries: 3
 
     postgresql:
         container_name: growlink-db-prod
@@ -31,7 +43,7 @@ services:
             POSTGRES_PASSWORD: ${PSQL_PASSWORD}
             POSTGRES_DB: ${PSQL_DB_NAME}
         ports:
-            - "5433:${PORT}"
+            - "5433:${PSQL_PORT}"
         volumes:
             - postgres_data:/var/lib/postgresql
         healthcheck:

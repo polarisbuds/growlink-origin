@@ -85,11 +85,6 @@ type LineWorksMessageOutput struct {
 	Content string `json:"content"`
 }
 
-type RoleOptionOutput struct {
-	UUID string `json:"uuid"`
-	Name string `json:"name"`
-}
-
 type DepartmentOptionOutput struct {
 	UUID   string `json:"uuid"`
 	Name   string `json:"name"`

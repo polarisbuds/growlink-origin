@@ -9,7 +9,6 @@ type TeamMemberRepository interface {
 	Update(teamMemberID uint, member *entity.TeamMember) error
 	Delete(teamMemberID uint) error
 
-	GetReaders() ([]entity.TeamMember, error)
 	GetAll() ([]entity.TeamMember, error)
 	GetByTeamID(teamID uint) ([]entity.TeamMember, error)
 	GetByTeamIDs(teamIDs []uint) (map[uint][]entity.TeamMember, error)

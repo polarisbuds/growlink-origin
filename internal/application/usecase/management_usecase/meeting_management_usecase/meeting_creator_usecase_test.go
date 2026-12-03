@@ -186,10 +186,18 @@ func TestMeetingCreator_CreateMeetingEveryMonthKeepsFirstOfMonth(t *testing.T) {
 	jst := time.FixedZone("JST", 9*60*60)
 	from := time.Date(2026, time.January, 15, 10, 0, 0, 0, jst)
 	to := time.Date(2026, time.March, 2, 0, 0, 0, 0, jst)
-	want := []time.Time{
+	monthBases := []time.Time{
 		time.Date(2026, time.January, 1, 0, 0, 0, 0, jst),
 		time.Date(2026, time.February, 1, 0, 0, 0, 0, jst),
 		time.Date(2026, time.March, 1, 0, 0, 0, 0, jst),
+	}
+	want := make([]time.Time, len(monthBases))
+	for idx, base := range monthBases {
+		wantAt := base
+		for utils.IsHoliday(wantAt) {
+			wantAt = wantAt.AddDate(0, 0, 1)
+		}
+		want[idx] = wantAt
 	}
 
 	uc, meetingRepo, pairingRepo := newMeetingCreator(t)
@@ -619,7 +627,7 @@ func TestMeetingCreator_CreateMeetingEveryMonthByPairings(t *testing.T) {
 				tt.setup(meetingRepo, pairingRepo, cap)
 			}
 
-			got, gotErr := uc.CreateMeetingEveryMonthByPairings(
+			got, gotErr := uc.CreateMeetingEveryMonthWeedayByPairings(
 				tt.templateID,
 				tt.from,
 				tt.to,

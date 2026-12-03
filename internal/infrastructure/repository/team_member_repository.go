@@ -119,11 +119,3 @@ func (repo *TeamMemberRepository) GetByMemberIDs(memberIDs []uint) (ret0 map[uin
 
 	return ret0, nil
 }
-
-func (repo *TeamMemberRepository) GetReaders() (ret0 []entity.TeamMember, err error) {
-	readers, err := repo.preloadWhere("is_reader = true")
-	if err != nil {
-		return nil, fmt.Errorf("リーダーユーザの取得に失敗しました: %w", err)
-	}
-	return readers, nil
-}

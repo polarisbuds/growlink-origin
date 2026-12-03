@@ -271,6 +271,14 @@
         return "作成";
     }
 
+    function monthPayloadBase() {
+        return {
+            templateUuid: form.templateUuid,
+            from: `${form.fromMonth}-01`,
+            to: `${form.toMonth}-01`,
+        };
+    }
+
     function monthlyPayloadBase() {
         return {
             templateUuid: form.templateUuid,
@@ -294,12 +302,7 @@
     }
 
     function validateMonthlySchedule(): boolean {
-        if (!form.fromMonth || !form.toMonth) {
-            error = "期間を入力してください。";
-            return false;
-        }
-        if (form.fromMonth > form.toMonth) {
-            error = "開始月は終了月以前にしてください。";
+        if (!validateMonthSchedule()) {
             return false;
         }
         if (form.week < 1 || form.week > 5) {
@@ -383,7 +386,7 @@
                 ? sharerUserUuids
                 : undefined;
 
-            if (target === "manual" && schedule === "date") {
+            if (target === "manual") {
                 if (!mentorUuid) {
                     error = "メンターを選択してください。";
                     return;
@@ -400,54 +403,36 @@
                     error = "メンターと同じユーザをメンティに指定できません。";
                     return;
                 }
-                await api("POST", "/api/v1/meetings", {
-                    mentorUuid,
-                    menteeUuids,
-                    templateUuid: form.templateUuid,
-                    implementedAt: form.implementedAt,
-                    sharerUserUuids: sharerPayload,
-                });
-            } else if (target === "manual" && schedule === "month") {
-                if (!mentorUuid) {
-                    error = "メンターを選択してください。";
-                    return;
+                switch (schedule) {
+                    case "date":
+                        await api("POST", "/api/v1/meetings", {
+                            mentorUuid,
+                            menteeUuids,
+                            templateUuid: form.templateUuid,
+                            implementedAt: form.implementedAt,
+                            sharerUserUuids: sharerPayload,
+                        });
+                        break;
+                    case "month":
+                        if (!validateMonthSchedule()) return;
+                        await api("POST", "/api/v1/meetings/month", {
+                            mentorUuid,
+                            menteeUuids,
+                            ...monthPayloadBase(),
+                            sharerUserUuids: sharerPayload,
+                        });
+                        break;
+                    case "monthly":
+                        if (!validateMonthlySchedule()) return;
+                        await api("POST", "/api/v1/meetings/monthly", {
+                            mentorUuid,
+                            menteeUuids,
+                            ...monthlyPayloadBase(),
+                            sharerUserUuids: sharerPayload,
+                        });
+                        break;
                 }
-                if (!menteeUuids.length) {
-                    error = "メンティを選択してください。";
-                    return;
-                }
-                if (menteeUuids.some((id) => id === mentorUuid)) {
-                    error = "メンターと同じユーザをメンティに指定できません。";
-                    return;
-                }
-                if (!validateMonthSchedule()) return;
-                await api("POST", "/api/v1/meetings/month", {
-                    mentorUuid,
-                    menteeUuids,
-                    ...monthlyPayloadBase(),
-                    sharerUserUuids: sharerPayload,
-                });
-            } else if (target === "manual" && schedule === "monthly") {
-                if (!mentorUuid) {
-                    error = "メンターを選択してください。";
-                    return;
-                }
-                if (!menteeUuids.length) {
-                    error = "メンティを選択してください。";
-                    return;
-                }
-                if (menteeUuids.some((id) => id === mentorUuid)) {
-                    error = "メンターと同じユーザをメンティに指定できません。";
-                    return;
-                }
-                if (!validateMonthlySchedule()) return;
-                await api("POST", "/api/v1/meetings/monthly", {
-                    mentorUuid,
-                    menteeUuids,
-                    ...monthlyPayloadBase(),
-                    sharerUserUuids: sharerPayload,
-                });
-            } else if (target === "pair" && schedule === "date") {
+            } else if (target === "pair") {
                 await loadPairingsIfNeeded();
                 if (!pairTableRows.length) {
                     error = "ペアがありません。";
@@ -457,34 +442,41 @@
                     error = "ペアを選択してください。";
                     return;
                 }
-                if (!form.implementedAt) {
-                    error = "実施日を入力してください。";
-                    return;
-                }
                 const pairingUuids = [...new Set(selectedPairingUuids)];
-                await api("POST", "/api/v1/meetings/all", {
-                    templateUuid: form.templateUuid,
-                    implementedAt: form.implementedAt,
-                    sharerUserUuids: sharerPayload,
-                    pairingUuids,
-                });
+                switch (schedule) {
+                    case "date":
+                        if (!form.implementedAt) {
+                            error = "実施日を入力してください。";
+                            return;
+                        }
+                        await api("POST", "/api/v1/meetings/all", {
+                            templateUuid: form.templateUuid,
+                            implementedAt: form.implementedAt,
+                            sharerUserUuids: sharerPayload,
+                            pairingUuids,
+                        });
+                        break;
+                    case "month":
+                        if (!validateMonthSchedule()) return;
+                        await api("POST", "/api/v1/meetings/month/pairings", {
+                            ...monthPayloadBase(),
+                            sharerUserUuids: sharerPayload,
+                            pairingUuids,
+                        });
+                        break;
+                    case "monthly":
+                        if (!validateMonthlySchedule()) return;
+                        await api("POST", "/api/v1/meetings/monthly/pairings", {
+                            ...monthlyPayloadBase(),
+                            sharerUserUuids: sharerPayload,
+                            pairingUuids,
+                        });
+                        break;
+                }
             } else {
-                await loadPairingsIfNeeded();
-                if (!pairTableRows.length) {
-                    error = "ペアがありません。";
-                    return;
-                }
-                if (!selectedPairingUuids.length) {
-                    error = "ペアを選択してください。";
-                    return;
-                }
-                if (!validateMonthlySchedule()) return;
-                const pairingUuids = [...new Set(selectedPairingUuids)];
-                await api("POST", "/api/v1/meetings/monthly/pairings", {
-                    ...monthlyPayloadBase(),
-                    sharerUserUuids: sharerPayload,
-                    pairingUuids,
-                });
+                error =
+                    "対象者が不正になっています。「作成」か「ペア指定」から選択してください。";
+                return;
             }
             await goto("/planning/meetings");
         } catch (e) {
@@ -961,7 +953,7 @@
                         bind:value={form.implementedAt} />
                 </label>
             {:else if schedule === "month"}
-                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="grid gap-4 grid-cols-2 xs:grid-cols-1">
                     <label class="form-control">
                         <span class="label-text font-medium">年月（から）</span>
                         <input

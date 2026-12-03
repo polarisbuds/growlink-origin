@@ -15,7 +15,7 @@ import (
 	"github.com/google/uuid"
 )
 
-const lineWorksMessageCount = 6
+const lineWorksMessageCount = 7
 
 func orderedTitles() []string {
 	return []string{
@@ -25,6 +25,7 @@ func orderedTitles() []string {
 		valueobject.LineWorksMessageKindNotConducted.DefaultTitle(),
 		valueobject.LineWorksMessageKindCreateMeeting.DefaultTitle(),
 		valueobject.LineWorksMessageKindSetImplementDate.DefaultTitle(),
+		valueobject.LineWorksMessageKindClearImplementDate.DefaultTitle(),
 	}
 }
 

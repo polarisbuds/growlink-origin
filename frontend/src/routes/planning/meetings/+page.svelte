@@ -1,5 +1,4 @@
 <script lang="ts">
-    import { fade } from "svelte/transition";
     import { onMount } from "svelte";
     import { api } from "$lib/api";
     import PlanningTabs from "$lib/components/PlanningTabs.svelte";
@@ -7,7 +6,6 @@
     import ChevronRight from "lucide-svelte/icons/chevron-right";
     import ChevronDown from "lucide-svelte/icons/chevron-down";
     import Plus from "lucide-svelte/icons/plus";
-    import { formatDate } from "$lib/meeting-helpers";
     import { showToast } from "$lib/toast";
     import { statusBadge, statusLabel } from "$lib/status";
     import TemplateSelectModal, {
@@ -34,6 +32,7 @@
         uuid: string;
         status: number;
         implementedAt?: string;
+        implementedAtString?: string;
         template?: { title?: string };
         pairing?: {
             mentor?: { uuid?: string; name?: string };
@@ -678,14 +677,14 @@
                                 {m.pairing?.mentee?.name}
                             </span>
                         </td>
-                        <td>{m.template?.title || "—"}</td>
+                        <td>{m.template?.title || "-"}</td>
                         <td>
                             <span
                                 class="badge badge-sm {statusBadge(m.status)}">
                                 {statusLabel(m.status)}
                             </span>
                         </td>
-                        <td>{formatDate(m.implementedAt)}</td>
+                        <td>{m.implementedAtString ?? "-"}</td>
                         <td>
                             <ChevronRight></ChevronRight>
                         </td>

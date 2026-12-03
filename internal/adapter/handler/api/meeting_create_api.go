@@ -208,6 +208,62 @@ func (h *Handler) CreateMeetingMonthly(c *echo.Context) error {
 	return c.JSON(http.StatusOK, map[string]interface{}{"ok": "true", "count": len(outs)})
 }
 
+func (h *Handler) CreateMeetingMonthByPairings(c *echo.Context) error {
+	claims := authctx.Claims(c)
+	if claims == nil {
+		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+	}
+	canSpecify, err := h.deps.Planning.CanSpecifyPairMeeting(claims.UserID, claims.SystemRole, claims.Authority)
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+	}
+	if !canSpecify {
+		return c.JSON(http.StatusForbidden, map[string]string{"error": "forbidden"})
+	}
+	var req inputmodel.CreateMeetingMonthlyByPairingsInput
+	if err := c.Bind(&req); err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+	}
+	if err := h.deps.Management.MeetingCreator.ResolveCreateMeetingMonthlyByPairingsInput(&req); err != nil {
+		return apiUUIDResolveError(c, err)
+	}
+	fromDate, ok := parseDateOnly(req.From)
+	if !ok {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid from"})
+	}
+	toDate, ok := parseDateOnly(req.To)
+	if !ok {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid to"})
+	}
+	fromMonth := time.Date(fromDate.Year(), fromDate.Month(), 1, 0, 0, 0, 0, fromDate.Location())
+	toMonth := time.Date(toDate.Year(), toDate.Month(), 1, 0, 0, 0, 0, toDate.Location())
+	if fromMonth.After(toMonth) {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "from must not be after to"})
+	}
+	outs, err := h.deps.Management.MeetingCreator.CreateMeetingEveryMonthByPairings(
+		req.TemplateID,
+		fromDate,
+		toDate,
+		claims.UserID,
+		req.SharerUserIDs,
+		req.PairingIDs,
+	)
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+	}
+	meetingUUIDs := make([]uuid.UUID, len(outs))
+	for idx, out := range outs {
+		meetingUUIDs[idx], err = uuid.Parse(out.UUID)
+		if err != nil {
+			return c.JSON(http.StatusInternalServerError, map[string]any{"error": err.Error()})
+		}
+	}
+
+	go h.deps.Lineworks.SendCreateMeetingMsgs(context.Background(), claims, meetingUUIDs)
+
+	return c.JSON(http.StatusOK, map[string]any{"ok": "true", "count": len(outs)})
+}
+
 func (h *Handler) CreateMeetingMonthlyByPairings(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
@@ -246,7 +302,7 @@ func (h *Handler) CreateMeetingMonthlyByPairings(c *echo.Context) error {
 	if fromMonth.After(toMonth) {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "from must not be after to"})
 	}
-	outs, err := h.deps.Management.MeetingCreator.CreateMeetingEveryMonthByPairings(
+	outs, err := h.deps.Management.MeetingCreator.CreateMeetingEveryMonthWeedayByPairings(
 		req.TemplateID,
 		fromDate,
 		toDate,

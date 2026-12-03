@@ -41,9 +41,8 @@ type MeetingRepository interface {
 	UpdateTemplate(meetingID, templateID uint) error
 	UpdatePairing(meetingID, pairingID uint) error
 	UpdateImplementDate(meetingID uint, implementDate time.Time) error
+	ClearImplementDateByUUIDs(meetingIDs []uint) error
 
-	GetUntilToday(base time.Time) ([]entity.Meeting, error)
-	GetFromSpecificDateOnward(base time.Time) ([]entity.Meeting, error)
 	GetBetweenDates(from, to time.Time) ([]entity.Meeting, error)
 
 	Delete(meetingIDs ...uint) error

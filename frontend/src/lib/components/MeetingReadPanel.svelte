@@ -4,7 +4,6 @@
     import { showToast } from "$lib/toast";
     import MeetingSidePanel from "$lib/components/MeetingSidePanel.svelte";
     import {
-        formatDate,
         dualTopicRows,
         shouldHideMeetingContentBeforeSubmit,
         isMeetingDone,
@@ -12,7 +11,6 @@
         type MeetingPayload,
         type DualTopicRow,
         type MeetingUserRef,
-        menteeTargetLabel,
     } from "$lib/meeting-helpers";
     import { statusBadge, statusLabel } from "$lib/status";
 
@@ -85,13 +83,14 @@
             </h1>
             <div
                 class="mt-2 flex flex-wrap items-center gap-2 text-sm text-base-content/70">
-                <span>実施日: {formatDate(meeting.implementedAt)}</span>
-                <span class="badge badge-sm {statusBadge(meeting.status ?? 0)}"
-                    >{statusLabel(meeting.status ?? 0)}</span>
+                <span>実施日: {meeting.implementedAtString ?? "未指定"}</span>
+                <span class="badge badge-sm {statusBadge(meeting.status ?? 0)}">
+                    {statusLabel(meeting.status ?? 0)}
+                </span>
             </div>
             <p class="mt-1 text-sm text-base-content/60">
                 {#if hideContentBeforeSubmit}
-                    メンティーの提出後に閲覧できます
+                    {meeting?.pairing?.mentee?.name ?? "メンティー"} の提出後に閲覧できます
                 {:else if done}
                     提出済みの回答とコメントを確認できます
                 {:else}
@@ -104,11 +103,15 @@
                 <button
                     type="button"
                     class="btn btn-ghost btn-sm"
-                    onclick={cancelSubmit}>提出キャンセル</button>
+                    onclick={cancelSubmit}>
+                    提出キャンセル
+                </button>
             {/if}
             <button
                 onclick={() => goto("/")}
-                class="btn btn-ghost btn-sm btn-outline">戻る</button>
+                class="btn btn-ghost btn-sm btn-outline">
+                戻る
+            </button>
         </div>
     </div>
     <div class="mt-6 flex flex-col gap-6 lg:flex-row lg:items-start">
@@ -118,7 +121,9 @@
                     class="rounded-3xl border border-base-300 bg-base-100 p-5 shadow-sm">
                     <div class="flex items-start gap-2">
                         <span
-                            class="badge badge-primary badge-outline shrink-0 max-w-12 mt-1">Q{row.displayNo}</span>
+                            class="badge badge-primary badge-outline shrink-0 max-w-12 mt-1">
+                            Q{row.displayNo}
+                        </span>
                         <div class="min-w-0 flex-1">
                             <p class="font-medium leading-relaxed">
                                 {row.topic?.question || "質問"}
@@ -132,9 +137,10 @@
                         </div>
                     </div>
                     {#if hideContentBeforeSubmit}
-                        <div class="mt-4 flex flex-row gap-4 ml-12">
-                            {meeting?.pairing?.mentee?.name ?? "メンティー"} の記入待ちです。<br />
-                            提出後に閲覧できます。
+                        <div class="mt-1 flex flex-row gap-4 ml-12">
+                            <span class="text-sm text-base-content/60">
+                                提出待ち
+                            </span>
                         </div>
                     {:else}
                         <div class="mt-4 flex flex-row gap-4 ml-12">
@@ -189,16 +195,17 @@
                                     <div
                                         class="flex flex-wrap items-center gap-2 text-xs text-base-content/60">
                                         <span
-                                            class="font-medium text-base-content"
-                                            >{c.user?.name || "ユーザ"}</span>
-                                        <span
-                                            >{formatCommentDate(
-                                                c.createdAt,
-                                            )}</span>
+                                            class="font-medium text-base-content">
+                                            {c.user?.name || "ユーザ"}
+                                        </span>
+                                        <span>
+                                            {formatCommentDate(c.createdAt)}
+                                        </span>
                                         {#if c.isLimited}
                                             <span
-                                                class="badge badge-warning badge-outline badge-xs"
-                                                >限定公開</span>
+                                                class="badge badge-warning badge-outline badge-xs">
+                                                限定公開
+                                            </span>
                                         {/if}
                                     </div>
                                     <p
@@ -226,13 +233,15 @@
                             <button
                                 type="button"
                                 class="btn btn-sm btn-primary"
-                                onclick={() => postComment(false)}
-                                >コメント投稿</button>
+                                onclick={() => postComment(false)}>
+                                コメント投稿
+                            </button>
                             <button
                                 type="button"
                                 class="btn btn-sm btn-outline"
-                                onclick={() => postComment(true)}
-                                >限定公開コメント</button>
+                                onclick={() => postComment(true)}>
+                                限定公開コメント
+                            </button>
                         </div>
                         <div class="flex flex-1 justify-end">
                             <p class="text-xs text-base-content/50">

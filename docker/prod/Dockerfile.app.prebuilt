@@ -1,0 +1,14 @@
+FROM gcr.io/distroless/static-debian13:nonroot
+LABEL MAINTAINER="ryota.kashio"
+
+WORKDIR /app
+
+# ホスト側で事前に用意した成果物を配置する
+#   cd frontend && bun install && bun run build
+#   CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o dist/growlink ./cmd/app/main.go
+COPY dist/growlink /app/growlink
+COPY static /app/static
+COPY templates /app/templates
+COPY favicon.ico /app/favicon.ico
+
+ENTRYPOINT ["/app/growlink"]

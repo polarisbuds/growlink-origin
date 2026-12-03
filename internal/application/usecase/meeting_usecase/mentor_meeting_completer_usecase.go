@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"time"
 
 	repository_interface "growlink/internal/domain/interface/repository"
 	"growlink/internal/domain/valueobject"
@@ -75,6 +76,9 @@ func (uc *MentorMeetingCompleterUsecase) Complete(
 	}
 	if err = uc.meetingRepo.UpdateStatus(meetingID, valueobject.MeetingStatusDone); err != nil {
 		return fmt.Errorf("面談の完了更新に失敗しました: %w", err)
+	}
+	if err = uc.meetingRepo.UpdateImplementDate(meetingID, time.Now()); err != nil {
+		return fmt.Errorf("面談完了日の更新に失敗しました: %w", err)
 	}
 	return nil
 }

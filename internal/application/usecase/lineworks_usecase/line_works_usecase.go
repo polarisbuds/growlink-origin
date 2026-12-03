@@ -210,14 +210,26 @@ func (uc *LineWorksUsecase) embededdingMessageTemplate(msg string, claims *auth.
 	if strings.Contains(result, MENTOR_NAME) {
 		result = strings.ReplaceAll(result, MENTOR_NAME, pairing.Mentor.Name)
 	}
-	if strings.Contains(result, IMP_YEAR) {
-		result = strings.ReplaceAll(result, IMP_YEAR, meeting.ImplementedAt.Format("2006"))
-	}
-	if strings.Contains(result, IMP_MONTH) {
-		result = strings.ReplaceAll(result, IMP_MONTH, meeting.ImplementedAt.Format("01"))
-	}
-	if strings.Contains(result, IMP_DAY) {
-		result = strings.ReplaceAll(result, IMP_DAY, meeting.ImplementedAt.Format("02"))
+	if meeting.ImplementedAt == nil {
+		if strings.Contains(result, IMP_YEAR) {
+			result = strings.ReplaceAll(result, IMP_YEAR, "")
+		}
+		if strings.Contains(result, IMP_MONTH) {
+			result = strings.ReplaceAll(result, IMP_MONTH, "")
+		}
+		if strings.Contains(result, IMP_DAY) {
+			result = strings.ReplaceAll(result, IMP_DAY, "")
+		}
+	} else {
+		if strings.Contains(result, IMP_YEAR) {
+			result = strings.ReplaceAll(result, IMP_YEAR, meeting.ImplementedAt.Format("2006"))
+		}
+		if strings.Contains(result, IMP_MONTH) {
+			result = strings.ReplaceAll(result, IMP_MONTH, meeting.ImplementedAt.Format("01"))
+		}
+		if strings.Contains(result, IMP_DAY) {
+			result = strings.ReplaceAll(result, IMP_DAY, meeting.ImplementedAt.Format("02"))
+		}
 	}
 	if strings.Contains(result, URL) {
 		if isEmbeddedDirectLink {
@@ -231,8 +243,8 @@ func (uc *LineWorksUsecase) embededdingMessageTemplate(msg string, claims *auth.
 
 func systemClaims() *auth.CustomClaims {
 	return &auth.CustomClaims{
-		Name:  "システムの自動登録",
-		Email: "system_auto_register",
+		Name:  "システム",
+		Email: "system",
 	}
 }
 
@@ -465,8 +477,8 @@ func (uc *LineWorksUsecase) SendCreateMeetingMsgsBySystem(ctx context.Context, m
 	return uc.SendCreateMeetingMsgs(ctx, systemClaims(), meetingUUIDs)
 }
 
-func (uc *LineWorksUsecase) SendChangeImplementedAtMsg(ctx context.Context, claims *auth.CustomClaims, meetingUUID uuid.UUID) (err error) {
-	const op = "lineworks_usecase.SendChangeImplementDate"
+func (uc *LineWorksUsecase) SendClearImplementedAtMsg(ctx context.Context, claims *auth.CustomClaims, meetingUUID uuid.UUID) (err error) {
+	const op = "lineworks_usecase.SendClearImplementedAtMsg"
 	done := logutils.Begin(ctx, logutils.LayerUsecase, op,
 		slog.String("operator_uuid", claims.UUID),
 		slog.String("meeting_uuid", meetingUUID.String()),
@@ -475,7 +487,54 @@ func (uc *LineWorksUsecase) SendChangeImplementedAtMsg(ctx context.Context, clai
 		done(err)
 	}()
 
-	return uc.sendBoth(ctx, claims, meetingUUID, valueobject.LineWorksMessageKindSetImplementDate, true)
+	info, err := uc.getRequireInfo(meetingUUID)
+	if err != nil {
+		return err
+	}
+	pairing := info.pairing
+	if pairing == nil || pairing.Mentee == nil || pairing.Mentor == nil {
+		return nil
+	}
+	kind := valueobject.LineWorksMessageKindClearImplementDate
+	menteeUUID := pairing.Mentee.UUID.String()
+	mentorUUID := pairing.Mentor.UUID.String()
+	if menteeUUID == claims.UUID {
+		return uc.sendMentors(ctx, claims, []lineWorksMessageRquireInfo{info}, kind, true)
+	}
+	if mentorUUID == claims.UUID {
+		return uc.sendMentees(ctx, claims, []lineWorksMessageRquireInfo{info}, kind, true)
+	}
+	return nil
+}
+
+func (uc *LineWorksUsecase) SendChangeImplementedAtMsg(ctx context.Context, claims *auth.CustomClaims, meetingUUID uuid.UUID) (err error) {
+	const op = "lineworks_usecase.SendChangeImplementedAtMsg"
+	done := logutils.Begin(ctx, logutils.LayerUsecase, op,
+		slog.String("operator_uuid", claims.UUID),
+		slog.String("meeting_uuid", meetingUUID.String()),
+	)
+	defer func() {
+		done(err)
+	}()
+
+	info, err := uc.getRequireInfo(meetingUUID)
+	if err != nil {
+		return err
+	}
+	pairing := info.pairing
+	if pairing == nil || pairing.Mentee == nil || pairing.Mentor == nil {
+		return nil
+	}
+	kind := valueobject.LineWorksMessageKindSetImplementDate
+	menteeUUID := pairing.Mentee.UUID.String()
+	if menteeUUID == claims.UUID {
+		return uc.sendMentors(ctx, claims, []lineWorksMessageRquireInfo{info}, kind, true)
+	}
+	mentorUUID := pairing.Mentor.UUID.String()
+	if mentorUUID == claims.UUID {
+		return uc.sendMentees(ctx, claims, []lineWorksMessageRquireInfo{info}, kind, true)
+	}
+	return nil
 }
 
 func (uc *LineWorksUsecase) sendBoth(ctx context.Context, claims *auth.CustomClaims, meetingUUID uuid.UUID, kind valueobject.LineWorksMessageKind, isEmbeddedDirectLink bool) (err error) {
@@ -671,7 +730,7 @@ func (uc *LineWorksUsecase) sendPrepared(
 				return nil
 			}
 			message := notifyMessage.Content
-			if kind == valueobject.LineWorksMessageKindCreateMeeting || kind == valueobject.LineWorksMessageKindSetImplementDate {
+			if kind == valueobject.LineWorksMessageKindCreateMeeting || kind == valueobject.LineWorksMessageKindSetImplementDate || kind == valueobject.LineWorksMessageKindClearImplementDate {
 				if messageHasRoleBlocks(message) {
 					if senderKind, ok := senderKindForMessageCut(claims, pairing, delivery.lineWorksIDs); ok {
 						var cutErr error

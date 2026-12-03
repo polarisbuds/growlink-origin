@@ -23,3 +23,4 @@ scripts/tmp/
 uploads/*
 !uploads/.gitkeep
 samples
+dist

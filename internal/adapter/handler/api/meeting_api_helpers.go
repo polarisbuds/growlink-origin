@@ -127,29 +127,6 @@ func canCancelMeetingSubmit(meeting *entity.Meeting, viewerID uint) bool {
 	return meetingViewerRole(meeting, viewerID) == "mentee"
 }
 
-func canEditMeetingSharers(meeting *entity.Meeting, viewerID uint) bool {
-	if meeting == nil || viewerID == 0 {
-		return false
-	}
-	role := meetingViewerRole(meeting, viewerID)
-	return role == "mentor" || role == "mentee"
-}
-
-func meetingSharersToOutputs(meeting *entity.Meeting) []outputmodel.UserOutput {
-	if meeting == nil || len(meeting.Sharers) == 0 {
-		return nil
-	}
-	out := make([]outputmodel.UserOutput, len(meeting.Sharers))
-	for idx, s := range meeting.Sharers {
-		if s.User != nil {
-			out[idx] = converter.UserEntityToOutput(*s.User)
-		} else if s.UserID != 0 {
-			out[idx] = outputmodel.UserOutput{ID: s.UserID}
-		}
-	}
-	return out
-}
-
 func filterMeetingComments(meeting *entity.Meeting, viewerID uint) []outputmodel.MeetingCommentOutput {
 	if meeting == nil || len(meeting.MeetingComments) == 0 {
 		return nil

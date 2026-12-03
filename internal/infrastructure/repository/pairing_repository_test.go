@@ -163,36 +163,6 @@ func TestPairingRepository_BreakPairing(t *testing.T) {
 	assert.Empty(t, got)
 }
 
-func TestPairingRepository_BreakAllMenteePairing(t *testing.T) {
-	tx := testutils.Begin(t)
-	repo := newPairingRepo(t, tx)
-
-	mentorA := fixtures.User(t, tx, "breakall-mentor-a")
-	mentorB := fixtures.User(t, tx, "breakall-mentor-b")
-	mentee1 := fixtures.User(t, tx, "breakall-mentee1")
-	mentee2 := fixtures.User(t, tx, "breakall-mentee2")
-	mentee3 := fixtures.User(t, tx, "breakall-mentee3")
-	insertPairing(t, tx, mentorA, mentee1)
-	insertPairing(t, tx, mentorA, mentee2)
-	kept := insertPairing(t, tx, mentorB, mentee3)
-
-	err := repo.BreakAllMenteePairing(mentorA.ID)
-	assertions.NoError(t, err)
-
-	got1, err := repo.GetByMenteeID(mentee1.ID)
-	assertions.NoError(t, err)
-	assert.Empty(t, got1)
-
-	got2, err := repo.GetByMenteeID(mentee2.ID)
-	assertions.NoError(t, err)
-	assert.Empty(t, got2)
-
-	gotKept, err := repo.GetByMenteeID(mentee3.ID)
-	assertions.NoError(t, err)
-	require.Len(t, gotKept, 1)
-	assert.Equal(t, kept.ID, gotKept[0].ID)
-}
-
 func TestPairingRepository_GetAll(t *testing.T) {
 	tx := testutils.Begin(t)
 	repo := newPairingRepo(t, tx)

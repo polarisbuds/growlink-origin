@@ -13,10 +13,11 @@ import (
 
 func meetingOut(id uint, date time.Time, mentor, mentee string) outputmodel.MeetingOutput {
 	return outputmodel.MeetingOutput{
-		ID:            id,
-		UUID:          uuid.New().String(),
-		ImplementedAt: date,
-		Status:        valueobject.MeetingStatusPending,
+		ID:                  id,
+		UUID:                uuid.New().String(),
+		ImplementedAt:       date,
+		ImplementedAtString: date.Format(time.DateOnly),
+		Status:              valueobject.MeetingStatusPending,
 		Pairing: outputmodel.PairingOutput{
 			Mentor: outputmodel.UserOutput{Name: mentor},
 			Mentee: outputmodel.UserOutput{Name: mentee},

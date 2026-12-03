@@ -12,12 +12,12 @@ import (
 )
 
 type DepartmentRepository struct {
-	ctx          context.Context
-	db, unscoped *gorm.DB
+	ctx context.Context
+	db  *gorm.DB
 }
 
 func NewDepartementRepository(ctx context.Context, dp *gorm.DB) *DepartmentRepository {
-	return &DepartmentRepository{ctx: ctx, db: dp, unscoped: dp.Session(&gorm.Session{PropagateUnscoped: true})}
+	return &DepartmentRepository{ctx: ctx, db: dp}
 }
 
 func (repo *DepartmentRepository) GetByID(id uint) (ret0 *entity.Department, err error) {
@@ -30,21 +30,6 @@ func (repo *DepartmentRepository) GetByID(id uint) (ret0 *entity.Department, err
 
 func (repo *DepartmentRepository) GetByIDs(ids []uint) (ret0 []entity.Department, err error) {
 	depts, err := gorm.G[entity.Department](repo.db).Where("id IN ?", ids).
-		Preload("Teams", nil).
-		Preload("Teams.TeamMembers", nil).
-		Preload("Teams.TeamMembers.Member", nil).
-		Preload("DepartmentMembers", nil).
-		Preload("DepartmentMembers.User", nil).
-		Order("id ASC").Find(repo.ctx)
-	if err != nil {
-		return nil, fmt.Errorf("部署の取得に失敗しました: %w", err)
-	}
-	return depts, nil
-}
-
-func (repo *DepartmentRepository) GetByIDsByUnscoped(ids []uint) (ret0 []entity.Department, err error) {
-	depts, err := gorm.G[entity.Department](repo.unscoped).Where("id IN ?", ids).
-		Scopes(func(stmt *gorm.Statement) { stmt.Unscoped = true }).
 		Preload("Teams", nil).
 		Preload("Teams.TeamMembers", nil).
 		Preload("Teams.TeamMembers.Member", nil).

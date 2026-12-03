@@ -138,6 +138,7 @@ var lineWorksDefaultKinds = []valueobject.LineWorksMessageKind{
 	valueobject.LineWorksMessageKindCancelSubmitted,
 	valueobject.LineWorksMessageKindCreateMeeting,
 	valueobject.LineWorksMessageKindSetImplementDate,
+	valueobject.LineWorksMessageKindClearImplementDate,
 }
 
 func backfillLineWorksMessageKind(db *gorm.DB) error {
@@ -145,12 +146,14 @@ func backfillLineWorksMessageKind(db *gorm.DB) error {
 		return nil
 	}
 	for title, kind := range map[string]valueobject.LineWorksMessageKind{
-		"未提出通知":   valueobject.LineWorksMessageKindUnsubmitted,
-		"提出通知":    valueobject.LineWorksMessageKindSubmit,
-		"未実施通知":   valueobject.LineWorksMessageKindNotConducted,
-		"提出取消通知":  valueobject.LineWorksMessageKindCancelSubmitted,
-		"面談作成通知":  valueobject.LineWorksMessageKindCreateMeeting,
-		"面談日変更通知": valueobject.LineWorksMessageKindSetImplementDate,
+		"未提出":   valueobject.LineWorksMessageKindUnsubmitted,
+		"提出":    valueobject.LineWorksMessageKindSubmit,
+		"未実施":   valueobject.LineWorksMessageKindNotConducted,
+		"提出取消":  valueobject.LineWorksMessageKindCancelSubmitted,
+		"面談作成":  valueobject.LineWorksMessageKindCreateMeeting,
+		"面談日変更":  valueobject.LineWorksMessageKindSetImplementDate,
+		"面談日設定":  valueobject.LineWorksMessageKindSetImplementDate,
+		"面談日初期化": valueobject.LineWorksMessageKindClearImplementDate,
 	} {
 		if err := db.Model(&entity.LineWorksMessageSetting{}).
 			Where("title = ? AND (kind = 0 OR kind IS NULL)", title).

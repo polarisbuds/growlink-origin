@@ -20,15 +20,7 @@
     async function loadPayload() {
         payload = await api<MeetingPayload>("GET", `/api/v1/meetings/${uuid}`);
         sharers = payload.sharers || [];
-        const raw = payload.meeting?.implementedAt;
-        if (raw) {
-            const d = new Date(raw);
-            if (!Number.isNaN(d.getTime())) {
-                implementedDate = d.toISOString().slice(0, 10);
-            }
-        } else {
-            implementedDate = "";
-        }
+        implementedDate = payload.meeting?.implementedAtString ?? "";
     }
 
     onMount(loadPayload);

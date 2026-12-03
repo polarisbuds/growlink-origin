@@ -1,7 +1,6 @@
 <script lang="ts">
     import { statusBadge, statusLabel } from "$lib/status";
     import {
-        formatDate,
         canUserAnswerMeeting,
         canUserViewMeeting,
         type MeetingListItem,
@@ -46,11 +45,12 @@
         <tbody>
             {#each items as item (item.uuid)}
                 <tr class="hover:bg-base-200/40">
-                    <td class="text-sm whitespace-nowrap"
-                        >{departmentNameForUser(
+                    <td class="text-sm whitespace-nowrap">
+                        {departmentNameForUser(
                             item.pairing?.mentor?.uuid,
                             deptMaps,
-                        ) || "—"}</td>
+                        ) || "—"}
+                    </td>
                     <td>
                         <WorkspacePerson
                             userUuid={item.pairing?.mentor?.uuid}
@@ -59,11 +59,12 @@
                             {deptMaps}
                             showDepartment={false} />
                     </td>
-                    <td class="text-sm whitespace-nowrap"
-                        >{departmentNameForUser(
+                    <td class="text-sm whitespace-nowrap">
+                        {departmentNameForUser(
                             item.pairing?.mentee?.uuid,
                             deptMaps,
-                        ) || "—"}</td>
+                        ) || "—"}
+                    </td>
                     <td>
                         <WorkspacePerson
                             userUuid={item.pairing?.mentee?.uuid}
@@ -81,18 +82,23 @@
                             {statusLabel(item.status ?? 0)}
                         </span>
                     </td>
-                    <td class="whitespace-nowrap"
-                        >{formatDate(item.implementedAt)}</td>
+                    <td class="whitespace-nowrap">
+                        {item.implementedAtString ?? "-"}
+                    </td>
                     <td class="text-right">
                         <div class="flex flex-wrap justify-end gap-1">
                             {#if canUserAnswerMeeting(item, currentUserUuid)}
                                 <a
                                     href="/meeting/{item.uuid}"
-                                    class="btn btn-xs btn-primary">記入</a>
+                                    class="btn btn-xs btn-primary">
+                                    記入
+                                </a>
                             {:else if canUserViewMeeting(item, currentUserUuid)}
                                 <a
                                     href="/meeting/{item.uuid}"
-                                    class="btn btn-xs btn-ghost">閲覧</a>
+                                    class="btn btn-xs btn-ghost">
+                                    閲覧
+                                </a>
                             {/if}
                         </div>
                     </td>

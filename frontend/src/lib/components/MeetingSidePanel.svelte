@@ -1,7 +1,7 @@
 <script lang="ts">
     import { api } from "$lib/api";
     import { showToast } from "$lib/toast";
-    import { formatDate, type MeetingUserRef } from "$lib/meeting-helpers";
+    import { type MeetingUserRef } from "$lib/meeting-helpers";
     import {
         buildUserDepartmentMaps,
         type PlanningDirectoryUser,
@@ -10,7 +10,7 @@
     import WorkspacePerson from "$lib/components/WorkspacePerson.svelte";
     import PanelRightClose from "lucide-svelte/icons/panel-right-close";
     import PanelRightOpen from "lucide-svelte/icons/panel-right-open";
-    import { onMount, untrack } from "svelte";
+    import { untrack } from "svelte";
 
     type DirectoryTeam = {
         uuid: string;
@@ -112,6 +112,29 @@
         }
     }
 
+    $effect(() => {
+        if (implementedDate !== "") return;
+        if (savedImplementedDate === "") return;
+        if (!uuid) return;
+
+        savingImplementedDate = true;
+        savedImplementedDate = implementedDate;
+        try {
+            api("PUT", `/api/v1/meetings/${uuid}/clear-implemented-at`, {
+                uuid,
+            });
+        } catch (err) {
+            const message =
+                err instanceof Error
+                    ? err.message
+                    : "日付の初期化に失敗しました";
+            showToast(message, "error");
+        } finally {
+            showToast("実施予定日をクリアしました");
+            savingImplementedDate = false;
+        }
+    });
+
     async function saveImplementedDate() {
         if (!uuid || !implementedDate) return;
         savingImplementedDate = true;
@@ -121,12 +144,7 @@
                 `/api/v1/meetings/${uuid}/implemented-at`,
                 { uuid, implementedAt: implementedDate },
             );
-            if (res.implementedAt) {
-                const d = new Date(res.implementedAt);
-                if (!Number.isNaN(d.getTime())) {
-                    implementedDate = d.toISOString().slice(0, 10);
-                }
-            }
+            implementedDate = res.implementedAt;
             savedImplementedDate = implementedDate;
             showToast("実施予定日を保存しました");
         } catch (err) {
@@ -136,6 +154,16 @@
         } finally {
             savingImplementedDate = false;
         }
+    }
+
+    function settingImplementAt() {
+        const today = new Date();
+        implementedDate = new Intl.DateTimeFormat("sv-SE", {
+            timeZone: "Asia/Tokyo",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+        }).format(today);
     }
 </script>
 
@@ -215,7 +243,13 @@
                     {statusIsDone ? "実施日" : "実施予定日"}
                 </dt>
                 <dd class="mt-1">
-                    {#if canEditImplementedDate}
+                    {#if canEditImplementedDate && implementedDate === ""}
+                        <button
+                            class="btn btn-outline btn-sm w-full"
+                            onclick={settingImplementAt}>
+                            実施予定日を設定する
+                        </button>
+                    {:else if canEditImplementedDate && implementedDate !== ""}
                         <input
                             type="date"
                             class="input input-bordered input-sm w-full {statusIsDone
@@ -238,8 +272,9 @@
                             </button>
                         {/if}
                     {:else}
-                        <span class="font-medium"
-                            >{formatDate(implementedDate)}</span>
+                        <span class="font-medium">
+                            {implementedDate}
+                        </span>
                     {/if}
                 </dd>
             </div>

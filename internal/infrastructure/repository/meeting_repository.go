@@ -115,18 +115,6 @@ func (repo *MeetingRepository) GetByUUIDs(uuids []uuid.UUID) (ret0 []entity.Meet
 	return meetings, nil
 }
 
-func (repo *MeetingRepository) GetUntilToday(base time.Time) (ret0 []entity.Meeting, err error) {
-	endOfBaseDay := utils.GetEndOfDay(base)
-
-	meetings, err := preloadBasic(gorm.G[entity.Meeting](repo.db).Order("id DESC")).
-		Where("implemented_at <= ? ", endOfBaseDay).
-		Find(repo.ctx)
-	if err != nil {
-		return nil, fmt.Errorf("ミーティング情報の日付指定取得に失敗しました: %w", err)
-	}
-	return meetings, nil
-}
-
 func (repo *MeetingRepository) GetByPairingID(pairingID uint) (ret0 []entity.Meeting, err error) {
 	meetings, err := gorm.G[entity.Meeting](repo.db).
 		Scopes(func(stmt *gorm.Statement) {
@@ -147,9 +135,6 @@ func (repo *MeetingRepository) GetByPairingID(pairingID uint) (ret0 []entity.Mee
 
 func (repo *MeetingRepository) GetByPairingIDs(pairingIDs []uint) (ret0 []entity.Meeting, err error) {
 	meetings, err := gorm.G[entity.Meeting](repo.db).
-		Scopes(func(stmt *gorm.Statement) {
-			stmt.Unscoped = true
-		}).
 		Where("pairing_id IN ?", pairingIDs).
 		Order("id ASC").
 		Preload("Pairing", nil).
@@ -185,18 +170,6 @@ func (repo *MeetingRepository) GetByPairingIDsByMonth(pairingIDs []uint, month t
 		Find(repo.ctx)
 	if err != nil {
 		return nil, fmt.Errorf("ペアリングID指定でのペアリング情報取得に失敗しました: %w", err)
-	}
-	return meetings, nil
-}
-
-func (repo *MeetingRepository) GetFromSpecificDateOnward(base time.Time) (ret0 []entity.Meeting, err error) {
-	startOfBaseDay := utils.GetStartOfDay(base)
-
-	meetings, err := preloadBasic(gorm.G[entity.Meeting](repo.db).Order("id DESC")).
-		Where("implemented_at >= ? ", startOfBaseDay).
-		Find(repo.ctx)
-	if err != nil {
-		return nil, fmt.Errorf("ミーティング情報の日付指定取得に失敗しました: %w", err)
 	}
 	return meetings, nil
 }
@@ -344,6 +317,22 @@ func (repo *MeetingRepository) UpdateImplementDates(meetingIDs []uint, implement
 	}
 	err = repo.db.WithContext(repo.ctx).Transaction(func(tx *gorm.DB) error {
 		if _, err := gorm.G[entity.Meeting](tx).Where("id IN ?", meetingIDs).Update(repo.ctx, "implemented_at", implementDate); err != nil {
+			return err
+		}
+		return nil
+	})
+	if err != nil {
+		return fmt.Errorf("実施予定日の更新に失敗しました: %w", err)
+	}
+	return nil
+}
+
+func (repo *MeetingRepository) ClearImplementDateByUUIDs(meetingIDs []uint) (err error) {
+	if len(meetingIDs) == 0 {
+		return nil
+	}
+	err = repo.db.WithContext(repo.ctx).Transaction(func(tx *gorm.DB) error {
+		if _, err := gorm.G[entity.Meeting](tx).Where("id IN ?", meetingIDs).Update(repo.ctx, "implemented_at", nil); err != nil {
 			return err
 		}
 		return nil

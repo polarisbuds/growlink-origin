@@ -2,7 +2,7 @@
     import { onMount } from "svelte";
     import { api } from "$lib/api";
     import { statusBadge, statusLabel } from "$lib/status";
-    import { formatDate, type MeetingListItem } from "$lib/meeting-helpers";
+    import { type MeetingListItem } from "$lib/meeting-helpers";
 
     let meetings = $state<MeetingListItem[]>([]);
     let search = $state("");
@@ -55,19 +55,23 @@
         <tbody>
             {#each filtered as m (m.uuid)}
                 <tr>
-                    <td>{m.template?.title || "—"}</td>
+                    <td>{m.template?.title || "-"}</td>
                     <td>
-                        {m.pairing?.mentor?.name || "—"} /
-                        {m.pairing?.mentee?.name || "—"}
+                        {m.pairing?.mentor?.name || "-"} /
+                        {m.pairing?.mentee?.name || "-"}
                     </td>
-                    <td>{formatDate(m.implementedAt)}</td>
+                    <td>{m.implementedAtString ?? "-"}</td>
                     <td>
-                        <span class="badge {statusBadge(m.status ?? 0)}"
-                            >{statusLabel(m.status ?? 0)}</span>
+                        <span class="badge {statusBadge(m.status ?? 0)}">
+                            {statusLabel(m.status ?? 0)}
+                        </span>
                     </td>
                     <td class="text-right">
-                        <a href="/meeting/{m.uuid}" class="btn btn-ghost btn-xs"
-                            >開く</a>
+                        <a
+                            href="/meeting/{m.uuid}"
+                            class="btn btn-ghost btn-xs">
+                            開く
+                        </a>
                     </td>
                 </tr>
             {/each}

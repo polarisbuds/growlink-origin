@@ -119,44 +119,6 @@ func TestMeetingRepository_UUIDAutoGeneration(t *testing.T) {
 	assertions.EqualUUID(t, want.UUID, got.UUID)
 }
 
-func TestMeetingRepository_GetUntilToday_untilEndOfGivenDay(t *testing.T) {
-	tx := testutils.Begin(t)
-	repo := newMeetingRepo(t, tx)
-
-	base := atJST(2026, time.August, 15, 0, 0, 0)
-	yesterday := atJST(2026, time.August, 14, 23, 59, 59)
-	todayNoon := atJST(2026, time.August, 15, 12, 0, 0)
-	tomorrow := atJST(2026, time.August, 16, 0, 0, 0)
-
-	y := fixtures.Meeting(t, tx).WithImplementedAt(yesterday).Create()
-	n := fixtures.Meeting(t, tx).WithImplementedAt(todayNoon).Create()
-	_ = fixtures.Meeting(t, tx).WithImplementedAt(tomorrow).Create()
-
-	got, err := repo.GetUntilToday(base)
-	assertions.NoError(t, err)
-	assertions.MeetingIDs(t, []entity.Meeting{*n, *y}, got)
-}
-
-func TestMeetingRepository_GetFromSpecificDateOnward_includesGivenDay(t *testing.T) {
-	tx := testutils.Begin(t)
-	repo := newMeetingRepo(t, tx)
-
-	base := atJST(2026, time.August, 15, 0, 0, 0)
-	yesterday := atJST(2026, time.August, 14, 23, 59, 59)
-	todayStart := atJST(2026, time.August, 15, 0, 0, 0)
-	todayNoon := atJST(2026, time.August, 15, 12, 0, 0)
-	tomorrow := atJST(2026, time.August, 16, 0, 0, 0)
-
-	_ = fixtures.Meeting(t, tx).WithImplementedAt(yesterday).Create()
-	start := fixtures.Meeting(t, tx).WithImplementedAt(todayStart).Create()
-	noon := fixtures.Meeting(t, tx).WithImplementedAt(todayNoon).Create()
-	next := fixtures.Meeting(t, tx).WithImplementedAt(tomorrow).Create()
-
-	got, err := repo.GetFromSpecificDateOnward(base)
-	assertions.NoError(t, err)
-	assertions.MeetingIDs(t, []entity.Meeting{*next, *noon, *start}, got)
-}
-
 func TestMeetingRepository_GetBetweenDates_boundaries(t *testing.T) {
 	tx := testutils.Begin(t)
 	repo := newMeetingRepo(t, tx)

@@ -1,10 +1,3 @@
-export function formatDate(iso?: string): string {
-	if (!iso) return '—';
-	const d = new Date(iso);
-	if (Number.isNaN(d.getTime())) return '—';
-	return d.toLocaleDateString('ja-JP');
-}
-
 export type MeetingPairingRef = {
 	mentor?: { uuid?: string; name?: string };
 	mentee?: { uuid?: string; name?: string };
@@ -14,6 +7,7 @@ export type MeetingPairingRef = {
 export type MeetingListItem = {
 	uuid: string;
 	implementedAt?: string;
+	implementedAtString?: string;
 	status?: number;
 	template?: { title?: string; description?: string };
 	pairing?: MeetingPairingRef;

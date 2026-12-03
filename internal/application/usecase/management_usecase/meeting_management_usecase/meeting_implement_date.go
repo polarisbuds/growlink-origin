@@ -28,3 +28,25 @@ func (uc *MeetingUpdater) ChangeImplementDateByUUID(
 	}
 	return implementDate, nil
 }
+
+func (uc *MeetingUpdater) ClearImplementDateByUUIDs(
+	meetingUUIDs []uuid.UUID,
+	viewerID uint,
+	systemRole valueobject.SystemRole,
+) error {
+	meetings, err := uc.meetingRepo.GetByUUIDs(meetingUUIDs)
+	if err != nil {
+		return err
+	}
+	meetingIDs := make([]uint, len(meetings))
+	for idx, meeting := range meetings {
+		if !meeting_usecase.CanEditMeetingImplementedDate(&meeting, viewerID, systemRole) {
+			return fmt.Errorf("forbidden")
+		}
+		meetingIDs[idx] = meeting.ID
+	}
+	if err := uc.ClearImplementDateByMeetingIDs(meetingIDs); err != nil {
+		return err
+	}
+	return nil
+}

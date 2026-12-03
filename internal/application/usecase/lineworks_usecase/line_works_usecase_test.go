@@ -111,10 +111,10 @@ func newNotifyFixture(mentorLW, menteeLW string) (*entity.Meeting, *entity.Pairi
 		Pairing:       pairing,
 	}
 	claims := &auth.CustomClaims{
-		UserID:  mentor.ID,
-		UUID:    mentorUUID.String(),
-		Name:    "更新者",
-		Email:   "upd@example.com",
+		UserID: mentor.ID,
+		UUID:   mentorUUID.String(),
+		Name:   "更新者",
+		Email:  "upd@example.com",
 	}
 	return meeting, pairing, claims
 }
@@ -245,12 +245,12 @@ func TestSendByKindWithLineWorksID(t *testing.T) {
 			pairingLoads: 1,
 		},
 		{
-			name: "面談日設定は両方",
+			name: "面談日設定はメンター操作でメンティーのみ",
 			kind: valueobject.LineWorksMessageKindSetImplementDate,
 			call: func(uc *LineWorksUsecase) error {
 				return uc.SendChangeImplementedAtMsg(context.Background(), claims, meeting.UUID)
 			},
-			wantIDs:      mentorLineWorksID + "," + menteeLineWorksID,
+			wantIDs:      menteeLineWorksID,
 			meetingLoads: 1,
 			pairingLoads: 1,
 		},
@@ -442,21 +442,75 @@ func TestSkipWhenLineWorksIDMissing(t *testing.T) {
 	}
 }
 
-func TestSendBothUsesOnlyPresentLineWorksID(t *testing.T) {
+func TestSendChangeImplementedAtMsgSkipsWhenCounterpartLineWorksIDMissing(t *testing.T) {
 	meeting, pairing, claims := newNotifyFixture(mentorLineWorksID, "")
 	ctrl := gomock.NewController(t)
 	meetingRepo := mock.NewMockMeetingRepository(ctrl)
 	pairingRepo := mock.NewMockPairingRepository(ctrl)
 	msgRepo := mock.NewMockLineWorksMessageSettingRepository(ctrl)
-	expectSingleLoad(meetingRepo, pairingRepo, msgRepo, meeting, pairing, valueobject.LineWorksMessageKindSetImplementDate, "日", 1, 1)
+	meetingRepo.EXPECT().GetByUUID(meeting.UUID).Return(meeting, nil)
+	pairingRepo.EXPECT().Get(pairing.ID).Return(pairing, nil)
 
 	sender := &fakeSender{}
 	uc := New(sender, msgRepo, meetingRepo, pairingRepo)
 	if err := uc.SendChangeImplementedAtMsg(context.Background(), claims, meeting.UUID); err != nil {
 		t.Fatal(err)
 	}
-	if sender.joinedIDs() != mentorLineWorksID {
+	if sender.joinedIDs() != "" {
 		t.Fatalf("ids=%s", sender.joinedIDs())
+	}
+}
+
+func TestSendChangeImplementedAtMsgRoutesToCounterpart(t *testing.T) {
+	meeting, pairing, mentorClaims := newNotifyFixture(mentorLineWorksID, menteeLineWorksID)
+	content := "日"
+	cases := []struct {
+		name    string
+		claims  *auth.CustomClaims
+		wantIDs string
+	}{
+		{
+			name:    "メンター操作はメンティーのみ",
+			claims:  mentorClaims,
+			wantIDs: menteeLineWorksID,
+		},
+		{
+			name: "メンティー操作はメンターのみ",
+			claims: &auth.CustomClaims{
+				UserID: pairing.MenteeID,
+				UUID:   pairing.Mentee.UUID.String(),
+				Name:   "メンティー花子",
+				Email:  "m@example.com",
+			},
+			wantIDs: mentorLineWorksID,
+		},
+		{
+			name:    "当事者以外は送信しない",
+			claims:  &auth.CustomClaims{UUID: uuid.NewString(), Name: "管理者", Email: "admin@example.com"},
+			wantIDs: "",
+		},
+	}
+	for _, tt := range cases {
+		t.Run(tt.name, func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+			meetingRepo := mock.NewMockMeetingRepository(ctrl)
+			pairingRepo := mock.NewMockPairingRepository(ctrl)
+			msgRepo := mock.NewMockLineWorksMessageSettingRepository(ctrl)
+			meetingRepo.EXPECT().GetByUUID(meeting.UUID).Return(meeting, nil)
+			pairingRepo.EXPECT().Get(pairing.ID).Return(pairing, nil)
+			if tt.wantIDs != "" {
+				msgRepo.EXPECT().GetLineWorksMessageByKind(gomock.Any(), valueobject.LineWorksMessageKindSetImplementDate).
+					Return(&entity.LineWorksMessageSetting{Content: content}, nil)
+			}
+			sender := &fakeSender{}
+			uc := New(sender, msgRepo, meetingRepo, pairingRepo)
+			if err := uc.SendChangeImplementedAtMsg(context.Background(), tt.claims, meeting.UUID); err != nil {
+				t.Fatal(err)
+			}
+			if sender.joinedIDs() != tt.wantIDs {
+				t.Fatalf("ids=%s want=%s", sender.joinedIDs(), tt.wantIDs)
+			}
+		})
 	}
 }
 
@@ -484,6 +538,89 @@ func TestSendCreateMeetingMsgsRoutesWithoutPerItemFetch(t *testing.T) {
 	}
 	if sender.joinedIDs() != mentorLineWorksID || sender.lastText() != "作成" {
 		t.Fatalf("ids=%s text=%q", sender.joinedIDs(), sender.lastText())
+	}
+}
+
+func TestSendClearImplementedAtMsgRoutesToCounterpart(t *testing.T) {
+	meeting, pairing, mentorClaims := newNotifyFixture(mentorLineWorksID, menteeLineWorksID)
+	meeting.ImplementedAt = nil
+	content := roleBlockTemplate
+	cases := []struct {
+		name    string
+		claims  *auth.CustomClaims
+		wantIDs string
+	}{
+		{
+			name:    "メンター操作はメンティーのみ",
+			claims:  mentorClaims,
+			wantIDs: menteeLineWorksID,
+		},
+		{
+			name: "メンティー操作はメンターのみ",
+			claims: &auth.CustomClaims{
+				UserID: pairing.MenteeID,
+				UUID:   pairing.Mentee.UUID.String(),
+				Name:   "メンティー花子",
+				Email:  "m@example.com",
+			},
+			wantIDs: mentorLineWorksID,
+		},
+		{
+			name:    "当事者以外は送信しない",
+			claims:  &auth.CustomClaims{UUID: uuid.NewString(), Name: "管理者", Email: "admin@example.com"},
+			wantIDs: "",
+		},
+	}
+	for _, tt := range cases {
+		t.Run(tt.name, func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+			meetingRepo := mock.NewMockMeetingRepository(ctrl)
+			pairingRepo := mock.NewMockPairingRepository(ctrl)
+			msgRepo := mock.NewMockLineWorksMessageSettingRepository(ctrl)
+			meetingRepo.EXPECT().GetByUUID(meeting.UUID).Return(meeting, nil)
+			pairingRepo.EXPECT().Get(pairing.ID).Return(pairing, nil)
+			if tt.wantIDs != "" {
+				msgRepo.EXPECT().GetLineWorksMessageByKind(gomock.Any(), valueobject.LineWorksMessageKindClearImplementDate).
+					Return(&entity.LineWorksMessageSetting{Content: content}, nil)
+			}
+			sender := &fakeSender{}
+			uc := New(sender, msgRepo, meetingRepo, pairingRepo)
+			if err := uc.SendClearImplementedAtMsg(context.Background(), tt.claims, meeting.UUID); err != nil {
+				t.Fatal(err)
+			}
+			if sender.joinedIDs() != tt.wantIDs {
+				t.Fatalf("ids=%s want=%s", sender.joinedIDs(), tt.wantIDs)
+			}
+		})
+	}
+}
+
+func TestSendClearImplementedAtCutsRoleBlocks(t *testing.T) {
+	meeting, pairing, mentorClaims := newNotifyFixture(mentorLineWorksID, menteeLineWorksID)
+	meeting.ImplementedAt = nil
+	ctrl := gomock.NewController(t)
+	meetingRepo := mock.NewMockMeetingRepository(ctrl)
+	pairingRepo := mock.NewMockPairingRepository(ctrl)
+	msgRepo := mock.NewMockLineWorksMessageSettingRepository(ctrl)
+	expectSingleLoad(meetingRepo, pairingRepo, msgRepo, meeting, pairing, valueobject.LineWorksMessageKindClearImplementDate, roleBlockTemplate, 1, 1)
+
+	sender := &fakeSender{}
+	uc := New(sender, msgRepo, meetingRepo, pairingRepo)
+	if err := uc.SendClearImplementedAtMsg(context.Background(), mentorClaims, meeting.UUID); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.TrimSpace(sender.textByUserID(menteeLineWorksID)); got != "メンティー向け" {
+		t.Fatalf("text=%q", got)
+	}
+}
+
+func TestEmbedMessageTemplateNilImplementedAt(t *testing.T) {
+	meeting, pairing, claims := newNotifyFixture(mentorLineWorksID, menteeLineWorksID)
+	meeting.ImplementedAt = nil
+	uc := New(nil, nil, nil, nil)
+	got := uc.embededdingMessageTemplate("[year]/[month]/[day]", claims, meeting, pairing, true)
+	if got != "//" {
+		t.Fatalf("got %q", got)
 	}
 }
 

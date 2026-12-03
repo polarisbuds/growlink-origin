@@ -11,11 +11,12 @@ const (
 	LineWorksMessageKindCancelSubmitted
 	LineWorksMessageKindCreateMeeting
 	LineWorksMessageKindSetImplementDate
+	LineWorksMessageKindClearImplementDate
 )
 
 func (k LineWorksMessageKind) IsValid() bool {
 	switch k {
-	case LineWorksMessageKindUnsubmitted, LineWorksMessageKindSubmit, LineWorksMessageKindNotConducted, LineWorksMessageKindCancelSubmitted, LineWorksMessageKindCreateMeeting, LineWorksMessageKindSetImplementDate:
+	case LineWorksMessageKindUnsubmitted, LineWorksMessageKindSubmit, LineWorksMessageKindNotConducted, LineWorksMessageKindCancelSubmitted, LineWorksMessageKindCreateMeeting, LineWorksMessageKindSetImplementDate, LineWorksMessageKindClearImplementDate:
 		return true
 	default:
 		return false
@@ -28,18 +29,20 @@ func (k LineWorksMessageKind) Int() int {
 
 func LineWorksMessageKindFromTitle(title string) (LineWorksMessageKind, bool) {
 	switch title {
-	case "未提出通知":
+	case "未提出":
 		return LineWorksMessageKindUnsubmitted, true
-	case "提出通知":
+	case "提出":
 		return LineWorksMessageKindSubmit, true
-	case "未実施通知":
+	case "未実施":
 		return LineWorksMessageKindNotConducted, true
-	case "提出取消通知":
+	case "提出取消":
 		return LineWorksMessageKindCancelSubmitted, true
-	case "面談作成通知":
+	case "面談作成":
 		return LineWorksMessageKindCreateMeeting, true
-	case "面談日設定通知":
+	case "面談日設定":
 		return LineWorksMessageKindSetImplementDate, true
+	case "面談日初期化":
+		return LineWorksMessageKindClearImplementDate, true
 	default:
 		return 0, false
 	}
@@ -48,17 +51,19 @@ func LineWorksMessageKindFromTitle(title string) (LineWorksMessageKind, bool) {
 func (k LineWorksMessageKind) DefaultTitle() string {
 	switch k {
 	case LineWorksMessageKindUnsubmitted:
-		return "未提出通知"
+		return "未提出"
 	case LineWorksMessageKindSubmit:
-		return "提出通知"
+		return "提出"
 	case LineWorksMessageKindNotConducted:
-		return "未実施通知"
+		return "未実施"
 	case LineWorksMessageKindCancelSubmitted:
-		return "提出取消通知"
+		return "提出取消"
 	case LineWorksMessageKindCreateMeeting:
-		return "面談作成通知"
+		return "面談作成"
 	case LineWorksMessageKindSetImplementDate:
-		return "面談日設定通知"
+		return "面談日設定"
+	case LineWorksMessageKindClearImplementDate:
+		return "面談日初期化"
 	default:
 		return ""
 	}
@@ -77,7 +82,9 @@ func (k LineWorksMessageKind) DefaultContent() (string, bool) {
 	case LineWorksMessageKindCreateMeeting:
 		return "[month]月の面談が作成されました。", true
 	case LineWorksMessageKindSetImplementDate:
-		return "[mentor]さんが[month]月の面談実施日を設定しました。", true
+		return "[upd_name]さんが[month]月の面談実施日を設定しました。", true
+	case LineWorksMessageKindClearImplementDate:
+		return "{#mentor}\n[mentee]さんが面談実施日を削除しました。\n{/mentor}\n{#mentee}\n[mentor]さんが面談実施日を削除しました。\n{/mentee}", true
 	default:
 		return "", false
 	}

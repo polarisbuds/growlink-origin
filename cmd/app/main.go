@@ -10,6 +10,7 @@ import (
 
 	"growlink/internal/adapter/handler"
 	"growlink/internal/application/usecase/authenticate_usecase"
+	"growlink/internal/application/usecase/healthcheck_usecase"
 	"growlink/internal/application/usecase/lineworks_usecase"
 	"growlink/internal/application/usecase/log_usecase"
 	"growlink/internal/application/usecase/management_usecase"
@@ -26,6 +27,7 @@ import (
 	"growlink/internal/application/usecase/pairing_usecase"
 	"growlink/internal/application/usecase/planning_usecase"
 	"growlink/internal/application/usecase/setting_usecase"
+	"growlink/internal/domain/valueobject"
 	"growlink/internal/infrastructure/external/ldap"
 	"growlink/internal/infrastructure/external/lineworks"
 	applogger "growlink/internal/infrastructure/logger"
@@ -114,6 +116,11 @@ func main() {
 	roleRepo := repository.NewRoleRepository(ctx, db)
 	systemSettingsRepo := repository.NewSystemSettingsRepository(ctx, db)
 	lineWorksMessageSettingRepo := repository.NewLineWorksMessageSettingRepository(ctx, db)
+	healthcheckRepo, err := repository.NewHealthcheckRepository(ctx, db)
+	if err != nil {
+		slog.Error("Healthcheck用のリポジトリが起動できませんでした", "err", err.Error())
+		os.Exit(3)
+	}
 
 	ldapSetting, err := ldap.NewLDAPSetting()
 	var ldapClient *ldap.LDAPClient
@@ -218,8 +225,11 @@ func main() {
 		teamMemberRepo,
 	)
 
+	healthcheckUC := healthcheck_usecase.NewHealthcheckUsecase(healthcheckRepo)
+
 	pairingListCreatorUC := pairing_usecase.NewPairingListCreatorUsecase(pairingRepo, userRepo)
 	deps := handler.Deps{
+		Healthcheck:    healthcheckUC,
 		Auth:           authUC,
 		Meeting:        meetingBundle,
 		Management:     managementBundle,
@@ -248,7 +258,7 @@ func main() {
 		go runLDAPDirectorySync(authUC)
 	}
 	go runPeriodicReminder(managementBundle.RemindSettings, deps.LineWorks)
-	go runPeriodicMeetingCreator(managementBundle.MeetingCreator, managementBundle.Pairing, managementBundle.Template, deps.LineWorks)
+	go runPeriodicMeetingCreator(managementBundle.MeetingCreator, managementBundle.MeetingUpdater, managementBundle.Pairing, managementBundle.Template, deps.LineWorks)
 
 	if err := ec.Start(":" + config.GetEchoPort()); err != nil {
 		slog.Error("server stopped", "err", err)
@@ -312,18 +322,18 @@ func runPeriodicReminder(remindSettingUC *remind_settings_usecase.RemindSettings
 	}
 }
 
-func runPeriodicMeetingCreator(meetingUC *meeting_mng_usecase.MeetingCreator, pairingUC *pairing_mng_usecase.PairingViewer, templateUC *template_mng_usecase.TemplateViewer, notifyUC *lineworks_usecase.LineWorksUsecase) {
+func runPeriodicMeetingCreator(meetingCreator *meeting_mng_usecase.MeetingCreator, meetingUpdater *meeting_mng_usecase.MeetingUpdater, pairingViewer *pairing_mng_usecase.PairingViewer, templateViwer *template_mng_usecase.TemplateViewer, notifyUC *lineworks_usecase.LineWorksUsecase) {
 	var mux sync.Mutex
 	run := func() {
 		mux.Lock()
 		defer mux.Unlock()
 
-		template, err := templateUC.GetDefaultTemplate()
+		template, err := templateViwer.GetDefaultTemplate()
 		if err != nil {
 			slog.Error("get default template failed", slog.String("err", err.Error()))
 			return
 		}
-		pairings, err := pairingUC.ListPairingsByAllExTemporary()
+		pairings, err := pairingViewer.ListPairingsByAllExTemporary()
 		if err != nil {
 			slog.Error("list pairings failed", "err", err)
 		}
@@ -334,7 +344,7 @@ func runPeriodicMeetingCreator(meetingUC *meeting_mng_usecase.MeetingCreator, pa
 
 		now := time.Now()
 		implementeDate := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.Local)
-		meetings, err := meetingUC.CreateMeetingByAll(template.ID, implementeDate, 1, nil, pairingIDs)
+		meetings, err := meetingCreator.CreateMeetingByAll(template.ID, implementeDate, 1, nil, pairingIDs)
 		if err != nil {
 			slog.Error("failed periodically meeting create", "err", err, slog.Any("pairing_ids", pairingIDs), slog.Uint64("template_id", uint64(template.ID)))
 		}
@@ -350,6 +360,11 @@ func runPeriodicMeetingCreator(meetingUC *meeting_mng_usecase.MeetingCreator, pa
 
 		if err := notifyUC.SendCreateMeetingMsgsBySystem(context.Background(), meetingUUIDs); err != nil {
 			slog.Error("failed create meeting", "err", err, slog.Any("meeting_uuids", meetingUUIDs))
+			return
+		}
+
+		if err := meetingUpdater.ClearImplementDateByUUIDs(meetingUUIDs, 1, valueobject.SystemRoleAdmin); err != nil {
+			slog.Error("自動登録済みの面談の実施日クリア処理に失敗", "err", err.Error(), slog.Any("meeting_uuids", meetingUUIDs))
 			return
 		}
 	}

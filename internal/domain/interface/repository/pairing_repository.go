@@ -15,7 +15,6 @@ type PairingRepository interface {
 	CreateTemporaryPairing(menteeID, mentorID, createdByUserID uint) (*entity.Pairing, error)
 	BreakPairing(pairingID uint) error
 	BreakPairings(pairingID ...uint) error
-	BreakAllMenteePairing(mentorID uint) error
 	GetAll() ([]entity.Pairing, error)
 	GetAllExTemporary() ([]entity.Pairing, error)
 	GetAllContainDeleted() ([]entity.Pairing, error)

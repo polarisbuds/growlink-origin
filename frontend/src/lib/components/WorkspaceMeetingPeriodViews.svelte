@@ -5,7 +5,6 @@
         type WorkspaceTab,
     } from "$lib/stores/workspaceTab.svelte";
     import {
-        formatDate,
         splitByMeetingPeriod,
         canUserAnswerMeeting,
         canUserViewMeeting,
@@ -107,8 +106,9 @@
                 type="checkbox"
                 class="checkbox checkbox-sm checkbox-primary"
                 bind:checked={hiddenMentorMeeting} />
-            <span class="label-text text-sm"
-                >自分がメンターの面談を非表示にする</span>
+            <span class="label-text text-sm">
+                自分がメンターの面談を非表示にする
+            </span>
         </label>
     </div>
 {/if}
@@ -150,17 +150,21 @@
                     </span>
                 </div>
                 <p class="mt-3 text-sm text-base-content/70">
-                    実施予定日: {formatDate(item.implementedAt)}
+                    実施予定日: {item.implementedAtString ?? "未指定"}
                 </p>
                 <div class="mt-4 flex flex-wrap gap-2 items-center justify-end">
                     {#if canUserAnswerMeeting(item, currentUserUuid)}
                         <a
                             href="/meeting/{item.uuid}"
-                            class="btn btn-sm btn-primary">記入</a>
+                            class="btn btn-sm btn-primary">
+                            記入
+                        </a>
                     {:else if canUserViewMeeting(item, currentUserUuid)}
                         <a
                             href="/meeting/{item.uuid}"
-                            class="btn btn-sm btn-ghost btn-outline">閲覧</a>
+                            class="btn btn-sm btn-ghost btn-outline">
+                            閲覧
+                        </a>
                     {/if}
                 </div>
             </div>

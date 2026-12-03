@@ -44,6 +44,44 @@ func (m *MockMeetingRepository) EXPECT() *MockMeetingRepositoryMockRecorder {
 	return m.recorder
 }
 
+// ClearImplementDateByUUIDs mocks base method.
+func (m *MockMeetingRepository) ClearImplementDateByUUIDs(meetingIDs []uint) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ClearImplementDateByUUIDs", meetingIDs)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// ClearImplementDateByUUIDs indicates an expected call of ClearImplementDateByUUIDs.
+func (mr *MockMeetingRepositoryMockRecorder) ClearImplementDateByUUIDs(meetingIDs any) *MockMeetingRepositoryClearImplementDateByUUIDsCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ClearImplementDateByUUIDs", reflect.TypeOf((*MockMeetingRepository)(nil).ClearImplementDateByUUIDs), meetingIDs)
+	return &MockMeetingRepositoryClearImplementDateByUUIDsCall{Call: call}
+}
+
+// MockMeetingRepositoryClearImplementDateByUUIDsCall wrap *gomock.Call
+type MockMeetingRepositoryClearImplementDateByUUIDsCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockMeetingRepositoryClearImplementDateByUUIDsCall) Return(arg0 error) *MockMeetingRepositoryClearImplementDateByUUIDsCall {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockMeetingRepositoryClearImplementDateByUUIDsCall) Do(f func([]uint) error) *MockMeetingRepositoryClearImplementDateByUUIDsCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockMeetingRepositoryClearImplementDateByUUIDsCall) DoAndReturn(f func([]uint) error) *MockMeetingRepositoryClearImplementDateByUUIDsCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // Create mocks base method.
 func (m *MockMeetingRepository) Create(meeting *entity.Meeting) (*entity.Meeting, error) {
 	m.ctrl.T.Helper()
@@ -553,45 +591,6 @@ func (c *MockMeetingRepositoryGetByUUIDsCall) DoAndReturn(f func([]uuid.UUID) ([
 	return c
 }
 
-// GetFromSpecificDateOnward mocks base method.
-func (m *MockMeetingRepository) GetFromSpecificDateOnward(base time.Time) ([]entity.Meeting, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetFromSpecificDateOnward", base)
-	ret0, _ := ret[0].([]entity.Meeting)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// GetFromSpecificDateOnward indicates an expected call of GetFromSpecificDateOnward.
-func (mr *MockMeetingRepositoryMockRecorder) GetFromSpecificDateOnward(base any) *MockMeetingRepositoryGetFromSpecificDateOnwardCall {
-	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetFromSpecificDateOnward", reflect.TypeOf((*MockMeetingRepository)(nil).GetFromSpecificDateOnward), base)
-	return &MockMeetingRepositoryGetFromSpecificDateOnwardCall{Call: call}
-}
-
-// MockMeetingRepositoryGetFromSpecificDateOnwardCall wrap *gomock.Call
-type MockMeetingRepositoryGetFromSpecificDateOnwardCall struct {
-	*gomock.Call
-}
-
-// Return rewrite *gomock.Call.Return
-func (c *MockMeetingRepositoryGetFromSpecificDateOnwardCall) Return(arg0 []entity.Meeting, arg1 error) *MockMeetingRepositoryGetFromSpecificDateOnwardCall {
-	c.Call = c.Call.Return(arg0, arg1)
-	return c
-}
-
-// Do rewrite *gomock.Call.Do
-func (c *MockMeetingRepositoryGetFromSpecificDateOnwardCall) Do(f func(time.Time) ([]entity.Meeting, error)) *MockMeetingRepositoryGetFromSpecificDateOnwardCall {
-	c.Call = c.Call.Do(f)
-	return c
-}
-
-// DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockMeetingRepositoryGetFromSpecificDateOnwardCall) DoAndReturn(f func(time.Time) ([]entity.Meeting, error)) *MockMeetingRepositoryGetFromSpecificDateOnwardCall {
-	c.Call = c.Call.DoAndReturn(f)
-	return c
-}
-
 // GetMeetingIDsBySharerUserID mocks base method.
 func (m *MockMeetingRepository) GetMeetingIDsBySharerUserID(userID uint) ([]uint, error) {
 	m.ctrl.T.Helper()
@@ -627,45 +626,6 @@ func (c *MockMeetingRepositoryGetMeetingIDsBySharerUserIDCall) Do(f func(uint) (
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
 func (c *MockMeetingRepositoryGetMeetingIDsBySharerUserIDCall) DoAndReturn(f func(uint) ([]uint, error)) *MockMeetingRepositoryGetMeetingIDsBySharerUserIDCall {
-	c.Call = c.Call.DoAndReturn(f)
-	return c
-}
-
-// GetUntilToday mocks base method.
-func (m *MockMeetingRepository) GetUntilToday(base time.Time) ([]entity.Meeting, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetUntilToday", base)
-	ret0, _ := ret[0].([]entity.Meeting)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// GetUntilToday indicates an expected call of GetUntilToday.
-func (mr *MockMeetingRepositoryMockRecorder) GetUntilToday(base any) *MockMeetingRepositoryGetUntilTodayCall {
-	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetUntilToday", reflect.TypeOf((*MockMeetingRepository)(nil).GetUntilToday), base)
-	return &MockMeetingRepositoryGetUntilTodayCall{Call: call}
-}
-
-// MockMeetingRepositoryGetUntilTodayCall wrap *gomock.Call
-type MockMeetingRepositoryGetUntilTodayCall struct {
-	*gomock.Call
-}
-
-// Return rewrite *gomock.Call.Return
-func (c *MockMeetingRepositoryGetUntilTodayCall) Return(arg0 []entity.Meeting, arg1 error) *MockMeetingRepositoryGetUntilTodayCall {
-	c.Call = c.Call.Return(arg0, arg1)
-	return c
-}
-
-// Do rewrite *gomock.Call.Do
-func (c *MockMeetingRepositoryGetUntilTodayCall) Do(f func(time.Time) ([]entity.Meeting, error)) *MockMeetingRepositoryGetUntilTodayCall {
-	c.Call = c.Call.Do(f)
-	return c
-}
-
-// DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockMeetingRepositoryGetUntilTodayCall) DoAndReturn(f func(time.Time) ([]entity.Meeting, error)) *MockMeetingRepositoryGetUntilTodayCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

@@ -6,6 +6,7 @@ import (
 	"growlink/internal/adapter/handler/api"
 	"growlink/internal/adapter/handler/page"
 	authenticate_usecase "growlink/internal/application/usecase/authenticate_usecase"
+	"growlink/internal/application/usecase/healthcheck_usecase"
 	"growlink/internal/application/usecase/lineworks_usecase"
 	"growlink/internal/application/usecase/log_usecase"
 	management_usecase "growlink/internal/application/usecase/management_usecase"
@@ -20,17 +21,18 @@ import (
 )
 
 type Deps struct {
-	Auth       *authenticate_usecase.AuthUsecase
-	Meeting    meeting_usecase.Bundle
-	Management management_usecase.Bundle
-	Pairing    *pairing_usecase.PairingListCreatorUsecase
-	PairingBrk *pairing_usecase.PairingBreakerUsecase
-	Setting    *setting_usecase.IconRegisterUsecase
-	SettingRm  *setting_usecase.IconRemoverUsecase
-	Profile    *setting_usecase.ProfileUsecase
-	Planning   *planning_usecase.PlanningAccessUsecase
-	LineWorks  *lineworks_usecase.LineWorksUsecase
-	Log        *log_usecase.LogUsecase
+	Healthcheck *healthcheck_usecase.HealthcheckUsecase
+	Auth        *authenticate_usecase.AuthUsecase
+	Meeting     meeting_usecase.Bundle
+	Management  management_usecase.Bundle
+	Pairing     *pairing_usecase.PairingListCreatorUsecase
+	PairingBrk  *pairing_usecase.PairingBreakerUsecase
+	Setting     *setting_usecase.IconRegisterUsecase
+	SettingRm   *setting_usecase.IconRemoverUsecase
+	Profile     *setting_usecase.ProfileUsecase
+	Planning    *planning_usecase.PlanningAccessUsecase
+	LineWorks   *lineworks_usecase.LineWorksUsecase
+	Log         *log_usecase.LogUsecase
 
 	MeetingRepo    repository_interface.MeetingRepository
 	AnswerRepo     repository_interface.AnswerRepository
@@ -70,6 +72,7 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 	})
 	e.GET("/login", ph.LoginPage)
 	e.POST("/api/v1/login", ah.Login, auditLogging(auditLogger, true))
+	e.GET("/api/v1/health", ah.Helthcheck)
 
 	spa := page.ServeSPA
 	auth := e.Group("", JWTConfig(auditLogger), ActiveUserCheck(deps.UserRepo, auditLogger))
@@ -102,6 +105,7 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 	apiAuth.GET("/meetings/:uuid", ah.GetMeeting, auditLogging(auditLogger, false))
 	apiAuth.PUT("/meetings/:uuid/sharers", ah.UpdateMeetingSharers, auditLogging(auditLogger, false))
 	apiAuth.PUT("/meetings/:uuid/implemented-at", ah.UpdateMeetingImplementedAt, auditLogging(auditLogger, false))
+	apiAuth.PUT("/meetings/:uuid/clear-implemented-at", ah.ClearMeetingImplementedAt, auditLogging(auditLogger, false))
 	apiAuth.GET("/meetings/:uuid/sharer-candidates", ah.ListMeetingSharerCandidates, auditLogging(auditLogger, false))
 	apiAuth.POST("/meetings/:uuid/draft", ah.SaveDraft, auditLogging(auditLogger, false))
 	apiAuth.POST("/meetings/:uuid/submit", ah.SubmitMeeting, auditLogging(auditLogger, false))
@@ -116,8 +120,9 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 	apiAuth.POST("/meetings/bulk/delete", ah.BulkMeetingsDelete, auditLogging(auditLogger, false))
 	apiAuth.POST("/meetings", ah.CreateMeeting, auditLogging(auditLogger, false))
 	apiAuth.POST("/meetings/all", ah.CreateMeetingByAll, auditLogging(auditLogger, false))
-	apiAuth.POST("/meetings/month", ah.CreateMeetingMonthly, auditLogging(auditLogger, false))
+	apiAuth.POST("/meetings/month", ah.CreateMeetingMonth, auditLogging(auditLogger, false))
 	apiAuth.POST("/meetings/monthly", ah.CreateMeetingMonthly, auditLogging(auditLogger, false))
+	apiAuth.POST("/meetings/month/pairings", ah.CreateMeetingMonthByPairings, auditLogging(auditLogger, false))
 	apiAuth.POST("/meetings/monthly/pairings", ah.CreateMeetingMonthlyByPairings, auditLogging(auditLogger, false))
 
 	pairAPI := PlanningPairManagementAPI(deps.Planning)

@@ -166,16 +166,17 @@
         notifyTime: "10:00",
     });
     const LINE_WORKS_MESSAGE_TITLES = [
-        "未提出通知",
-        "未実施通知",
-        "提出通知",
-        "提出取消通知",
-        "面談作成通知",
-        "面談日設定通知",
+        "未提出",
+        "未実施",
+        "提出",
+        "提出取消",
+        "面談作成",
+        "面談日設定",
+        "面談日初期化",
     ] as const;
     type LineWorksMessageTitle = (typeof LINE_WORKS_MESSAGE_TITLES)[number];
     let remindSection = $state<"send" | "messages">("send");
-    let lineWorksMessageTab = $state<LineWorksMessageTitle>("未提出通知");
+    let lineWorksMessageTab = $state<LineWorksMessageTitle>("未提出");
     let lineWorksMessages = $state<
         { uuid: string; title: string; content: string }[]
     >([]);
@@ -192,28 +193,16 @@
     ] as const;
     const LINE_WORKS_CTRL_PLACEHOLDERS = [
         {
-            label: "メンター限定範囲(から)",
-            token: "{#mentor}",
-            target: "メンター",
-            hiddenTarget: "メンティ",
+            label: "メンター限定範囲",
+            token: "{#mentor}{/mentor}",
+            backCnt: "{/mentor}".length,
+            tip: "メンターにのみ表示される文章を設定します",
         },
         {
-            label: "メンター限定範囲(まで)",
-            token: "{/mentor}",
-            target: "メンター",
-            hiddenTarget: "メンティ",
-        },
-        {
-            label: "メンティ限定範囲(から)",
-            token: "{#mentee}",
-            target: "メンティ",
-            hiddenTarget: "メンター",
-        },
-        {
-            label: "メンティ限定範囲(まで)",
-            token: "{/mentee}",
-            target: "メンティ",
-            hiddenTarget: "メンター",
+            label: "メンティ限定範囲",
+            token: "{#mentee}{/mentee}",
+            backCnt: "{/mentee}".length,
+            tip: "メンティにのみ表示される文章を設定します",
         },
     ] as const;
     let orgChildSearch = $state("");
@@ -622,21 +611,27 @@
     );
     let lineworksNotifyMessage = $derived.by(() => {
         switch (lineWorksMessageTab) {
-            case "未提出通知":
+            case "未提出":
                 return "回答の未提出を通知する通知文です。「メンティーにのみ」通知が送信されます。";
-            case "未実施通知":
+            case "未実施":
                 return "面談の未実施を通知する通知文です。「メンターにのみ」通知が送信されます。";
-            case "提出通知":
+            case "提出":
                 return "回答を記入し提出したことを通知する通知文です。「メンターにのみ」通知が送信されます。";
-            case "提出取消通知":
+            case "提出取消":
                 return "回答済みを取り消したことを通知する通知文です。「メンターにのみ」通知が送信されます。";
-            case "面談作成通知":
+            case "面談作成":
                 return `面談計画が作成されたことを通知する通知文です。作成者により通知先は以下に分岐します。
 ・「メンティー」が作成した場合は、「メンターにのみ」に通知が送信されます。
 ・「メンター」が作成した場合は、「メンティーにのみ」に通知が送信されます。
 ・どちらでもない場合（毎月の自動作成含む）は、「メンター」・「メンティー」ともに通知が送信されます。`;
-            case "面談日設定通知":
-                return "面談日の設定が更新されたことを通知する通知文です。「メンター」・「メンティー」ともに通知が送信されます。";
+            case "面談日設定":
+                return `面談の実施日を設定したことを通知する通知文です。自動登録時のクリアでは送信されません。
+・「メンター」が削除した場合は「メンティーにのみ」通知が送信されます。
+・「メンティー」が削除した場合は「メンターにのみ」通知が送信されます。`;
+            case "面談日初期化":
+                return `面談の実施日を手動で削除したことを通知する通知文です。自動登録時のクリアでは送信されません。
+・「メンター」が削除した場合は「メンティーにのみ」通知が送信されます。
+・「メンティー」が削除した場合は「メンターにのみ」通知が送信されます。`;
         }
     });
 
@@ -1226,6 +1221,27 @@
         updateLineWorksMessageContent(title, next);
         const pos = start + token.length;
         await tick();
+        el.focus();
+        el.setSelectionRange(pos, pos);
+    }
+
+    async function insertLineWorksCtrlPlaceholder(
+        token: string,
+        backCnt: number,
+    ) {
+        const title = lineWorksMessageTab;
+        const el = lineWorksMessageBodyEl;
+        const current = lineWorksMessageContent(title);
+        if (!el) {
+            updateLineWorksMessageContent(title, current + token);
+            return;
+        }
+        const start = el.selectionStart ?? current.length;
+        const end = el.selectionEnd ?? current.length;
+        const next = current.slice(0, start) + token + current.slice(end);
+        updateLineWorksMessageContent(title, next);
+        await tick();
+        const pos = start + token.length - backCnt;
         el.focus();
         el.setSelectionRange(pos, pos);
     }
@@ -2734,12 +2750,15 @@
                             <button
                                 type="button"
                                 class="btn btn-outline btn-xs tooltip"
-                                data-tip={`${ph.target}にのみ表示される範囲設定で、${ph.hiddenTarget}には表示されません。`}
-                                disabled={lineWorksMessageTab !==
-                                    "面談作成通知" &&
-                                    lineWorksMessageTab !== "面談日設定通知"}
+                                data-tip={ph.tip}
+                                disabled={lineWorksMessageTab !== "面談作成" &&
+                                    lineWorksMessageTab !== "面談日設定" &&
+                                    lineWorksMessageTab !== "面談日初期化"}
                                 onclick={() =>
-                                    insertLineWorksPlaceholder(ph.token)}>
+                                    insertLineWorksCtrlPlaceholder(
+                                        ph.token,
+                                        ph.backCnt,
+                                    )}>
                                 {ph.label}
                             </button>
                         {/each}
@@ -2759,7 +2778,7 @@
                     </label>
                 </div>
                 <div class="flex justify-between pt-4">
-                    <div>
+                    <div class="items-center">
                         {#if lineworksNotifyMessageIsInvalid}
                             <p class="text-sm text-error" transition:fade>
                                 制御タグが閉じられていないか、入れ子になっています。修正するまでタブの移動と保存はできません。

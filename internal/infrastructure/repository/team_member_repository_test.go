@@ -132,21 +132,6 @@ func TestTeamMemberRepository_GetByMemberID(t *testing.T) {
 	assert.Equal(t, member.ID, got[0].Member.ID)
 }
 
-func TestTeamMemberRepository_GetReaders(t *testing.T) {
-	tx := testutils.Begin(t)
-	repo := newTeamMemberRepo(t, tx)
-
-	team := fixtures.Team(t, tx)
-	reader := fixtures.TeamMemberWithReader(t, tx, team, nil, true)
-	_ = fixtures.TeamMemberWithReader(t, tx, team, nil, false)
-
-	got, err := repo.GetReaders()
-	assertions.NoError(t, err)
-	require.Len(t, got, 1)
-	assert.Equal(t, reader.ID, got[0].ID)
-	assert.True(t, got[0].IsReader)
-}
-
 func TestTeamMemberRepository_GetByTeamID_Empty(t *testing.T) {
 	tx := testutils.Begin(t)
 	repo := newTeamMemberRepo(t, tx)

@@ -4,6 +4,7 @@ import (
 	inputmodel "growlink/internal/application/model/input_model"
 	outputmodel "growlink/internal/application/model/output_model"
 	"growlink/internal/domain/entity"
+	"time"
 )
 
 func MeetingInputToEntity(in inputmodel.MeetingInput) *entity.Meeting {
@@ -27,6 +28,7 @@ func MeetingEntityToOutput(e entity.Meeting) outputmodel.MeetingOutput {
 	}
 	if e.ImplementedAt != nil {
 		out.ImplementedAt = *e.ImplementedAt
+		out.ImplementedAtString = e.ImplementedAt.Format(time.DateOnly)
 	}
 	if e.Template != nil {
 		out.Template = TemplateEntityToOutput(*e.Template)

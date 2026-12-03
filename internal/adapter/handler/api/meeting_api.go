@@ -158,12 +158,49 @@ func (h *Handler) CancelSubmit(c *echo.Context) error {
 	return c.JSON(http.StatusOK, map[string]string{"ok": "true"})
 }
 
+func (h *Handler) ClearMeetingImplementedAt(c *echo.Context) error {
+	claims := authctx.Claims(c)
+	if claims == nil {
+		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+	}
+	paramUUID, err := uuid.Parse(c.Param("uuid"))
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid uuid"})
+	}
+	var req struct {
+		UUID string `json:"uuid"`
+	}
+	if err := c.Bind(&req); err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+	}
+	if req.UUID == "" {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "uuid is required"})
+	}
+	reqUUID, err := uuid.Parse(req.UUID)
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid uuid"})
+	}
+	if reqUUID != paramUUID {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "uuid mismatch"})
+	}
+
+	if err = h.deps.Management.MeetingUpdater.ClearImplementDateByUUIDs(
+		[]uuid.UUID{paramUUID},
+		claims.UserID,
+		claims.SystemRole); err != nil {
+		return meetingAPIError(c, err)
+	}
+
+	go h.deps.Lineworks.SendClearImplementedAtMsg(context.Background(), claims, paramUUID)
+	return c.JSON(http.StatusOK, struct{}{})
+}
+
 func (h *Handler) UpdateMeetingImplementedAt(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
 	}
-	pathUUID, err := uuid.Parse(c.Param("uuid"))
+	paramUUID, err := uuid.Parse(c.Param("uuid"))
 	if err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid uuid"})
 	}
@@ -177,11 +214,11 @@ func (h *Handler) UpdateMeetingImplementedAt(c *echo.Context) error {
 	if req.UUID == "" {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "uuid is required"})
 	}
-	bodyUUID, err := uuid.Parse(req.UUID)
+	reqUUID, err := uuid.Parse(req.UUID)
 	if err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid uuid"})
 	}
-	if bodyUUID != pathUUID {
+	if reqUUID != paramUUID {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "uuid mismatch"})
 	}
 	implementDate, ok := parseDateOnly(req.ImplementedAt)
@@ -189,7 +226,7 @@ func (h *Handler) UpdateMeetingImplementedAt(c *echo.Context) error {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid implementedAt"})
 	}
 	updated, err := h.deps.Management.MeetingUpdater.ChangeImplementDateByUUID(
-		pathUUID,
+		paramUUID,
 		claims.UserID,
 		claims.SystemRole,
 		implementDate,
@@ -198,8 +235,8 @@ func (h *Handler) UpdateMeetingImplementedAt(c *echo.Context) error {
 		return meetingAPIError(c, err)
 	}
 
-	go h.deps.Lineworks.SendChangeImplementedAtMsg(context.Background(), claims, pathUUID)
-	return c.JSON(http.StatusOK, map[string]string{"implementedAt": updated.Format(time.RFC3339)})
+	go h.deps.Lineworks.SendChangeImplementedAtMsg(context.Background(), claims, paramUUID)
+	return c.JSON(http.StatusOK, map[string]string{"implementedAt": updated.Format(time.DateOnly)})
 }
 
 func (h *Handler) UpdateMeetingSharers(c *echo.Context) error {

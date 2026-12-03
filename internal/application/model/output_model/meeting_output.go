@@ -6,10 +6,11 @@ import (
 )
 
 type MeetingOutput struct {
-	ID            uint                      `json:"-"`
-	UUID          string                    `json:"uuid"`
-	ImplementedAt time.Time                 `json:"implementedAt"`
-	Status        valueobject.MeetingStatus `json:"status"`
-	Template      TemplateOutput            `json:"template"`
-	Pairing       PairingOutput             `json:"pairing"`
+	ID                  uint                      `json:"-"`
+	UUID                string                    `json:"uuid"`
+	ImplementedAtString string                    `json:"implementedAtString"`
+	ImplementedAt       time.Time                 `json:"implementedAt"`
+	Status              valueobject.MeetingStatus `json:"status"`
+	Template            TemplateOutput            `json:"template"`
+	Pairing             PairingOutput             `json:"pairing"`
 }

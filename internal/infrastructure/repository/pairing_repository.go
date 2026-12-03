@@ -117,13 +117,6 @@ func (repo *PairingRepository) BreakPairings(pairingID ...uint) (err error) {
 	return nil
 }
 
-func (repo *PairingRepository) BreakAllMenteePairing(mentorID uint) (err error) {
-	if _, err = gorm.G[entity.Pairing](repo.db).Where("mentor_id = ?", mentorID).Delete(repo.ctx); err != nil {
-		return fmt.Errorf("ペアリングの解消に失敗しました: %w", err)
-	}
-	return nil
-}
-
 func (repo *PairingRepository) Get(pairingID uint) (ret0 *entity.Pairing, err error) {
 	pairing, err := gorm.G[entity.Pairing](repo.db).Where("id = ?", pairingID).Order("id ASC").
 		Preload("Mentor", nil).
