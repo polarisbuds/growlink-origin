@@ -5,6 +5,13 @@ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 
 const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../static/app');
 
+function kitBase() {
+	let value = (process.env.BASE_PATH ?? '').trim();
+	if (value === '' || value === '/') return '';
+	if (!value.startsWith('/')) value = `/${value}`;
+	return value.replace(/\/+$/, '');
+}
+
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
 	preprocess: vitePreprocess(),
@@ -16,6 +23,7 @@ const config = {
 			strict: false
 		}),
 		paths: {
+			base: kitBase(),
 			relative: false
 		}
 	}

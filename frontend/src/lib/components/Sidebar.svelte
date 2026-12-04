@@ -10,6 +10,7 @@
     import ScrollText from "lucide-svelte/icons/scroll-text";
     import Settings from "lucide-svelte/icons/settings";
     import { goto } from "$app/navigation";
+    import { withBase } from "$lib/path";
     import { fade } from "svelte/transition";
 
     let { me, pathname }: { me: AvatarMe; pathname: string } = $props();
@@ -67,7 +68,7 @@
                 )}"
                 onclick={() => {
                     onNavClick();
-                    goto(item.href);
+                    goto(withBase(item.href));
                 }}
                 transition:fade>
                 <Icon class="h-5 w-5 shrink-0" />
@@ -82,7 +83,7 @@
             class="flex h-11 w-full items-center gap-3 rounded-xl px-4 text-sm font-medium transition whitespace-nowrap {navLinkClass(navSettings.active)}"
             onclick={() => {
                 onNavClick();
-                goto(navSettings.href);
+                goto(withBase(navSettings.href));
             }}>
             <Settings class="h-5 w-5 shrink-0" />
             {#if expanded}

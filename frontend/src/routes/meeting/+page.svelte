@@ -1,5 +1,6 @@
 <script lang="ts">
     import { onMount } from "svelte";
+    import { withBase } from "$lib/path";
     import { api } from "$lib/api";
     import { statusBadge, statusLabel } from "$lib/status";
     import { type MeetingListItem } from "$lib/meeting-helpers";
@@ -68,7 +69,7 @@
                     </td>
                     <td class="text-right">
                         <a
-                            href="/meeting/{m.uuid}"
+                            href={withBase(`/meeting/${m.uuid}`)}
                             class="btn btn-ghost btn-xs">
                             開く
                         </a>

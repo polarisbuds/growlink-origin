@@ -1,5 +1,6 @@
 <script lang="ts">
     import { goto } from "$app/navigation";
+    import { withBase } from "$lib/path";
     import { api, apiErrorMessage } from "$lib/api";
     import { showToast } from "$lib/toast";
     import MeetingSidePanel from "$lib/components/MeetingSidePanel.svelte";
@@ -116,7 +117,7 @@
             comments: mentorCommentPayload(),
         });
         showToast("保存し完了しました");
-        await goto("/");
+        await goto(withBase("/"));
     }
 
     async function submit() {
@@ -125,7 +126,7 @@
                 answers: answerPayload(),
             });
             showToast("提出しました");
-            await goto("/");
+            await goto(withBase("/"));
         } catch (e) {
             showToast(apiErrorMessage(e, "提出に失敗しました"), "error");
         }
@@ -170,7 +171,7 @@
         <button
             type="button"
             class="btn btn-ghost btn-outline btn-sm shrink-0"
-            onclick={() => goto("/")}>戻る</button>
+            onclick={() => goto(withBase("/"))}>戻る</button>
     </div>
 </div>
 

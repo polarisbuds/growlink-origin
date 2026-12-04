@@ -1,5 +1,6 @@
 <script lang="ts">
     import Icon from "$lib/components/Icon.svelte";
+    import { uploadUrl } from "$lib/path";
     import type { ProgressDetailPairMeeting } from "$lib/progress-types";
     import { statusBadge, statusLabel } from "$lib/status";
     import {
@@ -67,7 +68,7 @@
 
     function avatarURL(uri: string | null | undefined) {
         if (!uri) return "";
-        return `/uploads/${uri}`;
+        return uploadUrl(uri);
     }
 </script>
 

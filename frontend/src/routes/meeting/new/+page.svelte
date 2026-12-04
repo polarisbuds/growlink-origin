@@ -1,6 +1,7 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { goto } from "$app/navigation";
+    import { uploadUrl, withBase } from "$lib/path";
     import { api } from "$lib/api";
     import { getAvatar } from "$lib/session";
     import { type MeetingPairingItem } from "$lib/meeting-pair-match";
@@ -180,7 +181,7 @@
 
     function avatarURL(user: User | undefined) {
         if (!user?.imageUri) return "";
-        return `/uploads/${user.imageUri}`;
+        return uploadUrl(user.imageUri);
     }
 
     function userLabel(uuid: string) {
@@ -371,7 +372,7 @@
                     sharerUserUuids: sharerPayload,
                 });
             }
-            await goto("/planning/meetings");
+            await goto(withBase("/planning/meetings"));
         } catch (e) {
             error = e instanceof Error ? e.message : "作成に失敗しました。";
         } finally {
@@ -857,7 +858,7 @@
                 disabled={submitting}
                 onclick={submit}>{submitLabel()}</button
             >
-            <a href="/planning/meetings" class="btn btn-ghost　btn-outline"
+            <a href={withBase("/planning/meetings")} class="btn btn-ghost　btn-outline"
                 >戻る</a
             >
         </div>

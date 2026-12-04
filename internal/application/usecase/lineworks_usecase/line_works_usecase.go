@@ -8,6 +8,7 @@ import (
 	repository_interface "growlink/internal/domain/interface/repository"
 	"growlink/internal/domain/valueobject"
 	"growlink/internal/shared/auth"
+	"growlink/internal/shared/config"
 	logutils "growlink/internal/shared/logUtils"
 	"growlink/internal/shared/utils"
 	"log/slog"
@@ -232,10 +233,11 @@ func (uc *LineWorksUsecase) embededdingMessageTemplate(msg string, claims *auth.
 		}
 	}
 	if strings.Contains(result, URL) {
+		origin := strings.TrimRight(uc.base, "/") + config.GetBasePath()
 		if isEmbeddedDirectLink {
-			result = strings.ReplaceAll(result, URL, fmt.Sprintf("%s/meeting/%s ", uc.base, meeting.UUID.String()))
+			result = strings.ReplaceAll(result, URL, fmt.Sprintf("%s/meeting/%s ", origin, meeting.UUID.String()))
 		} else {
-			result = strings.ReplaceAll(result, URL, uc.base)
+			result = strings.ReplaceAll(result, URL, origin)
 		}
 	}
 	return result

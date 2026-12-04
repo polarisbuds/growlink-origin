@@ -24,7 +24,7 @@ func JWTConfig(auditLogger *slog.Logger) echo.MiddlewareFunc {
 		TokenLookup:   "cookie:" + authctx.CookieNameToken,
 		ErrorHandler: func(c *echo.Context, err error) error {
 			auditLogger.Error("jwt-page-error", slog.String("error", err.Error()))
-			return c.Redirect(http.StatusFound, "/login")
+			return c.Redirect(http.StatusFound, config.PublicPath("/login"))
 		},
 	})
 }
@@ -46,7 +46,7 @@ func AuthorityAtLeast(min valueobject.Authority) echo.MiddlewareFunc {
 		return func(c *echo.Context) error {
 			claims := authctx.Claims(c)
 			if claims == nil || int(claims.Authority) < int(min) {
-				return c.Redirect(http.StatusFound, "/")
+				return c.Redirect(http.StatusFound, config.PublicPath("/"))
 			}
 			return next(c)
 		}
@@ -57,7 +57,7 @@ func SystemAdminPage() echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c *echo.Context) error {
 			if !authctx.IsSystemAdmin(c) {
-				return c.Redirect(http.StatusFound, "/")
+				return c.Redirect(http.StatusFound, config.PublicPath("/"))
 			}
 			return next(c)
 		}
@@ -79,7 +79,7 @@ func ProgressPage() echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c *echo.Context) error {
 			if !authctx.CanViewProgress(c) && !authctx.IsSystemAdmin(c) && !authctx.IsAnalyst(c) {
-				return c.Redirect(http.StatusFound, "/")
+				return c.Redirect(http.StatusFound, config.PublicPath("/"))
 			}
 			return next(c)
 		}
@@ -101,7 +101,7 @@ func PairingPlanningPage() echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c *echo.Context) error {
 			if !authctx.CanAccessPairingPlanning(c) {
-				return c.Redirect(http.StatusFound, "/")
+				return c.Redirect(http.StatusFound, config.PublicPath("/"))
 			}
 			return next(c)
 		}
@@ -124,11 +124,11 @@ func PlanningPairManagementPage(planning *planning_usecase.PlanningAccessUsecase
 		return func(c *echo.Context) error {
 			claims := authctx.Claims(c)
 			if claims == nil {
-				return c.Redirect(http.StatusFound, "/login")
+				return c.Redirect(http.StatusFound, config.PublicPath("/login"))
 			}
 			ok, err := planning.HasPairManagementAccess(claims.UserID, claims.Authority, claims.SystemRole)
 			if err != nil || !ok {
-				return c.Redirect(http.StatusFound, "/planning/meetings")
+				return c.Redirect(http.StatusFound, config.PublicPath("/planning/meetings"))
 			}
 			return next(c)
 		}
@@ -156,7 +156,7 @@ func PlanningPairManagementAPI(planning *planning_usecase.PlanningAccessUsecase)
 
 func redirectPage(to string) echo.HandlerFunc {
 	return func(c *echo.Context) error {
-		return c.Redirect(http.StatusFound, to)
+		return c.Redirect(http.StatusFound, config.PublicPath(to))
 	}
 }
 
@@ -181,8 +181,8 @@ func ActiveUserCheck(userRepo repository_interface.UserRepository, auditLogger *
 			}
 			user, err := userRepo.GetByID(claims.UserID)
 			if err != nil || user.Suspended {
-				c.SetCookie(&http.Cookie{Name: authctx.CookieNameToken, Value: "", Path: "/", MaxAge: -1})
-				return c.Redirect(http.StatusFound, "/login")
+				c.SetCookie(&http.Cookie{Name: authctx.CookieNameToken, Value: "", Path: config.CookiePath(), MaxAge: -1})
+				return c.Redirect(http.StatusFound, config.PublicPath("/login"))
 			}
 			return next(c)
 		}
@@ -198,7 +198,7 @@ func ActiveUserCheckAPI(userRepo repository_interface.UserRepository, auditLogge
 			}
 			user, err := userRepo.GetByID(claims.UserID)
 			if err != nil || user.Suspended {
-				c.SetCookie(&http.Cookie{Name: authctx.CookieNameToken, Value: "", Path: "/", MaxAge: -1})
+				c.SetCookie(&http.Cookie{Name: authctx.CookieNameToken, Value: "", Path: config.CookiePath(), MaxAge: -1})
 				return c.JSON(http.StatusForbidden, map[string]string{"error": "account suspended"})
 			}
 			return next(c)

@@ -7,8 +7,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script>document.documentElement.setAttribute("data-theme", localStorage.getItem("growlink-theme") || "growlink");</script>
   <title>ログイン | Growlink</title>
-  <link href="/static/css/output.css" rel="stylesheet">
-  <script defer src="/static/vendor/alpine.min.js"></script>
+  <link href="{{.BasePath}}/static/css/output.css" rel="stylesheet">
+  <script defer src="{{.BasePath}}/static/vendor/alpine.min.js"></script>
 </head>
 
 <body class="min-h-screen bg-base-200 flex items-center justify-center p-4" x-data="loginForm()" x-cloak>
@@ -36,13 +36,14 @@
         email: '', password: '', method: 'ldap', error: '',
         async submit() {
           this.error = '';
-          const res = await fetch('/api/v1/login', {
+          const base = "{{.BasePath}}";
+          const res = await fetch(base + '/api/v1/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email: this.email, password: this.password, method: this.method }),
           });
           if (!res.ok) { this.error = 'ログインに失敗しました'; return; }
-          location.href = '/';
+          location.href = base + '/';
         },
       };
     }

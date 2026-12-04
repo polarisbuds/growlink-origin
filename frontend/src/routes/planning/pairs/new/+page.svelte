@@ -1,6 +1,7 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { goto } from "$app/navigation";
+    import { uploadUrl, withBase } from "$lib/path";
     import { api } from "$lib/api";
     import { showToast } from "$lib/toast";
     import UserSelectModal from "$lib/components/UserSelectModal.svelte";
@@ -73,7 +74,7 @@
 
     function avatarURL(user: DirectoryUser | undefined) {
         if (!user?.imageUri) return "";
-        return `/uploads/${user.imageUri}`;
+        return uploadUrl(user.imageUri);
     }
     let selectedMentorUser = $derived(
         mentorUuid ? users.find((u) => u.uuid === mentorUuid) : undefined,
@@ -93,7 +94,7 @@
             departmentUuid: t.departmentUuid,
         }));
         if (users.length === 0) {
-            await goto("/planning/pairs");
+            await goto(withBase("/planning/pairs"));
         }
     });
 
@@ -120,7 +121,7 @@
         try {
             await api("POST", "/api/v1/pairings", body);
             showToast("作成しました");
-            await goto("/planning/pairs");
+            await goto(withBase("/planning/pairs"));
         } catch {
             showToast("保存に失敗しました", "error");
         }
@@ -276,7 +277,7 @@
             <button type="button" class="btn btn-primary" onclick={requestSave}
                 >作成</button
             >
-            <a href="/planning/pairs" class="btn btn-ghost">戻る</a>
+            <a href={withBase("/planning/pairs")} class="btn btn-ghost">戻る</a>
         </div>
     </div>
 </main>

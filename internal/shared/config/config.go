@@ -8,18 +8,19 @@ import (
 )
 
 const (
-	E_PORT   = "PORT"
-	FONT     = "FONT"
-	JWT_KEY  = "JWK_KEY"
-	PEPPER   = "PEPPER"
-	MODE_IS  = "MODE"
-	HOST     = "PSQL_HOST"
-	D_PORT   = "PSQL_PORT"
-	USER     = "PSQL_USER"
-	PASSWORD = "PSQL_PASSWORD"
-	DB_NAME  = "PSQL_DB_NAME"
-	SSL_MODE = "PSQL_SSLMODE"
-	LOG_PATH = "LOG"
+	E_PORT    = "PORT"
+	FONT      = "FONT"
+	JWT_KEY   = "JWK_KEY"
+	PEPPER    = "PEPPER"
+	MODE_IS   = "MODE"
+	BASE_PATH = "BASE_PATH"
+	HOST      = "PSQL_HOST"
+	D_PORT    = "PSQL_PORT"
+	USER      = "PSQL_USER"
+	PASSWORD  = "PSQL_PASSWORD"
+	DB_NAME   = "PSQL_DB_NAME"
+	SSL_MODE  = "PSQL_SSLMODE"
+	LOG_PATH  = "LOG"
 
 	COGNITO_DOMAIN = "COGNITO_DOMAIN"
 	IDP            = "IDP"
@@ -185,6 +186,56 @@ func IsProduct() bool {
 	default:
 		return false
 	}
+}
+
+// GetBasePath は本番かつ BASE_PATH があるときの公開パス接頭辞を返す。先頭は /、末尾の / は除く。
+//
+// return:
+//   - string: 例 /growlink。未使用時は空文字
+func GetBasePath() string {
+	if !IsProduct() {
+		return ""
+	}
+	p := strings.TrimSpace(os.Getenv(BASE_PATH))
+	if p == "" || p == "/" {
+		return ""
+	}
+	if !strings.HasPrefix(p, "/") {
+		p = "/" + p
+	}
+	return strings.TrimRight(p, "/")
+}
+
+// PublicPath はブラウザ向けパスに GetBasePath を付ける。
+//
+// args:
+//   - path: アプリ内の絶対パス（例 /login）
+//
+// return:
+//   - string: 公開パス
+func PublicPath(path string) string {
+	base := GetBasePath()
+	if base == "" {
+		return path
+	}
+	if path == "" || path == "/" {
+		return base + "/"
+	}
+	if !strings.HasPrefix(path, "/") {
+		path = "/" + path
+	}
+	return base + path
+}
+
+// CookiePath はトークン Cookie の Path。公開パスが無いときは /。
+//
+// return:
+//   - string: Cookie の Path
+func CookiePath() string {
+	if p := GetBasePath(); p != "" {
+		return p
+	}
+	return "/"
 }
 
 // GetPepper はパスワードハッシュ（Argon2 / SHA 補助）用のアプリケーションペッパーを返す。未設定時はプロセスを終了する。

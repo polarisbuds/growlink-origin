@@ -1,6 +1,7 @@
 <script lang="ts">
     import { onMount, tick } from "svelte";
     import { api } from "$lib/api";
+    import { uploadUrl } from "$lib/path";
     import { showToast } from "$lib/toast";
     import Users from "lucide-svelte/icons/users";
     import Building2 from "lucide-svelte/icons/building-2";
@@ -1043,11 +1044,11 @@
     }
 
     function userAvatar(u: ManagementUser) {
-        return u.imageUri ? `/uploads/${u.imageUri}` : null;
+        return u.imageUri ? uploadUrl(u.imageUri) : null;
     }
 
     function userAvatarByUri(uri: string | undefined) {
-        return uri ? `/uploads/${uri}` : undefined;
+        return uri ? uploadUrl(uri) : undefined;
     }
 
     function userInitial(u: ManagementUser) {

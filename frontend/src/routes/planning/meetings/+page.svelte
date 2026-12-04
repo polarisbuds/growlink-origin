@@ -26,6 +26,7 @@
     } from "$lib/planning-meetings-pager";
     import { sortIndicator, type SortDir } from "$lib/list-sort";
     import { goto } from "$app/navigation";
+    import { uploadUrl, withBase } from "$lib/path";
     import Icon from "$lib/components/Icon.svelte";
 
     type Meeting = {
@@ -364,7 +365,7 @@
 
     function avatarURL(user: PlanningDirectoryUser | undefined) {
         if (!user?.imageUri) return "";
-        return `/uploads/${user.imageUri}`;
+        return uploadUrl(user.imageUri);
     }
 
     function userOptionLabel(u: PlanningDirectoryUser) {
@@ -452,7 +453,7 @@
                 </li>
             </ul>
         </div> -->
-        <a href="/planning/meetings/new" class="btn btn-sm btn-primary">
+        <a href={withBase("/planning/meetings/new")} class="btn btn-sm btn-primary">
             <Plus></Plus>
             新規作成
         </a>
@@ -629,7 +630,7 @@
                     )}
                     <tr
                         class="hover:bg-base-200/40 cursor-pointer"
-                        onclick={() => goto("/meeting/" + m.uuid)}>
+                        onclick={() => goto(withBase("/meeting/" + m.uuid))}>
                         <td onclick={(e) => e.stopPropagation()}>
                             <input
                                 type="checkbox"

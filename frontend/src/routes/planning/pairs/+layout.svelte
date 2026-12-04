@@ -1,6 +1,7 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { goto } from "$app/navigation";
+    import { appPathName, withBase } from "$lib/path";
     import PlanningTabs from "$lib/components/PlanningTabs.svelte";
     import { ensureSession, getAvatar } from "$lib/session";
     import { page } from "$app/state";
@@ -16,16 +17,18 @@
     let importFormat = $state<"csv" | "json">("csv");
 
     let showListHeader = $derived(
-        allowed && /^\/planning\/pairs?\/?$/.test(page.url.pathname),
+        allowed &&
+            /^\/planning\/pairs?\/?$/.test(appPathName(page.url.pathname)),
     );
     let showTabs = $derived(
-        allowed && !/^\/planning\/pairs\/new\/?$/.test(page.url.pathname),
+        allowed &&
+            !/^\/planning\/pairs\/new\/?$/.test(appPathName(page.url.pathname)),
     );
 
     onMount(async () => {
         const me = getAvatar() ?? (await ensureSession());
         if (!me?.canAccessPairs) {
-            await goto("/planning/meetings");
+            await goto(withBase("/planning/meetings"));
             return;
         }
         allowed = true;
@@ -34,8 +37,11 @@
             "/api/v1/planning/directory?pairCreation=1",
         );
         canCreatePair = (data.users?.length ?? 0) > 0;
-        if (!canCreatePair && /^\/planning\/pairs\/new\/?$/.test(page.url.pathname)) {
-            await goto("/planning/pairs");
+        if (
+            !canCreatePair &&
+            /^\/planning\/pairs\/new\/?$/.test(appPathName(page.url.pathname))
+        ) {
+            await goto(withBase("/planning/pairs"));
         }
     });
 
@@ -61,21 +67,36 @@
                         <button
                             type="button"
                             tabindex="0"
-                            class="btn btn-outline btn-sm gap-1">
+                            class="btn btn-outline btn-sm gap-1"
+                        >
                             一括登録
                             <ChevronDown class="h-4 w-4 opacity-60" />
                         </button>
                         <ul
-                            class="menu dropdown-content z-50 mt-2 w-36 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
+                            class="menu dropdown-content z-50 mt-2 w-36 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg"
+                        >
                             <li>
-                                <button type="button" onclick={() => openImport("csv")}>CSV</button>
+                                <button
+                                    type="button"
+                                    onclick={() => openImport("csv")}
+                                >
+                                    CSV
+                                </button>
                             </li>
                             <li>
-                                <button type="button" onclick={() => openImport("json")}>JSON</button>
+                                <button
+                                    type="button"
+                                    onclick={() => openImport("json")}
+                                >
+                                    JSON
+                                </button>
                             </li>
                         </ul>
                     </div>
-                    <a class="btn btn-primary btn-sm" href="/planning/pairs/new">
+                    <a
+                        class="btn btn-primary btn-sm"
+                        href={withBase("/planning/pairs/new")}
+                    >
                         <Plus></Plus>
                         新規作成
                     </a>
@@ -90,5 +111,6 @@
     <PairBulkImportModal
         open={importOpen}
         format={importFormat}
-        onClose={() => (importOpen = false)} />
+        onClose={() => (importOpen = false)}
+    />
 {/if}

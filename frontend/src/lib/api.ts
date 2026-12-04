@@ -1,3 +1,4 @@
+import { withBase } from './path';
 import { ensureSession, redirectToLogin } from './session';
 
 export function apiErrorMessage(e: unknown, fallback: string): string {
@@ -27,7 +28,7 @@ export async function api<T>(
 	if (body !== undefined && !(body instanceof FormData)) {
 		headers['Content-Type'] = 'application/json';
 	}
-	const res = await fetch(path, {
+	const res = await fetch(withBase(path), {
 		method,
 		headers: Object.keys(headers).length ? headers : undefined,
 		body: body instanceof FormData ? body : body !== undefined ? JSON.stringify(body) : undefined

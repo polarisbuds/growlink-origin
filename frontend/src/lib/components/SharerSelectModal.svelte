@@ -1,5 +1,6 @@
 <script lang="ts">
     import MultiCheckSelect from "$lib/components/MultiCheckSelect.svelte";
+    import { uploadUrl } from "$lib/path";
     import Icon from "$lib/components/Icon.svelte";
 
     const PAGE_SIZE = 10;
@@ -157,7 +158,7 @@
 
     function avatarURL(u: SharerPickerUser | undefined) {
         if (!u?.imageUri) return "";
-        return `/uploads/${u.imageUri}`;
+        return uploadUrl(u.imageUri);
     }
 
     function toggleDraft(uuid: string) {

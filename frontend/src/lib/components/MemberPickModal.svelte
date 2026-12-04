@@ -1,5 +1,6 @@
 <script lang="ts">
     import Icon from "$lib/components/Icon.svelte";
+    import { uploadUrl } from "$lib/path";
 
     const PAGE_SIZE = 10;
 
@@ -138,7 +139,7 @@
 
     function avatarURL(u: MemberPickerUser | undefined) {
         if (!u?.imageUri) return "";
-        return `/uploads/${u.imageUri}`;
+        return uploadUrl(u.imageUri);
     }
 
     function onWindowKeydown(e: KeyboardEvent) {

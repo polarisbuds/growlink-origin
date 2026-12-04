@@ -1,8 +1,9 @@
 import type { PlanningDirectoryUser } from "$lib/planning-directory";
+import { uploadUrl } from "$lib/path";
 
 export function avatarURL(user: PlanningDirectoryUser | undefined): string {
     if (!user?.imageUri) return "";
-    return `/uploads/${user.imageUri}`;
+    return uploadUrl(user.imageUri);
 }
 
 export function findDirectoryUser(

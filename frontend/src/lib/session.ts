@@ -1,3 +1,4 @@
+import { withBase } from './path';
 import type { AvatarMe } from './types';
 
 let cached: AvatarMe | null = null;
@@ -14,11 +15,11 @@ export function setAvatar(me: AvatarMe | null) {
 export function redirectToLogin() {
 	if (redirecting) return;
 	redirecting = true;
-	window.location.href = '/login';
+	window.location.href = withBase('/login');
 }
 
 export async function ensureSession(): Promise<AvatarMe | null> {
-	const res = await fetch('/api/v1/avatar/me');
+	const res = await fetch(withBase('/api/v1/avatar/me'));
 	if (res.status === 401 || res.status === 403) {
 		redirectToLogin();
 		return null;

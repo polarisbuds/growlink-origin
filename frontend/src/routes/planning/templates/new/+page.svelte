@@ -1,5 +1,6 @@
 <script lang="ts">
     import { goto } from "$app/navigation";
+    import { withBase } from "$lib/path";
     import { api } from "$lib/api";
     import { showToast } from "$lib/toast";
     import { validateTemplateForm } from "$lib/template-validation";
@@ -48,7 +49,7 @@
                 topics,
             });
             showToast("テンプレートを作成しました");
-            await goto("/planning/templates");
+            await goto(withBase("/planning/templates"));
         } catch (e) {
             showToast(
                 e instanceof Error ? e.message : "保存に失敗しました",
@@ -114,7 +115,7 @@
             class="btn btn-outline btn-sm w-full"
             onclick={addTopic}>質問を追加</button>
         <div class="flex flex-1 justify-end gap-2">
-            <a class="btn btn-ghost btn-outline" href="/planning/templates"
+            <a class="btn btn-ghost btn-outline" href={withBase("/planning/templates")}
                 >戻る</a>
             <button type="button" class="btn btn-primary" onclick={save}
                 >保存</button>

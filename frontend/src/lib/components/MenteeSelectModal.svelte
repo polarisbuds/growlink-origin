@@ -1,5 +1,6 @@
 <script lang="ts">
     import SearchableSelect from "$lib/components/SearchableSelect.svelte";
+    import { uploadUrl } from "$lib/path";
     import Icon from "$lib/components/Icon.svelte";
 
     const MENTEE_PAGE_SIZE = 10;
@@ -139,7 +140,7 @@
 
     function avatarURL(u: MenteePickerUser | undefined) {
         if (!u?.imageUri) return "";
-        return `/uploads/${u.imageUri}`;
+        return uploadUrl(u.imageUri);
     }
 
     function toggleDraft(uuid: string) {

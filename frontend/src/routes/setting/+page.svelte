@@ -1,6 +1,7 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { api } from "$lib/api";
+    import { uploadUrl } from "$lib/path";
     import { showToast } from "$lib/toast";
     import Camera from "lucide-svelte/icons/camera";
     import Trash2 from "lucide-svelte/icons/trash-2";
@@ -46,7 +47,7 @@
     let fieldError = $state("");
     let iconLoading = $state(false);
 
-    let avatarUrl = $derived(imageUri ? `/uploads/${imageUri}` : null);
+    let avatarUrl = $derived(imageUri ? uploadUrl(imageUri) : null);
     let initial = $derived((form.name || "?").slice(0, 1));
     let hasIcon = $derived(!!avatarUrl);
 

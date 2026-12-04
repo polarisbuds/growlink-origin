@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { uploadUrl, withBase } from "$lib/path";
     import type { AvatarMe } from "$lib/types";
     import { ui } from "$lib/stores/ui.svelte";
     import ThemeSelect from "./ThemeSelect.svelte";
@@ -11,7 +12,7 @@
 
     let { me, breadcrumb }: { me: AvatarMe; breadcrumb?: string } = $props();
 
-    let avatarUrl = $derived(me.imageUri ? `/uploads/${me.imageUri}` : null);
+    let avatarUrl = $derived(me.imageUri ? uploadUrl(me.imageUri) : null);
 </script>
 
 <header
@@ -24,7 +25,7 @@
         <PanelLeft class="h-5 w-5" />
     </button>
     <nav class="flex items-center gap-2 text-sm text-base-content/60">
-        <a href="/" class="hover:text-base-content">ホーム</a>
+        <a href={withBase("/")} class="hover:text-base-content">ホーム</a>
         {#if breadcrumb}
             <ChevronRight class="h-4 w-4" />
             <span class="font-medium text-base-content">{breadcrumb}</span>
@@ -50,10 +51,10 @@
                 tabindex="0"
                 class="menu dropdown-content z-50 mt-2 w-52 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
                 <li>
-                    <a href="/setting"><User class="h-4 w-4 inline" /> 設定</a>
+                    <a href={withBase("/setting")}><User class="h-4 w-4 inline" /> 設定</a>
                 </li>
                 <li>
-                    <a href="/logout" data-sveltekit-reload
+                    <a href={withBase("/logout")} data-sveltekit-reload
                         ><LogOut class="h-4 w-4 inline" /> ログアウト</a>
                 </li>
             </ul>

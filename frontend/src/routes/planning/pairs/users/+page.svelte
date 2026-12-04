@@ -1,6 +1,7 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { api } from "$lib/api";
+    import { uploadUrl } from "$lib/path";
     import { showToast } from "$lib/toast";
     import { getAvatar } from "$lib/session";
     import MultiCheckSelect from "$lib/components/MultiCheckSelect.svelte";
@@ -57,7 +58,7 @@
 
     function avatarURL(user: PlanningDirectoryUser | undefined) {
         if (!user?.imageUri) return "";
-        return `/uploads/${user.imageUri}`;
+        return uploadUrl(user.imageUri);
     }
 
     function userOptionLabel(u: PlanningDirectoryUser) {

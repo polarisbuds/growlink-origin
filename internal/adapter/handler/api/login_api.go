@@ -5,6 +5,7 @@ import (
 
 	"growlink/internal/adapter/handler/authctx"
 	outputmodel "growlink/internal/application/model/output_model"
+	"growlink/internal/shared/config"
 
 	"github.com/labstack/echo/v5"
 )
@@ -42,7 +43,7 @@ func (h *Handler) Login(c *echo.Context) error {
 }
 
 func (h *Handler) Logout(c *echo.Context) error {
-	c.SetCookie(&http.Cookie{Name: authctx.CookieNameToken, Value: "", Path: "/", MaxAge: -1})
+	c.SetCookie(&http.Cookie{Name: authctx.CookieNameToken, Value: "", Path: config.CookiePath(), MaxAge: -1})
 	return c.JSON(http.StatusOK, map[string]string{"ok": "true"})
 }
 
@@ -50,7 +51,7 @@ func setTokenCookie(c *echo.Context, token string) {
 	c.SetCookie(&http.Cookie{
 		Name:     authctx.CookieNameToken,
 		Value:    token,
-		Path:     "/",
+		Path:     config.CookiePath(),
 		HttpOnly: true,
 		SameSite: http.SameSiteLaxMode,
 		MaxAge:   86400,

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { withBase } from '$lib/path';
 	import { getAvatar } from '$lib/session';
 	import CalendarDays from 'lucide-svelte/icons/calendar-days';
 	import Users from 'lucide-svelte/icons/users';
@@ -10,7 +11,7 @@
 	let showPairs = $derived(getAvatar()?.canAccessPairs ?? false);
 
 	function go(href: string) {
-		goto(href);
+		goto(withBase(href));
 	}
 </script>
 

@@ -399,6 +399,24 @@ func TestEmbedMessageTemplate(t *testing.T) {
 	}
 }
 
+func TestEmbedMessageTemplateUsesBasePathInProduct(t *testing.T) {
+	t.Setenv("BASE", "https://app.example")
+	t.Setenv("MODE", "PRODUCT")
+	t.Setenv("BASE_PATH", "/growlink")
+	meeting, pairing, claims := newNotifyFixture(mentorLineWorksID, menteeLineWorksID)
+	uc := New(nil, nil, nil, nil)
+
+	got := uc.embededdingMessageTemplate(URL, claims, meeting, pairing, true)
+	want := "https://app.example/growlink/meeting/" + meeting.UUID.String() + " "
+	if got != want {
+		t.Fatalf("got %q want %q", got, want)
+	}
+	got = uc.embededdingMessageTemplate(URL, claims, meeting, pairing, false)
+	if got != "https://app.example/growlink" {
+		t.Fatalf("got %q", got)
+	}
+}
+
 func TestSendSubmitEmbedsTemplate(t *testing.T) {
 	t.Setenv("BASE", "https://app.example")
 	meeting, pairing, claims := newNotifyFixture(mentorLineWorksID, menteeLineWorksID)

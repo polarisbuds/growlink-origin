@@ -1,6 +1,7 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { goto } from "$app/navigation";
+    import { uploadUrl, withBase } from "$lib/path";
     import { page } from "$app/state";
     import { api } from "$lib/api";
     import { showToast } from "$lib/toast";
@@ -38,7 +39,7 @@
 
     function avatarURL(user: DirectoryUser) {
         if (!user.imageUri) return "";
-        return `/uploads/${user.imageUri}`;
+        return uploadUrl(user.imageUri);
     }
     function userLabel(uuid: string) {
         const u = users.find((x) => x.uuid === uuid);
@@ -172,7 +173,7 @@
         try {
             await api("POST", "/api/v1/pairings", body);
             showToast("作成しました");
-            await goto("/planning/pairs");
+            await goto(withBase("/planning/pairs"));
         } catch {
             showToast("保存に失敗しました", "error");
         }
@@ -312,7 +313,7 @@
                     type="button"
                     class="btn btn-primary"
                     onclick={requestSave}>作成</button>
-                <a href="/planning/pairs" class="btn btn-ghost">戻る</a>
+                <a href={withBase("/planning/pairs")} class="btn btn-ghost">戻る</a>
             </div>
         </div>
     </main>

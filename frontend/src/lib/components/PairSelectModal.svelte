@@ -1,5 +1,6 @@
 <script lang="ts">
     import MultiCheckSelect from "$lib/components/MultiCheckSelect.svelte";
+    import { uploadUrl } from "$lib/path";
     import Icon from "$lib/components/Icon.svelte";
     import { type PairingDisplayRow } from "$lib/pairing-helpers";
     import {
@@ -195,7 +196,7 @@
     function avatarURL(uuid: string) {
         const u = users.find((x) => x.uuid === uuid);
         if (!u?.imageUri) return "";
-        return `/uploads/${u.imageUri}`;
+        return uploadUrl(u.imageUri);
     }
 
     function pairingUuid(row: PairingDisplayRow) {

@@ -1,5 +1,6 @@
 <script lang="ts">
     import { api } from "$lib/api";
+    import { uploadUrl } from "$lib/path";
     import { showToast } from "$lib/toast";
     import Icon from "$lib/components/Icon.svelte";
     import SharerSelectModal, {
@@ -145,7 +146,7 @@
 
     function avatarURL(u: SharerPickerUser | undefined) {
         if (!u?.imageUri) return "";
-        return `/uploads/${u.imageUri}`;
+        return uploadUrl(u.imageUri);
     }
 
     async function save() {

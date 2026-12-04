@@ -1,5 +1,6 @@
 <script lang="ts">
     import { onMount } from "svelte";
+    import { withBase } from "$lib/path";
     import { api } from "$lib/api";
     import { showToast } from "$lib/toast";
     import PlanningTabs from "$lib/components/PlanningTabs.svelte";
@@ -253,7 +254,7 @@
         </p>
     </div>
     <div class="flex justify-end items-center">
-        <a href="/planning/templates/new" class="btn btn-primary btn-sm">
+        <a href={withBase("/planning/templates/new")} class="btn btn-primary btn-sm">
             <Plus></Plus>
             新規作成
         </a>

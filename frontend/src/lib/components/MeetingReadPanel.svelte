@@ -1,5 +1,6 @@
 <script lang="ts">
     import { goto } from "$app/navigation";
+    import { withBase } from "$lib/path";
     import { api } from "$lib/api";
     import { showToast } from "$lib/toast";
     import MeetingSidePanel from "$lib/components/MeetingSidePanel.svelte";
@@ -63,7 +64,7 @@
     async function cancelSubmit() {
         await api("POST", `/api/v1/meetings/${uuid}/draft/cancel`, null);
         showToast("提出を取り消しました");
-        await goto("/");
+        await goto(withBase("/"));
     }
 
     function formatCommentDate(iso?: string) {
@@ -108,7 +109,7 @@
                 </button>
             {/if}
             <button
-                onclick={() => goto("/")}
+                onclick={() => goto(withBase("/"))}
                 class="btn btn-ghost btn-sm btn-outline">
                 戻る
             </button>

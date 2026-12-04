@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withBase } from "$lib/path";
     import { statusBadge, statusLabel } from "$lib/status";
     import {
         workspace,
@@ -163,13 +164,13 @@
                 <div class="mt-4 flex flex-wrap gap-2 items-center justify-end">
                     {#if canUserAnswerMeeting(item, currentUserUuid)}
                         <a
-                            href="/meeting/{item.uuid}"
+                            href={withBase(`/meeting/${item.uuid}`)}
                             class="btn btn-sm btn-primary">
                             記入
                         </a>
                     {:else}
                         <a
-                            href="/meeting/{item.uuid}"
+                            href={withBase(`/meeting/${item.uuid}`)}
                             class="btn btn-sm btn-ghost btn-outline">
                             閲覧
                         </a>
