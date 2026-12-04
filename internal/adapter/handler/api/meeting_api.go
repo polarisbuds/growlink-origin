@@ -23,7 +23,7 @@ func (h *Handler) GetMeeting(c *echo.Context) error {
 	}
 	claims := authctx.Claims(c)
 	var viewerID uint
-	var authority, systemRole interface{}
+	var authority, systemRole any
 	if claims != nil {
 		viewerID = claims.UserID
 		authority = claims.Authority
@@ -42,7 +42,7 @@ func (h *Handler) GetMeeting(c *echo.Context) error {
 		}
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
-	return c.JSON(http.StatusOK, map[string]interface{}{
+	return c.JSON(http.StatusOK, map[string]any{
 		"uuid":                  detail.MeetingUUID,
 		"meeting":               detail.Meeting,
 		"answers":               detail.Answers,
@@ -263,7 +263,7 @@ func (h *Handler) UpdateMeetingSharers(c *echo.Context) error {
 	if err != nil {
 		return meetingAPIError(c, err)
 	}
-	return c.JSON(http.StatusOK, map[string]interface{}{"sharers": sharers})
+	return c.JSON(http.StatusOK, map[string]any{"sharers": sharers})
 }
 
 func (h *Handler) ListMeetingSharerCandidates(c *echo.Context) error {

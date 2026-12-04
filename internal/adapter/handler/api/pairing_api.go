@@ -140,7 +140,7 @@ func (h *Handler) ListPairingSharers(c *echo.Context) error {
 		}
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
-	return c.JSON(http.StatusOK, map[string]interface{}{"sharers": sharers})
+	return c.JSON(http.StatusOK, map[string]any{"sharers": sharers})
 }
 
 func (h *Handler) UpdatePairingSharers(c *echo.Context) error {
@@ -173,7 +173,7 @@ func (h *Handler) UpdatePairingSharers(c *echo.Context) error {
 		}
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
-	return c.JSON(http.StatusOK, map[string]interface{}{"sharers": sharers})
+	return c.JSON(http.StatusOK, map[string]any{"sharers": sharers})
 }
 
 func (h *Handler) DeletePairing(c *echo.Context) error {

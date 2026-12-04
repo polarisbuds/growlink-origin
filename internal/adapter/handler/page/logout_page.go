@@ -10,5 +10,5 @@ import (
 
 func (h *Handler) LogoutPage(c *echo.Context) error {
 	c.SetCookie(&http.Cookie{Name: authctx.CookieNameToken, Value: "", Path: "/", MaxAge: -1})
-	return c.Render(http.StatusOK, "logout.html", map[string]interface{}{})
+	return c.Render(http.StatusOK, "logout.html", map[string]any{})
 }

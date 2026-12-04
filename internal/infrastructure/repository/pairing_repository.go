@@ -287,7 +287,7 @@ func (repo *PairingRepository) GetPairingIDsBySharerUserID(userID uint) (ret0 []
 
 func (repo *PairingRepository) UpdatePairing(pairingID, mentorID, menteeID uint) (err error) {
 	if err = repo.db.WithContext(repo.ctx).Model(&entity.Pairing{}).Where("id = ?", pairingID).
-		Updates(map[string]interface{}{
+		Updates(map[string]any{
 			"mentor_id": mentorID,
 			"mentee_id": menteeID,
 		}).Error; err != nil {

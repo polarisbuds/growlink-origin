@@ -243,9 +243,9 @@ func (h *Handler) ListRoles(c *echo.Context) error {
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
-	out := make([]map[string]interface{}, len(roles))
+	out := make([]map[string]any, len(roles))
 	for idx, r := range roles {
-		out[idx] = map[string]interface{}{"uuid": r.UUID, "name": r.Name}
+		out[idx] = map[string]any{"uuid": r.UUID, "name": r.Name}
 	}
 	return c.JSON(http.StatusOK, out)
 }
@@ -264,7 +264,7 @@ func (h *Handler) CreateRole(c *echo.Context) error {
 		}
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
 	}
-	return c.JSON(http.StatusCreated, map[string]interface{}{"uuid": role.UUID, "name": role.Name})
+	return c.JSON(http.StatusCreated, map[string]any{"uuid": role.UUID, "name": role.Name})
 }
 
 func (h *Handler) UpdateRole(c *echo.Context) error {
@@ -282,7 +282,7 @@ func (h *Handler) UpdateRole(c *echo.Context) error {
 	if respErr := roleAdminError(c, err); respErr != nil {
 		return respErr
 	}
-	return c.JSON(http.StatusOK, map[string]interface{}{"uuid": role.UUID, "name": role.Name})
+	return c.JSON(http.StatusOK, map[string]any{"uuid": role.UUID, "name": role.Name})
 }
 
 func (h *Handler) DeleteRole(c *echo.Context) error {
@@ -371,11 +371,11 @@ func (h *Handler) ListManagementOptions(c *echo.Context) error {
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
-	roleOpts := make([]map[string]interface{}, len(roles))
+	roleOpts := make([]map[string]any, len(roles))
 	for idx, r := range roles {
-		roleOpts[idx] = map[string]interface{}{"uuid": r.UUID, "name": r.Name}
+		roleOpts[idx] = map[string]any{"uuid": r.UUID, "name": r.Name}
 	}
-	return c.JSON(http.StatusOK, map[string]interface{}{
+	return c.JSON(http.StatusOK, map[string]any{
 		"departments": depts,
 		"teams":       teams,
 		"roles":       roleOpts,

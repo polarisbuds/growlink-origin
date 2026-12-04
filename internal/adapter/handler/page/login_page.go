@@ -7,5 +7,5 @@ import (
 )
 
 func (h *Handler) LoginPage(c *echo.Context) error {
-	return c.Render(http.StatusOK, "login.html", map[string]interface{}{})
+	return c.Render(http.StatusOK, "login.html", map[string]any{})
 }

@@ -36,7 +36,7 @@ func (h *Handler) AvatarMe(c *echo.Context) error {
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
-	return c.JSON(http.StatusOK, map[string]interface{}{
+	return c.JSON(http.StatusOK, map[string]any{
 		"name":           claims.Name,
 		"email":          claims.Email,
 		"imageUri":       user.ImageURI,
@@ -57,7 +57,7 @@ func (h *Handler) AvatarInfo(c *echo.Context) error {
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
-	return c.JSON(http.StatusOK, map[string]interface{}{
+	return c.JSON(http.StatusOK, map[string]any{
 		"name":        claims.Name,
 		"email":       claims.Email,
 		"imageBase64": user.ImageBase64,
@@ -72,7 +72,7 @@ func (h *Handler) AvatarByUUID(c *echo.Context) error {
 		}
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid uuid"})
 	}
-	return c.JSON(http.StatusOK, map[string]interface{}{
+	return c.JSON(http.StatusOK, map[string]any{
 		"uuid":        user.UUID.String(),
 		"name":        user.Name,
 		"email":       user.Email,

@@ -250,7 +250,7 @@ func (repo *UserRepository) SetSystemRoleByIDs(ids []uint, systemRole int) (err 
 }
 
 func (repo *UserRepository) UpdateByID(user *entity.User) (err error) {
-	const op = "userre_pository.UpdateByID"
+	const op = "users_pository.UpdateByID"
 	if user == nil {
 		logutils.Warn(repo.ctx, logutils.LayerRepository, op, "アップデート対象のデータが空データ（nil）です。")
 		return nil

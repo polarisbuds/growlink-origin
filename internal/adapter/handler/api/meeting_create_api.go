@@ -99,7 +99,7 @@ func (h *Handler) CreateMeetingByAll(c *echo.Context) error {
 	}
 
 	go h.deps.Lineworks.SendCreateMeetingMsgs(context.Background(), claims, meetingUUIDs)
-	return c.JSON(http.StatusOK, map[string]interface{}{"ok": "true", "count": len(outs)})
+	return c.JSON(http.StatusOK, map[string]any{"ok": "true", "count": len(outs)})
 }
 
 func (h *Handler) CreateMeetingMonth(c *echo.Context) error {
@@ -148,7 +148,7 @@ func (h *Handler) CreateMeetingMonth(c *echo.Context) error {
 	}
 
 	go h.deps.Lineworks.SendCreateMeetingMsgs(context.Background(), claims, meetingUUIDs)
-	return c.JSON(http.StatusOK, map[string]interface{}{"ok": "true", "count": len(outs)})
+	return c.JSON(http.StatusOK, map[string]any{"ok": "true", "count": len(outs)})
 }
 
 func (h *Handler) CreateMeetingMonthly(c *echo.Context) error {
@@ -205,7 +205,7 @@ func (h *Handler) CreateMeetingMonthly(c *echo.Context) error {
 	}
 
 	go h.deps.Lineworks.SendCreateMeetingMsgs(context.Background(), claims, meetingUUIDs)
-	return c.JSON(http.StatusOK, map[string]interface{}{"ok": "true", "count": len(outs)})
+	return c.JSON(http.StatusOK, map[string]any{"ok": "true", "count": len(outs)})
 }
 
 func (h *Handler) CreateMeetingMonthByPairings(c *echo.Context) error {

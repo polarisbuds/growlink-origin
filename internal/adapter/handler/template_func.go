@@ -44,8 +44,8 @@ func ThemeOptions() []ThemeOption {
 	}
 }
 
-func MakeMapFunc(values ...interface{}) (map[string]interface{}, error) {
-	m := make(map[string]interface{})
+func MakeMapFunc(values ...any) (map[string]any, error) {
+	m := make(map[string]any)
 	for i := 0; i < len(values); i += 2 {
 		key, ok := values[i].(string)
 		if !ok {
