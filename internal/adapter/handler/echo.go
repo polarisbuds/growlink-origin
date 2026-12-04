@@ -1,12 +1,14 @@
 package handler
 
 import (
+	"growlink/internal/adapter/handler/authctx"
 	"html/template"
 	"log/slog"
 	"os"
 	"path/filepath"
 	"runtime/debug"
 	"strings"
+	"time"
 
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
@@ -42,8 +44,45 @@ func NewEcho(accessLogger, panicLogger *slog.Logger) *echo.Echo {
 		ec.Logger = accessLogger
 	}
 
+	var bodyLimitSkipPaths = map[string]struct{}{
+		"/api/v1/avatar/me":          {},
+		"/api/v1/management/options": {},
+	}
+
 	recoverMW := newRecoverMiddleware(panicLogger)
-	ec.Use(RequestID(), middleware.RequestLogger(), recoverMW.middleware)
+	middleWares := []echo.MiddlewareFunc{
+		RequestID(),
+		recoverMW.middleware,
+		middleware.RateLimiterWithConfig(middleware.RateLimiterConfig{
+			Store: middleware.NewRateLimiterMemoryStore(5),
+			Skipper: func(c *echo.Context) bool {
+				path := c.Path()
+				if strings.HasPrefix(path, "/_app") {
+					return true
+				}
+				if _, ok := bodyLimitSkipPaths[path]; ok {
+					return true
+				}
+				return false
+			},
+			IdentifierExtractor: func(c *echo.Context) (string, error) {
+				if claims := authctx.Claims(c); claims != nil {
+					return "user:" + claims.UUID, nil
+				}
+				return "ip:" + c.RealIP(), nil
+			},
+		}),
+		middleware.BodyLimitWithConfig(middleware.BodyLimitConfig{
+			Skipper: func(c *echo.Context) bool {
+				return c.Path() == "/api/v1/setting/icon"
+			},
+			LimitBytes: 5 * 1024 * 1024, // 5MB
+		}),
+		middleware.ContextTimeout(10 * time.Second),
+		middleware.RequestLogger(),
+	}
+
+	ec.Use(middleWares...)
 	return ec
 }
 

@@ -18,6 +18,7 @@ import (
 	"growlink/internal/shared/config"
 
 	"github.com/labstack/echo/v5"
+	"github.com/labstack/echo/v5/middleware"
 )
 
 type Deps struct {
@@ -156,7 +157,7 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 
 	apiAuth.GET("/setting/profile", ah.GetProfile, auditLogging(auditLogger, false))
 	apiAuth.PUT("/setting", ah.UpdateSetting, auditLogging(auditLogger, false))
-	apiAuth.POST("/setting/icon", ah.UploadIcon, auditLogging(auditLogger, false))
+	apiAuth.POST("/setting/icon", ah.UploadIcon, auditLogging(auditLogger, false), middleware.BodyLimit(50*1024*1024))
 	apiAuth.DELETE("/setting/icon", ah.DeleteIcon, auditLogging(auditLogger, false))
 
 	apiAuth.GET("/management/users", ah.ListManagementUsers, SystemAdminAPI(), auditLogging(auditLogger, false))
