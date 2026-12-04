@@ -7,11 +7,12 @@
     } from "$lib/meeting-helpers";
     import type { PlanningDirectoryUser } from "$lib/planning-directory";
     import WorkspaceMeetingPeriodViews from "$lib/components/WorkspaceMeetingPeriodViews.svelte";
+    import { workspace } from "$lib/stores/workspaceTab.svelte";
     import LayoutGrid from "lucide-svelte/icons/layout-grid";
     import Table from "lucide-svelte/icons/table";
 
     let tab = $state<"own" | "shared">("own");
-    let viewMode = $state<"card" | "table">("card");
+    let viewMode = $derived(workspace.viewMode);
     let ownMeetings = $state<MeetingListItem[]>([]);
     let mentorMeetings = $state<MeetingListItem[]>([]);
     let hiddenMentorMeeting = $state(false);
@@ -57,21 +58,21 @@
     <div class="join">
         <button
             type="button"
-            class="btn btn-sm join-item {viewMode === 'card'
-                ? 'btn-primary'
-                : 'btn-ghost'}"
-            onclick={() => (viewMode = "card")}
-            aria-label="カード表示">
-            <LayoutGrid class="h-4 w-4" />
-        </button>
-        <button
-            type="button"
             class="btn btn-sm join-item {viewMode === 'table'
                 ? 'btn-primary'
                 : 'btn-ghost'}"
-            onclick={() => (viewMode = "table")}
+            onclick={() => workspace.changeViewMode("table")}
             aria-label="テーブル表示">
             <Table class="h-4 w-4" />
+        </button>
+        <button
+            type="button"
+            class="btn btn-sm join-item {viewMode === 'card'
+                ? 'btn-primary'
+                : 'btn-ghost'}"
+            onclick={() => workspace.changeViewMode("card")}
+            aria-label="カード表示">
+            <LayoutGrid class="h-4 w-4" />
         </button>
     </div>
 </div>
@@ -98,7 +99,6 @@
 {#if tab === "own"}
     <WorkspaceMeetingPeriodViews
         meetings={ownVisibleMeetings}
-        {viewMode}
         {currentUserUuid}
         {directoryUsers}
         {canIncludeMenteeMeetings}
@@ -106,7 +106,6 @@
 {:else}
     <WorkspaceMeetingPeriodViews
         meetings={sharedMeetings}
-        {viewMode}
         {currentUserUuid}
         {directoryUsers} />
 {/if}

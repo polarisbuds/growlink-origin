@@ -7,7 +7,6 @@
     import {
         splitByMeetingPeriod,
         canUserAnswerMeeting,
-        canUserViewMeeting,
         type MeetingListItem,
     } from "$lib/meeting-helpers";
     import {
@@ -22,14 +21,12 @@
 
     let {
         meetings,
-        viewMode,
         currentUserUuid,
         directoryUsers,
         canIncludeMenteeMeetings = false,
         hiddenMentorMeeting: hiddenMentorMeeting = $bindable(false),
     }: {
         meetings: MeetingListItem[];
-        viewMode: "card" | "table";
         currentUserUuid?: string;
         directoryUsers: PlanningDirectoryUser[];
         canIncludeMenteeMeetings?: boolean;
@@ -39,6 +36,7 @@
     let deptMaps = $derived(buildUserDepartmentMaps(directoryUsers));
 
     let periodTab = $derived(workspace.workspaceTab);
+    let viewMode = $derived(workspace.viewMode);
 
     let periods = $derived(splitByMeetingPeriod(meetings));
 
@@ -78,80 +76,90 @@
     );
 </script>
 
-<div role="tablist" class="tabs tabs-lifted mt-8 max-w-3xl">
-    <button
-        type="button"
-        role="tab"
-        class="tab"
-        class:tab-active={periodTab === "all"}
-        onclick={() => workspace.changeTab("all")}>
-        すべて ({meetings.length})
-    </button>
-    {#each sections as section (section.key)}
+<div class="flex w-full justify-between mt-6">
+    <div role="tablist" class="tabs tabs-lifted max-w-3xl w-full">
         <button
             type="button"
             role="tab"
             class="tab"
-            class:tab-active={periodTab === section.key}
-            onclick={() => workspace.changeTab(section.key)}>
-            {section.tabLabel} ({periods[section.key].length})
+            class:tab-active={periodTab === "all"}
+            onclick={() => workspace.changeTab("all")}>
+            すべて ({meetings.length})
         </button>
-    {/each}
+        {#each sections as section (section.key)}
+            <button
+                type="button"
+                role="tab"
+                class="tab"
+                class:tab-active={periodTab === section.key}
+                onclick={() => workspace.changeTab(section.key)}>
+                {section.tabLabel} ({periods[section.key].length})
+            </button>
+        {/each}
+    </div>
+    {#if canIncludeMenteeMeetings}
+        <div class="flex flex-1 w-full justify-end items-center">
+            <label class="label cursor-pointer mt-4 flex w-fit gap-3 p-0">
+                <input
+                    type="checkbox"
+                    class="checkbox checkbox-sm checkbox-primary"
+                    bind:checked={hiddenMentorMeeting} />
+                <span class="label-text text-sm sm:block hidden">
+                    自分がメンターの面談を非表示にする
+                </span>
+            </label>
+        </div>
+    {/if}
 </div>
 
-{#if canIncludeMenteeMeetings}
-    <div class="flex flex-1 w-full justify-end items-center">
-        <label class="label cursor-pointer mt-4 flex w-fit gap-3 p-0">
-            <input
-                type="checkbox"
-                class="checkbox checkbox-sm checkbox-primary"
-                bind:checked={hiddenMentorMeeting} />
-            <span class="label-text text-sm">
-                自分がメンターの面談を非表示にする
-            </span>
-        </label>
-    </div>
-{/if}
-
 {#snippet meetingCards(items: MeetingListItem[], empty: string)}
-    <div class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <div class="mt-4 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         {#each items as item (item.uuid)}
             <div
-                class="group rounded-3xl border border-base-300 bg-base-100 p-5 shadow-sm hover:border-primary/40 transition-colors">
+                class="group rounded-3xl border border-base-300 bg-base-100 p-4 ;shadow-sm hover:border-primary/40 transition-colors">
                 <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0 flex-1">
-                        <div class="flex flex-1 w-full gap-5">
+                        <div class="flex w-full justify-between items-center">
+                            <p class="text-sm text-base-content/70">
+                                実施予定日: {item.implementedAtString ??
+                                    "未指定"}
+                            </p>
+                            <span
+                                class="badge shrink-0 {statusBadge(
+                                    item.status ?? 0,
+                                )}">
+                                {statusLabel(item.status ?? 0)}
+                            </span>
+                        </div>
+                        <h3 class="mt-2 font-semibold">
+                            {item.template?.title || "1on1"}
+                        </h3>
+                        <div class="flex flex-1 w-full gap-2 mt-2">
                             <label>
                                 <p class="label-text text-xs">メンター</p>
                                 <WorkspacePerson
                                     userUuid={item.pairing?.mentor?.uuid}
                                     name={item.pairing?.mentor?.name}
+                                    nameCss="max-w-32"
+                                    departmentCss="max-w-32"
                                     {directoryUsers}
                                     {deptMaps} />
                             </label>
-                            <ChevronRight class="h-4 w-4 mt-4 self-center"
+                            <ChevronRight class="h-4 w-2 mt-4 self-center"
                             ></ChevronRight>
                             <label>
                                 <p class="label-text text-xs">メンティー</p>
                                 <WorkspacePerson
                                     userUuid={item.pairing?.mentee?.uuid}
                                     name={item.pairing?.mentee?.name}
+                                    nameCss="max-w-32"
+                                    departmentCss="max-w-32"
                                     {directoryUsers}
                                     {deptMaps} />
                             </label>
                         </div>
-                        <h3 class="mt-3 font-semibold">
-                            {item.template?.title || "1on1"}
-                        </h3>
                     </div>
-                    <span
-                        class="badge shrink-0 {statusBadge(item.status ?? 0)}">
-                        {statusLabel(item.status ?? 0)}
-                    </span>
                 </div>
-                <p class="mt-3 text-sm text-base-content/70">
-                    実施予定日: {item.implementedAtString ?? "未指定"}
-                </p>
                 <div class="mt-4 flex flex-wrap gap-2 items-center justify-end">
                     {#if canUserAnswerMeeting(item, currentUserUuid)}
                         <a
@@ -159,7 +167,7 @@
                             class="btn btn-sm btn-primary">
                             記入
                         </a>
-                    {:else if canUserViewMeeting(item, currentUserUuid)}
+                    {:else}
                         <a
                             href="/meeting/{item.uuid}"
                             class="btn btn-sm btn-ghost btn-outline">

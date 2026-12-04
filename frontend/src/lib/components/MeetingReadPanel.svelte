@@ -90,7 +90,7 @@
             </div>
             <p class="mt-1 text-sm text-base-content/60">
                 {#if hideContentBeforeSubmit}
-                    {meeting?.pairing?.mentee?.name ?? "メンティー"} の提出後に閲覧できます
+                    {meeting?.pairing?.mentee?.name ?? "メンティー"} の回答が提出された後に閲覧が可能となります
                 {:else if done}
                     提出済みの回答とコメントを確認できます
                 {:else}

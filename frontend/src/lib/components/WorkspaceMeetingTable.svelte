@@ -2,7 +2,6 @@
     import { statusBadge, statusLabel } from "$lib/status";
     import {
         canUserAnswerMeeting,
-        canUserViewMeeting,
         type MeetingListItem,
     } from "$lib/meeting-helpers";
     import {
@@ -93,7 +92,7 @@
                                     class="btn btn-xs btn-primary">
                                     記入
                                 </a>
-                            {:else if canUserViewMeeting(item, currentUserUuid)}
+                            {:else}
                                 <a
                                     href="/meeting/{item.uuid}"
                                     class="btn btn-xs btn-ghost">
