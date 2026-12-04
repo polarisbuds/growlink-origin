@@ -26,7 +26,12 @@ users {
     smallint operation_target "not null, default 1(none)。none|department|team|subordinate"
     boolean suspended "not null, default false。停止中"
     text line_works_id "not null, default 空文字。LINE WORKS ID"
-    boolean remind_enabled "not null, default false。リマインド対象"
+    boolean remind_enabled "not null, default false。未提出・未実施のリマインド"
+    boolean notify_submit_enabled "not null, default false。提出通知"
+    boolean notify_cancel_submitted_enabled "not null, default false。提出取消通知"
+    boolean notify_create_meeting_enabled "not null, default false。面談作成通知"
+    boolean notify_set_implement_date_enabled "not null, default false。面談日設定通知"
+    boolean notify_clear_implement_date_enabled "not null, default false。面談日初期化通知"
 }
 
 team_members {
@@ -52,6 +57,7 @@ roles ||--|| department_members: "役職"
 
 departments {
     text name "not null"
+    number order_no "表示順。この数値が低いものが上に表示される。"
 
     bigint head_user_id FK "not null, default 0。部署長"
 }
@@ -62,6 +68,7 @@ roles {
 
 teams {
     text name "not null"
+    number order_no
 
     bigint department_id FK
 }
@@ -156,19 +163,19 @@ answer_comments {
 answers ||--o| answer_comments: ""
 users ||--o{ answer_comments: "メンターID"
 
-line_works_message_settings {
-    smallint kind "not null; unique:idx_line_works_message_setting_kind(未削除)。1=Unsubmitted 2=Submit 3=NotConducted"
-    text title "not null; unique:idx_line_works_message_setting_title(未削除); unique:idx_line_works_message_setting(複合)"
-    text content "not null; unique:idx_line_works_message_setting"
-
-    bigint update_user_id FK "保存した管理者"
-}
- 
 system_settings {
-    number notify_start_week "not null, default 1。送信開始の第何週目から（1〜5）"
-    number notify_interval_days "not null, default 1。送信間隔（日）。1 は毎日（1〜31）"
-    text notify_time "not null, default 09:00。送信時刻 HH:MM"
+    number meeting_week "定期実施：第N週"
+    number meeting_weekday "定期実施：曜日（0=日曜）"
+    bigint default_template_id FK "デフォルトテンプレート"
+    text log_output_path "ログ出力先"
+    text log_file_prefix "ログファイルPrefix"
+    boolean remind_auto_send "not null, default false。リマインド自動送信"
+    text remind_mode "not null, default prev_weekday。送信モード"
+    number remind_days_before "not null, default 1。何日前"
+    number remind_weekday "not null, default 1。曜日"
+    text remind_time "not null, default 09:00。送信時刻"
 }
+templates ||--o| system_settings: "default_template_id"
 
 department_hierarchies {
     bigint parent_department_id FK

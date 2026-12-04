@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"growlink/internal/adapter/handler/authctx"
+	"growlink/internal/application/usecase/setting_usecase"
 
 	"github.com/labstack/echo/v5"
 )
@@ -45,13 +46,27 @@ func (h *Handler) UpdateSetting(c *echo.Context) error {
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
 	}
 	var req struct {
-		LineWorksID   string `json:"lineWorksId"`
-		RemindEnabled *bool  `json:"remindEnabled"`
+		LineWorksID                     string `json:"lineWorksId"`
+		NotifyRemindEnabled             *bool  `json:"notifyRemindEnabled"`
+		NotifySubmitEnabled             *bool  `json:"notifySubmitEnabled"`
+		NotifyCancelSubmittedEnabled    *bool  `json:"notifyCancelSubmittedEnabled"`
+		NotifyCreateMeetingEnabled      *bool  `json:"notifyCreateMeetingEnabled"`
+		NotifySetImplementDateEnabled   *bool  `json:"notifySetImplementDateEnabled"`
+		NotifyClearImplementDateEnabled *bool  `json:"notifyClearImplementDateEnabled"`
 	}
 	if err := c.Bind(&req); err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
 	}
-	if err := h.deps.Profile.UpdateProfile(claims.UserID, req.LineWorksID, req.RemindEnabled); err != nil {
+	in := setting_usecase.ProfileUpdateInput{
+		LineWorksID:                     req.LineWorksID,
+		NotifyRemindEnabled:             req.NotifyRemindEnabled,
+		NotifySubmitEnabled:             req.NotifySubmitEnabled,
+		NotifyCancelSubmittedEnabled:    req.NotifyCancelSubmittedEnabled,
+		NotifyCreateMeetingEnabled:      req.NotifyCreateMeetingEnabled,
+		NotifySetImplementDateEnabled:   req.NotifySetImplementDateEnabled,
+		NotifyClearImplementDateEnabled: req.NotifyClearImplementDateEnabled,
+	}
+	if err := h.deps.Profile.UpdateProfile(claims.UserID, in); err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
 	}
 	return c.JSON(http.StatusOK, map[string]string{"ok": "true"})

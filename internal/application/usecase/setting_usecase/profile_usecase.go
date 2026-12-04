@@ -14,12 +14,27 @@ import (
 )
 
 type ProfileOutput struct {
-	ID            uint    `json:"id"`
-	Name          string  `json:"name"`
-	Email         string  `json:"email"`
-	LineWorksID   string  `json:"lineWorksId"`
-	ImageURI      *string `json:"imageUri"`
-	RemindEnabled bool    `json:"remindEnabled"`
+	ID                              uint    `json:"id"`
+	Name                            string  `json:"name"`
+	Email                           string  `json:"email"`
+	LineWorksID                     string  `json:"lineWorksId"`
+	ImageURI                        *string `json:"imageUri"`
+	NotifyRemindEnabled             bool    `json:"notifyRemindEnabled"`
+	NotifySubmitEnabled             bool    `json:"notifySubmitEnabled"`
+	NotifyCancelSubmittedEnabled    bool    `json:"notifyCancelSubmittedEnabled"`
+	NotifyCreateMeetingEnabled      bool    `json:"notifyCreateMeetingEnabled"`
+	NotifySetImplementDateEnabled   bool    `json:"notifySetImplementDateEnabled"`
+	NotifyClearImplementDateEnabled bool    `json:"notifyClearImplementDateEnabled"`
+}
+
+type ProfileUpdateInput struct {
+	LineWorksID                     string
+	NotifyRemindEnabled             *bool
+	NotifySubmitEnabled             *bool
+	NotifyCancelSubmittedEnabled    *bool
+	NotifyCreateMeetingEnabled      *bool
+	NotifySetImplementDateEnabled   *bool
+	NotifyClearImplementDateEnabled *bool
 }
 
 type ProfileUsecase struct {
@@ -40,29 +55,53 @@ func (uc *ProfileUsecase) GetProfile(userID uint) (ret0 *ProfileOutput, err erro
 	if err != nil {
 		return nil, err
 	}
-	return &ProfileOutput{
-		ID:            user.ID,
-		Name:          user.Name,
-		Email:         user.Email,
-		LineWorksID:   user.LineWorksID,
-		ImageURI:      user.ImageURI,
-		RemindEnabled: user.RemindEnabled,
-	}, nil
+	return profileOutputFromUser(user), nil
 }
 
-func (uc *ProfileUsecase) UpdateProfile(userID uint, lineWorksID string, remindEnabled *bool) error {
-	user, err := uc.userRepo.GetByID(userID)
-	if err != nil {
+func profileOutputFromUser(user *entity.User) *ProfileOutput {
+	return &ProfileOutput{
+		ID:                              user.ID,
+		Name:                            user.Name,
+		Email:                           user.Email,
+		LineWorksID:                     user.LineWorksID,
+		ImageURI:                        user.ImageURI,
+		NotifyRemindEnabled:             user.NotifyRemindEnabled,
+		NotifySubmitEnabled:             user.NotifySubmitEnabled,
+		NotifyCancelSubmittedEnabled:    user.NotifyCancelSubmittedEnabled,
+		NotifyCreateMeetingEnabled:      user.NotifyCreateMeetingEnabled,
+		NotifySetImplementDateEnabled:   user.NotifySetImplementDateEnabled,
+		NotifyClearImplementDateEnabled: user.NotifyClearImplementDateEnabled,
+	}
+}
+
+func (uc *ProfileUsecase) UpdateProfile(userID uint, in ProfileUpdateInput) error {
+	if _, err := uc.userRepo.GetByID(userID); err != nil {
 		return err
 	}
-	if err := user_admin_usecase.ValidateLineWorksLocalID(lineWorksID); err != nil {
+	if err := user_admin_usecase.ValidateLineWorksLocalID(in.LineWorksID); err != nil {
 		return err
 	}
-	user.LineWorksID = lineWorksID + valueobject.LINE_WORKS_ID_SUFFIX
-	if remindEnabled != nil {
-		user.RemindEnabled = *remindEnabled
+	cols := profileUpdateColumns(in)
+	return uc.userRepo.UpdateColumns(userID, cols)
+}
+
+func profileUpdateColumns(in ProfileUpdateInput) map[string]any {
+	cols := map[string]any{
+		"line_works_id": in.LineWorksID + valueobject.LINE_WORKS_ID_SUFFIX,
 	}
-	return uc.userRepo.UpdateByID(user)
+	applyBoolColumn(cols, "notify_remind_enabled", in.NotifyRemindEnabled)
+	applyBoolColumn(cols, "notify_submit_enabled", in.NotifySubmitEnabled)
+	applyBoolColumn(cols, "notify_cancel_submitted_enabled", in.NotifyCancelSubmittedEnabled)
+	applyBoolColumn(cols, "notify_create_meeting_enabled", in.NotifyCreateMeetingEnabled)
+	applyBoolColumn(cols, "notify_set_implement_date_enabled", in.NotifySetImplementDateEnabled)
+	applyBoolColumn(cols, "notify_clear_implement_date_enabled", in.NotifyClearImplementDateEnabled)
+	return cols
+}
+
+func applyBoolColumn(cols map[string]any, column string, v *bool) {
+	if v != nil {
+		cols[column] = *v
+	}
 }
 
 func (uc *ProfileUsecase) GetUserWithAvatarByID(userID uint) (*entity.User, error) {

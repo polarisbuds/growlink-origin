@@ -17,11 +17,16 @@ type User struct {
 	ImageURI    *string   `gorm:"type:text"`
 	ImageBase64 *string   `gorm:"-"`
 
-	Authority     valueobject.Authority  `gorm:"type:smallint;not null;index"`
-	SystemRole    valueobject.SystemRole `gorm:"type:smallint;not null;default:1;index"`
-	Suspended     bool                   `gorm:"not null;default:false;index"`
-	LineWorksID   string                 `gorm:"type:text;not null;default:''"`
-	RemindEnabled bool                   `gorm:"not null;default:false"`
+	Authority                       valueobject.Authority  `gorm:"type:smallint;not null;index"`
+	SystemRole                      valueobject.SystemRole `gorm:"type:smallint;not null;default:1;index"`
+	Suspended                       bool                   `gorm:"not null;default:false;index"`
+	LineWorksID                     string                 `gorm:"type:text;not null;default:''"`
+	NotifyRemindEnabled             bool                   `gorm:"not null;default:false"`
+	NotifySubmitEnabled             bool                   `gorm:"not null;default:false"`
+	NotifyCancelSubmittedEnabled    bool                   `gorm:"not null;default:false"`
+	NotifyCreateMeetingEnabled      bool                   `gorm:"not null;default:false"`
+	NotifySetImplementDateEnabled   bool                   `gorm:"not null;default:false"`
+	NotifyClearImplementDateEnabled bool                   `gorm:"not null;default:false"`
 
 	TeamMembers []TeamMember `gorm:"foreignKey:MemberID;references:ID"`
 
