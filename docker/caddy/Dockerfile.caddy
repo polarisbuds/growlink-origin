@@ -1,0 +1,23 @@
+FROM caddy:2-alpine AS builder
+
+RUN apk add --no-cache openssl \
+    && openssl req -x509 -nodes -newkey rsa:2048 \
+    -keyout /tmp/hrga_app.key \
+    -out /tmp/hrga_app.crt \
+    -days 3650 \
+    -subj "/CN=hrga_app" \
+    -addext "subjectAltName=DNS:hrga_app"
+
+FROM gcr.io/distroless/static-debian13:nonroot
+
+COPY --from=builder /usr/bin/caddy /usr/bin/caddy
+COPY --chown=nonroot:nonroot Caddyfile /etc/caddy/Caddyfile
+COPY --chown=nonroot:nonroot --from=builder /tmp/hrga_app.crt /etc/caddy/hrga_app.crt
+COPY --chown=nonroot:nonroot --from=builder /tmp/hrga_app.key /etc/caddy/hrga_app.key
+
+RUN ["/usr/bin/caddy", "fmt", "--overwrite", "/etc/caddy/Caddyfile"]
+
+USER nonroot:nonroot
+EXPOSE 443
+
+CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]

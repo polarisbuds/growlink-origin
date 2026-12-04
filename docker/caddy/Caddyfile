@@ -1,0 +1,46 @@
+{
+	admin off
+	auto_https off
+}
+
+https://hrga-app {
+	tls /etc/caddy/hrga_app.crt /etc/caddy/hrga_app.key
+
+	handle /solvi/favicon.ico {
+		root * /srv/solvi
+		rewrite * /favicon.ico
+		file_server
+	}
+
+	handle /growlink/favicon.ico {
+		root * /srv/growlink
+		rewrite * /favicon.ico
+		file_server
+	}
+
+	handle /solvi {
+		rewrite * /
+		reverse_proxy http://127.0.0.1:1323 {
+			header_up Host {http.request.host}
+		}
+	}
+
+	handle_path /solvi/* {
+		reverse_proxy http://127.0.0.1:1323 {
+			header_up Host {http.request.host}
+		}
+	}
+
+	handle /growlink {
+		rewrite * /
+		reverse_proxy http://127.0.0.1:1324 {
+			header_up Host {http.request.host}
+		}
+	}
+
+	handle_path /growlink/* {
+		reverse_proxy http://127.0.0.1:1324 {
+			header_up Host {http.request.host}
+		}
+	}
+}
