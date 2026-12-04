@@ -12,3 +12,5 @@ alwaysApply: true
 ・ページングの番号が「...」となる場合のキーは index も追加し、重複を防ぐこと
 ・無関係箇所の書き換えは「一切の禁止」、プランニング終了時点で「どこ」に「何」を追加・修正するのかを明確にすること。
 ・関数の肥大化を防ぎます。１つの関数・メソッドは50行前後
+・ORMはGenericsAPIを採用し、GenericsAPIで実装ができない箇所については、一部TraditionalAPIを利用する。Transaction処理などについてはTraditionalAPI+GenericsAPIで実装する
+・複数処理持にはTransactionの処理とし、失敗した場合は操作前のもののままとする（Atomic性の担保）
