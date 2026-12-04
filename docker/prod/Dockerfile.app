@@ -17,7 +17,7 @@ WORKDIR /app
 
 COPY --from=builder /app/dist/growlink /app/growlink
 COPY static /app/static
-COPY templates /app/templates
+COPY pages /app/pages
 COPY favicon.ico /app/favicon.ico
 
 ENTRYPOINT ["/app/growlink"]

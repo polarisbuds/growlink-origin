@@ -66,10 +66,7 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 	})
 
 	// ログインページのみGoサーバで担当
-	ph := page.New(page.Deps{
-		Auth:     deps.Auth,
-		UserRepo: deps.UserRepo,
-	})
+	ph := page.New(page.Deps{})
 	e.GET("/login", ph.LoginPage)
 	e.POST("/api/v1/login", ah.Login, auditLogging(auditLogger, true))
 	e.GET("/api/v1/health", ah.Helthcheck)

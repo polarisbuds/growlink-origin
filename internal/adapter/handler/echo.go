@@ -21,7 +21,7 @@ func NewEcho(accessLogger, panicLogger *slog.Logger) *echo.Echo {
 		"themes": ThemeOptions,
 	})
 
-	err := filepath.Walk("templates", func(path string, info os.FileInfo, err error) error {
+	err := filepath.Walk("pages", func(path string, info os.FileInfo, err error) error {
 		if err != nil {
 			return err
 		}
