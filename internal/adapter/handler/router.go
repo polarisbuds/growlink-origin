@@ -52,17 +52,18 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 	e.Static("/uploads", config.GetUploadDir(), JWTConfig(auditLogger), ActiveUserCheck(deps.UserRepo, auditLogger))
 
 	ah := api.New(api.Deps{
-		Auth:       deps.Auth,
-		Meeting:    deps.Meeting,
-		Management: deps.Management,
-		Pairing:    deps.Pairing,
-		PairingBrk: deps.PairingBrk,
-		Setting:    deps.Setting,
-		SettingRm:  deps.SettingRm,
-		Profile:    deps.Profile,
-		Planning:   deps.Planning,
-		Lineworks:  deps.LineWorks,
-		Log:        deps.Log,
+		Auth:        deps.Auth,
+		Meeting:     deps.Meeting,
+		Management:  deps.Management,
+		Pairing:     deps.Pairing,
+		PairingBrk:  deps.PairingBrk,
+		Setting:     deps.Setting,
+		SettingRm:   deps.SettingRm,
+		Profile:     deps.Profile,
+		Planning:    deps.Planning,
+		Lineworks:   deps.LineWorks,
+		Log:         deps.Log,
+		HealthCheck: deps.Healthcheck,
 	})
 
 	// ログインページのみGoサーバで担当

@@ -10,7 +10,7 @@
   include_file = ["./.env", "./.air.toml", "./cmd/app/main.go", "pages/login.html", "pages/logout.html"]
   exclude_dir = ["frontend", "static/app", "static/vendor", "node_modules"]
   # Goのビルド
-  cmd = "go build -o ./tmp/main cmd/app/main.go"
+  cmd = "go build -o ./tmp/main ./cmd/app/"
   kill_delay = 0
   poll = true
   poll_interval = 500

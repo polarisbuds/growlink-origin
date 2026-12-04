@@ -10,7 +10,7 @@ COPY cmd ./cmd
 COPY internal ./internal
 
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
-    go build -o /app/dist/growlink ./cmd/app/main.go
+    go build -o /app/dist/growlink ./cmd/app/
 
 FROM gcr.io/distroless/static-debian13:nonroot
 WORKDIR /app

@@ -52,6 +52,13 @@ func init() {
 }
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "healthcheck" {
+		if err := runHealthcheck(); err != nil {
+			os.Exit(1)
+		}
+		return
+	}
+
 	level := slog.LevelInfo
 	if config.IsDevelop() {
 		level = slog.LevelDebug
