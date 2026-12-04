@@ -3545,7 +3545,7 @@
             {/if}
             <label class="form-control">
                 <span class="label-text font-medium">
-                    パスワード（任意・Basic認証用）
+                    パスワード（BASIC認証専用）
                 </span><input
                     type="password"
                     class="input input-bordered"
