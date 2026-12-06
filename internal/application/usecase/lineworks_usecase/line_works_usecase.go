@@ -575,6 +575,11 @@ func (uc *LineWorksUsecase) sendBoth(ctx context.Context, claims *auth.CustomCla
 		return uc.sendBoths(ctx, claims, []lineWorksMessageRquireInfo{info}, kind, isEmbeddedDirectLink)
 	}
 
+	sendUserLineWorksIDs = allowedLineWorksIDs(pairing, kind, claims.UUID, meetingUUID.String())
+	if len(sendUserLineWorksIDs) == 0 {
+		return nil
+	}
+
 	notifyMessage, err := uc.lineWorksMessageSettingRepo.GetLineWorksMessageByKind(ctx, kind)
 	if err != nil {
 		slog.Error(fmt.Sprintf("%s文の取得に失敗しました", kind.DefaultTitle()),
@@ -619,6 +624,9 @@ func (uc *LineWorksUsecase) sendMentor(ctx context.Context, claims *auth.CustomC
 			slog.String("meeting_uuid", meetingUUID.String()),
 			slog.String("pairing_uuid", pairing.UUID.String()),
 		)
+		return nil
+	}
+	if skipDisabledLineWorksNotify(pairing.Mentor, kind, meetingUUID.String(), pairing.UUID.String(), claims.UUID) {
 		return nil
 	}
 
@@ -666,6 +674,9 @@ func (uc *LineWorksUsecase) sendMentee(ctx context.Context, claims *auth.CustomC
 			slog.String("meeting_uuid", meetingUUID.String()),
 			slog.String("pairing_uuid", pairing.UUID.String()),
 		)
+		return nil
+	}
+	if skipDisabledLineWorksNotify(pairing.Mentee, kind, meetingUUID.String(), pairing.UUID.String(), claims.UUID) {
 		return nil
 	}
 
@@ -794,6 +805,9 @@ func (uc *LineWorksUsecase) sendMentors(
 			)
 			continue
 		}
+		if skipDisabledLineWorksNotify(pairing.Mentor, kind, meeting.UUID.String(), pairing.UUID.String(), claims.UUID) {
+			continue
+		}
 		deliveries = append(deliveries, lineWorksPreparedDelivery{
 			info:         info,
 			lineWorksIDs: []string{pairing.Mentor.LineWorksID},
@@ -831,6 +845,9 @@ func (uc *LineWorksUsecase) sendMentees(
 			)
 			continue
 		}
+		if skipDisabledLineWorksNotify(pairing.Mentee, kind, meeting.UUID.String(), pairing.UUID.String(), claims.UUID) {
+			continue
+		}
 		deliveries = append(deliveries, lineWorksPreparedDelivery{
 			info:         info,
 			lineWorksIDs: []string{pairing.Mentee.LineWorksID},
@@ -859,25 +876,21 @@ func (uc *LineWorksUsecase) sendBoths(
 			continue
 		}
 		hasRecipient := false
-		if pairing.Mentor != nil {
-			if mentorLineWorksID := pairing.Mentor.LineWorksID; mentorLineWorksID != "" {
-				hasRecipient = true
-				deliveries = append(deliveries, lineWorksPreparedDelivery{
-					info:         info,
-					lineWorksIDs: []string{mentorLineWorksID},
-				})
-			}
+		if id, ok := allowedLineWorksID(pairing.Mentor, kind, meeting.UUID.String(), pairing.UUID.String(), claims.UUID); ok {
+			hasRecipient = true
+			deliveries = append(deliveries, lineWorksPreparedDelivery{
+				info:         info,
+				lineWorksIDs: []string{id},
+			})
 		}
-		if pairing.Mentee != nil {
-			if menteeLineWorksID := pairing.Mentee.LineWorksID; menteeLineWorksID != "" {
-				hasRecipient = true
-				deliveries = append(deliveries, lineWorksPreparedDelivery{
-					info:         info,
-					lineWorksIDs: []string{menteeLineWorksID},
-				})
-			}
+		if id, ok := allowedLineWorksID(pairing.Mentee, kind, meeting.UUID.String(), pairing.UUID.String(), claims.UUID); ok {
+			hasRecipient = true
+			deliveries = append(deliveries, lineWorksPreparedDelivery{
+				info:         info,
+				lineWorksIDs: []string{id},
+			})
 		}
-		if !hasRecipient {
+		if !hasRecipient && lineWorksIDMissing(pairing.Mentor) && lineWorksIDMissing(pairing.Mentee) {
 			slog.Error("LINE WORKSのIDが設定されていません",
 				slog.String("meetings.uuid", meeting.UUID.String()),
 				slog.String("meeting_uuid", meeting.UUID.String()),
@@ -895,6 +908,49 @@ func meetingUUIDStr(meeting *entity.Meeting) string {
 		return ""
 	}
 	return meeting.UUID.String()
+}
+
+func lineWorksIDMissing(user *entity.User) bool {
+	return user == nil || user.LineWorksID == ""
+}
+
+func allowedLineWorksIDs(pairing *entity.Pairing, kind valueobject.LineWorksMessageKind, operatorUUID, meetingUUID string) []string {
+	ids := make([]string, 0, 2)
+	pairingUUID := ""
+	if pairing != nil {
+		pairingUUID = pairing.UUID.String()
+	}
+	if id, ok := allowedLineWorksID(pairing.Mentor, kind, meetingUUID, pairingUUID, operatorUUID); ok {
+		ids = append(ids, id)
+	}
+	if id, ok := allowedLineWorksID(pairing.Mentee, kind, meetingUUID, pairingUUID, operatorUUID); ok {
+		ids = append(ids, id)
+	}
+	return ids
+}
+
+func allowedLineWorksID(user *entity.User, kind valueobject.LineWorksMessageKind, meetingUUID, pairingUUID, operatorUUID string) (string, bool) {
+	if lineWorksIDMissing(user) {
+		return "", false
+	}
+	if skipDisabledLineWorksNotify(user, kind, meetingUUID, pairingUUID, operatorUUID) {
+		return "", false
+	}
+	return user.LineWorksID, true
+}
+
+func skipDisabledLineWorksNotify(user *entity.User, kind valueobject.LineWorksMessageKind, meetingUUID, pairingUUID, operatorUUID string) bool {
+	if user.AllowsLineWorksNotify(kind) {
+		return false
+	}
+	slog.Info("通知設定がオフのため送信をスキップしました",
+		slog.String("kind", kind.DefaultTitle()),
+		slog.String("user_uuid", user.UUID.String()),
+		slog.String("meeting_uuid", meetingUUID),
+		slog.String("pairing_uuid", pairingUUID),
+		slog.String("operator_uuid", operatorUUID),
+	)
+	return true
 }
 
 func (uc *LineWorksUsecase) SendOverdueMeetingReminders(ctx context.Context) (err error) {

@@ -100,8 +100,10 @@ func newNotifyFixture(mentorLW, menteeLW string) (*entity.Meeting, *entity.Pairi
 	implementedAt := time.Date(2026, 3, 15, 10, 0, 0, 0, time.UTC)
 	mentor := &entity.User{UUID: mentorUUID, Name: "メンター太郎", LineWorksID: mentorLW}
 	mentor.ID = 1
+	enableLineWorksNotify(mentor)
 	mentee := &entity.User{UUID: menteeUUID, Name: "メンティー花子", LineWorksID: menteeLW}
 	mentee.ID = 2
+	enableLineWorksNotify(mentee)
 	pairing := &entity.Pairing{Mentor: mentor, Mentee: mentee, MentorID: mentor.ID, MenteeID: mentee.ID}
 	pairing.ID = 7
 	meeting := &entity.Meeting{
@@ -117,6 +119,15 @@ func newNotifyFixture(mentorLW, menteeLW string) (*entity.Meeting, *entity.Pairi
 		Email:  "upd@example.com",
 	}
 	return meeting, pairing, claims
+}
+
+func enableLineWorksNotify(user *entity.User) {
+	user.NotifyRemindEnabled = true
+	user.NotifySubmitEnabled = true
+	user.NotifyCancelSubmittedEnabled = true
+	user.NotifyCreateMeetingEnabled = true
+	user.NotifySetImplementDateEnabled = true
+	user.NotifyClearImplementDateEnabled = true
 }
 
 func expectSingleLoad(meetingRepo *mock.MockMeetingRepository, pairingRepo *mock.MockPairingRepository, msgRepo *mock.MockLineWorksMessageSettingRepository, meeting *entity.Meeting, pairing *entity.Pairing, kind valueobject.LineWorksMessageKind, content string, meetingLoads, pairingLoads int) {
@@ -709,6 +720,71 @@ func TestSendErrors(t *testing.T) {
 		}
 		if !strings.Contains(err.Error(), "placeholder not found or invalid") {
 			t.Fatalf("err=%v", err)
+		}
+	})
+}
+
+func TestSkipWhenNotifyDisabled(t *testing.T) {
+	t.Run("提出はメンターがオフなら送らない", func(t *testing.T) {
+		meeting, pairing, claims := newNotifyFixture(mentorLineWorksID, menteeLineWorksID)
+		pairing.Mentor.NotifySubmitEnabled = false
+		ctrl := gomock.NewController(t)
+		meetingRepo := mock.NewMockMeetingRepository(ctrl)
+		pairingRepo := mock.NewMockPairingRepository(ctrl)
+		msgRepo := mock.NewMockLineWorksMessageSettingRepository(ctrl)
+		meetingRepo.EXPECT().GetByUUID(meeting.UUID).Return(meeting, nil)
+		pairingRepo.EXPECT().Get(pairing.ID).Return(pairing, nil)
+
+		sender := &fakeSender{}
+		uc := New(sender, msgRepo, meetingRepo, pairingRepo)
+		if err := uc.SendSubmitMsg(context.Background(), claims, meeting.UUID); err != nil {
+			t.Fatal(err)
+		}
+		if sender.joinedIDs() != "" {
+			t.Fatalf("ids=%s", sender.joinedIDs())
+		}
+	})
+
+	t.Run("未提出はメンティーがオフなら送らない", func(t *testing.T) {
+		meeting, pairing, claims := newNotifyFixture(mentorLineWorksID, menteeLineWorksID)
+		pairing.Mentee.NotifyRemindEnabled = false
+		ctrl := gomock.NewController(t)
+		meetingRepo := mock.NewMockMeetingRepository(ctrl)
+		pairingRepo := mock.NewMockPairingRepository(ctrl)
+		msgRepo := mock.NewMockLineWorksMessageSettingRepository(ctrl)
+		meetingRepo.EXPECT().GetByUUID(meeting.UUID).Return(meeting, nil)
+		pairingRepo.EXPECT().Get(pairing.ID).Return(pairing, nil)
+
+		sender := &fakeSender{}
+		uc := New(sender, msgRepo, meetingRepo, pairingRepo)
+		if err := uc.SendUnsubmittedMsg(context.Background(), claims, meeting.UUID); err != nil {
+			t.Fatal(err)
+		}
+		if sender.joinedIDs() != "" {
+			t.Fatalf("ids=%s", sender.joinedIDs())
+		}
+	})
+
+	t.Run("面談作成の自動送信はオフの相手へ送らない", func(t *testing.T) {
+		meeting, pairing, _ := newNotifyFixture(mentorLineWorksID, menteeLineWorksID)
+		pairing.Mentor.NotifyCreateMeetingEnabled = false
+		ctrl := gomock.NewController(t)
+		meetingRepo := mock.NewMockMeetingRepository(ctrl)
+		pairingRepo := mock.NewMockPairingRepository(ctrl)
+		msgRepo := mock.NewMockLineWorksMessageSettingRepository(ctrl)
+		meetingRepo.EXPECT().GetByUUID(meeting.UUID).Return(meeting, nil).Times(2)
+		pairingRepo.EXPECT().Get(pairing.ID).Return(pairing, nil)
+		msgRepo.EXPECT().GetLineWorksMessageByKind(gomock.Any(), valueobject.LineWorksMessageKindCreateMeeting).
+			Return(&entity.LineWorksMessageSetting{Content: "作成"}, nil)
+
+		sender := &fakeSender{}
+		uc := New(sender, msgRepo, meetingRepo, pairingRepo)
+		system := &auth.CustomClaims{UUID: uuid.NewString(), Name: "システム", Email: "system"}
+		if err := uc.SendCreateMeetingMsg(context.Background(), system, meeting.UUID); err != nil {
+			t.Fatal(err)
+		}
+		if sender.joinedIDs() != menteeLineWorksID {
+			t.Fatalf("ids=%s", sender.joinedIDs())
 		}
 	})
 }

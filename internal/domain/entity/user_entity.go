@@ -32,3 +32,25 @@ type User struct {
 
 	DepartmentMembers []DepartmentMember `gorm:"foreignKey:UserID;references:ID"`
 }
+
+func (u *User) AllowsLineWorksNotify(kind valueobject.LineWorksMessageKind) bool {
+	if u == nil {
+		return false
+	}
+	switch kind {
+	case valueobject.LineWorksMessageKindUnsubmitted, valueobject.LineWorksMessageKindNotConducted:
+		return u.NotifyRemindEnabled
+	case valueobject.LineWorksMessageKindSubmit:
+		return u.NotifySubmitEnabled
+	case valueobject.LineWorksMessageKindCancelSubmitted:
+		return u.NotifyCancelSubmittedEnabled
+	case valueobject.LineWorksMessageKindCreateMeeting:
+		return u.NotifyCreateMeetingEnabled
+	case valueobject.LineWorksMessageKindSetImplementDate:
+		return u.NotifySetImplementDateEnabled
+	case valueobject.LineWorksMessageKindClearImplementDate:
+		return u.NotifyClearImplementDateEnabled
+	default:
+		return false
+	}
+}
