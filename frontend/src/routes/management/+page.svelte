@@ -168,21 +168,64 @@
         notifyIntervalDays: 1,
         notifyTime: "10:00",
     });
-    const LINE_WORKS_MESSAGE_TITLES = [
-        "未提出",
-        "未実施",
-        "提出",
-        "提出取消",
-        "面談作成",
-        "面談日設定",
-        "面談日初期化",
+    const LINE_WORKS_MESSAGE_META = [
+        {
+            title: "未提出",
+            description:
+                "回答の未提出を通知する通知文です。「メンティーにのみ」通知が送信されます。",
+            allowsCtrl: false,
+        },
+        {
+            title: "未実施",
+            description:
+                "面談の未実施を通知する通知文です。「メンターにのみ」通知が送信されます。",
+            allowsCtrl: false,
+        },
+        {
+            title: "提出",
+            description:
+                "回答を記入し提出したことを通知する通知文です。「メンターにのみ」通知が送信されます。",
+            allowsCtrl: false,
+        },
+        {
+            title: "提出取消",
+            description:
+                "回答済みを取り消したことを通知する通知文です。「メンターにのみ」通知が送信されます。",
+            allowsCtrl: false,
+        },
+        {
+            title: "面談作成",
+            description: `面談計画が作成されたことを通知する通知文です。作成者により通知先は以下に分岐します。
+・「メンティー」が作成した場合は、「メンターにのみ」に通知が送信されます。
+・「メンター」が作成した場合は、「メンティーにのみ」に通知が送信されます。
+・どちらでもない場合（毎月の自動作成含む）は、「メンター」・「メンティー」ともに通知が送信されます。`,
+            allowsCtrl: true,
+        },
+        {
+            title: "面談日設定",
+            description: `面談の実施日を設定したことを通知する通知文です。自動登録時のクリアでは送信されません。
+・「メンター」が削除した場合は「メンティーにのみ」通知が送信されます。
+・「メンティー」が削除した場合は「メンターにのみ」通知が送信されます。`,
+            allowsCtrl: true,
+        },
+        {
+            title: "面談日初期化",
+            description: `面談の実施日を手動で削除したことを通知する通知文です。自動登録時のクリアでは送信されません。
+・「メンター」が削除した場合は「メンティーにのみ」通知が送信されます。
+・「メンティー」が削除した場合は「メンターにのみ」通知が送信されます。`,
+            allowsCtrl: true,
+        },
     ] as const;
-    type LineWorksMessageTitle = (typeof LINE_WORKS_MESSAGE_TITLES)[number];
+    type LineWorksMessageRow = {
+        uuid: string;
+        title: string;
+        content: string;
+        description: string;
+        allowsCtrl: boolean;
+    };
     let remindSection = $state<"send" | "messages">("send");
-    let lineWorksMessageTab = $state<LineWorksMessageTitle>("未提出");
-    let lineWorksMessages = $state<
-        { uuid: string; title: string; content: string }[]
-    >([]);
+    let lineWorksMessageTab = $state("");
+    let lineWorksMessages = $state<LineWorksMessageRow[]>([]);
     let lineWorksMessageBodyEl = $state<HTMLTextAreaElement | null>(null);
     type LineWorksPreviewAudience = "mentor" | "mentee";
     let lineWorksPreviewAudience = $state<LineWorksPreviewAudience>("mentor");
@@ -618,31 +661,12 @@
             lineWorksMessageContent(lineWorksMessageTab),
         ),
     );
-    let lineworksNotifyMessage = $derived.by(() => {
-        switch (lineWorksMessageTab) {
-            case "未提出":
-                return "回答の未提出を通知する通知文です。「メンティーにのみ」通知が送信されます。";
-            case "未実施":
-                return "面談の未実施を通知する通知文です。「メンターにのみ」通知が送信されます。";
-            case "提出":
-                return "回答を記入し提出したことを通知する通知文です。「メンターにのみ」通知が送信されます。";
-            case "提出取消":
-                return "回答済みを取り消したことを通知する通知文です。「メンターにのみ」通知が送信されます。";
-            case "面談作成":
-                return `面談計画が作成されたことを通知する通知文です。作成者により通知先は以下に分岐します。
-・「メンティー」が作成した場合は、「メンターにのみ」に通知が送信されます。
-・「メンター」が作成した場合は、「メンティーにのみ」に通知が送信されます。
-・どちらでもない場合（毎月の自動作成含む）は、「メンター」・「メンティー」ともに通知が送信されます。`;
-            case "面談日設定":
-                return `面談の実施日を設定したことを通知する通知文です。自動登録時のクリアでは送信されません。
-・「メンター」が削除した場合は「メンティーにのみ」通知が送信されます。
-・「メンティー」が削除した場合は「メンターにのみ」通知が送信されます。`;
-            case "面談日初期化":
-                return `面談の実施日を手動で削除したことを通知する通知文です。自動登録時のクリアでは送信されません。
-・「メンター」が削除した場合は「メンティーにのみ」通知が送信されます。
-・「メンティー」が削除した場合は「メンターにのみ」通知が送信されます。`;
-        }
-    });
+    let selectedLineWorksMessage = $derived(
+        lineWorksMessages.find((m) => m.uuid === lineWorksMessageTab) ?? null,
+    );
+    let lineworksNotifyMessage = $derived(
+        selectedLineWorksMessage?.description ?? "",
+    );
 
     function isInvalidLineworksMessageContent(text: string): boolean {
         const tagPattern = /\{#mentor\}|\{\/mentor\}|\{#mentee\}|\{\/mentee\}/g;
@@ -1187,46 +1211,61 @@
         }
     }
 
+    function lineWorksMessageMeta(title: string) {
+        const idx = LINE_WORKS_MESSAGE_META.findIndex((m) => m.title === title);
+        const meta = idx >= 0 ? LINE_WORKS_MESSAGE_META[idx] : undefined;
+        return {
+            order: idx >= 0 ? idx : LINE_WORKS_MESSAGE_META.length,
+            description: meta?.description ?? "",
+            allowsCtrl: meta?.allowsCtrl ?? false,
+        };
+    }
+
     async function loadLineWorksMessages() {
         try {
             const data = await api<{
                 messages?: { uuid: string; title: string; content: string }[];
             }>("GET", "/api/v1/management/settings/line-works-messages");
-            lineWorksMessages = data.messages ?? [];
+            const rows = (data.messages ?? []).map((row) => {
+                const meta = lineWorksMessageMeta(row.title);
+                return { ...row, ...meta };
+            });
+            rows.sort((a, b) => a.order - b.order);
+            lineWorksMessages = rows.map(({ order: _order, ...row }) => row);
+            if (!rows.some((row) => row.uuid === lineWorksMessageTab)) {
+                lineWorksMessageTab = rows[0]?.uuid ?? "";
+            }
         } catch {
             lineWorksMessages = [];
+            lineWorksMessageTab = "";
         }
     }
 
-    function updateLineWorksMessageContent(title: string, content: string) {
-        const idx = lineWorksMessages.findIndex((m) => m.title === title);
-        if (idx >= 0) {
-            lineWorksMessages = lineWorksMessages.map((m, i) =>
-                i === idx ? { ...m, content } : m,
-            );
-        } else {
-            lineWorksMessages = [
-                ...lineWorksMessages,
-                { uuid: "", title, content },
-            ];
-        }
+    function updateLineWorksMessageContent(uuid: string, content: string) {
+        const idx = lineWorksMessages.findIndex((m) => m.uuid === uuid);
+        if (idx < 0) return;
+        lineWorksMessages = lineWorksMessages.map((m, i) =>
+            i === idx ? { ...m, content } : m,
+        );
     }
 
-    function lineWorksMessageContent(title: string) {
-        return lineWorksMessages.find((m) => m.title === title)?.content ?? "";
+    function lineWorksMessageContent(uuid: string) {
+        return lineWorksMessages.find((m) => m.uuid === uuid)?.content ?? "";
     }
 
     async function refreshLineWorksPreview() {
-        const tab = lineWorksMessageTab;
+        const uuid = lineWorksMessageTab;
+        const row = lineWorksMessages.find((m) => m.uuid === uuid);
         const audience = lineWorksPreviewAudience;
         const request = ++lineWorksPreviewRequest;
+        if (!row) return;
         try {
             const preview = await api<{ text: string; cutFailed: boolean }>(
                 "POST",
                 "/api/v1/management/settings/line-works-messages/preview",
                 {
-                    title: tab,
-                    content: lineWorksMessageContent(tab),
+                    title: row.title,
+                    content: row.content,
                     audience,
                 },
             );
@@ -1249,24 +1288,24 @@
     $effect(() => {
         lineWorksMessageTab;
         lineWorksPreviewAudience;
-        if (!lineWorksMessagesLoaded) return;
+        if (!lineWorksMessagesLoaded || lineWorksMessageTab === "") return;
         untrack(() => {
             refreshLineWorksPreview();
         });
     });
 
     async function insertLineWorksPlaceholder(token: string) {
-        const title = lineWorksMessageTab;
+        const uuid = lineWorksMessageTab;
         const el = lineWorksMessageBodyEl;
-        const current = lineWorksMessageContent(title);
+        const current = lineWorksMessageContent(uuid);
         if (!el) {
-            updateLineWorksMessageContent(title, current + token);
+            updateLineWorksMessageContent(uuid, current + token);
             return;
         }
         const start = el.selectionStart ?? current.length;
         const end = el.selectionEnd ?? current.length;
         const next = current.slice(0, start) + token + current.slice(end);
-        updateLineWorksMessageContent(title, next);
+        updateLineWorksMessageContent(uuid, next);
         const pos = start + token.length;
         await tick();
         el.focus();
@@ -1277,17 +1316,17 @@
         token: string,
         backCnt: number,
     ) {
-        const title = lineWorksMessageTab;
+        const uuid = lineWorksMessageTab;
         const el = lineWorksMessageBodyEl;
-        const current = lineWorksMessageContent(title);
+        const current = lineWorksMessageContent(uuid);
         if (!el) {
-            updateLineWorksMessageContent(title, current + token);
+            updateLineWorksMessageContent(uuid, current + token);
             return;
         }
         const start = el.selectionStart ?? current.length;
         const end = el.selectionEnd ?? current.length;
         const next = current.slice(0, start) + token + current.slice(end);
-        updateLineWorksMessageContent(title, next);
+        updateLineWorksMessageContent(uuid, next);
         await tick();
         const pos = start + token.length - backCnt;
         el.focus();
@@ -2130,13 +2169,10 @@
     }
 
     async function saveLineWorksMessages() {
-        const payload = LINE_WORKS_MESSAGE_TITLES.map((title) => {
-            const row = lineWorksMessages.find((m) => m.title === title);
-            return {
-                uuid: row?.uuid ?? "",
-                content: lineWorksMessageContent(title),
-            };
-        });
+        const payload = lineWorksMessages.map((row) => ({
+            uuid: row.uuid,
+            content: row.content,
+        }));
         try {
             await api(
                 "PUT",
@@ -2765,15 +2801,16 @@
                     <div
                         role="tablist"
                         class="tabs tabs-boxed bg-base-200/60 mb-4">
-                        {#each LINE_WORKS_MESSAGE_TITLES as t (t)}
+                        {#each lineWorksMessages as m (m.uuid)}
                             <button
                                 type="button"
                                 role="tab"
                                 class="tab"
-                                class:tab-active={lineWorksMessageTab === t}
+                                class:tab-active={lineWorksMessageTab ===
+                                    m.uuid}
                                 disabled={lineworksNotifyMessageIsInvalid}
-                                onclick={() => (lineWorksMessageTab = t)}>
-                                {t}
+                                onclick={() => (lineWorksMessageTab = m.uuid)}>
+                                {m.title}
                             </button>
                         {/each}
                     </div>
@@ -2807,10 +2844,7 @@
                                     type="button"
                                     class="btn btn-outline btn-xs tooltip"
                                     data-tip={ph.tip}
-                                    disabled={lineWorksMessageTab !==
-                                        "面談作成" &&
-                                        lineWorksMessageTab !== "面談日設定" &&
-                                        lineWorksMessageTab !== "面談日初期化"}
+                                    disabled={!selectedLineWorksMessage?.allowsCtrl}
                                     onclick={() =>
                                         insertLineWorksCtrlPlaceholder(
                                             ph.token,
