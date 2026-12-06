@@ -44,7 +44,7 @@ func NewEcho(accessLogger, panicLogger *slog.Logger) *echo.Echo {
 		ec.Logger = accessLogger
 	}
 
-	var bodyLimitSkipPaths = map[string]struct{}{
+	var rateLimitSkipPaths = map[string]struct{}{
 		"/api/v1/avatar/me":          {},
 		"/api/v1/management/options": {},
 	}
@@ -54,13 +54,13 @@ func NewEcho(accessLogger, panicLogger *slog.Logger) *echo.Echo {
 		RequestID(),
 		recoverMW.middleware,
 		middleware.RateLimiterWithConfig(middleware.RateLimiterConfig{
-			Store: middleware.NewRateLimiterMemoryStore(5),
+			Store: middleware.NewRateLimiterMemoryStore(10),
 			Skipper: func(c *echo.Context) bool {
 				path := c.Path()
 				if strings.HasPrefix(path, "/_app") {
 					return true
 				}
-				if _, ok := bodyLimitSkipPaths[path]; ok {
+				if _, ok := rateLimitSkipPaths[path]; ok {
 					return true
 				}
 				return false

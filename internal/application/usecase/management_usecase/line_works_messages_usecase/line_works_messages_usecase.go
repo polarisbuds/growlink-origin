@@ -43,9 +43,6 @@ func (uc *LineWorksMessages) List() (ret0 []outputmodel.LineWorksMessageOutput, 
 	defer func() {
 		done(err)
 	}()
-	if err = uc.ensureAllDefaults(); err != nil {
-		return nil, err
-	}
 	rows, err := uc.repo.ListByTitles(orderedTitles())
 	if err != nil {
 		return nil, err
@@ -114,39 +111,6 @@ func validateUpdateInput(input UpdateLineWorksMessagesInput) error {
 		seen[uuidStr] = struct{}{}
 		if strings.TrimSpace(item.Content) == "" {
 			return fmt.Errorf("本文を入力してください")
-		}
-	}
-	return nil
-}
-
-func (uc *LineWorksMessages) ensureAllDefaults() error {
-	titles := orderedTitles()
-	rows, err := uc.repo.ListByTitles(titles)
-	if err != nil {
-		return err
-	}
-	exists := make(map[string]struct{}, len(rows))
-	for _, row := range rows {
-		exists[row.Title] = struct{}{}
-	}
-	for _, title := range titles {
-		if _, ok := exists[title]; ok {
-			continue
-		}
-		kind, ok := valueobject.LineWorksMessageKindFromTitle(title)
-		if !ok {
-			return fmt.Errorf("既定の通知文がありません: %s", title)
-		}
-		content, ok := kind.DefaultContent()
-		if !ok {
-			return fmt.Errorf("既定の通知文がありません: %s", title)
-		}
-		if err := uc.repo.Create(&entity.LineWorksMessageSetting{
-			Kind:    kind,
-			Title:   title,
-			Content: content,
-		}); err != nil {
-			return err
 		}
 	}
 	return nil

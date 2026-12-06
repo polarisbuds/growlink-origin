@@ -5,6 +5,7 @@ import (
 
 	"growlink/internal/adapter/handler/authctx"
 	outputmodel "growlink/internal/application/model/output_model"
+	"growlink/internal/application/usecase/lineworks_usecase"
 	line_works_messages_usecase "growlink/internal/application/usecase/management_usecase/line_works_messages_usecase"
 	org_admin_usecase "growlink/internal/application/usecase/management_usecase/org_admin_usecase"
 	remind_settings_usecase "growlink/internal/application/usecase/management_usecase/remind_settings_usecase"
@@ -343,6 +344,18 @@ func (h *Handler) GetLineWorksMessages(c *echo.Context) error {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
 	return c.JSON(http.StatusOK, map[string]any{"messages": messages})
+}
+
+func (h *Handler) PreviewLineWorksMessage(c *echo.Context) error {
+	var req lineworks_usecase.LineWorksMessagePreviewInput
+	if err := c.Bind(&req); err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+	}
+	res, err := h.deps.Lineworks.PreviewMessage(req)
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
+	}
+	return c.JSON(http.StatusOK, res)
 }
 
 func (h *Handler) UpdateLineWorksMessages(c *echo.Context) error {

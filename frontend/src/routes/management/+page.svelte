@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { onMount, tick } from "svelte";
+    import { onMount, tick, untrack } from "svelte";
     import { api } from "$lib/api";
     import { uploadUrl } from "$lib/path";
     import { showToast } from "$lib/toast";
@@ -17,6 +17,8 @@
     import OrgListPickModal from "$lib/components/OrgListPickModal.svelte";
     import MultiCheckSelect from "$lib/components/MultiCheckSelect.svelte";
     import { fade } from "svelte/transition";
+    import { typewriter } from "$lib/transition/typewriter";
+    import Logo from "$lib/components/Logo.svelte";
     import Icon from "$lib/components/Icon.svelte";
     import Trash2 from "lucide-svelte/icons/trash-2";
     import OrgTreeDnDList from "$lib/components/org-tree/OrgTreeDnDList.svelte";
@@ -182,6 +184,12 @@
         { uuid: string; title: string; content: string }[]
     >([]);
     let lineWorksMessageBodyEl = $state<HTMLTextAreaElement | null>(null);
+    type LineWorksPreviewAudience = "mentor" | "mentee";
+    let lineWorksPreviewAudience = $state<LineWorksPreviewAudience>("mentor");
+    let lineWorksPreviewText = $state("");
+    let lineWorksPreviewCutFailed = $state(false);
+    let lineWorksMessagesLoaded = $state(false);
+    let lineWorksPreviewRequest = 0;
     const LINE_WORKS_PLACEHOLDERS = [
         { label: "メンター", token: "[mentor]" },
         { label: "メンティー", token: "[mentee]" },
@@ -1207,6 +1215,45 @@
     function lineWorksMessageContent(title: string) {
         return lineWorksMessages.find((m) => m.title === title)?.content ?? "";
     }
+
+    async function refreshLineWorksPreview() {
+        const tab = lineWorksMessageTab;
+        const audience = lineWorksPreviewAudience;
+        const request = ++lineWorksPreviewRequest;
+        try {
+            const preview = await api<{ text: string; cutFailed: boolean }>(
+                "POST",
+                "/api/v1/management/settings/line-works-messages/preview",
+                {
+                    title: tab,
+                    content: lineWorksMessageContent(tab),
+                    audience,
+                },
+            );
+            if (request !== lineWorksPreviewRequest) return;
+            lineWorksPreviewText = preview.text ?? "";
+            lineWorksPreviewCutFailed = preview.cutFailed;
+        } catch (e) {
+            if (request !== lineWorksPreviewRequest) return;
+            showToast(
+                apiErrorMessage(e, "プレビューの取得に失敗しました"),
+                "error",
+            );
+        }
+    }
+
+    $effect(() => {
+        if (lineWorksMessages.length > 0) lineWorksMessagesLoaded = true;
+    });
+
+    $effect(() => {
+        lineWorksMessageTab;
+        lineWorksPreviewAudience;
+        if (!lineWorksMessagesLoaded) return;
+        untrack(() => {
+            refreshLineWorksPreview();
+        });
+    });
 
     async function insertLineWorksPlaceholder(token: string) {
         const title = lineWorksMessageTab;
@@ -2641,8 +2688,11 @@
 {/if}
 
 {#if tab === "remind"}
-    <div class="mt-6 max-w-3xl">
-        <div role="tablist" class="tabs tabs-bordered mb-4">
+    <div
+        class="mt-6"
+        class:max-w-3xl={remindSection === "send"}
+        class:max-w-6xl={remindSection === "messages"}>
+        <div role="tablist" class="tabs tabs-bordered mb-4 max-w-3xl">
             <button
                 type="button"
                 role="tab"
@@ -2709,90 +2759,151 @@
                 </div>
             </div>
         {:else}
-            <div
-                class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm">
-                <div role="tablist" class="tabs tabs-boxed bg-base-200/60 mb-4">
-                    {#each LINE_WORKS_MESSAGE_TITLES as t (t)}
+            <div class="grid items-start gap-4 lg:grid-cols-3">
+                <div
+                    class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm lg:col-span-2">
+                    <div
+                        role="tablist"
+                        class="tabs tabs-boxed bg-base-200/60 mb-4">
+                        {#each LINE_WORKS_MESSAGE_TITLES as t (t)}
+                            <button
+                                type="button"
+                                role="tab"
+                                class="tab"
+                                class:tab-active={lineWorksMessageTab === t}
+                                disabled={lineworksNotifyMessageIsInvalid}
+                                onclick={() => (lineWorksMessageTab = t)}>
+                                {t}
+                            </button>
+                        {/each}
+                    </div>
+                    <p
+                        class="text-sm text-base-content/60 whitespace-pre-wrap break-all mb-4">
+                        {lineworksNotifyMessage}
+                    </p>
+                    <div class="space-y-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span
+                                class="text-sm font-medium text-base-content/70">
+                                挿入
+                            </span>
+                            {#each LINE_WORKS_PLACEHOLDERS as ph (ph.token)}
+                                <button
+                                    type="button"
+                                    class="btn btn-outline btn-xs"
+                                    onclick={() =>
+                                        insertLineWorksPlaceholder(ph.token)}>
+                                    {ph.label}
+                                </button>
+                            {/each}
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span
+                                class="text-sm font-medium text-base-content/70">
+                                制御
+                            </span>
+                            {#each LINE_WORKS_CTRL_PLACEHOLDERS as ph (ph.token)}
+                                <button
+                                    type="button"
+                                    class="btn btn-outline btn-xs tooltip"
+                                    data-tip={ph.tip}
+                                    disabled={lineWorksMessageTab !==
+                                        "面談作成" &&
+                                        lineWorksMessageTab !== "面談日設定" &&
+                                        lineWorksMessageTab !== "面談日初期化"}
+                                    onclick={() =>
+                                        insertLineWorksCtrlPlaceholder(
+                                            ph.token,
+                                            ph.backCnt,
+                                        )}>
+                                    {ph.label}
+                                </button>
+                            {/each}
+                        </div>
+                        <label class="form-control">
+                            <span class="label-text font-medium">本文</span>
+                            <textarea
+                                class="textarea textarea-bordered min-h-[10rem] font-mono text-sm leading-relaxed"
+                                value={lineWorksMessageContent(
+                                    lineWorksMessageTab,
+                                )}
+                                oninput={(e) =>
+                                    updateLineWorksMessageContent(
+                                        lineWorksMessageTab,
+                                        (e.currentTarget as HTMLTextAreaElement)
+                                            .value,
+                                    )}
+                                bind:this={lineWorksMessageBodyEl}></textarea>
+                        </label>
+                    </div>
+                    <div class="flex justify-between gap-3 pt-4">
+                        <div class="items-center">
+                            {#if lineworksNotifyMessageIsInvalid}
+                                <p class="text-sm text-error" transition:fade>
+                                    制御タグが閉じられていないか、入れ子になっています。修正するまでタブの移動と保存はできません。
+                                </p>
+                            {/if}
+                        </div>
+                        <div class="flex shrink-0 gap-2">
+                            <button
+                                type="button"
+                                class="btn"
+                                disabled={lineworksNotifyMessageIsInvalid}
+                                onclick={refreshLineWorksPreview}>
+                                プレビュー
+                            </button>
+                            <button
+                                type="button"
+                                class="btn btn-primary"
+                                disabled={lineworksNotifyMessageIsInvalid}
+                                onclick={saveLineWorksMessages}>
+                                保存
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div
+                    class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm h-full">
+                    <div class="join">
                         <button
                             type="button"
-                            role="tab"
-                            class="tab"
-                            class:tab-active={lineWorksMessageTab === t}
-                            disabled={lineworksNotifyMessageIsInvalid}
-                            onclick={() => (lineWorksMessageTab = t)}>
-                            {t}
+                            class="btn btn-xs join-item"
+                            class:btn-active={lineWorksPreviewAudience ===
+                                "mentor"}
+                            onclick={() =>
+                                (lineWorksPreviewAudience = "mentor")}>
+                            メンター向け
                         </button>
-                    {/each}
-                </div>
-                <p
-                    class="text-sm text-base-content/60 whitespace-pre-wrap break-all mb-4">
-                    {lineworksNotifyMessage}
-                </p>
-                <div class="space-y-3">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-sm font-medium text-base-content/70">
-                            挿入
-                        </span>
-                        {#each LINE_WORKS_PLACEHOLDERS as ph (ph.token)}
-                            <button
-                                type="button"
-                                class="btn btn-outline btn-xs"
-                                onclick={() =>
-                                    insertLineWorksPlaceholder(ph.token)}>
-                                {ph.label}
-                            </button>
-                        {/each}
+                        <button
+                            type="button"
+                            class="btn btn-xs join-item"
+                            class:btn-active={lineWorksPreviewAudience ===
+                                "mentee"}
+                            onclick={() =>
+                                (lineWorksPreviewAudience = "mentee")}>
+                            メンティー向け
+                        </button>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-sm font-medium text-base-content/70">
-                            制御
-                        </span>
-                        {#each LINE_WORKS_CTRL_PLACEHOLDERS as ph (ph.token)}
-                            <button
-                                type="button"
-                                class="btn btn-outline btn-xs tooltip"
-                                data-tip={ph.tip}
-                                disabled={lineWorksMessageTab !== "面談作成" &&
-                                    lineWorksMessageTab !== "面談日設定" &&
-                                    lineWorksMessageTab !== "面談日初期化"}
-                                onclick={() =>
-                                    insertLineWorksCtrlPlaceholder(
-                                        ph.token,
-                                        ph.backCnt,
-                                    )}>
-                                {ph.label}
-                            </button>
-                        {/each}
-                    </div>
-                    <label class="form-control">
-                        <span class="label-text font-medium">本文</span>
-                        <textarea
-                            class="textarea textarea-bordered min-h-[10rem] font-mono text-sm leading-relaxed"
-                            value={lineWorksMessageContent(lineWorksMessageTab)}
-                            oninput={(e) =>
-                                updateLineWorksMessageContent(
-                                    lineWorksMessageTab,
-                                    (e.currentTarget as HTMLTextAreaElement)
-                                        .value,
-                                )}
-                            bind:this={lineWorksMessageBodyEl}></textarea>
-                    </label>
-                </div>
-                <div class="flex justify-between pt-4">
-                    <div class="items-center">
-                        {#if lineworksNotifyMessageIsInvalid}
-                            <p class="text-sm text-error" transition:fade>
-                                制御タグが閉じられていないか、入れ子になっています。修正するまでタブの移動と保存はできません。
-                            </p>
-                        {/if}
-                    </div>
-                    <button
-                        type="button"
-                        class="btn btn-primary"
-                        disabled={lineworksNotifyMessageIsInvalid}
-                        onclick={saveLineWorksMessages}>
-                        保存
-                    </button>
+                    {#if lineWorksPreviewCutFailed && !lineworksNotifyMessageIsInvalid}
+                        <p class="mt-4 text-sm text-error">
+                            この向きは送信時に制御タグの置換に失敗します
+                        </p>
+                    {:else if !lineworksNotifyMessageIsInvalid && lineWorksPreviewText.trim() !== ""}
+                        {#key lineWorksPreviewText}
+                            <div class="chat chat-start mt-4">
+                                <div class="chat-image avatar">
+                                    <div class="w-10 rounded-full">
+                                        <Logo class="h-10 w-10 rounded-full" />
+                                    </div>
+                                </div>
+                                <div
+                                    class="chat-bubble whitespace-pre-wrap break-all">
+                                    <span in:typewriter={{ speed: 10 }}
+                                        >{lineWorksPreviewText}</span>
+                                </div>
+                            </div>
+                        {/key}
+                    {/if}
                 </div>
             </div>
         {/if}
