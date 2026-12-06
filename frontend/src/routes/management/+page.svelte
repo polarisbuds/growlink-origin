@@ -2753,10 +2753,12 @@
                 <div class="flex justify-between gap-4">
                     <label class="form-control w-full">
                         <span class="label-text font-medium">
-                            リマインド通知開始週
+                            リマインド通知の開始週
                         </span>
-                        <span class="label-text text-xs">
-                            第何週目からリマインド通知をするか。「5」は最終週
+                        <span class="label-text text-xs leading-relaxed">
+                            毎月、第何回目の月曜日から通知を始めます。<br />
+                            「1」＝その月の最初の月曜日、「5」＝その月の最後の月曜日です。<br />
+                            月曜日が休みのときは、翌営業日から始まります。
                         </span>
                         <input
                             type="number"
