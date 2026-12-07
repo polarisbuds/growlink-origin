@@ -7,6 +7,7 @@
     } from "$lib/stores/workspaceTab.svelte";
     import {
         splitByMeetingPeriod,
+        filterMeetingsByImplementedRange,
         canUserAnswerMeeting,
         type MeetingListItem,
     } from "$lib/meeting-helpers";
@@ -26,12 +27,16 @@
         directoryUsers,
         canIncludeMenteeMeetings = false,
         hiddenMentorMeeting: hiddenMentorMeeting = $bindable(false),
+        filterDateFrom = $bindable(""),
+        filterDateTo = $bindable(""),
     }: {
         meetings: MeetingListItem[];
         currentUserUuid?: string;
         directoryUsers: PlanningDirectoryUser[];
         canIncludeMenteeMeetings?: boolean;
         hiddenMentorMeeting?: boolean;
+        filterDateFrom?: string;
+        filterDateTo?: string;
     } = $props();
 
     let deptMaps = $derived(buildUserDepartmentMaps(directoryUsers));
@@ -39,7 +44,14 @@
     let periodTab = $derived(workspace.workspaceTab);
     let viewMode = $derived(workspace.viewMode);
 
-    let periods = $derived(splitByMeetingPeriod(meetings));
+    let rangedMeetings = $derived(
+        filterMeetingsByImplementedRange(
+            meetings,
+            filterDateFrom,
+            filterDateTo,
+        ),
+    );
+    let periods = $derived(splitByMeetingPeriod(rangedMeetings));
 
     const sections: {
         key: PeriodKey;
@@ -77,15 +89,15 @@
     );
 </script>
 
-<div class="flex w-full justify-between mt-6">
-    <div role="tablist" class="tabs tabs-lifted max-w-3xl w-full">
+<div class="mt-6 flex w-full flex-wrap items-end justify-between gap-3">
+    <div role="tablist" class="tabs tabs-lifted max-w-3xl">
         <button
             type="button"
             role="tab"
             class="tab"
             class:tab-active={periodTab === "all"}
             onclick={() => workspace.changeTab("all")}>
-            すべて ({meetings.length})
+            すべて ({rangedMeetings.length})
         </button>
         {#each sections as section (section.key)}
             <button
@@ -98,9 +110,23 @@
             </button>
         {/each}
     </div>
-    {#if canIncludeMenteeMeetings}
-        <div class="flex flex-1 w-full justify-end items-center">
-            <label class="label cursor-pointer mt-4 flex w-fit gap-3 p-0">
+    <div class="flex flex-wrap items-end justify-end gap-3">
+        <label class="form-control">
+            <span class="label-text text-xs">実施日（から）</span>
+            <input
+                type="date"
+                class="input input-bordered input-sm"
+                bind:value={filterDateFrom} />
+        </label>
+        <label class="form-control">
+            <span class="label-text text-xs">実施日（まで）</span>
+            <input
+                type="date"
+                class="input input-bordered input-sm"
+                bind:value={filterDateTo} />
+        </label>
+        {#if canIncludeMenteeMeetings}
+            <label class="label cursor-pointer mb-1 flex w-fit gap-3 p-0">
                 <input
                     type="checkbox"
                     class="checkbox checkbox-sm checkbox-primary"
@@ -109,8 +135,8 @@
                     自分がメンターの面談を非表示にする
                 </span>
             </label>
-        </div>
-    {/if}
+        {/if}
+    </div>
 </div>
 
 {#snippet meetingCards(items: MeetingListItem[], empty: string)}

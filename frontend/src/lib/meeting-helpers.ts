@@ -190,6 +190,25 @@ export function splitByMeetingPeriod<T extends { implementedAt?: string }>(
 	return { thisMonth, past, planned };
 }
 
+export function filterMeetingsByImplementedRange<
+	T extends { implementedAtString?: string }
+>(meetings: T[], from: string, to: string): T[] {
+	const start = from.trim();
+	const end = to.trim();
+	if (!start && !end) return meetings;
+	if (start && end && start > end) return [];
+
+	const matched: T[] = [];
+	for (const meeting of meetings) {
+		const day = meeting.implementedAtString?.trim() ?? '';
+		if (!day) continue;
+		if (start && day < start) continue;
+		if (end && day > end) continue;
+		matched.push(meeting);
+	}
+	return matched;
+}
+
 export function isUserMentorOfMeeting(
 	item: { pairing?: MeetingPairingRef },
 	userUuid: string | undefined

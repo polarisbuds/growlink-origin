@@ -19,6 +19,8 @@
     let sharedMeetings = $state<MeetingListItem[]>([]);
     let currentUserUuid = $state("");
     let directoryUsers = $state<PlanningDirectoryUser[]>([]);
+    let filterDateFrom = $state("");
+    let filterDateTo = $state("");
 
     let ownVisibleMeetings = $derived(
         hiddenMentorMeeting ? ownMeetings : [...ownMeetings, ...mentorMeetings],
@@ -102,10 +104,14 @@
         {currentUserUuid}
         {directoryUsers}
         {canIncludeMenteeMeetings}
-        bind:hiddenMentorMeeting />
+        bind:hiddenMentorMeeting
+        bind:filterDateFrom
+        bind:filterDateTo />
 {:else}
     <WorkspaceMeetingPeriodViews
         meetings={sharedMeetings}
         {currentUserUuid}
-        {directoryUsers} />
+        {directoryUsers}
+        bind:filterDateFrom
+        bind:filterDateTo />
 {/if}
