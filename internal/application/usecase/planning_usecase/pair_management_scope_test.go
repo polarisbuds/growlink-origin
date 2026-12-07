@@ -106,6 +106,90 @@ func TestPairManagementScopeUserIDs_BossSkipsMentorMentees(t *testing.T) {
 	require.Empty(t, ids)
 }
 
+func TestPairManagementScopeUserIDs_ManagerIncludesHead(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	const (
+		deptID   = uint(1)
+		manager  = uint(10)
+		head     = uint(20)
+		employee = uint(30)
+	)
+	deptMember := repomock.NewMockDepartmentMemberRepository(ctrl)
+	deptMember.EXPECT().GetByUserID(manager).Return([]entity.DepartmentMember{
+		{DepartmentID: deptID, UserID: manager, IsManager: true},
+	}, nil)
+	hierarchy := repomock.NewMockDepartmentHierarchyRepository(ctrl)
+	hierarchy.EXPECT().GetAll().Return(nil, nil)
+	deptMember.EXPECT().GetByDepartmentID(deptID).Return([]entity.DepartmentMember{
+		{DepartmentID: deptID, UserID: head, IsHead: true},
+		{DepartmentID: deptID, UserID: manager, IsManager: true},
+		{DepartmentID: deptID, UserID: employee},
+	}, nil)
+	teamMember := repomock.NewMockTeamMemberRepository(ctrl)
+	teamMember.EXPECT().GetByMemberID(manager).Return(nil, nil)
+
+	uc := &PlanningAccessUsecase{
+		deptMemberRepo: deptMember,
+		hierarchyRepo:  hierarchy,
+		teamMemberRepo: teamMember,
+	}
+
+	ids, err := uc.PairManagementScopeUserIDs(manager, valueobject.AuthorityGeneral, valueobject.SystemRoleNone)
+	require.NoError(t, err)
+	require.True(t, ids[head])
+	require.True(t, ids[manager])
+	require.True(t, ids[employee])
+}
+
+func TestPairManagementScopeUserIDs_HeadIncludesChildDepartmentAndTeam(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	const (
+		parentID = uint(1)
+		childID  = uint(2)
+		head     = uint(5)
+		childEmp = uint(8)
+		teamUser = uint(15)
+		teamID   = uint(40)
+	)
+	deptMember := repomock.NewMockDepartmentMemberRepository(ctrl)
+	deptMember.EXPECT().GetByUserID(head).Return([]entity.DepartmentMember{
+		{DepartmentID: parentID, UserID: head, IsHead: true},
+	}, nil)
+	hierarchy := repomock.NewMockDepartmentHierarchyRepository(ctrl)
+	hierarchy.EXPECT().GetAll().Return([]entity.DepartmentHierarchy{
+		{ParentDepartmentID: parentID, ChildDepartmentID: childID},
+	}, nil)
+	deptMember.EXPECT().GetByDepartmentID(parentID).Return([]entity.DepartmentMember{
+		{DepartmentID: parentID, UserID: head, IsHead: true},
+	}, nil)
+	deptMember.EXPECT().GetByDepartmentID(childID).Return([]entity.DepartmentMember{
+		{DepartmentID: childID, UserID: childEmp},
+	}, nil)
+	teamRepo := repomock.NewMockTeamRepository(ctrl)
+	teamRepo.EXPECT().GetByDepartmentID(parentID).Return(nil, nil)
+	teamRepo.EXPECT().GetByDepartmentID(childID).Return([]entity.Team{
+		{Model: gorm.Model{ID: teamID}, DepartmentID: childID},
+	}, nil)
+	teamMember := repomock.NewMockTeamMemberRepository(ctrl)
+	teamMember.EXPECT().GetByTeamID(teamID).Return([]entity.TeamMember{
+		{TeamID: teamID, MemberID: teamUser},
+	}, nil)
+	teamMember.EXPECT().GetByMemberID(head).Return(nil, nil)
+
+	uc := &PlanningAccessUsecase{
+		deptMemberRepo: deptMember,
+		hierarchyRepo:  hierarchy,
+		teamRepo:       teamRepo,
+		teamMemberRepo: teamMember,
+	}
+
+	ids, err := uc.PairManagementScopeUserIDs(head, valueobject.AuthorityGeneral, valueobject.SystemRoleNone)
+	require.NoError(t, err)
+	require.True(t, ids[head])
+	require.True(t, ids[childEmp])
+	require.True(t, ids[teamUser])
+}
+
 func TestHasPairManagementAccess_UsesPairScopeNotMentor(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	teamMember := repomock.NewMockTeamMemberRepository(ctrl)

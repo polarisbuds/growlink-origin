@@ -8,7 +8,7 @@ import (
 )
 
 // PairManagementScopeUserIDs returns user IDs whose pairings may be viewed or managed
-// (boss dept scope, team leader scope, and mentor mentees for general users).
+// (department head/manager tree including child departments, team leader scope, and mentor mentees).
 func (uc *PlanningAccessUsecase) PairManagementScopeUserIDs(userID uint, authority valueobject.Authority, systemRole valueobject.SystemRole) (ret0 map[uint]bool, err error) {
 	const op = "planning_usecase.PairManagementScopeUserIDs"
 	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
@@ -24,15 +24,13 @@ func (uc *PlanningAccessUsecase) PairManagementScopeUserIDs(userID uint, authori
 	}
 	visible := map[uint]bool{}
 
-	if authority.IsBoss() {
-		deptUserIDs, err := uc.departmentScopeUserIDs(userID)
-		if err != nil {
-			return nil, err
-		}
-		for _, id := range deptUserIDs {
-			if id > 0 {
-				visible[id] = true
-			}
+	deptUserIDs, err := uc.pairDepartmentScopeUserIDs(userID)
+	if err != nil {
+		return nil, err
+	}
+	for _, id := range deptUserIDs {
+		if id > 0 {
+			visible[id] = true
 		}
 	}
 

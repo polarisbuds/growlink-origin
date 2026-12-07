@@ -368,6 +368,14 @@ func (uc *PlanningAccessUsecase) readerTeamIDs(userID uint) ([]uint, error) {
 }
 
 func (uc *PlanningAccessUsecase) departmentScopeUserIDs(userID uint) ([]uint, error) {
+	return uc.departmentTreeUserIDs(userID, true)
+}
+
+func (uc *PlanningAccessUsecase) pairDepartmentScopeUserIDs(userID uint) ([]uint, error) {
+	return uc.departmentTreeUserIDs(userID, false)
+}
+
+func (uc *PlanningAccessUsecase) departmentTreeUserIDs(userID uint, omitManagerRootHeads bool) ([]uint, error) {
 	if uc.deptMemberRepo == nil || uc.hierarchyRepo == nil {
 		return nil, nil
 	}
@@ -375,17 +383,7 @@ func (uc *PlanningAccessUsecase) departmentScopeUserIDs(userID uint) ([]uint, er
 	if err != nil {
 		return nil, err
 	}
-	headRoots := make([]uint, 0)
-	managerRoots := make([]uint, 0)
-	for _, membership := range memberships {
-		if membership.IsHead {
-			headRoots = append(headRoots, membership.DepartmentID)
-			continue
-		}
-		if membership.IsManager {
-			managerRoots = append(managerRoots, membership.DepartmentID)
-		}
-	}
+	headRoots, managerRoots := departmentRoleRoots(memberships)
 	if len(headRoots) == 0 && len(managerRoots) == 0 {
 		return nil, nil
 	}
@@ -400,21 +398,47 @@ func (uc *PlanningAccessUsecase) departmentScopeUserIDs(userID uint) ([]uint, er
 		}
 	}
 	if len(managerRoots) > 0 {
-		skipHeadInDept := make(map[uint]struct{}, len(managerRoots))
-		for _, deptID := range managerRoots {
-			skipHeadInDept[deptID] = struct{}{}
-		}
-		if err := uc.mergeDepartmentTreeUsers(seen, managerRoots, hierarchies, skipHeadInDept); err != nil {
+		if err := uc.mergeDepartmentTreeUsers(seen, managerRoots, hierarchies, managerRootHeadSkip(omitManagerRootHeads, managerRoots)); err != nil {
 			return nil, err
 		}
 	}
+	return userIDSlice(seen), nil
+}
+
+func departmentRoleRoots(memberships []entity.DepartmentMember) (headRoots, managerRoots []uint) {
+	headRoots = make([]uint, 0)
+	managerRoots = make([]uint, 0)
+	for _, membership := range memberships {
+		if membership.IsHead {
+			headRoots = append(headRoots, membership.DepartmentID)
+			continue
+		}
+		if membership.IsManager {
+			managerRoots = append(managerRoots, membership.DepartmentID)
+		}
+	}
+	return headRoots, managerRoots
+}
+
+func managerRootHeadSkip(omit bool, managerRoots []uint) map[uint]struct{} {
+	if !omit || len(managerRoots) == 0 {
+		return nil
+	}
+	skip := make(map[uint]struct{}, len(managerRoots))
+	for _, deptID := range managerRoots {
+		skip[deptID] = struct{}{}
+	}
+	return skip
+}
+
+func userIDSlice(seen map[uint]struct{}) []uint {
 	ids := make([]uint, len(seen))
 	var idx int
 	for id := range seen {
 		ids[idx] = id
 		idx++
 	}
-	return ids, nil
+	return ids
 }
 
 // skipHeadInDept: for listed department IDs only, members with IsHead are omitted (manager scope).
