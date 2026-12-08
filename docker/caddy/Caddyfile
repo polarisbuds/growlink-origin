@@ -3,9 +3,7 @@
 	auto_https off
 }
 
-https://hrga-app {
-	tls /etc/caddy/hrga_app.crt /etc/caddy/hrga_app.key
-
+http://hrga-app {
 	handle /solvi/favicon.ico {
 		root * /srv/solvi
 		rewrite * /favicon.ico
@@ -41,6 +39,32 @@ https://hrga-app {
 	handle_path /growlink/* {
 		reverse_proxy http://127.0.0.1:1324 {
 			header_up Host {http.request.host}
+		}
+	}
+
+	handle {
+		error 404
+	}
+
+	handle_errors {
+		root * /srv/caddy/errors
+
+		@4xx expression {http.error.status_code} >= 400 && {http.error.status_code} < 500
+		handle @4xx {
+			rewrite * /400-error.html
+			templates {
+				between "[[" "]]"
+			}
+			file_server
+		}
+
+		@5xx expression {http.error.status_code} >= 500 && {http.error.status_code} < 600
+		handle @5xx {
+			rewrite * /500-error.html
+			templates {
+				between "[[" "]]"
+			}
+			file_server
 		}
 	}
 }

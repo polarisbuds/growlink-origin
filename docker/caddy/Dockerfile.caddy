@@ -18,6 +18,6 @@ COPY --chown=nonroot:nonroot --from=builder /tmp/hrga_app.key /etc/caddy/hrga_ap
 RUN ["/usr/bin/caddy", "fmt", "--overwrite", "/etc/caddy/Caddyfile"]
 
 USER nonroot:nonroot
-EXPOSE 443
+EXPOSE 80
 
 CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]

@@ -11,3 +11,4 @@ services:
         volumes:
             - /srv/solvi/favicon.ico:/srv/solvi/favicon.ico:ro
             - /srv/growlink/favicon.ico:/srv/growlink/favicon.ico:ro
+            - /srv/caddy/errors:/srv/caddy/errors:ro
