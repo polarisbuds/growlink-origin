@@ -2797,9 +2797,9 @@
                 </div>
             </div>
         {:else}
-            <div class="grid items-start gap-4 lg:grid-cols-3">
+            <div class="grid items-start gap-4 lg:grid-cols-5">
                 <div
-                    class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm lg:col-span-2">
+                    class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm lg:col-span-3">
                     <div
                         role="tablist"
                         class="tabs tabs-boxed bg-base-200/60 mb-4">
@@ -2899,7 +2899,7 @@
                     </div>
                 </div>
                 <div
-                    class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm h-full">
+                    class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm h-full lg:col-span-2">
                     <div class="join">
                         <button
                             type="button"
@@ -2907,7 +2907,8 @@
                             class:btn-active={lineWorksPreviewAudience ===
                                 "mentor"}
                             onclick={() =>
-                                (lineWorksPreviewAudience = "mentor")}>
+                                (lineWorksPreviewAudience = "mentor")}
+                            disabled={!selectedLineWorksMessage?.allowsCtrl}>
                             メンター向け
                         </button>
                         <button
@@ -2916,7 +2917,8 @@
                             class:btn-active={lineWorksPreviewAudience ===
                                 "mentee"}
                             onclick={() =>
-                                (lineWorksPreviewAudience = "mentee")}>
+                                (lineWorksPreviewAudience = "mentee")}
+                            disabled={!selectedLineWorksMessage?.allowsCtrl}>
                             メンティー向け
                         </button>
                     </div>
@@ -2927,15 +2929,22 @@
                     {:else if !lineworksNotifyMessageIsInvalid && lineWorksPreviewText.trim() !== ""}
                         {#key lineWorksPreviewText}
                             <div class="chat chat-start mt-4">
-                                <div class="chat-image avatar">
+                                <div class="chat-header">
+                                    growlink
+                                    <time class="text-xs opacity-50">
+                                        2 hours ago
+                                    </time>
+                                </div>
+                                <div class="chat-image avatar self-start">
                                     <div class="w-10 rounded-full">
                                         <Logo class="h-10 w-10 rounded-full" />
                                     </div>
                                 </div>
                                 <div
-                                    class="chat-bubble whitespace-pre-wrap break-all">
-                                    <span in:typewriter={{ speed: 10 }}
-                                        >{lineWorksPreviewText}</span>
+                                    class="chat-bubble chat-bubble-info whitespace-pre-wrap break-all">
+                                    <span in:typewriter={{ speed: 10 }}>
+                                        {lineWorksPreviewText}
+                                    </span>
                                 </div>
                             </div>
                         {/key}
@@ -3995,3 +4004,12 @@
     unitLabel={orgListPickUnitLabel}
     onApply={applyOrgListPick}
     onClose={() => (orgListPickOpen = false)} />
+
+<style>
+    .chat-bubble:before {
+        bottom: auto;
+        height: 1rem;
+        width: 1rem;
+        border-end-start-radius: 0px;
+    }
+</style>
