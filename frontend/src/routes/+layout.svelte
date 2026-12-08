@@ -27,6 +27,7 @@
 
 <svelte:head>
 	<title>Growlink</title>
+	<link rel="icon" href={withBase("favicon.ico")}>
 </svelte:head>
 
 {#if loading}

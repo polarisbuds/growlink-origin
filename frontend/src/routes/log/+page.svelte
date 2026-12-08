@@ -1,5 +1,6 @@
 <script lang="ts">
     import { api, apiErrorMessage } from "$lib/api";
+    import { withBase } from "$lib/path";
     import { showToast } from "$lib/toast";
     import { CrossIcon } from "lucide-svelte";
 
@@ -116,7 +117,7 @@
         if (saved || !downloadKey) return;
         saved = true;
         const a = document.createElement("a");
-        a.href = `/api/v1/log/download/${downloadKey}`;
+        a.href = withBase(`/api/v1/log/download/${downloadKey}`);
         a.download = filename || "growlink-logs.zip";
         document.body.appendChild(a);
         a.click();

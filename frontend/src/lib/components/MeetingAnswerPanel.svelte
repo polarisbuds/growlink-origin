@@ -157,21 +157,29 @@
                 type="button"
                 class="btn btn-sm btn-outline"
                 disabled={draftUnchanged}
-                onclick={saveDraft}>下書き保存</button>
+                onclick={saveDraft}>
+                下書き保存
+            </button>
             <button
                 type="button"
                 class="btn btn-sm btn-primary"
-                onclick={submit}>提出</button>
+                onclick={submit}>
+                提出
+            </button>
         {:else if showMentorAnswerForm}
             <button
                 type="button"
                 class="btn btn-sm btn-primary"
-                onclick={saveMentorComplete}>保存し完了する</button>
+                onclick={saveMentorComplete}>
+                保存し完了する
+            </button>
         {/if}
         <button
             type="button"
             class="btn btn-ghost btn-outline btn-sm shrink-0"
-            onclick={() => goto(withBase("/"))}>戻る</button>
+            onclick={() => goto(withBase("/"))}>
+            戻る
+        </button>
     </div>
 </div>
 
@@ -182,8 +190,9 @@
             <div
                 class="rounded-3xl border border-base-300 bg-base-100 p-5 shadow-sm">
                 <div class="flex items-start gap-2">
-                    <span class="badge badge-primary badge-outline shrink-0"
-                        >Q{row.displayNo || i + 1}</span>
+                    <span class="badge badge-primary badge-outline shrink-0">
+                        Q{row.displayNo || i + 1}
+                    </span>
                     <div
                         class="flex min-w-0 flex-1 items-center justify-between gap-3">
                         <div class="min-w-0">
@@ -199,8 +208,9 @@
                         </div>
                         {#if row.topic?.isRequire}
                             <span
-                                class="badge badge-error badge-outline badge-sm shrink-0"
-                                >回答必須</span>
+                                class="badge badge-error badge-outline badge-sm shrink-0">
+                                回答必須
+                            </span>
                         {/if}
                     </div>
                 </div>

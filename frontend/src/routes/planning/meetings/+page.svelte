@@ -409,51 +409,9 @@
         <p class="mt-1 text-sm text-base-content/60">組織内の面談を一覧表示</p>
     </div>
     <div class="flex flex-wrap justify-end items-center">
-        <!-- {#if selectedMeetings.length > 0}
-            <span class="text-sm text-base-content/60" transition:fade
-                >{selectedMeetings.length} 件選択中</span>
-        {/if}
-        <div class="dropdown dropdown-end">
-            <button
-                type="button"
-                tabindex="0"
-                class="btn btn-outline btn-sm gap-1 shrink-0"
-                disabled={!canBulkAction || bulkApplying}>
-                操作
-                <ChevronDown class="h-4 w-4 opacity-60" />
-            </button>
-            <ul
-                role="menu"
-                tabindex="0"
-                class="menu dropdown-content z-50 mt-2 w-44 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
-                <li>
-                    <button
-                        type="button"
-                        disabled={!canBulkTemplate}
-                        onclick={openBulkTemplate}>テンプレート変更</button>
-                </li>
-                <li>
-                    <button
-                        type="button"
-                        disabled={!canBulkAction}
-                        onclick={openBulkSharer}>共有者変更</button>
-                </li>
-                <li>
-                    <button
-                        type="button"
-                        disabled={!canBulkImplementDate}
-                        onclick={openBulkDate}>実施日変更</button>
-                </li>
-                <li>
-                    <button
-                        type="button"
-                        class="text-error"
-                        disabled={!canBulkDelete}
-                        onclick={askBulkDelete}>削除</button>
-                </li>
-            </ul>
-        </div> -->
-        <a href={withBase("/planning/meetings/new")} class="btn btn-sm btn-primary">
+        <a
+            href={withBase("/planning/meetings/new")}
+            class="btn btn-sm btn-primary">
             <Plus></Plus>
             新規作成
         </a>
@@ -490,7 +448,7 @@
             labelOf={departmentOptionLabel}
             placeholder="すべて" />
     </label>
-    <div class="grid grid-cols-7 gap-2 sm:col-span-3 items-center">
+    <div class="grid grid-cols-7 gap-2 sm:col-span-3 items-end">
         <label class="form-control h-full">
             <span class="label-text text-xs">状態</span>
             <select
