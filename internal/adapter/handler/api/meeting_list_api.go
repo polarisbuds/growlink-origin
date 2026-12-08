@@ -13,7 +13,17 @@ func (h *Handler) ListInvolvedMeetings(c *echo.Context) error {
 	if claims == nil {
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
 	}
-	list, err := h.deps.Meeting.List.ListInvolvedMeetings(claims.UserID)
+	target := c.QueryParam("target")
+	if target == "" {
+		target = "all"
+	}
+	switch target {
+	case "all", "mentor", "mentee":
+	default:
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "target は all, mentor, mentee のいずれかを指定してください"})
+	}
+
+	list, err := h.deps.Meeting.List.ListInvolvedMeetings(claims.UserID, target)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}

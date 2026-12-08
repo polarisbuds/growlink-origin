@@ -66,27 +66,50 @@ func (uc *MeetingListUsecase) ListMyMeeting(userID uint) (ret0 []outputmodel.Mee
 	return dedupeMeetings(all), nil
 }
 
-func (uc *MeetingListUsecase) ListInvolvedMeetings(userID uint) (ret0 []outputmodel.MeetingOutput, err error) {
+func (uc *MeetingListUsecase) pairingsForInvolvedTarget(userID uint, target string) ([]entity.Pairing, error) {
+	switch target {
+	case "mentor":
+		pairings, err := uc.pairingRepo.GetByMentorIDContainsTemporaryPair(userID)
+		if err != nil {
+			return nil, fmt.Errorf("メンターID指定でのペアリング一覧の取得に失敗しました: %w", err)
+		}
+		return pairings, nil
+	case "mentee":
+		pairings, err := uc.pairingRepo.GetByMenteeIDContainsTemporaryPair(userID)
+		if err != nil {
+			return nil, fmt.Errorf("メンティーID指定でのペアリング一覧の取得に失敗しました: %w", err)
+		}
+		return pairings, nil
+	default:
+		pairingsByMenteeID, err := uc.pairingRepo.GetByMenteeIDContainsTemporaryPair(userID)
+		if err != nil {
+			return nil, fmt.Errorf("メンティーID指定でのペアリング一覧の取得に失敗しました: %w", err)
+		}
+		pairingsByMentorID, err := uc.pairingRepo.GetByMentorIDContainsTemporaryPair(userID)
+		if err != nil {
+			return nil, fmt.Errorf("メンターID指定でのペアリング一覧の取得に失敗しました: %w", err)
+		}
+		pairings := make([]entity.Pairing, len(pairingsByMenteeID)+len(pairingsByMentorID))
+		copy(pairings, pairingsByMenteeID)
+		copy(pairings[len(pairingsByMenteeID):], pairingsByMentorID)
+		return pairings, nil
+	}
+}
+
+func (uc *MeetingListUsecase) ListInvolvedMeetings(userID uint, target string) (ret0 []outputmodel.MeetingOutput, err error) {
 	const op = "meeting_usecase.ListInvolvedMeetings"
 	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
 		slog.Uint64("user_id", uint64(userID)),
+		slog.String("target", target),
 	)
 	defer func() {
 		done(err)
 	}()
 
-	pairingsByMenteeID, err := uc.pairingRepo.GetByMenteeIDContainsTemporaryPair(userID)
+	pairings, err := uc.pairingsForInvolvedTarget(userID, target)
 	if err != nil {
-		return nil, fmt.Errorf("メンティーID指定でのペアリング一覧の取得に失敗しました: %w", err)
+		return nil, err
 	}
-	pairingsByMentorID, err := uc.pairingRepo.GetByMentorIDContainsTemporaryPair(userID)
-	if err != nil {
-		return nil, fmt.Errorf("メンターID指定でのペアリング一覧の取得に失敗しました: %w", err)
-	}
-
-	pairings := make([]entity.Pairing, len(pairingsByMenteeID)+len(pairingsByMentorID))
-	copy(pairings, pairingsByMenteeID)
-	copy(pairings[len(pairingsByMenteeID):], pairingsByMentorID)
 	if len(pairings) == 0 {
 		return []outputmodel.MeetingOutput{}, nil
 	}
@@ -100,7 +123,7 @@ func (uc *MeetingListUsecase) ListInvolvedMeetings(userID uint) (ret0 []outputmo
 	if err != nil {
 		return nil, fmt.Errorf("ペアリングID指定での面談情報取得に失敗しました: %w", err)
 	}
-	// TODO; ソート順の考慮
+	// TODO; ソート順の考慮, 実施日 > 自分がメンティ > メンター氏名 > 自分がメンター > メンティ指名
 	// slices.SortFunc(meetings, func(m1, m2 entity.Meeting) int {
 	// })
 
@@ -116,7 +139,7 @@ func (uc *MeetingListUsecase) ListSharedMeetings(userID uint) (ret0 []outputmode
 	defer func() {
 		done(err)
 	}()
-	involved, err := uc.ListInvolvedMeetings(userID)
+	involved, err := uc.ListInvolvedMeetings(userID, "all")
 	if err != nil {
 		return nil, err
 	}

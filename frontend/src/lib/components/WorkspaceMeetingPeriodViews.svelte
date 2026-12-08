@@ -20,21 +20,22 @@
     import ChevronRight from "lucide-svelte/icons/chevron-right";
 
     type PeriodKey = Exclude<WorkspaceTab, "all">;
+    type MeetingTarget = "all" | "mentor" | "mentee";
 
     let {
         meetings,
         currentUserUuid,
         directoryUsers,
-        canIncludeMenteeMeetings = false,
-        hiddenMentorMeeting: hiddenMentorMeeting = $bindable(false),
+        meetingTarget: meetingTarget = $bindable<MeetingTarget>("all"),
+        onMeetingTargetChange,
         filterDateFrom = $bindable(""),
         filterDateTo = $bindable(""),
     }: {
         meetings: MeetingListItem[];
         currentUserUuid?: string;
         directoryUsers: PlanningDirectoryUser[];
-        canIncludeMenteeMeetings?: boolean;
-        hiddenMentorMeeting?: boolean;
+        meetingTarget?: MeetingTarget;
+        onMeetingTargetChange?: () => void | Promise<void>;
         filterDateFrom?: string;
         filterDateTo?: string;
     } = $props();
@@ -89,8 +90,8 @@
     );
 </script>
 
-<div class="mt-6 flex w-full flex-wrap items-end justify-between gap-3">
-    <div role="tablist" class="tabs tabs-lifted max-w-3xl">
+<div class="mt-6 flex flex-wrap items-end justify-between gap-3 w-full">
+    <div role="tablist" class="tabs tabs-lifted max-w-2xl w-full">
         <button
             type="button"
             role="tab"
@@ -125,15 +126,17 @@
                 class="input input-bordered input-sm"
                 bind:value={filterDateTo} />
         </label>
-        {#if canIncludeMenteeMeetings}
-            <label class="label cursor-pointer mb-1 flex w-fit gap-3 p-0">
-                <input
-                    type="checkbox"
-                    class="checkbox checkbox-sm checkbox-primary"
-                    bind:checked={hiddenMentorMeeting} />
-                <span class="label-text text-sm sm:block hidden">
-                    自分がメンターの面談を非表示にする
-                </span>
+        {#if onMeetingTargetChange}
+            <label class="form-control">
+                <span class="label-text text-xs">表示対象</span>
+                <select
+                    class="select select-bordered select-sm min-w-40"
+                    bind:value={meetingTarget}
+                    onchange={() => onMeetingTargetChange?.()}>
+                    <option value="all">すべて</option>
+                    <option value="mentor">自分がメンター</option>
+                    <option value="mentee">自分がメンティー</option>
+                </select>
             </label>
         {/if}
     </div>

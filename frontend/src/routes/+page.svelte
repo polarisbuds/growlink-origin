@@ -1,10 +1,7 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { api } from "$lib/api";
-    import {
-        splitInvolvedMeetingsForWorkspace,
-        type MeetingListItem,
-    } from "$lib/meeting-helpers";
+    import { type MeetingListItem } from "$lib/meeting-helpers";
     import type { PlanningDirectoryUser } from "$lib/planning-directory";
     import WorkspaceMeetingPeriodViews from "$lib/components/WorkspaceMeetingPeriodViews.svelte";
     import { workspace } from "$lib/stores/workspaceTab.svelte";
@@ -13,37 +10,40 @@
 
     let tab = $state<"own" | "shared">("own");
     let viewMode = $derived(workspace.viewMode);
+    type MeetingTarget = "all" | "mentor" | "mentee";
+
     let ownMeetings = $state<MeetingListItem[]>([]);
-    let mentorMeetings = $state<MeetingListItem[]>([]);
-    let hiddenMentorMeeting = $state(false);
+    let meetingTarget = $state<MeetingTarget>("all");
     let sharedMeetings = $state<MeetingListItem[]>([]);
     let currentUserUuid = $state("");
     let directoryUsers = $state<PlanningDirectoryUser[]>([]);
     let filterDateFrom = $state("");
     let filterDateTo = $state("");
 
-    let ownVisibleMeetings = $derived(
-        hiddenMentorMeeting ? ownMeetings : [...ownMeetings, ...mentorMeetings],
-    );
+    async function loadOwnMeetings() {
+        ownMeetings = await api<MeetingListItem[]>(
+            "GET",
+            `/api/v1/meetings/involved?target=${meetingTarget}`,
+        );
+    }
 
-    let canIncludeMenteeMeetings = $derived(mentorMeetings.length > 0);
+    async function onMeetingTargetChange() {
+        await loadOwnMeetings();
+    }
 
     onMount(async () => {
-        const [own, shared, profile, directory] = await Promise.all([
-            api<MeetingListItem[]>("GET", "/api/v1/meetings/involved"),
+        const [shared, profile, directory] = await Promise.all([
             api<MeetingListItem[]>("GET", "/api/v1/meetings/shared"),
             api<{ email?: string }>("GET", "/api/v1/setting/profile"),
             api<{ users?: PlanningDirectoryUser[] }>(
                 "GET",
                 "/api/v1/planning/directory",
             ),
+            loadOwnMeetings(),
         ]);
         directoryUsers = directory.users || [];
         currentUserUuid =
             directory.users?.find((u) => u.email === profile.email)?.uuid || "";
-        const split = splitInvolvedMeetingsForWorkspace(own, currentUserUuid);
-        ownMeetings = split.own;
-        mentorMeetings = split.asMentor;
         sharedMeetings = shared;
     });
 </script>
@@ -79,7 +79,7 @@
     </div>
 </div>
 
-<div role="tablist" class="tabs tabs-bordered mt-6 max-w-3xl">
+<div role="tablist" class="tabs tabs-bordered mt-6 w-full max-w-2xl">
     <button
         type="button"
         role="tab"
@@ -100,11 +100,11 @@
 
 {#if tab === "own"}
     <WorkspaceMeetingPeriodViews
-        meetings={ownVisibleMeetings}
+        meetings={ownMeetings}
         {currentUserUuid}
         {directoryUsers}
-        {canIncludeMenteeMeetings}
-        bind:hiddenMentorMeeting
+        bind:meetingTarget
+        {onMeetingTargetChange}
         bind:filterDateFrom
         bind:filterDateTo />
 {:else}

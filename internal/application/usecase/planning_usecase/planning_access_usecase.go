@@ -169,7 +169,7 @@ func (uc *PlanningAccessUsecase) ListPlanningMeetings(userID uint, authority val
 	merged := []outputmodel.MeetingOutput{}
 	group, _ := errgroup.WithContext(context.Background())
 	group.Go(func() error {
-		involved, err := uc.meetingList.ListInvolvedMeetings(userID)
+		involved, err := uc.meetingList.ListInvolvedMeetings(userID, "all")
 		if err != nil {
 			return err
 		}
