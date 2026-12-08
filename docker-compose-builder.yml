@@ -1,0 +1,54 @@
+services:
+    web-builder:
+        container_name: "web-builder"
+        image: oven/bun:1.2.18
+        working_dir: /src
+        volumes:
+            - .:/src
+        environment:
+            BASE_PATH: /growlink
+            MODE: PRODUCT
+            TZ: Asia/Tokyo
+        command:
+            - sh
+            - -c
+            - |
+                set -e
+                OUT=/src/dist/$$(date +%Y%m%d)/static
+                mkdir -p "$$OUT"
+                cd /src/frontend
+                bun install
+                bun run build
+                cp -a /src/static/app /src/static/css /src/static/vendor "$$OUT/"
+        restart: "no"
+
+    app-builder:
+        container_name: "app-builder"
+        image: golang:1.27.4
+        working_dir: /src
+        volumes:
+            - .:/src
+        environment:
+            BASE_PATH: /growlink
+            MODE: PRODUCT
+            TZ: Asia/Tokyo
+            CGO_ENABLED: "0"
+            GOOS: linux
+            GOARCH: amd64
+        command:
+            - sh
+            - -c
+            - |
+                set -e
+                OUT=/src/dist/$$(date +%Y%m%d)/bin
+                mkdir -p "$$OUT"
+                go build -o "$$OUT/growlink" ./cmd/app/
+        restart: "no"
+
+    hello:
+        image: hello-world
+        depends_on:
+            app:
+                condition: service_completed_successfully
+            web:
+                condition: service_completed_successfully

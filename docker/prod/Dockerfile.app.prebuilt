@@ -4,11 +4,10 @@ LABEL MAINTAINER="ryota.kashio"
 WORKDIR /app
 
 # ホスト側で事前に用意した成果物を配置する
-#   cd frontend && bun install && bun run build
-#   CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o dist/growlink ./cmd/app/
-COPY dist/growlink /app/growlink
-COPY static /app/static
-COPY templates /app/templates
-COPY favicon.ico /app/favicon.ico
+#   docker compose -f docker-compose-builder.yml up
+COPY --chmod=0755 --chown=nonroot:nonroot bin/growlink /app/growlink
+COPY --chown=nonroot:nonroot static /app/static
+COPY --chown=nonroot:nonroot pages /app/pages
+COPY --chown=nonroot:nonroot favicon.ico /app/favicon.ico
 
 ENTRYPOINT ["/app/growlink"]
