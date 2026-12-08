@@ -2750,34 +2750,29 @@
         {#if remindSection === "send"}
             <div
                 class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm space-y-5">
-                <div class="flex justify-between gap-4">
+                <div class="flex gap-4">
                     <label class="form-control w-full">
-                        <span class="label-text font-medium">
-                            リマインド通知の開始週
+                        <select
+                            class="select select-bordered w-full"
+                            bind:value={remind.notifyStartWeek}
+                            aria-label="リマインド通知の開始週">
+                            {#each [1, 2, 3, 4, 5] as n (n)}
+                                <option value={n}>第{n}週から</option>
+                            {/each}
+                        </select>
+                        <span class="label-text text-xs text-base-content/60 mt-1">
+                            ※月曜日から通知されます
                         </span>
-                        <span class="label-text text-xs leading-relaxed">
-                            毎月、第何回目の月曜日から通知を始めます。<br />
-                            「1」＝その月の最初の月曜日、「5」＝その月の最後の月曜日です。<br />
-                            月曜日が休みのときは、翌営業日から始まります。
-                        </span>
-                        <input
-                            type="number"
-                            min="1"
-                            max="5"
-                            class="input input-bordered"
-                            bind:value={remind.notifyStartWeek} />
                     </label>
                     <label class="form-control w-full">
-                        <span class="label-text font-medium">送信間隔</span>
-                        <span class="label-text text-xs">
-                            リマインドの通知間隔。週初めからの経過日数。「1」は毎日
-                        </span>
-                        <input
-                            type="number"
-                            min="1"
-                            max="5"
-                            class="input input-bordered"
-                            bind:value={remind.notifyIntervalDays} />
+                        <select
+                            class="select select-bordered w-full"
+                            bind:value={remind.notifyIntervalDays}
+                            aria-label="送信間隔">
+                            {#each [1, 2, 3, 4, 5] as n (n)}
+                                <option value={n}>{n}日間隔で送信</option>
+                            {/each}
+                        </select>
                     </label>
                 </div>
                 <label class="form-control">
