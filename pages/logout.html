@@ -6,6 +6,7 @@
   <meta charset="UTF-8">
   <title>ログアウト | Growlink</title>
   <link href="{{.BasePath}}/static/css/output.css" rel="stylesheet">
+  <link href="{{.BasePath}}/favicon.ico" rel="icon">
   <script defer src="{{.BasePath}}/static/vendor/alpine.min.js"></script>
 </head>
 
@@ -13,10 +14,12 @@
   const base = '{{.BasePath}}';
   fetch(base + '/api/v1/logout', { method: 'POST' }).finally(() => {
     const timer = setInterval(() => {
-      this.sec--;
-      if (this.sec < 1) {
+      if (this.sec > 1) this.sec--;
+      if (this.sec <= 1) {
         clearInterval(timer);
-        location.href = base + '/login';
+        setTimeout(() => {
+          location.href = base + '/login';
+        }, 1000)
       }
     }, 1000);
   });
