@@ -10,7 +10,7 @@ import (
 const (
 	E_PORT    = "PORT"
 	FONT      = "FONT"
-	JWT_KEY   = "JWK_KEY"
+	JWT_KEY   = "JWT_KEY"
 	PEPPER    = "PEPPER"
 	MODE_IS   = "MODE"
 	BASE_PATH = "BASE_PATH"

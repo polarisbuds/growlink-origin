@@ -20,7 +20,7 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	_ = os.Setenv("JWK_KEY", "test-jwt-key-for-unit-tests")
+	_ = os.Setenv("JWT_KEY", "test-jwt-key-for-unit-tests")
 	os.Exit(m.Run())
 }
 
