@@ -30,7 +30,12 @@ func (repo *SystemSettingsRepository) Update(settings *entity.SystemSettings) (e
 	if settings == nil {
 		return fmt.Errorf("更新対象のシステム設定が空です")
 	}
-	if _, err = gorm.G[entity.SystemSettings](repo.db).Where("id = ?", settings.ID).Omit(clause.Associations).Updates(repo.ctx, *settings); err != nil {
+	if _, err = gorm.G[entity.SystemSettings](repo.db).
+		Select("*").
+		Where("id = ?", settings.ID).
+		Omit(clause.Associations).
+		Omit("id,uuid,created_at,deleted_at").
+		Updates(repo.ctx, *settings); err != nil {
 		return fmt.Errorf("システム設定の更新に失敗しました: %w", err)
 	}
 	return nil

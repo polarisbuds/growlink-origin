@@ -74,9 +74,13 @@ type OrgDetailOutput struct {
 }
 
 type RemindSettingsOutput struct {
-	NotifyStartWeek    int    `json:"notifyStartWeek"`
-	NotifyIntervalDays int    `json:"notifyIntervalDays"`
-	NotifyTime         string `json:"notifyTime"`
+	NotifyStartWeek   int    `json:"notifyStartWeek"`
+	NotifyTime        string `json:"notifyTime"`
+	NotifyAtMonday    bool   `json:"notifyAtMonday"`
+	NotifyAtTuesday   bool   `json:"notifyAtTuesday"`
+	NotifyAtWednesday bool   `json:"notifyAtWednesday"`
+	NotifyAtThursday  bool   `json:"notifyAtThursday"`
+	NotifyAtFriday    bool   `json:"notifyAtFriday"`
 }
 
 type LineWorksMessageOutput struct {

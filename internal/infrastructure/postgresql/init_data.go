@@ -71,14 +71,13 @@ func genInitData(db *gorm.DB) error {
 		}
 
 		settings := &entity.SystemSettings{
-			MeetingWeek:        1,
-			MeetingWeekday:     1,
-			DefaultTemplateID:  template.ID,
-			LogOutputPath:      "",
-			LogFilePrefix:      "",
-			NotifyStartWeek:    1,
-			NotifyIntervalDays: 1,
-			NotifyTime:         "09:00",
+			NotifyStartWeek:   1,
+			NotifyTime:        "09:00",
+			NotifyAtMonday:    true,
+			NotifyAtTuesday:   true,
+			NotifyAtWednesday: true,
+			NotifyAtThursday:  true,
+			NotifyAtFriday:    true,
 		}
 		if err := tx.Create(settings).Error; err != nil {
 			return fmt.Errorf("genInitData: system settings: %w", err)

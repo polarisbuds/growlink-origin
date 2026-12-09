@@ -70,13 +70,13 @@ func LastMondayOfMonth(base time.Time) time.Time {
 	return last
 }
 
-// NotifyStartDateInMonth は当月のリマインド送信開始日（第 startWeek 月曜、5 は最終週）を
+// NotifyStartDate は当月のリマインド送信開始日（第 startWeek 月曜、5 は最終週）を
 // 土日祝を除いた翌営業日に調整して返す。
-func NotifyStartDateInMonth(day time.Time, startWeek int) time.Time {
+func NotifyStartDate(day time.Time, startWeek int) time.Time {
 	var monday time.Time
 	if startWeek >= 5 {
 		monday = LastMondayOfMonth(day)
-	} else if d, ok := GetSpecificWeekday(day, startWeek, time.Monday); ok {
+	} else if d, ok := GetSpecificWeekday(day, startWeek, day.Weekday()); ok {
 		monday = d
 	} else {
 		monday = LastMondayOfMonth(day)
@@ -84,23 +84,14 @@ func NotifyStartDateInMonth(day time.Time, startWeek int) time.Time {
 	return GetStartOfDay(GetNextWeekdays(monday))
 }
 
-// DaysSinceMonday は週の月曜を 0 とした経過日数を返す。
-func DaysSinceMonday(day time.Time) int {
-	wd := day.Weekday()
-	return (int(wd) + 6) % 7
-}
-
-// MatchesRemindInterval は送信開始週以降かつ週初めからの経過日数が間隔に一致するかを返す。
-func MatchesRemindInterval(day time.Time, startWeek, intervalDays int) bool {
-	if intervalDays < 1 {
-		intervalDays = 1
-	}
+// MatchesRemind は送信開始週以降かつ、当日の曜日が通知対象かを返す。
+func MatchesRemind(day time.Time, startWeek int, notifyEnabledWeekday map[time.Weekday]bool) bool {
 	today := GetStartOfDay(day)
-	start := NotifyStartDateInMonth(day, startWeek)
+	start := NotifyStartDate(day, startWeek)
 	if today.Before(start) {
 		return false
 	}
-	return DaysSinceMonday(today)%intervalDays == 0
+	return notifyEnabledWeekday[today.Weekday()]
 }
 
 // ParseNotifyClock は "HH:MM" 形式の時刻をパースする。

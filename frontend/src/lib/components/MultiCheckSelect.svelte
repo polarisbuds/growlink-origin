@@ -10,6 +10,8 @@
         placeholder = "すべて",
         pickRootId = "multi-check-select",
         inputClass = "input input-bordered input-sm w-full text-left font-normal placeholder-current",
+        summaryLabelJoinedItems = false,
+        summaryLabelSeparater = ", ",
     }: {
         items: T[];
         selectedUuids?: string[];
@@ -17,6 +19,8 @@
         placeholder?: string;
         pickRootId?: string;
         inputClass?: string;
+        summaryLabelJoinedItems?: boolean;
+        summaryLabelSeparater?: string;
     } = $props();
 
     let open = $state(false);
@@ -31,6 +35,14 @@
         if (selectedUuids.length === 1) {
             const item = items.find((i) => i.uuid === selectedUuids[0]);
             return item ? labelOf(item) : placeholder;
+        }
+        if (summaryLabelJoinedItems) {
+            return items
+                .filter((item) =>
+                    selectedUuids.some((uuid) => item.uuid === uuid),
+                )
+                .map((item) => labelOf(item))
+                .join(summaryLabelSeparater);
         }
         return `${selectedUuids.length}件選択`;
     });
@@ -103,7 +115,9 @@
         <span
             class="truncate {selectedUuids.length === 0
                 ? 'text-base-content/50'
-                : ''}">{summaryLabel}</span>
+                : ''}">
+            {summaryLabel}
+        </span>
         <span class="text-base-content/40" aria-hidden="true">▾</span>
     </button>
     {#if open}

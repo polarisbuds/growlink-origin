@@ -146,11 +146,11 @@ func backfillLineWorksMessageKind(db *gorm.DB) error {
 		return nil
 	}
 	for title, kind := range map[string]valueobject.LineWorksMessageKind{
-		"未提出":   valueobject.LineWorksMessageKindUnsubmitted,
-		"提出":    valueobject.LineWorksMessageKindSubmit,
-		"未実施":   valueobject.LineWorksMessageKindNotConducted,
-		"提出取消":  valueobject.LineWorksMessageKindCancelSubmitted,
-		"面談作成":  valueobject.LineWorksMessageKindCreateMeeting,
+		"未提出":    valueobject.LineWorksMessageKindUnsubmitted,
+		"提出":     valueobject.LineWorksMessageKindSubmit,
+		"未実施":    valueobject.LineWorksMessageKindNotConducted,
+		"提出取消":   valueobject.LineWorksMessageKindCancelSubmitted,
+		"面談作成":   valueobject.LineWorksMessageKindCreateMeeting,
 		"面談日変更":  valueobject.LineWorksMessageKindSetImplementDate,
 		"面談日設定":  valueobject.LineWorksMessageKindSetImplementDate,
 		"面談日初期化": valueobject.LineWorksMessageKindClearImplementDate,
@@ -183,80 +183,6 @@ func ensureLineWorksDefaultMessages(db *gorm.DB) error {
 			Content: content,
 		}).Error; err != nil {
 			return fmt.Errorf("LINE WORKS初期通知の作成に失敗しました: %w", err)
-		}
-	}
-	return nil
-}
-
-func dropTemplateDisplayNo(db *gorm.DB) error {
-	if err := db.Exec("ALTER TABLE templates DROP COLUMN IF EXISTS display_no").Error; err != nil {
-		return fmt.Errorf("テンプレート表示順列の削除に失敗しました: %w", err)
-	}
-	return nil
-}
-
-func dropRoleRank(db *gorm.DB) error {
-	if err := db.Exec("ALTER TABLE roles DROP COLUMN IF EXISTS rank").Error; err != nil {
-		return fmt.Errorf("ロール順位列の削除に失敗しました: %w", err)
-	}
-	return nil
-}
-
-func dropDepartmentRolesTable(db *gorm.DB) error {
-	if err := db.Exec("DROP TABLE IF EXISTS department_roles").Error; err != nil {
-		return fmt.Errorf("部署ロールテーブルの削除に失敗しました: %w", err)
-	}
-	return nil
-}
-
-func ensureTemplateDefaultIndex(db *gorm.DB) error {
-	if err := db.Exec(`
-CREATE UNIQUE INDEX IF NOT EXISTS idx_templates_one_default
-ON templates ((true))
-WHERE is_default AND deleted_at IS NULL
-`).Error; err != nil {
-		return fmt.Errorf("初期テンプレートの一意制約の作成に失敗しました: %w", err)
-	}
-	return nil
-}
-
-// backfillTemplateIsDefault sets is_default on system_settings.default_template_id when no template is marked default yet.
-func backfillTemplateIsDefault(db *gorm.DB) error {
-	var defaultCount int64
-	if err := db.Model(&entity.Template{}).Where("is_default = ? AND deleted_at IS NULL", true).Count(&defaultCount).Error; err != nil {
-		return fmt.Errorf("初期テンプレートの確認に失敗しました: %w", err)
-	}
-	if defaultCount > 0 {
-		return nil
-	}
-	var settings entity.SystemSettings
-	if err := db.First(&settings).Error; err != nil {
-		if err == gorm.ErrRecordNotFound {
-			return nil
-		}
-		return fmt.Errorf("システム設定の取得に失敗しました: %w", err)
-	}
-	if settings.DefaultTemplateID == 0 {
-		return nil
-	}
-	if err := db.Model(&entity.Template{}).
-		Where("id = ? AND deleted_at IS NULL", settings.DefaultTemplateID).
-		Update("is_default", true).Error; err != nil {
-		return fmt.Errorf("初期テンプレートの設定に失敗しました: %w", err)
-	}
-	return nil
-}
-
-func dropLegacyOperationTargetTables(db *gorm.DB) error {
-	tables := []string{
-		"user_reference_users",
-		"user_reference_teams",
-		"user_reference_departments",
-		"user_relationships",
-	}
-	for _, table := range tables {
-		if err := db.Exec("DROP TABLE IF EXISTS " + table + " CASCADE").Error; err != nil {
-			return fmt.Errorf("旧テーブルの削除に失敗しました: %w", err)
 		}
 	}
 	return nil

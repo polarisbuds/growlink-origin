@@ -31,25 +31,30 @@ func (uc *RemindSettings) Get() (ret0 *outputmodel.RemindSettingsOutput, err err
 	if startWeek < 1 {
 		startWeek = 1
 	}
-	intervalDays := s.NotifyIntervalDays
-	if intervalDays < 1 {
-		intervalDays = 1
-	}
+
 	notifyTime := s.NotifyTime
 	if notifyTime == "" {
 		notifyTime = "09:00"
 	}
 	return &outputmodel.RemindSettingsOutput{
-		NotifyStartWeek:    startWeek,
-		NotifyIntervalDays: intervalDays,
-		NotifyTime:         notifyTime,
+		NotifyStartWeek:   startWeek,
+		NotifyTime:        notifyTime,
+		NotifyAtMonday:    s.NotifyAtMonday,
+		NotifyAtTuesday:   s.NotifyAtTuesday,
+		NotifyAtWednesday: s.NotifyAtWednesday,
+		NotifyAtThursday:  s.NotifyAtThursday,
+		NotifyAtFriday:    s.NotifyAtFriday,
 	}, nil
 }
 
 type UpdateRemindInput struct {
-	NotifyStartWeek    int    `json:"notifyStartWeek"`
-	NotifyIntervalDays int    `json:"notifyIntervalDays"`
-	NotifyTime         string `json:"notifyTime"`
+	NotifyStartWeek   int    `json:"notifyStartWeek"`
+	NotifyTime        string `json:"notifyTime"`
+	NotifyAtMonday    bool   `json:"notifyAtMonday"`
+	NotifyAtTuesday   bool   `json:"notifyAtTuesday"`
+	NotifyAtWednesday bool   `json:"notifyAtWednesday"`
+	NotifyAtThursday  bool   `json:"notifyAtThursday"`
+	NotifyAtFriday    bool   `json:"notifyAtFriday"`
 }
 
 func (uc *RemindSettings) Update(input UpdateRemindInput) (err error) {
@@ -64,15 +69,16 @@ func (uc *RemindSettings) Update(input UpdateRemindInput) (err error) {
 	if input.NotifyStartWeek < 1 || input.NotifyStartWeek > 5 {
 		return fmt.Errorf("送信開始週は 1〜5 で指定してください")
 	}
-	if input.NotifyIntervalDays < 1 || input.NotifyIntervalDays > 5 {
-		return fmt.Errorf("送信間隔は 1〜5 で指定してください")
-	}
 	s, err := uc.settingsRepo.GetSingleton()
 	if err != nil {
 		return err
 	}
 	s.NotifyStartWeek = input.NotifyStartWeek
-	s.NotifyIntervalDays = input.NotifyIntervalDays
+	s.NotifyAtMonday = input.NotifyAtMonday
+	s.NotifyAtTuesday = input.NotifyAtTuesday
+	s.NotifyAtWednesday = input.NotifyAtWednesday
+	s.NotifyAtThursday = input.NotifyAtThursday
+	s.NotifyAtFriday = input.NotifyAtFriday
 	s.NotifyTime = input.NotifyTime
 	return uc.settingsRepo.Update(s)
 }

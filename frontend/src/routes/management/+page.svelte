@@ -163,11 +163,54 @@
     let userPageCache = $state<Map<number, ManagementUser[]>>(new Map());
     let userLoadGeneration = 0;
     let orgLoading = $state(true);
+    const REMIND_WEEKDAY_ITEMS = [
+        { uuid: "monday", label: "月" },
+        { uuid: "tuesday", label: "火" },
+        { uuid: "wednesday", label: "水" },
+        { uuid: "thursday", label: "木" },
+        { uuid: "friday", label: "金" },
+    ];
     let remind = $state({
         notifyStartWeek: 5,
-        notifyIntervalDays: 1,
         notifyTime: "10:00",
+        notifyAtMonday: false,
+        notifyAtTuesday: false,
+        notifyAtWednesday: false,
+        notifyAtThursday: false,
+        notifyAtFriday: false,
     });
+    let remindWeekdaySelectedUuids = $state<string[]>([
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+    ]);
+
+    function remindWeekdayUuidsFromFlags(flags: {
+        notifyAtMonday: boolean;
+        notifyAtTuesday: boolean;
+        notifyAtWednesday: boolean;
+        notifyAtThursday: boolean;
+        notifyAtFriday: boolean;
+    }): string[] {
+        const out: string[] = [];
+        if (flags.notifyAtMonday) out.push("monday");
+        if (flags.notifyAtTuesday) out.push("tuesday");
+        if (flags.notifyAtWednesday) out.push("wednesday");
+        if (flags.notifyAtThursday) out.push("thursday");
+        if (flags.notifyAtFriday) out.push("friday");
+        return out;
+    }
+
+    function syncRemindFlagsFromWeekdaySelection(uuids: string[]) {
+        const selected = new Set(uuids);
+        remind.notifyAtMonday = selected.has("monday");
+        remind.notifyAtTuesday = selected.has("tuesday");
+        remind.notifyAtWednesday = selected.has("wednesday");
+        remind.notifyAtThursday = selected.has("thursday");
+        remind.notifyAtFriday = selected.has("friday");
+    }
     const LINE_WORKS_MESSAGE_META = [
         {
             title: "未提出",
@@ -203,14 +246,14 @@
         },
         {
             title: "面談日設定",
-            description: `面談の実施日を設定したことを通知する通知文です。自動登録時のクリアでは送信されません。
+            description: `面談の実施日を設定したことを通知する通知文です。
 ・「メンター」が削除した場合は「メンティーにのみ」通知が送信されます。
 ・「メンティー」が削除した場合は「メンターにのみ」通知が送信されます。`,
             allowsCtrl: true,
         },
         {
             title: "面談日初期化",
-            description: `面談の実施日を手動で削除したことを通知する通知文です。自動登録時のクリアでは送信されません。
+            description: `面談の実施日を手動で削除したことを通知する通知文です。
 ・「メンター」が削除した場合は「メンティーにのみ」通知が送信されます。
 ・「メンティー」が削除した場合は「メンターにのみ」通知が送信されます。`,
             allowsCtrl: true,
@@ -1192,20 +1235,26 @@
         try {
             const data = await api<{
                 notifyStartWeek?: number;
-                notifyIntervalDays?: number;
                 notifyTime?: string;
+                notifyAtMonday?: boolean;
+                notifyAtTuesday?: boolean;
+                notifyAtWednesday?: boolean;
+                notifyAtThursday?: boolean;
+                notifyAtFriday?: boolean;
             }>("GET", "/api/v1/management/settings/remind");
             remind = {
                 notifyStartWeek:
                     data.notifyStartWeek && data.notifyStartWeek >= 1
                         ? data.notifyStartWeek
                         : 1,
-                notifyIntervalDays:
-                    data.notifyIntervalDays && data.notifyIntervalDays >= 1
-                        ? data.notifyIntervalDays
-                        : 1,
                 notifyTime: (data.notifyTime || "09:00").slice(0, 5),
+                notifyAtMonday: data.notifyAtMonday ?? true,
+                notifyAtTuesday: data.notifyAtTuesday ?? true,
+                notifyAtWednesday: data.notifyAtWednesday ?? true,
+                notifyAtThursday: data.notifyAtThursday ?? true,
+                notifyAtFriday: data.notifyAtFriday ?? true,
             };
+            remindWeekdaySelectedUuids = remindWeekdayUuidsFromFlags(remind);
         } catch {
             /* keep defaults */
         }
@@ -2159,6 +2208,7 @@
     }
 
     async function saveRemind() {
+        syncRemindFlagsFromWeekdaySelection(remindWeekdaySelectedUuids);
         try {
             await api("PUT", "/api/v1/management/settings/remind", remind);
         } catch {
@@ -2752,6 +2802,7 @@
                 class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm space-y-5">
                 <div class="flex gap-4">
                     <label class="form-control w-full">
+                        <span class="label-text text-xs mb-1">送信開始週</span>
                         <select
                             class="select select-bordered w-full"
                             bind:value={remind.notifyStartWeek}
@@ -2760,20 +2811,20 @@
                                 <option value={n}>第{n}週から</option>
                             {/each}
                         </select>
-                        <span class="label-text text-xs text-base-content/60 mt-1">
-                            ※月曜日から通知されます
+                    </label>
+                    <div class="form-control w-full">
+                        <span class="label-text text-xs mb-1">
+                            送信曜日 ※祝日の場合は翌日に送信されます
                         </span>
-                    </label>
-                    <label class="form-control w-full">
-                        <select
-                            class="select select-bordered w-full"
-                            bind:value={remind.notifyIntervalDays}
-                            aria-label="送信間隔">
-                            {#each [1, 2, 3, 4, 5] as n (n)}
-                                <option value={n}>{n}日間隔で送信</option>
-                            {/each}
-                        </select>
-                    </label>
+                        <MultiCheckSelect
+                            pickRootId="management-remind-weekday"
+                            items={REMIND_WEEKDAY_ITEMS}
+                            bind:selectedUuids={remindWeekdaySelectedUuids}
+                            labelOf={(item) => item.label}
+                            placeholder="通知を送信する曜日を選択"
+                            summaryLabelJoinedItems={true}
+                            inputClass="input input-bordered w-full text-left font-normal placeholder-current" />
+                    </div>
                 </div>
                 <label class="form-control">
                     <span class="label-text font-medium">送信時刻</span>
@@ -2927,7 +2978,14 @@
                                 <div class="chat-header">
                                     growlink
                                     <time class="text-xs opacity-50">
-                                        2 hours ago
+                                        {new Intl.DateTimeFormat("sv-SE", {
+                                            timeZone: "Asia/Tokyo",
+                                            year: "numeric",
+                                            month: "2-digit",
+                                            day: "2-digit",
+                                            hour: "2-digit",
+                                            minute: "2-digit",
+                                        }).format(new Date())}
                                     </time>
                                 </div>
                                 <div class="chat-image avatar self-start">
@@ -4005,6 +4063,8 @@
         bottom: auto;
         height: 1rem;
         width: 1rem;
-        border-end-start-radius: 0px;
+    }
+    .chat-start .chat-bubble {
+        border-end-start-radius: 1rem;
     }
 </style>

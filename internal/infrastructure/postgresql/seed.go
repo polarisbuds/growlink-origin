@@ -203,14 +203,13 @@ func genSeed(db *gorm.DB) error {
 		}
 
 		if err := tx.Create(&entity.SystemSettings{
-			MeetingWeek:        1,
-			MeetingWeekday:     1,
-			DefaultTemplateID:  template.ID,
-			LogOutputPath:      "",
-			LogFilePrefix:      "",
-			NotifyStartWeek:    1,
-			NotifyIntervalDays: 1,
-			NotifyTime:         "09:00",
+			NotifyStartWeek:   1,
+			NotifyTime:        "09:00",
+			NotifyAtMonday:    true,
+			NotifyAtTuesday:   true,
+			NotifyAtWednesday: true,
+			NotifyAtThursday:  true,
+			NotifyAtFriday:    true,
 		}).Error; err != nil {
 			return fmt.Errorf("開発用システム設定の作成に失敗しました: %w", err)
 		}
