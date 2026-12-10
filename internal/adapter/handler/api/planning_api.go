@@ -40,5 +40,10 @@ func (h *Handler) ListPlanningDirectory(c *echo.Context) error {
 			out.Users = filtered
 		}
 	}
+	if c.QueryParam("orgPick") == "1" && claims != nil {
+		if err := h.deps.Planning.ApplyOrgPickToDirectory(out, viewerID, authctx.SystemRole(c)); err != nil {
+			return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		}
+	}
 	return c.JSON(http.StatusOK, out)
 }

@@ -28,10 +28,13 @@ type PlanningDirectoryTeam struct {
 }
 
 type PlanningDirectoryResponse struct {
-	Users        []PlanningDirectoryUser        `json:"users"`
-	Teams        []PlanningDirectoryTeam        `json:"teams"`
-	Departments  []outputmodel.DepartmentOutput `json:"departments"`
-	ManagedTeams []PlanningDirectoryTeam        `json:"managedTeams"`
+	Users              []PlanningDirectoryUser        `json:"users"`
+	Teams              []PlanningDirectoryTeam        `json:"teams"`
+	Departments        []outputmodel.DepartmentOutput `json:"departments"`
+	ManagedTeams       []PlanningDirectoryTeam        `json:"managedTeams"`
+	CanOrgPick         bool                           `json:"canOrgPick"`
+	OrgPickDepartments []outputmodel.DepartmentOutput `json:"orgPickDepartments"`
+	OrgPickTeams       []PlanningDirectoryTeam        `json:"orgPickTeams"`
 }
 
 func stringsJoinUnique(items []string) string {

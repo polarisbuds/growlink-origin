@@ -60,7 +60,6 @@
     let users = $state<User[]>([]);
     let departments = $state<Dept[]>([]);
     let teams = $state<DirectoryTeam[]>([]);
-    let teamsWithMembers = $state<ManagedTeam[]>([]);
     let mentorModalOpen = $state(false);
     let menteeModalOpen = $state(false);
     let managedTeamModalOpen = $state(false);
@@ -72,6 +71,9 @@
     let currentUserUuid = $state("");
     let canSpecifyPair = $state(false);
     let managedTeams = $state<ManagedTeam[]>([]);
+    let canOrgPick = $state(false);
+    let orgPickDepartments = $state<Dept[]>([]);
+    let orgPickTeams = $state<ManagedTeam[]>([]);
     let target = $state<CreateTarget>("manual");
     let schedule = $state<ScheduleKind>("date");
     let mentorUuid = $state("");
@@ -346,23 +348,28 @@
                 managedTeams?: ManagedTeam[];
                 departments?: Dept[];
                 teams?: (DirectoryTeam & { members?: User[] })[];
-            }>("GET", "/api/v1/planning/directory"),
+                canOrgPick?: boolean;
+                orgPickDepartments?: Dept[];
+                orgPickTeams?: (DirectoryTeam & { members?: User[] })[];
+            }>("GET", "/api/v1/planning/directory?orgPick=1"),
             api<{ email?: string }>("GET", "/api/v1/setting/profile"),
         ]);
         templates = t;
         users = dir.users || [];
         departments = dir.departments || [];
-        teamsWithMembers = (dir.teams || []).map((t) => ({
-            uuid: t.uuid,
-            name: t.name,
-            members: t.members,
-        }));
         teams = (dir.teams || []).map((t) => ({
             uuid: t.uuid,
             name: t.name,
             departmentUuid: t.departmentUuid,
         }));
         managedTeams = dir.managedTeams || [];
+        canOrgPick = dir.canOrgPick ?? false;
+        orgPickDepartments = dir.orgPickDepartments || [];
+        orgPickTeams = (dir.orgPickTeams || []).map((t) => ({
+            uuid: t.uuid,
+            name: t.name,
+            members: t.members,
+        }));
         currentUserUuid =
             users.find((u) => u.email === profile.email)?.uuid || "";
         canSpecifyPair = getAvatar()?.canSpecifyPair ?? false;
@@ -728,7 +735,7 @@
                                     onclick={() => (menteeModalOpen = true)}>
                                     メンティを選択
                                 </button>
-                                {#if departments.length > 0}
+                                {#if canOrgPick && orgPickDepartments.length > 0}
                                     <button
                                         type="button"
                                         class="btn btn-outline btn-xs"
@@ -737,7 +744,7 @@
                                         部署指定
                                     </button>
                                 {/if}
-                                {#if teamsWithMembers.length > 0}
+                                {#if canOrgPick && orgPickTeams.length > 0}
                                     <button
                                         type="button"
                                         class="btn btn-outline btn-xs"
@@ -746,7 +753,7 @@
                                         チーム指定
                                     </button>
                                 {/if}
-                                {#if managedTeams.length > 0}
+                                {#if !canOrgPick && managedTeams.length > 0}
                                     <button
                                         type="button"
                                         class="btn btn-outline btn-xs"
@@ -1120,7 +1127,7 @@
         <div class="mt-4">
             <SearchableSelect
                 pickRootId="meeting-new-department"
-                items={departments}
+                items={orgPickDepartments}
                 bind:value={departmentPickValue}
                 labelOf={departmentLabelOf}
                 placeholder="部署名で検索"
@@ -1154,7 +1161,7 @@
         <div class="mt-4">
             <SearchableSelect
                 pickRootId="meeting-new-team"
-                items={teamsWithMembers}
+                items={orgPickTeams}
                 bind:value={teamPickValue}
                 labelOf={managedTeamLabelOf}
                 placeholder="チーム名で検索"
