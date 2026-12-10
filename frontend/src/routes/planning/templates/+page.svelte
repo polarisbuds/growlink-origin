@@ -377,7 +377,8 @@
                     <button
                         type="button"
                         class="btn btn-sm btn-outline"
-                        onclick={startEdit}>
+                        onclick={startEdit}
+                        disabled={active?.isLock}>
                         編集
                     </button>
                 {/if}
