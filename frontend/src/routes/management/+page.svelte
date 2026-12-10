@@ -2955,7 +2955,7 @@
                             onclick={() =>
                                 (lineWorksPreviewAudience = "mentor")}
                             disabled={!selectedLineWorksMessage?.allowsCtrl}>
-                            メンター向け
+                            メンターへの通知文
                         </button>
                         <button
                             type="button"
@@ -2965,43 +2965,37 @@
                             onclick={() =>
                                 (lineWorksPreviewAudience = "mentee")}
                             disabled={!selectedLineWorksMessage?.allowsCtrl}>
-                            メンティー向け
+                            メンティへの通知文
                         </button>
                     </div>
-                    {#if lineWorksPreviewCutFailed && !lineworksNotifyMessageIsInvalid}
-                        <p class="mt-4 text-sm text-error">
-                            この向きは送信時に制御タグの置換に失敗します
-                        </p>
-                    {:else if !lineworksNotifyMessageIsInvalid && lineWorksPreviewText.trim() !== ""}
-                        {#key lineWorksPreviewText}
-                            <div class="chat chat-start mt-4">
-                                <div class="chat-header">
-                                    growlink
-                                    <time class="text-xs opacity-50">
-                                        {new Intl.DateTimeFormat("sv-SE", {
-                                            timeZone: "Asia/Tokyo",
-                                            year: "numeric",
-                                            month: "2-digit",
-                                            day: "2-digit",
-                                            hour: "2-digit",
-                                            minute: "2-digit",
-                                        }).format(new Date())}
-                                    </time>
-                                </div>
-                                <div class="chat-image avatar self-start">
-                                    <div class="w-10 rounded-full">
-                                        <Logo class="h-10 w-10 rounded-full" />
-                                    </div>
-                                </div>
-                                <div
-                                    class="chat-bubble chat-bubble-info whitespace-pre-wrap break-all">
-                                    <span in:typewriter={{ speed: 10 }}>
-                                        {lineWorksPreviewText}
-                                    </span>
+                    {#key lineWorksPreviewText}
+                        <div class="chat chat-start mt-2">
+                            <div class="chat-header flex gap-4 items-baseline">
+                                growlink
+                                <time class="text-xs opacity-50">
+                                    {new Intl.DateTimeFormat("sv-SE", {
+                                        timeZone: "Asia/Tokyo",
+                                        year: "numeric",
+                                        month: "2-digit",
+                                        day: "2-digit",
+                                        hour: "2-digit",
+                                        minute: "2-digit",
+                                    }).format(new Date())}
+                                </time>
+                            </div>
+                            <div class="chat-image avatar self-start mt-5">
+                                <div class="w-10 rounded-full">
+                                    <Logo class="h-10 w-10 rounded-full" />
                                 </div>
                             </div>
-                        {/key}
-                    {/if}
+                            <div
+                                class="chat-bubble chat-bubble-info whitespace-pre-wrap break-all">
+                                <span in:typewriter={{ speed: 5 }}>
+                                    {lineWorksPreviewText}
+                                </span>
+                            </div>
+                        </div>
+                    {/key}
                 </div>
             </div>
         {/if}

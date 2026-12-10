@@ -139,6 +139,7 @@ func expectSingleLoad(meetingRepo *mock.MockMeetingRepository, pairingRepo *mock
 func TestCutOfControlSyntax(t *testing.T) {
 	const multiLineTemplate = "お知らせ\n{#mentor}\n本文\n{/mentor}\n共通\n{#mentee}メンティー用{/mentee}"
 	const trailingTextTemplate = "{#mentor}\n本文\n{/mentor}共通\n{#mentee}メンティー用{/mentee}"
+	const trailingTextTemplateByOneline = "タイトル{#mentor}メンター用{/mentor}\nタイトル行の一つ下の文字列"
 
 	tests := []struct {
 		name   string
@@ -176,6 +177,12 @@ func TestCutOfControlSyntax(t *testing.T) {
 			sender: valueobject.SenderIsMentor,
 			want:   "共通\nメンティー用",
 		},
+		{
+			name:   "1行ブロック_開始制御タグ前に文字が存在する(開始制御タグ前に改行を挿入)",
+			msg:    trailingTextTemplateByOneline,
+			sender: valueobject.SenderIsMentor,
+			want:   "タイトル\nタイトル行の一つ下の文字列",
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -189,10 +196,23 @@ func TestCutOfControlSyntax(t *testing.T) {
 		})
 	}
 
-	t.Run("タグなしはエラー", func(t *testing.T) {
-		_, err := cutOfControlSyntax("plain text", valueobject.SenderIsMentor)
-		if err == nil || !strings.Contains(err.Error(), "placeholder not found or invalid") {
-			t.Fatalf("err=%v", err)
+	t.Run("削除対象ブロックなしは残す側のタグのみ除去", func(t *testing.T) {
+		got, err := cutOfControlSyntax("{#mentee}メンティーのみ{/mentee}", valueobject.SenderIsMentor)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got != "メンティーのみ" {
+			t.Fatalf("got %q", got)
+		}
+	})
+
+	t.Run("タグなしはそのまま返す", func(t *testing.T) {
+		got, err := cutOfControlSyntax("plain text", valueobject.SenderIsMentor)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got != "plain text" {
+			t.Fatalf("got %q", got)
 		}
 	})
 
@@ -703,7 +723,7 @@ func TestSendErrors(t *testing.T) {
 		}
 	})
 
-	t.Run("役割ブロック置換失敗", func(t *testing.T) {
+	t.Run("片側の役割ブロックでも送信できる", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 		meetingRepo := mock.NewMockMeetingRepository(ctrl)
 		pairingRepo := mock.NewMockPairingRepository(ctrl)
@@ -711,15 +731,15 @@ func TestSendErrors(t *testing.T) {
 		meetingRepo.EXPECT().GetByUUID(meeting.UUID).Return(meeting, nil).Times(2)
 		pairingRepo.EXPECT().Get(pairing.ID).Return(pairing, nil)
 		msgRepo.EXPECT().GetLineWorksMessageByKind(gomock.Any(), valueobject.LineWorksMessageKindCreateMeeting).
-			Return(&entity.LineWorksMessageSetting{Content: "{#mentor}途中"}, nil)
-		uc := New(&fakeSender{}, msgRepo, meetingRepo, pairingRepo)
+			Return(&entity.LineWorksMessageSetting{Content: "{#mentor}メンターのみ{/mentor}"}, nil)
+		sender := &fakeSender{}
+		uc := New(sender, msgRepo, meetingRepo, pairingRepo)
 		system := &auth.CustomClaims{UUID: uuid.NewString(), Name: "システム", Email: "system"}
-		err := uc.SendCreateMeetingMsg(ctx, system, meeting.UUID)
-		if err == nil || !strings.Contains(err.Error(), "メンター・メンティーブロックの置換に失敗しました") {
-			t.Fatalf("err=%v", err)
+		if err := uc.SendCreateMeetingMsg(ctx, system, meeting.UUID); err != nil {
+			t.Fatal(err)
 		}
-		if !strings.Contains(err.Error(), "placeholder not found or invalid") {
-			t.Fatalf("err=%v", err)
+		if sender.joinedIDs() == "" {
+			t.Fatal("expected send")
 		}
 	})
 }

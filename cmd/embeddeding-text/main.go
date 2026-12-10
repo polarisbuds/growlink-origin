@@ -57,7 +57,7 @@ func cut(msg string, kind CreatorKind) (string, error) {
 		return "", fmt.Errorf("unexpected CreatorKind: %#v", kind)
 	}
 	if !strings.Contains(msg, targetBlockStart) || !strings.Contains(msg, targetBlockEnd) {
-		return "", fmt.Errorf("placeholder not found or invalid")
+		return msg, nil
 	}
 
 	var builder strings.Builder

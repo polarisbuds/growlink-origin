@@ -66,12 +66,12 @@ func previewCutBlocks(message string, kind valueobject.LineWorksMessageKind, cla
 }
 
 func previewSample(audience string) (*auth.CustomClaims, *entity.Meeting, *entity.Pairing, []string, error) {
-	mentor := &entity.User{Name: "面談 太郎", LineWorksID: previewMentorLW}
+	mentor := &entity.User{Name: "メンタ 太郎", LineWorksID: previewMentorLW}
 	mentor.ID = 1
-	mentee := &entity.User{Name: "面談 花子", LineWorksID: previewMenteeLW}
+	mentee := &entity.User{Name: "メンティ 花子", LineWorksID: previewMenteeLW}
 	mentee.ID = 2
 	pairing := &entity.Pairing{MentorID: mentor.ID, MenteeID: mentee.ID, Mentor: mentor, Mentee: mentee}
-	claims := &auth.CustomClaims{UserID: 3, Name: "上司 次郎", Email: "jiro.boss@example.com"}
+	claims := &auth.CustomClaims{UserID: 3, Name: "更新 次郎", Email: "jiro.boss@example.com"}
 	now := time.Now()
 	meeting := &entity.Meeting{
 		UUID:          uuid.MustParse("00000000-0000-4000-8000-000000000001"),

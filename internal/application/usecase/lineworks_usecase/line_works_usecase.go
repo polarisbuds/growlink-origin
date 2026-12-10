@@ -118,38 +118,41 @@ func cutOfControlSyntax(msg string, senderKind valueobject.LineWorksMessageSende
 	default:
 		return "", fmt.Errorf("unexpected CreatorKind: %#v", senderKind)
 	}
-	if !strings.Contains(msg, targetBlockStart) || !strings.Contains(msg, targetBlockEnd) {
-		return "", fmt.Errorf("placeholder not found or invalid")
+
+	result := msg
+	if strings.Contains(msg, targetBlockStart) && strings.Contains(msg, targetBlockEnd) {
+		var builder strings.Builder
+		builder.Grow(len(msg))
+		pos := 0
+		for {
+			idx := strings.Index(msg[pos:], targetBlockStart)
+			if idx == -1 {
+				builder.WriteString(msg[pos:])
+				break
+			}
+			start := pos + idx
+			builder.WriteString(msg[pos:start])
+			searchFrom := start + len(targetBlockStart)
+			endIdx := strings.Index(msg[searchFrom:], targetBlockEnd)
+			if endIdx == -1 {
+				builder.WriteString(msg[start:])
+				break
+			}
+
+			// 終了タグまで削除。後ろが改行なら行末として飲み込み、文字があれば共通部分として残す
+			pos = searchFrom + endIdx + len(targetBlockEnd)
+			atLineStart := start == 0 || msg[start-1] == '\n'
+			if atLineStart {
+				if strings.HasPrefix(msg[pos:], "\r\n") {
+					pos += 2
+				} else if strings.HasPrefix(msg[pos:], "\n") {
+					pos += 1
+				}
+			}
+		}
+		result = builder.String()
 	}
-
-	var builder strings.Builder
-	builder.Grow(len(msg))
-	pos := 0
-	for {
-		idx := strings.Index(msg[pos:], targetBlockStart)
-		if idx == -1 {
-			builder.WriteString(msg[pos:])
-			break
-		}
-		start := pos + idx
-		builder.WriteString(msg[pos:start])
-		searchFrom := start + len(targetBlockStart)
-		endIdx := strings.Index(msg[searchFrom:], targetBlockEnd)
-		if endIdx == -1 {
-			builder.WriteString(msg[start:])
-			break
-		}
-
-		// 終了タグまで削除。後ろが改行なら行末として飲み込み、文字があれば共通部分として残す
-		pos = searchFrom + endIdx + len(targetBlockEnd)
-		if strings.HasPrefix(msg[pos:], "\r\n") {
-			pos += 2
-		} else if strings.HasPrefix(msg[pos:], "\n") {
-			pos += 1
-		}
-	}
-
-	result := stripBlockTags(builder.String(), replaceBlockStartPlaceholder, replaceBlockEndPlaceholder)
+	result = stripBlockTags(result, replaceBlockStartPlaceholder, replaceBlockEndPlaceholder)
 	return result, nil
 }
 
