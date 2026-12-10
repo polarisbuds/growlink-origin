@@ -123,9 +123,7 @@ func (uc *MeetingListUsecase) ListInvolvedMeetings(userID uint, target string) (
 	if err != nil {
 		return nil, fmt.Errorf("ペアリングID指定での面談情報取得に失敗しました: %w", err)
 	}
-	// TODO; ソート順の考慮, 実施日 > 自分がメンティ > メンター氏名 > 自分がメンター > メンティ指名
-	// slices.SortFunc(meetings, func(m1, m2 entity.Meeting) int {
-	// })
+	sortInvolvedMeetings(meetings, userID)
 
 	all := converter.MeetingEntitiesToOutputs(meetings)
 	return dedupeMeetings(all), nil
