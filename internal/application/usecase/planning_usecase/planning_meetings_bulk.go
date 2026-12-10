@@ -159,14 +159,6 @@ func (uc *PlanningAccessUsecase) loadMeetingsForBulk(
 	if err != nil {
 		return nil, err
 	}
-	if len(meetings) != len(meetingUUIDs) {
-		return nil, ErrMeetingBulkNotFound
-	}
-	for idx := range meetings {
-		if meetings[idx].DeletedAt.Valid {
-			return nil, ErrMeetingBulkNotFound
-		}
-	}
 	allowed, err := uc.planningMeetingIDAllowSet(userID, authority, systemRole)
 	if err != nil {
 		return nil, err

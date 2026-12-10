@@ -41,7 +41,10 @@ func preloadAll(chain gorm.ChainInterface[entity.Meeting]) gorm.ChainInterface[e
 		Preload("Answers.AnswerComment.User", preloadNone).
 		Preload("MeetingComments", preloadNone).
 		Preload("MeetingComments.User", preloadNone).
-		Preload("Sharers", preloadNone).
+		Preload("Sharers", func(db gorm.PreloadBuilder) error {
+			db.Where("deleted_at IS NULL")
+			return nil
+		}).
 		Preload("Sharers.User", preloadNone)
 }
 
@@ -104,9 +107,7 @@ func (repo *MeetingRepository) GetByUUIDs(uuids []uuid.UUID) (ret0 []entity.Meet
 		meetingUUIDs[idx] = id.String()
 	}
 
-	meetings, err := preloadAll(gorm.G[entity.Meeting](repo.unscoped).Scopes(func(stmt *gorm.Statement) {
-		stmt.Unscoped = true
-	}).Order("id DESC")).
+	meetings, err := preloadAll(gorm.G[entity.Meeting](repo.db).Order("id DESC")).
 		Where("uuid IN ?", meetingUUIDs).
 		Find(repo.ctx)
 	if err != nil {
