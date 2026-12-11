@@ -17,28 +17,28 @@ func newEchoGETPairings(target string) *echo.Context {
 }
 
 func TestParsePairingsListPage_Missing(t *testing.T) {
-	c := newEchoGETPairings("/api/v1/pairings")
+	c := newEchoGETPairings("/api/v1/management/pairings")
 	_, hasPage, err := parsePairingsListPage(c)
 	require.NoError(t, err)
 	require.False(t, hasPage)
 }
 
 func TestParsePairingsListPage_Invalid(t *testing.T) {
-	c := newEchoGETPairings("/api/v1/pairings?page=0")
+	c := newEchoGETPairings("/api/v1/management/pairings?page=0")
 	_, hasPage, err := parsePairingsListPage(c)
 	require.Error(t, err)
 	require.True(t, hasPage)
 }
 
 func TestParsePlanningPairingsListFilter_InvalidUUID(t *testing.T) {
-	c := newEchoGETPairings("/api/v1/pairings?teamUuids=bad")
+	c := newEchoGETPairings("/api/v1/management/pairings?teamUuids=bad")
 	_, err := parsePlanningPairingsListFilter(c)
 	require.Error(t, err)
 }
 
 func TestPairingsListQueryHasFilters(t *testing.T) {
-	c := newEchoGETPairings("/api/v1/pairings?departmentUuids=")
+	c := newEchoGETPairings("/api/v1/management/pairings?departmentUuids=")
 	require.False(t, pairingsListQueryHasFilters(c))
-	c2 := newEchoGETPairings("/api/v1/pairings?mentorUuids=550e8400-e29b-41d4-a716-446655440000")
+	c2 := newEchoGETPairings("/api/v1/management/pairings?mentorUuids=550e8400-e29b-41d4-a716-446655440000")
 	require.True(t, pairingsListQueryHasFilters(c2))
 }

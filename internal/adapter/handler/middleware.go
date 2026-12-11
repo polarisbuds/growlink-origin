@@ -5,7 +5,6 @@ import (
 	"net/http"
 
 	"growlink/internal/adapter/handler/authctx"
-	"growlink/internal/application/usecase/planning_usecase"
 	repository_interface "growlink/internal/domain/interface/repository"
 	"growlink/internal/domain/valueobject"
 	"growlink/internal/shared/auth"
@@ -116,47 +115,6 @@ func PairingPlanningAPI() echo.MiddlewareFunc {
 			}
 			return next(c)
 		}
-	}
-}
-
-func PlanningPairManagementPage(planning *planning_usecase.PlanningAccessUsecase) echo.MiddlewareFunc {
-	return func(next echo.HandlerFunc) echo.HandlerFunc {
-		return func(c *echo.Context) error {
-			claims := authctx.Claims(c)
-			if claims == nil {
-				return c.Redirect(http.StatusFound, config.PublicPath("/login"))
-			}
-			ok, err := planning.HasPairManagementAccess(claims.UserID, claims.Authority, claims.SystemRole)
-			if err != nil || !ok {
-				return c.Redirect(http.StatusFound, config.PublicPath("/planning/meetings"))
-			}
-			return next(c)
-		}
-	}
-}
-
-func PlanningPairManagementAPI(planning *planning_usecase.PlanningAccessUsecase) echo.MiddlewareFunc {
-	return func(next echo.HandlerFunc) echo.HandlerFunc {
-		return func(c *echo.Context) error {
-			claims := authctx.Claims(c)
-			if claims == nil {
-				return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
-			}
-			ok, err := planning.HasPairManagementAccess(claims.UserID, claims.Authority, claims.SystemRole)
-			if err != nil {
-				return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
-			}
-			if !ok {
-				return c.JSON(http.StatusForbidden, map[string]string{"error": "forbidden"})
-			}
-			return next(c)
-		}
-	}
-}
-
-func redirectPage(to string) echo.HandlerFunc {
-	return func(c *echo.Context) error {
-		return c.Redirect(http.StatusFound, config.PublicPath(to))
 	}
 }
 
