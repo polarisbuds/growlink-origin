@@ -1,0 +1,136 @@
+import { api } from "$lib/api";
+
+export type RemindSettings = {
+    notifyStartWeek: number;
+    notifyTime: string;
+    notifyAtMonday: boolean;
+    notifyAtTuesday: boolean;
+    notifyAtWednesday: boolean;
+    notifyAtThursday: boolean;
+    notifyAtFriday: boolean;
+};
+
+export function remindWeekdayUuidsFromFlags(flags: {
+    notifyAtMonday: boolean;
+    notifyAtTuesday: boolean;
+    notifyAtWednesday: boolean;
+    notifyAtThursday: boolean;
+    notifyAtFriday: boolean;
+}): string[] {
+    const out: string[] = [];
+    if (flags.notifyAtMonday) out.push("monday");
+    if (flags.notifyAtTuesday) out.push("tuesday");
+    if (flags.notifyAtWednesday) out.push("wednesday");
+    if (flags.notifyAtThursday) out.push("thursday");
+    if (flags.notifyAtFriday) out.push("friday");
+    return out;
+}
+
+export const LINE_WORKS_MESSAGE_META = [
+    {
+        title: "未提出",
+        description:
+            "回答の未提出を通知する通知文です。「メンティーにのみ」通知が送信されます。",
+        allowsCtrl: false,
+    },
+    {
+        title: "未実施",
+        description:
+            "面談の未実施を通知する通知文です。「メンターにのみ」通知が送信されます。",
+        allowsCtrl: false,
+    },
+    {
+        title: "提出",
+        description:
+            "回答を記入し提出したことを通知する通知文です。「メンターにのみ」通知が送信されます。",
+        allowsCtrl: false,
+    },
+    {
+        title: "提出取消",
+        description:
+            "回答済みを取り消したことを通知する通知文です。「メンターにのみ」通知が送信されます。",
+        allowsCtrl: false,
+    },
+    {
+        title: "面談作成",
+        description: `面談計画が作成されたことを通知する通知文です。作成者により通知先は以下に分岐します。
+・「メンティー」が作成した場合は、「メンターにのみ」に通知が送信されます。
+・「メンター」が作成した場合は、「メンティーにのみ」に通知が送信されます。
+・どちらでもない場合（毎月の自動作成含む）は、「メンター」・「メンティー」ともに通知が送信されます。`,
+        allowsCtrl: true,
+    },
+    {
+        title: "面談日設定",
+        description: `面談の実施日を設定したことを通知する通知文です。
+・「メンター」が削除した場合は「メンティーにのみ」通知が送信されます。
+・「メンティー」が削除した場合は「メンターにのみ」通知が送信されます。`,
+        allowsCtrl: true,
+    },
+    {
+        title: "面談日初期化",
+        description: `面談の実施日を手動で削除したことを通知する通知文です。
+・「メンター」が削除した場合は「メンティーにのみ」通知が送信されます。
+・「メンティー」が削除した場合は「メンターにのみ」通知が送信されます。`,
+        allowsCtrl: true,
+    },
+] as const;
+export type LineWorksMessageRow = {
+    uuid: string;
+    title: string;
+    content: string;
+    description: string;
+    allowsCtrl: boolean;
+};
+export async function loadLineWorksMessages(): Promise<LineWorksMessageRow[]> {
+    try {
+        const data = await api<{
+            messages?: { uuid: string; title: string; content: string }[];
+        }>("GET", "/api/v1/management/settings/line-works-messages");
+        const rows = (data.messages ?? []).map((row) => {
+            const meta = lineWorksMessageMeta(row.title);
+            return { ...row, ...meta };
+        });
+        rows.sort((a, b) => a.order - b.order);
+        return rows.map(({ order: _order, ...row }) => row);
+    } catch {
+        return [];
+    }
+}
+
+export async function loadRemind(): Promise<RemindSettings | null> {
+    try {
+        const data = await api<{
+            notifyStartWeek?: number;
+            notifyTime?: string;
+            notifyAtMonday?: boolean;
+            notifyAtTuesday?: boolean;
+            notifyAtWednesday?: boolean;
+            notifyAtThursday?: boolean;
+            notifyAtFriday?: boolean;
+        }>("GET", "/api/v1/management/settings/remind");
+        return {
+            notifyStartWeek:
+                data.notifyStartWeek && data.notifyStartWeek >= 1
+                    ? data.notifyStartWeek
+                    : 1,
+            notifyTime: (data.notifyTime || "09:00").slice(0, 5),
+            notifyAtMonday: data.notifyAtMonday ?? true,
+            notifyAtTuesday: data.notifyAtTuesday ?? true,
+            notifyAtWednesday: data.notifyAtWednesday ?? true,
+            notifyAtThursday: data.notifyAtThursday ?? true,
+            notifyAtFriday: data.notifyAtFriday ?? true,
+        };
+    } catch {
+        return null;
+    }
+}
+
+export function lineWorksMessageMeta(title: string) {
+    const idx = LINE_WORKS_MESSAGE_META.findIndex((m) => m.title === title);
+    const meta = idx >= 0 ? LINE_WORKS_MESSAGE_META[idx] : undefined;
+    return {
+        order: idx >= 0 ? idx : LINE_WORKS_MESSAGE_META.length,
+        description: meta?.description ?? "",
+        allowsCtrl: meta?.allowsCtrl ?? false,
+    };
+}
