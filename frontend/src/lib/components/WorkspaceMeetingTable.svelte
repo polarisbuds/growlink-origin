@@ -11,6 +11,7 @@
         type PlanningDirectoryUser,
     } from "$lib/planning-directory";
     import WorkspacePerson from "$lib/components/WorkspacePerson.svelte";
+    import { goto } from "$app/navigation";
 
     let {
         items,
@@ -44,7 +45,11 @@
         </thead>
         <tbody>
             {#each items as item (item.uuid)}
-                <tr class="hover:bg-base-200/40">
+                <tr
+                    class="hover:bg-base-200/40"
+                    onclick={() => goto(`/meeting/${item.uuid}`)}
+                    onkeydown={(e) =>
+                        e.key === "Enter" && goto(`/meeting/${item.uuid}`)}>
                     <td class="text-sm whitespace-nowrap">
                         {departmentNameForUser(
                             item.pairing?.mentor?.uuid,
@@ -88,17 +93,13 @@
                     <td class="text-right">
                         <div class="flex flex-wrap justify-end gap-1">
                             {#if canUserAnswerMeeting(item, currentUserUuid)}
-                                <a
-                                    href={withBase(`/meeting/${item.uuid}`)}
-                                    class="btn btn-xs btn-primary">
+                                <button class="btn btn-xs btn-primary">
                                     記入
-                                </a>
+                                </button>
                             {:else}
-                                <a
-                                    href={withBase(`/meeting/${item.uuid}`)}
-                                    class="btn btn-xs btn-ghost">
+                                <button class="btn btn-xs btn-ghost">
                                     閲覧
-                                </a>
+                                </button>
                             {/if}
                         </div>
                     </td>

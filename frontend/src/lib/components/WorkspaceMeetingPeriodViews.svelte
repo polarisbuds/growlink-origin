@@ -18,6 +18,7 @@
     import WorkspaceMeetingTable from "$lib/components/WorkspaceMeetingTable.svelte";
     import WorkspacePerson from "$lib/components/WorkspacePerson.svelte";
     import ChevronRight from "lucide-svelte/icons/chevron-right";
+    import { goto } from "$app/navigation";
 
     type PeriodKey = Exclude<WorkspaceTab, "all">;
     type MeetingTarget = "all" | "mentor" | "mentee";
@@ -146,7 +147,12 @@
     <div class="mt-4 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         {#each items as item (item.uuid)}
             <div
-                class="group rounded-3xl border border-base-300 bg-base-100 p-4 ;shadow-sm hover:border-primary/40 transition-colors">
+                role="button"
+                tabindex="0"
+                class="group cursor-pointer rounded-3xl border border-base-300 bg-base-100 p-4 ;shadow-sm hover:border-primary/40 transition-colors"
+                onclick={() => goto(`/meeting/${item.uuid}`)}
+                onkeydown={(e) =>
+                    e.key === "Enter" && goto(`/meeting/${item.uuid}`)}>
                 <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0 flex-1">
                         <div class="flex w-full justify-between items-center">
@@ -165,7 +171,7 @@
                             {item.template?.title || "1on1"}
                         </h3>
                         <div class="flex flex-1 w-full gap-2 mt-2">
-                            <label>
+                            <label class="cursor-pointer">
                                 <p class="label-text text-xs">メンター</p>
                                 <WorkspacePerson
                                     userUuid={item.pairing?.mentor?.uuid}
@@ -177,7 +183,7 @@
                             </label>
                             <ChevronRight class="h-4 w-2 mt-4 self-center"
                             ></ChevronRight>
-                            <label>
+                            <label class="cursor-pointer">
                                 <p class="label-text text-xs">メンティー</p>
                                 <WorkspacePerson
                                     userUuid={item.pairing?.mentee?.uuid}
@@ -192,17 +198,11 @@
                 </div>
                 <div class="mt-4 flex flex-wrap gap-2 items-center justify-end">
                     {#if canUserAnswerMeeting(item, currentUserUuid)}
-                        <a
-                            href={withBase(`/meeting/${item.uuid}`)}
-                            class="btn btn-sm btn-primary">
-                            記入
-                        </a>
+                        <button class="btn btn-sm btn-primary">記入</button>
                     {:else}
-                        <a
-                            href={withBase(`/meeting/${item.uuid}`)}
-                            class="btn btn-sm btn-ghost btn-outline">
+                        <button class="btn btn-sm btn-ghost btn-outline">
                             閲覧
-                        </a>
+                        </button>
                     {/if}
                 </div>
             </div>

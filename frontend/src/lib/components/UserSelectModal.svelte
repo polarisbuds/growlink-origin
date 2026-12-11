@@ -114,7 +114,7 @@
         list.sort((a, b) => {
             const aSel = selectedUuids.some((uuid) => uuid === a.uuid);
             const bSel = selectedUuids.some((uuid) => uuid === b.uuid);
-            if (aSel !== bSel) return a ? -1 : 1;
+            if (aSel !== bSel) return aSel ? -1 : 1;
 
             const da = a.departmentNames || "";
             const db = b.departmentNames || "";
