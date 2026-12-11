@@ -124,7 +124,7 @@
             try {
                 const res = await api<{
                     sharers?: { uuid?: string }[];
-                }>("GET", `/api/v1/pairings/${pairingUuid}/sharers`);
+                }>("GET", `/api/v1/management/pairings/${pairingUuid}/sharers`);
                 if (gen !== loadGen) return;
                 const uuids: string[] = [];
                 const list = res.sharers || [];
@@ -155,9 +155,13 @@
         try {
             for (let i = 0; i < targets.length; i++) {
                 const pairingUuid = targets[i].pairingUuid;
-                await api("PUT", `/api/v1/pairings/${pairingUuid}/sharers`, {
-                    sharerUserUuids,
-                });
+                await api(
+                    "PUT",
+                    `/api/v1/management/pairings/${pairingUuid}/sharers`,
+                    {
+                        sharerUserUuids,
+                    },
+                );
             }
             showToast(
                 targets.length === 1

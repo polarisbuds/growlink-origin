@@ -140,7 +140,7 @@ taro.suzuki@cap-net.co.jp,鈴木 一郎,田中 次郎`;
             const body = new FormData();
             body.append("file", selectedFile);
             body.append("format", format);
-            await api("POST", "/api/v1/pairings/bulk", body);
+            await api("POST", "/api/v1/management/pairings/bulk", body);
             showToast(`${rows.length} 件のペアを登録しました`);
             bumpPairingListRefresh();
             close();

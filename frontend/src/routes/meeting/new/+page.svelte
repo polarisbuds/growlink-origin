@@ -226,7 +226,7 @@
         try {
             pairings = await api<MeetingPairingItem[]>(
                 "GET",
-                "/api/v1/pairings/meeting",
+                "/api/v1/management/pairings/meeting",
             );
             pairingsLoaded = true;
         } finally {
@@ -394,28 +394,30 @@
             class="btn btn-sm"
             class:btn-primary={mode === "planned"}
             class:btn-outline={mode !== "planned"}
-            onclick={() => onModeChange("planned")}>作成</button
-        >
+            onclick={() => onModeChange("planned")}>
+            作成
+        </button>
         {#if canSpecifyPair}
             <button
                 type="button"
                 class="btn btn-sm"
                 class:btn-primary={mode === "pair"}
                 class:btn-outline={mode !== "pair"}
-                onclick={() => onModeChange("pair")}>ペア指定</button
-            >
+                onclick={() => onModeChange("pair")}>
+                ペア指定
+            </button>
         {/if}
         <button
             type="button"
             class="btn btn-sm"
             class:btn-primary={mode === "monthly"}
             class:btn-outline={mode !== "monthly"}
-            onclick={() => onModeChange("monthly")}>定期面談作成</button
-        >
+            onclick={() => onModeChange("monthly")}>
+            定期面談作成
+        </button>
     </div>
     <div
-        class="mt-6 space-y-4 rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm"
-    >
+        class="mt-6 space-y-4 rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm">
         {#if error}
             <div class="alert alert-error text-sm">{error}</div>
         {/if}
@@ -428,8 +430,7 @@
                     bind:value={form.templateUuid}
                     labelOf={templateLabelOf}
                     placeholder="名前で検索して選択"
-                    allowClear={true}
-                />
+                    allowClear={true} />
             </div>
         </div>
         {#if mode === "pair"}
@@ -439,29 +440,24 @@
                     type="search"
                     class="input input-bordered mt-2 w-full"
                     placeholder="メンター・メンティ・部署で検索"
-                    bind:value={pairSearch}
-                />
+                    bind:value={pairSearch} />
                 <div
-                    class="mt-2 overflow-hidden rounded-2xl border border-base-300"
-                >
+                    class="mt-2 overflow-hidden rounded-2xl border border-base-300">
                     {#if pairingsLoading}
                         <div class="p-6 space-y-3">
                             {#each Array(4) as _, i (i)}
-                                <div
-                                    class="skeleton h-10 w-full rounded-xl"
-                                ></div>
+                                <div class="skeleton h-10 w-full rounded-xl">
+                                </div>
                             {/each}
                         </div>
                     {:else if pairTableRows.length === 0}
                         <div
-                            class="p-8 text-center text-sm text-base-content/50"
-                        >
+                            class="p-8 text-center text-sm text-base-content/50">
                             ペアがありません
                         </div>
                     {:else if filteredPairTableRows.length === 0}
                         <div
-                            class="p-8 text-center text-sm text-base-content/50"
-                        >
+                            class="p-8 text-center text-sm text-base-content/50">
                             該当するペアがありません
                         </div>
                     {:else}
@@ -479,8 +475,7 @@
                                                         (
                                                             e.currentTarget as HTMLInputElement
                                                         ).checked,
-                                                    )}
-                                            />
+                                                    )} />
                                         </th>
                                         <th>メンター</th>
                                         <th>メンティ</th>
@@ -502,12 +497,10 @@
                                             class="hover:bg-base-200/50 cursor-pointer"
                                             onclick={() => {
                                                 togglePair(row.pairing.uuid);
-                                            }}
-                                        >
+                                            }}>
                                             <td
                                                 onclick={(e) =>
-                                                    e.stopPropagation()}
-                                            >
+                                                    e.stopPropagation()}>
                                                 <input
                                                     type="checkbox"
                                                     class="checkbox checkbox-sm"
@@ -543,51 +536,46 @@
                                                                             .uuid,
                                                                 );
                                                         }
-                                                    }}
-                                                />
+                                                    }} />
                                             </td>
                                             <td>
                                                 <span
-                                                    class="flex gap-2 items-center"
-                                                >
+                                                    class="flex gap-2 items-center">
                                                     <Icon
                                                         url={avatarURL(
                                                             mentorUser,
                                                         )}
                                                         text={row.mentorName}
                                                         width={28}
-                                                        height={28}
-                                                    />
+                                                        height={28} />
                                                     {row.mentorName}
                                                 </span>
                                             </td>
                                             <td>
                                                 <span
-                                                    class="flex gap-2 items-center"
-                                                >
+                                                    class="flex gap-2 items-center">
                                                     <Icon
                                                         url={avatarURL(
                                                             menteeUser,
                                                         )}
                                                         text={row.menteeName}
                                                         width={28}
-                                                        height={28}
-                                                    />
+                                                        height={28} />
                                                     {row.menteeName}
                                                 </span>
                                             </td>
-                                            <td
-                                                >{departmentNameForUser(
+                                            <td>
+                                                {departmentNameForUser(
                                                     row.menteeUserUuid,
                                                     deptMaps,
-                                                ) || "—"}</td
-                                            >
-                                            <td
-                                                >{teamNameForUser(
+                                                ) || "—"}
+                                            </td>
+                                            <td>
+                                                {teamNameForUser(
                                                     row.menteeUserUuid,
                                                     teamMaps,
-                                                )}</td
-                                            >
+                                                )}
+                                            </td>
                                         </tr>
                                     {/each}
                                 </tbody>
@@ -606,8 +594,7 @@
                         bind:value={mentorUuid}
                         labelOf={userLabelOf}
                         selectedLabel={userLabel}
-                        placeholder="名前で検索"
-                    />
+                        placeholder="名前で検索" />
                 </div>
                 <div class="space-y-3">
                     <div class="form-control">
@@ -615,9 +602,9 @@
                         <button
                             type="button"
                             class="btn btn-outline mt-1 w-fit"
-                            onclick={() => (menteeModalOpen = true)}
-                            >メンティを選択</button
-                        >
+                            onclick={() => (menteeModalOpen = true)}>
+                            メンティを選択
+                        </button>
                     </div>
                 </div>
                 <div class="flex flex-col gap-3 w-full md:col-span-2">
@@ -625,8 +612,7 @@
                         <p class="text-sm text-base-content/50">未選択</p>
                     {:else}
                         <div
-                            class="overflow-hidden rounded-2xl border border-base-300"
-                        >
+                            class="overflow-hidden rounded-2xl border border-base-300">
                             <table class="table table-sm">
                                 <thead>
                                     <tr>
@@ -637,20 +623,18 @@
                                 <tbody>
                                     {#each selectedMenteePageRows as u (u.uuid)}
                                         <tr>
-                                            <td
-                                                >{u.departmentNames ||
-                                                    "所属無し"}</td
-                                            >
+                                            <td>
+                                                {u.departmentNames ||
+                                                    "所属無し"}
+                                            </td>
                                             <td>
                                                 <span
-                                                    class="flex items-center gap-2"
-                                                >
+                                                    class="flex items-center gap-2">
                                                     <Icon
                                                         url={avatarURL(u)}
                                                         text={u.name}
                                                         width={28}
-                                                        height={28}
-                                                    />
+                                                        height={28} />
                                                     {u.name}
                                                 </span>
                                             </td>
@@ -669,13 +653,14 @@
                                         (selectedMenteeTablePage = Math.max(
                                             1,
                                             selectedMenteeTablePage - 1,
-                                        ))}>前へ</button
-                                >
+                                        ))}>
+                                    前へ
+                                </button>
                                 <span
-                                    class="btn btn-sm join-item btn-disabled pointer-events-none"
-                                    >{selectedMenteeTablePage} /
-                                    {selectedMenteePageCount}</span
-                                >
+                                    class="btn btn-sm join-item btn-disabled pointer-events-none">
+                                    {selectedMenteeTablePage} /
+                                    {selectedMenteePageCount}
+                                </span>
                                 <button
                                     type="button"
                                     class="btn btn-sm join-item"
@@ -685,8 +670,9 @@
                                         (selectedMenteeTablePage = Math.min(
                                             selectedMenteePageCount,
                                             selectedMenteeTablePage + 1,
-                                        ))}>次へ</button
-                                >
+                                        ))}>
+                                    次へ
+                                </button>
                             </div>
                         {/if}
                     {/if}
@@ -694,9 +680,9 @@
                 <div>
                     {#if managedTeams.length > 0}
                         <div class="form-control mt-3">
-                            <span class="label-text font-medium"
-                                >管理チームからまとめて追加</span
-                            >
+                            <span class="label-text font-medium">
+                                管理チームからまとめて追加
+                            </span>
                             <div class="mt-1">
                                 <SearchableSelect
                                     pickRootId="meeting-new-managed-team"
@@ -705,8 +691,7 @@
                                     labelOf={managedTeamLabelOf}
                                     placeholder="チーム名で検索"
                                     clearOnSelect={true}
-                                    onSelect={pickManagedTeamFromSelect}
-                                />
+                                    onSelect={pickManagedTeamFromSelect} />
                             </div>
                         </div>
                     {/if}
@@ -722,14 +707,14 @@
                     bind:selectedUuids={sharerUserUuids}
                     labelOf={userLabelOf}
                     placeholder="選択してください"
-                    inputClass={multiPickInputClass}
-                />
+                    inputClass={multiPickInputClass} />
             {:else}
                 <button
                     type="button"
                     class="btn btn-outline mt-1 w-fit"
-                    onclick={() => (sharerModalOpen = true)}
-                    >共有者を選択</button>
+                    onclick={() => (sharerModalOpen = true)}>
+                    共有者を選択
+                </button>
                 {#if selectedSharerRows.length === 0}
                     <p class="text-sm text-base-content/50">未選択</p>
                 {:else}
@@ -745,9 +730,9 @@
                             <tbody>
                                 {#each selectedSharerPageRows as u (u.uuid)}
                                     <tr>
-                                        <td
-                                            >{u.departmentNames ||
-                                                "所属無し"}</td>
+                                        <td>
+                                            {u.departmentNames || "所属無し"}
+                                        </td>
                                         <td>
                                             <span
                                                 class="flex items-center gap-2">
@@ -774,11 +759,14 @@
                                     (selectedSharerTablePage = Math.max(
                                         1,
                                         selectedSharerTablePage - 1,
-                                    ))}>前へ</button>
+                                    ))}>
+                                前へ
+                            </button>
                             <span
-                                class="btn btn-sm join-item btn-disabled pointer-events-none"
-                                >{selectedSharerTablePage} /
-                                {selectedSharerPageCount}</span>
+                                class="btn btn-sm join-item btn-disabled pointer-events-none">
+                                {selectedSharerTablePage} /
+                                {selectedSharerPageCount}
+                            </span>
                             <button
                                 type="button"
                                 class="btn btn-sm join-item"
@@ -788,7 +776,9 @@
                                     (selectedSharerTablePage = Math.min(
                                         selectedSharerPageCount,
                                         selectedSharerTablePage + 1,
-                                    ))}>次へ</button>
+                                    ))}>
+                                次へ
+                            </button>
                         </div>
                     {/if}
                     <p class="text-xs text-base-content/60">
@@ -803,8 +793,7 @@
                 <input
                     class="input input-bordered"
                     type="date"
-                    bind:value={form.implementedAt}
-                />
+                    bind:value={form.implementedAt} />
             </label>
         {:else}
             <div class="flex justify-between gap-2 items-baseline">
@@ -813,16 +802,14 @@
                     <input
                         class="input input-bordered"
                         type="month"
-                        bind:value={form.fromMonth}
-                    />
+                        bind:value={form.fromMonth} />
                 </label>
                 <label class="form-control w-2/6">
                     <span class="label-text font-medium">年月（まで）</span>
                     <input
                         class="input input-bordered"
                         type="month"
-                        bind:value={form.toMonth}
-                    />
+                        bind:value={form.toMonth} />
                 </label>
                 <label class="form-control w-1/6">
                     <span class="label-text font-medium">実施週</span>
@@ -831,15 +818,13 @@
                         type="number"
                         min="1"
                         max="5"
-                        bind:value={form.week}
-                    />
+                        bind:value={form.week} />
                 </label>
                 <label class="form-control w-1/6">
                     <span class="label-text font-medium">曜日</span>
                     <select
                         class="select select-bordered"
-                        bind:value={form.weekday}
-                    >
+                        bind:value={form.weekday}>
                         <option value={0}>日曜</option>
                         <option value={1}>月曜</option>
                         <option value={2}>火曜</option>
@@ -856,11 +841,14 @@
                 type="button"
                 class="btn btn-primary"
                 disabled={submitting}
-                onclick={submit}>{submitLabel()}</button
-            >
-            <a href={withBase("/planning/meetings")} class="btn btn-ghost　btn-outline"
-                >戻る</a
-            >
+                onclick={submit}>
+                {submitLabel()}
+            </button>
+            <a
+                href={withBase("/planning/meetings")}
+                class="btn btn-ghost　btn-outline">
+                戻る
+            </a>
         </div>
     </div>
 </main>
@@ -879,8 +867,7 @@
     }}
     onClose={() => {
         menteeModalOpen = false;
-    }}
-/>
+    }} />
 
 <MenteeSelectModal
     class="min-h-[60vh]"
@@ -897,5 +884,4 @@
     }}
     onClose={() => {
         sharerModalOpen = false;
-    }}
-/>
+    }} />
