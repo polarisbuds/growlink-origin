@@ -90,6 +90,7 @@
         { value: "all", label: "すべて" },
         { value: "active", label: "有効のみ" },
         { value: "suspended", label: "停止済み" },
+        { value: "deleted", label: "削除済み" },
     ];
     const AUTHORITY_OPTIONS = [
         { value: "general", label: "メンバー" },
@@ -1443,12 +1444,18 @@
                                 </span>
                             </td>
                             <td>
-                                <span
-                                    class="badge badge-sm"
-                                    class:badge-error={u.suspended}
-                                    class:badge-success={!u.suspended}>
-                                    {u.suspended ? "停止" : "有効"}
-                                </span>
+                                {#if u.deleted}
+                                    <span class="badge badge-sm badge-neutral">
+                                        削除済み
+                                    </span>
+                                {:else}
+                                    <span
+                                        class="badge badge-sm"
+                                        class:badge-error={u.suspended}
+                                        class:badge-success={!u.suspended}>
+                                        {u.suspended ? "停止" : "有効"}
+                                    </span>
+                                {/if}
                             </td>
                             <td>
                                 <ChevronRight class="h-4 w-4 opacity-40" />

@@ -200,8 +200,16 @@ func likeContains(q string) string {
 	return "%" + q + "%"
 }
 
-func (repo *UserRepository) GetByFilter(textQ string, departmentMemberUUIDs []string, suspended *bool) (filteredUsers []entity.User, err error) {
-	query := preloads(gorm.G[entity.User](repo.db).Order("id ASC"))
+func (repo *UserRepository) GetByFilter(textQ string, departmentMemberUUIDs []string, suspended *bool, deletedOnly bool) (filteredUsers []entity.User, err error) {
+	var query gorm.ChainInterface[entity.User]
+	if deletedOnly {
+		query = gorm.G[entity.User](repo.unscoped).
+			Scopes(func(stmt *gorm.Statement) { stmt.Unscoped = true }).
+			Order("id ASC").
+			Where("deleted_at IS NOT NULL")
+	} else {
+		query = preloads(gorm.G[entity.User](repo.db).Order("id ASC"))
+	}
 	if strings.TrimSpace(textQ) != "" {
 		query = query.Where("name LIKE ? ESCAPE '\\'", likeContains(strings.ToLower(textQ))).
 			Or("email LIKE ? ESCAPE '\\'", likeContains(strings.ToLower(textQ)))

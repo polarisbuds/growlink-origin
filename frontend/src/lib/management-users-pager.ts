@@ -11,7 +11,7 @@ export type ManagementUsersPageResponse = {
 	pageSize: number;
 };
 
-export type UserAccountStatusFilter = 'all' | 'active' | 'suspended';
+export type UserAccountStatusFilter = 'all' | 'active' | 'suspended' | 'deleted';
 
 export type ManagementUserListQuery = {
 	page: number;

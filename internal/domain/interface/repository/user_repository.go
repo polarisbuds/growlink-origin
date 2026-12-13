@@ -20,7 +20,7 @@ type UserRepository interface {
 	GetActiveUsersByIDs(ids []uint) ([]entity.User, error)
 	GetByDepartmentID(departmentID uint) ([]entity.User, error)
 	GetAll() ([]entity.User, error)
-	GetByFilter(textQuery string, departmentMemberUUIDs []string, suspended *bool) (filteredUsers []entity.User, err error)
+	GetByFilter(textQuery string, departmentMemberUUIDs []string, suspended *bool, deletedOnly bool) (filteredUsers []entity.User, err error)
 	SetSuspendedByIDs(ids []uint, suspended bool) error
 	SetAuthorityByIDs(ids []uint, authority int) error
 	SetSystemRoleByIDs(ids []uint, systemRole int) error

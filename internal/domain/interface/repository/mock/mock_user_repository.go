@@ -311,18 +311,18 @@ func (c *MockUserRepositoryGetByEmailsCall) DoAndReturn(f func([]string) ([]enti
 }
 
 // GetByFilter mocks base method.
-func (m *MockUserRepository) GetByFilter(textQuery string, departmentMemberUUIDs []string, suspended *bool) ([]entity.User, error) {
+func (m *MockUserRepository) GetByFilter(textQuery string, departmentMemberUUIDs []string, suspended *bool, deletedOnly bool) ([]entity.User, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetByFilter", textQuery, departmentMemberUUIDs, suspended)
+	ret := m.ctrl.Call(m, "GetByFilter", textQuery, departmentMemberUUIDs, suspended, deletedOnly)
 	ret0, _ := ret[0].([]entity.User)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // GetByFilter indicates an expected call of GetByFilter.
-func (mr *MockUserRepositoryMockRecorder) GetByFilter(textQuery, departmentMemberUUIDs, suspended any) *MockUserRepositoryGetByFilterCall {
+func (mr *MockUserRepositoryMockRecorder) GetByFilter(textQuery, departmentMemberUUIDs, suspended, deletedOnly any) *MockUserRepositoryGetByFilterCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetByFilter", reflect.TypeOf((*MockUserRepository)(nil).GetByFilter), textQuery, departmentMemberUUIDs, suspended)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetByFilter", reflect.TypeOf((*MockUserRepository)(nil).GetByFilter), textQuery, departmentMemberUUIDs, suspended, deletedOnly)
 	return &MockUserRepositoryGetByFilterCall{Call: call}
 }
 
@@ -338,13 +338,13 @@ func (c *MockUserRepositoryGetByFilterCall) Return(filteredUsers []entity.User, 
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockUserRepositoryGetByFilterCall) Do(f func(string, []string, *bool) ([]entity.User, error)) *MockUserRepositoryGetByFilterCall {
+func (c *MockUserRepositoryGetByFilterCall) Do(f func(string, []string, *bool, bool) ([]entity.User, error)) *MockUserRepositoryGetByFilterCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockUserRepositoryGetByFilterCall) DoAndReturn(f func(string, []string, *bool) ([]entity.User, error)) *MockUserRepositoryGetByFilterCall {
+func (c *MockUserRepositoryGetByFilterCall) DoAndReturn(f func(string, []string, *bool, bool) ([]entity.User, error)) *MockUserRepositoryGetByFilterCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

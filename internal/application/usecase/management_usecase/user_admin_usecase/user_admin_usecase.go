@@ -72,10 +72,14 @@ func (f ManagementUsersListFilter) hasCondition() bool {
 	if len(f.DepartmentUUIDs) > 0 {
 		return true
 	}
-	if f.AccountStatus == "active" || f.AccountStatus == "suspended" {
+	if f.AccountStatus == "active" || f.AccountStatus == "suspended" || f.AccountStatus == "deleted" {
 		return true
 	}
 	return false
+}
+
+func (f ManagementUsersListFilter) deletedOnly() bool {
+	return f.AccountStatus == "deleted"
 }
 
 func (f ManagementUsersListFilter) suspendedFilter() *bool {
@@ -122,7 +126,12 @@ func (uc *UserAdmin) ListUsersPaged(filter ManagementUsersListFilter, page, size
 				deptIDs[idx] = dept.ID
 			}
 
-			departmentMemberByDeptUUID, err := uc.deptMemberRepo.GetByDepartmentIDs(deptIDs)
+			var departmentMemberByDeptUUID map[uint][]entity.DepartmentMember
+			if filter.deletedOnly() {
+				departmentMemberByDeptUUID, err = uc.deptMemberRepo.GetByDepartmentIDsUnscoped(deptIDs)
+			} else {
+				departmentMemberByDeptUUID, err = uc.deptMemberRepo.GetByDepartmentIDs(deptIDs)
+			}
 			if err != nil {
 				return outputmodel.ManagementUsersPageOutput{}, err
 			}
@@ -140,7 +149,11 @@ func (uc *UserAdmin) ListUsersPaged(filter ManagementUsersListFilter, page, size
 				deptMemberUserUUIDs = append(deptMemberUserUUIDs, userUUID)
 			}
 		}
-		users, err = uc.userRepo.GetByFilter(filter.Text, deptMemberUserUUIDs, filter.suspendedFilter())
+		var suspended *bool
+		if !filter.deletedOnly() {
+			suspended = filter.suspendedFilter()
+		}
+		users, err = uc.userRepo.GetByFilter(filter.Text, deptMemberUserUUIDs, suspended, filter.deletedOnly())
 	} else {
 		users, err = uc.userRepo.GetAll()
 	}
@@ -202,9 +215,17 @@ func (uc *UserAdmin) buildManagementUserOutputs(users []entity.User) ([]outputmo
 		return nil, err
 	}
 
+	includeDeletedMemberships := false
+	for idx := range users {
+		if users[idx].DeletedAt.Valid {
+			includeDeletedMemberships = true
+			break
+		}
+	}
+
 	departmentsMapByUserID := map[uint][]outputmodel.UserDepartmentAssignmentOutput{}
 	group.Go(func() (err error) {
-		departmentsMapByUserID, err = uc.loadDepartmentAssignmentsByUserIDs(userIDs, deptIDToUUID, roleIDToUUID)
+		departmentsMapByUserID, err = uc.loadDepartmentAssignmentsByUserIDs(userIDs, deptIDToUUID, roleIDToUUID, includeDeletedMemberships)
 		if err != nil {
 			return err
 		}
@@ -249,6 +270,7 @@ func (uc *UserAdmin) buildManagementUserOutputs(users []entity.User) ([]outputmo
 			Departments:    departments,
 			Teams:          teamsMapByUserID[u.ID],
 			Suspended:      u.Suspended,
+			Deleted:        u.DeletedAt.Valid,
 		}
 	}
 
@@ -274,8 +296,14 @@ func (uc *UserAdmin) loadDepartmentAssignments(userID uint, deptIDToUUID map[uin
 	return out, nil
 }
 
-func (uc *UserAdmin) loadDepartmentAssignmentsByUserIDs(userIDs []uint, deptIDToUUID map[uint]string, roleIDToUUID map[uint]string) (map[uint][]outputmodel.UserDepartmentAssignmentOutput, error) {
-	departmentMembersByUserID, err := uc.deptMemberRepo.GetByUserIDs(userIDs)
+func (uc *UserAdmin) loadDepartmentAssignmentsByUserIDs(userIDs []uint, deptIDToUUID map[uint]string, roleIDToUUID map[uint]string, includeDeletedMemberships bool) (map[uint][]outputmodel.UserDepartmentAssignmentOutput, error) {
+	var departmentMembersByUserID map[uint][]entity.DepartmentMember
+	var err error
+	if includeDeletedMemberships {
+		departmentMembersByUserID, err = uc.deptMemberRepo.GetByUserIDsUnscoped(userIDs)
+	} else {
+		departmentMembersByUserID, err = uc.deptMemberRepo.GetByUserIDs(userIDs)
+	}
 	if err != nil {
 		return nil, err
 	}

@@ -22,7 +22,7 @@ func parseManagementUsersListQuery(c *echo.Context) (managementUsersListQuery, e
 	q := managementUsersListQuery{Page: 1}
 	q.Text = strings.TrimSpace(c.QueryParam("text"))
 	q.AccountStatus = strings.TrimSpace(c.QueryParam("accountStatus"))
-	if q.AccountStatus != "" && q.AccountStatus != "all" && q.AccountStatus != "active" && q.AccountStatus != "suspended" {
+	if q.AccountStatus != "" && q.AccountStatus != "all" && q.AccountStatus != "active" && q.AccountStatus != "suspended" && q.AccountStatus != "deleted" {
 		return q, fmt.Errorf("invalid account status")
 	}
 	q.All = strings.TrimSpace(c.QueryParam("all")) == "1"

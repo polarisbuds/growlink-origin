@@ -8,6 +8,8 @@ type DepartmentMemberRepository interface {
 	GetAll() ([]entity.DepartmentMember, error)
 	GetByDepartmentID(departmentID uint) ([]entity.DepartmentMember, error)
 	GetByDepartmentIDs(departmentIDs []uint) (ret0 map[uint][]entity.DepartmentMember, err error)
+	GetByDepartmentIDsUnscoped(departmentIDs []uint) (ret0 map[uint][]entity.DepartmentMember, err error)
+	GetByUserIDsUnscoped(userIDs []uint) (map[uint][]entity.DepartmentMember, error)
 	GetByDepartmentUUIDs(departmentUUIDs []string) (ret0 map[string][]entity.DepartmentMember, err error)
 	GetByUserID(userID uint) ([]entity.DepartmentMember, error)
 	GetByUserIDs(userIDs []uint) (map[uint][]entity.DepartmentMember, error)

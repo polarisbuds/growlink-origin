@@ -9,12 +9,12 @@ import (
 )
 
 type DepartmentMemberRepository struct {
-	ctx context.Context
-	db  *gorm.DB
+	ctx          context.Context
+	db, unscoped *gorm.DB
 }
 
 func NewDepartmentMemberRepository(ctx context.Context, dp *gorm.DB) *DepartmentMemberRepository {
-	return &DepartmentMemberRepository{ctx: ctx, db: dp}
+	return &DepartmentMemberRepository{ctx: ctx, db: dp, unscoped: dp.Session(&gorm.Session{PropagateUnscoped: true})}
 }
 
 func (repo *DepartmentMemberRepository) preloadWhere(query string, args ...any) ([]entity.DepartmentMember, error) {
@@ -62,6 +62,57 @@ func (repo *DepartmentMemberRepository) GetByDepartmentIDs(departmentIDs []uint)
 		ret0[deptID] = append(ret0[deptID], member)
 	}
 
+	return ret0, nil
+}
+
+func (repo *DepartmentMemberRepository) GetByDepartmentIDsUnscoped(departmentIDs []uint) (ret0 map[uint][]entity.DepartmentMember, err error) {
+	if len(departmentIDs) == 0 {
+		return map[uint][]entity.DepartmentMember{}, nil
+	}
+	members, err := gorm.G[entity.DepartmentMember](repo.unscoped).
+		Scopes(func(stmt *gorm.Statement) { stmt.Unscoped = true }).
+		Where("department_id IN ?", departmentIDs).
+		Order("id ASC").
+		Preload("User", nil).
+		Preload("Department", nil).
+		Preload("Role", nil).
+		Find(repo.ctx)
+	if err != nil {
+		return nil, fmt.Errorf("部署ID指定での部署メンバー取得に失敗しました: %w", err)
+	}
+	ret0 = map[uint][]entity.DepartmentMember{}
+	for _, member := range members {
+		deptID := member.DepartmentID
+		if _, ok := ret0[deptID]; !ok {
+			ret0[deptID] = []entity.DepartmentMember{}
+		}
+		ret0[deptID] = append(ret0[deptID], member)
+	}
+	return ret0, nil
+}
+
+func (repo *DepartmentMemberRepository) GetByUserIDsUnscoped(userIDs []uint) (ret0 map[uint][]entity.DepartmentMember, err error) {
+	if len(userIDs) == 0 {
+		return map[uint][]entity.DepartmentMember{}, nil
+	}
+	departmentMembers, err := gorm.G[entity.DepartmentMember](repo.unscoped).
+		Scopes(func(stmt *gorm.Statement) { stmt.Unscoped = true }).
+		Where("user_id IN ?", userIDs).
+		Order("id ASC").
+		Preload("Department", nil).
+		Preload("Role", nil).
+		Find(repo.ctx)
+	if err != nil {
+		return nil, fmt.Errorf("ユーザID指定での部署メンバー取得に失敗しました: %w", err)
+	}
+	ret0 = map[uint][]entity.DepartmentMember{}
+	for _, departmentMember := range departmentMembers {
+		userID := departmentMember.UserID
+		if _, ok := ret0[userID]; !ok {
+			ret0[userID] = []entity.DepartmentMember{}
+		}
+		ret0[userID] = append(ret0[userID], departmentMember)
+	}
 	return ret0, nil
 }
 

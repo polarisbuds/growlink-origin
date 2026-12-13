@@ -157,6 +157,45 @@ func (c *MockDepartmentMemberRepositoryGetByDepartmentIDsCall) DoAndReturn(f fun
 	return c
 }
 
+// GetByDepartmentIDsUnscoped mocks base method.
+func (m *MockDepartmentMemberRepository) GetByDepartmentIDsUnscoped(departmentIDs []uint) (map[uint][]entity.DepartmentMember, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetByDepartmentIDsUnscoped", departmentIDs)
+	ret0, _ := ret[0].(map[uint][]entity.DepartmentMember)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetByDepartmentIDsUnscoped indicates an expected call of GetByDepartmentIDsUnscoped.
+func (mr *MockDepartmentMemberRepositoryMockRecorder) GetByDepartmentIDsUnscoped(departmentIDs any) *MockDepartmentMemberRepositoryGetByDepartmentIDsUnscopedCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetByDepartmentIDsUnscoped", reflect.TypeOf((*MockDepartmentMemberRepository)(nil).GetByDepartmentIDsUnscoped), departmentIDs)
+	return &MockDepartmentMemberRepositoryGetByDepartmentIDsUnscopedCall{Call: call}
+}
+
+// MockDepartmentMemberRepositoryGetByDepartmentIDsUnscopedCall wrap *gomock.Call
+type MockDepartmentMemberRepositoryGetByDepartmentIDsUnscopedCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockDepartmentMemberRepositoryGetByDepartmentIDsUnscopedCall) Return(ret0 map[uint][]entity.DepartmentMember, err error) *MockDepartmentMemberRepositoryGetByDepartmentIDsUnscopedCall {
+	c.Call = c.Call.Return(ret0, err)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockDepartmentMemberRepositoryGetByDepartmentIDsUnscopedCall) Do(f func([]uint) (map[uint][]entity.DepartmentMember, error)) *MockDepartmentMemberRepositoryGetByDepartmentIDsUnscopedCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockDepartmentMemberRepositoryGetByDepartmentIDsUnscopedCall) DoAndReturn(f func([]uint) (map[uint][]entity.DepartmentMember, error)) *MockDepartmentMemberRepositoryGetByDepartmentIDsUnscopedCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // GetByDepartmentUUIDs mocks base method.
 func (m *MockDepartmentMemberRepository) GetByDepartmentUUIDs(departmentUUIDs []string) (map[string][]entity.DepartmentMember, error) {
 	m.ctrl.T.Helper()
@@ -270,6 +309,45 @@ func (c *MockDepartmentMemberRepositoryGetByUserIDsCall) Do(f func([]uint) (map[
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
 func (c *MockDepartmentMemberRepositoryGetByUserIDsCall) DoAndReturn(f func([]uint) (map[uint][]entity.DepartmentMember, error)) *MockDepartmentMemberRepositoryGetByUserIDsCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// GetByUserIDsUnscoped mocks base method.
+func (m *MockDepartmentMemberRepository) GetByUserIDsUnscoped(userIDs []uint) (map[uint][]entity.DepartmentMember, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetByUserIDsUnscoped", userIDs)
+	ret0, _ := ret[0].(map[uint][]entity.DepartmentMember)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetByUserIDsUnscoped indicates an expected call of GetByUserIDsUnscoped.
+func (mr *MockDepartmentMemberRepositoryMockRecorder) GetByUserIDsUnscoped(userIDs any) *MockDepartmentMemberRepositoryGetByUserIDsUnscopedCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetByUserIDsUnscoped", reflect.TypeOf((*MockDepartmentMemberRepository)(nil).GetByUserIDsUnscoped), userIDs)
+	return &MockDepartmentMemberRepositoryGetByUserIDsUnscopedCall{Call: call}
+}
+
+// MockDepartmentMemberRepositoryGetByUserIDsUnscopedCall wrap *gomock.Call
+type MockDepartmentMemberRepositoryGetByUserIDsUnscopedCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockDepartmentMemberRepositoryGetByUserIDsUnscopedCall) Return(arg0 map[uint][]entity.DepartmentMember, arg1 error) *MockDepartmentMemberRepositoryGetByUserIDsUnscopedCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockDepartmentMemberRepositoryGetByUserIDsUnscopedCall) Do(f func([]uint) (map[uint][]entity.DepartmentMember, error)) *MockDepartmentMemberRepositoryGetByUserIDsUnscopedCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockDepartmentMemberRepositoryGetByUserIDsUnscopedCall) DoAndReturn(f func([]uint) (map[uint][]entity.DepartmentMember, error)) *MockDepartmentMemberRepositoryGetByUserIDsUnscopedCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

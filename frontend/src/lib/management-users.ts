@@ -19,6 +19,7 @@ export type ManagementUser = {
     departments?: DeptAssignment[];
     teams?: TeamAssignment[];
     suspended: boolean;
+    deleted?: boolean;
     imageUri?: string;
 };
 

@@ -32,6 +32,7 @@ type ManagementUserOutput struct {
 	Departments    []UserDepartmentAssignmentOutput `json:"departments"`
 	Teams          []UserTeamAssignmentOutput       `json:"teams"`
 	Suspended      bool                             `json:"suspended"`
+	Deleted        bool                             `json:"deleted"`
 }
 
 type OrgTreeNodeOutput struct {
