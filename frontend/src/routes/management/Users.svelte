@@ -763,6 +763,35 @@
         );
     }
 
+    function askDeleteUserInModal() {
+        if (!userForm) return;
+        const targetUuid = userForm.uuid;
+        const targetName = userForm.name;
+        confirmDanger = true;
+        confirmOnCancel = null;
+        confirmTitle = "アカウント削除";
+        confirmMessage = `「${targetName}」のアカウントを削除しますか？この操作は元に戻せません。`;
+        confirmAction = async () => {
+            try {
+                await api(
+                    "DELETE",
+                    `/api/v1/management/users/${targetUuid}`,
+                );
+            } catch (e) {
+                showToast(apiErrorMessage(e, "削除に失敗しました"), "error");
+                return;
+            }
+            userModalOpen = false;
+            userForm = null;
+            selectedUserUuids = selectedUserUuids.filter(
+                (id) => id !== targetUuid,
+            );
+            await Promise.all([refreshUserData(), loadOrgTree()]);
+            showToast("アカウントを削除しました");
+        };
+        confirmOpen = true;
+    }
+
     function askSuspend() {
         confirmDanger = true;
         confirmOnCancel = null;
@@ -1512,6 +1541,12 @@
                                 class="btn btn-success btn-sm"
                                 onclick={() => toggleSuspendInModal(true)}>
                                 停止解除
+                            </button>
+                            <button
+                                type="button"
+                                class="btn btn-error btn-sm"
+                                onclick={askDeleteUserInModal}>
+                                アカウント削除
                             </button>
                         {/if}
                     </div>

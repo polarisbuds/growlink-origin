@@ -94,6 +94,20 @@ func (h *Handler) UpdateManagementUser(c *echo.Context) error {
 	return c.JSON(http.StatusOK, map[string]string{"ok": "true"})
 }
 
+func (h *Handler) DeleteManagementUser(c *echo.Context) error {
+	claims := authctx.Claims(c)
+	if claims == nil {
+		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+	}
+	if err := h.deps.Management.UserAdmin.DeleteUserByUUID(c.Param("uuid"), claims.UserID); err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return c.JSON(http.StatusNotFound, map[string]string{"error": "not found"})
+		}
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
+	}
+	return c.JSON(http.StatusOK, map[string]string{"ok": "true"})
+}
+
 func (h *Handler) SuspendManagementUsers(c *echo.Context) error {
 	var req struct {
 		UUIDs     []string `json:"uuids"`

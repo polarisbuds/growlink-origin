@@ -658,6 +658,44 @@ func (c *MockUserRepositorySetSystemRoleByIDsCall) DoAndReturn(f func([]uint, in
 	return c
 }
 
+// SoftDeleteByID mocks base method.
+func (m *MockUserRepository) SoftDeleteByID(id uint) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SoftDeleteByID", id)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// SoftDeleteByID indicates an expected call of SoftDeleteByID.
+func (mr *MockUserRepositoryMockRecorder) SoftDeleteByID(id any) *MockUserRepositorySoftDeleteByIDCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SoftDeleteByID", reflect.TypeOf((*MockUserRepository)(nil).SoftDeleteByID), id)
+	return &MockUserRepositorySoftDeleteByIDCall{Call: call}
+}
+
+// MockUserRepositorySoftDeleteByIDCall wrap *gomock.Call
+type MockUserRepositorySoftDeleteByIDCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockUserRepositorySoftDeleteByIDCall) Return(arg0 error) *MockUserRepositorySoftDeleteByIDCall {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockUserRepositorySoftDeleteByIDCall) Do(f func(uint) error) *MockUserRepositorySoftDeleteByIDCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockUserRepositorySoftDeleteByIDCall) DoAndReturn(f func(uint) error) *MockUserRepositorySoftDeleteByIDCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // UpdateByID mocks base method.
 func (m *MockUserRepository) UpdateByID(user *entity.User) error {
 	m.ctrl.T.Helper()

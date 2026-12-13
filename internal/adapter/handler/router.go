@@ -150,6 +150,7 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 	apiAuth.GET("/management/users", ah.ListManagementUsers, SystemAdminAPI(), auditLogging(auditLogger, false))
 	apiAuth.POST("/management/users", ah.CreateManagementUser, SystemAdminAPI(), auditLogging(auditLogger, false))
 	apiAuth.PUT("/management/users/:uuid", ah.UpdateManagementUser, SystemAdminAPI(), auditLogging(auditLogger, false))
+	apiAuth.DELETE("/management/users/:uuid", ah.DeleteManagementUser, SystemAdminAPI(), auditLogging(auditLogger, false))
 	apiAuth.POST("/management/users/suspend", ah.SuspendManagementUsers, SystemAdminAPI(), auditLogging(auditLogger, false))
 	apiAuth.POST("/management/users/authority", ah.SetManagementUsersAuthority, SystemAdminAPI(), auditLogging(auditLogger, false))
 	apiAuth.POST("/management/users/system-role", ah.SetManagementUsersSystemRole, SystemAdminAPI(), auditLogging(auditLogger, false))

@@ -721,6 +721,35 @@ func (uc *UserAdmin) SetUsersSuspended(uuids []string, suspended bool) (err erro
 	return uc.userRepo.SetSuspendedByIDs(ids, suspended)
 }
 
+func (uc *UserAdmin) DeleteUserByUUID(userUUID string, operatorID uint) (err error) {
+	const op = "user_admin_usecase.DeleteUserByUUID"
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.String("user_uuid", userUUID),
+		slog.Uint64("operator_id", uint64(operatorID)),
+	)
+	defer func() {
+		done(err)
+	}()
+	parsed, err := uuid.Parse(userUUID)
+	if err != nil {
+		return fmt.Errorf("invalid user uuid")
+	}
+	user, err := uc.userRepo.GetByUUID(parsed)
+	if err != nil {
+		return err
+	}
+	if user.DeletedAt.Valid {
+		return gorm.ErrRecordNotFound
+	}
+	if !user.Suspended {
+		return fmt.Errorf("停止済みのアカウントのみ削除できます")
+	}
+	if user.ID == operatorID {
+		return fmt.Errorf("自分自身のアカウントは削除できません")
+	}
+	return uc.userRepo.SoftDeleteByID(user.ID)
+}
+
 func (uc *UserAdmin) setUserIDsByUUIDs(uuids []string) (ids []uint, err error) {
 	if len(uuids) == 0 {
 		return nil, fmt.Errorf("対象のユーザが選択されていません")

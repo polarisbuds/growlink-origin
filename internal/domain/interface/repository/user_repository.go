@@ -27,4 +27,5 @@ type UserRepository interface {
 	Create(user *entity.User) error
 	UpdateByID(user *entity.User) error
 	UpdateColumns(id uint, columns map[string]any) error
+	SoftDeleteByID(id uint) error
 }

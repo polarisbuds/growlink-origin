@@ -271,3 +271,28 @@ func (repo *UserRepository) UpdateColumns(id uint, columns map[string]any) (err 
 	}
 	return nil
 }
+
+func (repo *UserRepository) SoftDeleteByID(id uint) (err error) {
+	if id == 0 {
+		return fmt.Errorf("削除対象のユーザが指定されていません")
+	}
+	err = repo.db.WithContext(repo.ctx).Transaction(func(tx *gorm.DB) error {
+		if _, err := gorm.G[entity.DepartmentMember](tx).Where("user_id = ?", id).Delete(repo.ctx); err != nil {
+			return fmt.Errorf("部署メンバー一覧からの削除に失敗しました: %w", err)
+		}
+		if _, err := gorm.G[entity.TeamMember](tx).Where("member_id = ?", id).Delete(repo.ctx); err != nil {
+			return fmt.Errorf("チームメンバー一覧からの削除に失敗しました: %w", err)
+		}
+		if _, err := gorm.G[entity.Department](tx).Where("head_user_id = ?", id).Update(repo.ctx, "head_user_id", 0); err != nil {
+			return fmt.Errorf("部長フラグのクリアに失敗しました: %w", err)
+		}
+		if _, err := gorm.G[entity.User](tx).Where("id = ?", id).Delete(repo.ctx); err != nil {
+			return fmt.Errorf("ユーザの削除に失敗しました: %w", err)
+		}
+		return nil
+	})
+	if err != nil {
+		return fmt.Errorf("ユーザの削除に失敗しました: %w", err)
+	}
+	return nil
+}
