@@ -176,6 +176,7 @@
                                 <WorkspacePerson
                                     userUuid={item.pairing?.mentor?.uuid}
                                     name={item.pairing?.mentor?.name}
+                                    deleted={!!item.pairing?.mentor?.deleted}
                                     nameCss="max-w-32"
                                     departmentCss="max-w-32"
                                     {directoryUsers}
@@ -188,6 +189,7 @@
                                 <WorkspacePerson
                                     userUuid={item.pairing?.mentee?.uuid}
                                     name={item.pairing?.mentee?.name}
+                                    deleted={!!item.pairing?.mentee?.deleted}
                                     nameCss="max-w-32"
                                     departmentCss="max-w-32"
                                     {directoryUsers}

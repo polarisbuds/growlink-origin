@@ -14,6 +14,7 @@
         type MeetingUserRef,
     } from "$lib/meeting-helpers";
     import { statusBadge, statusLabel } from "$lib/status";
+    import UserDeletedBadge from "$lib/components/UserDeletedBadge.svelte";
 
     let {
         payload,
@@ -91,7 +92,14 @@
             </div>
             <p class="mt-1 text-sm text-base-content/60">
                 {#if hideContentBeforeSubmit}
-                    {meeting?.pairing?.mentee?.name ?? "メンティー"} の回答が提出された後に閲覧が可能となります
+                    <span class="inline-flex items-center gap-1">
+                        <span
+                            >{meeting?.pairing?.mentee?.name ??
+                                "メンティー"}</span>
+                        <UserDeletedBadge
+                            deleted={!!meeting?.pairing?.mentee?.deleted} />
+                    </span>
+                    の回答が提出された後に閲覧が可能となります
                 {:else if done}
                     提出済みの回答とコメントを確認できます
                 {:else}
@@ -196,8 +204,10 @@
                                     <div
                                         class="flex flex-wrap items-center gap-2 text-xs text-base-content/60">
                                         <span
-                                            class="font-medium text-base-content">
-                                            {c.user?.name || "ユーザ"}
+                                            class="inline-flex items-center gap-1 font-medium text-base-content">
+                                            <span>{c.user?.name || "ユーザ"}</span>
+                                            <UserDeletedBadge
+                                                deleted={!!c.user?.deleted} />
                                         </span>
                                         <span>
                                             {formatCommentDate(c.createdAt)}

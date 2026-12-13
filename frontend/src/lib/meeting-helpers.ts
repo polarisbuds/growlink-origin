@@ -1,6 +1,6 @@
 export type MeetingPairingRef = {
-	mentor?: { uuid?: string; name?: string };
-	mentee?: { uuid?: string; name?: string };
+	mentor?: { uuid?: string; name?: string; deleted?: boolean };
+	mentee?: { uuid?: string; name?: string; deleted?: boolean };
 	mentees?: { name?: string }[];
 };
 
@@ -23,7 +23,7 @@ export type MeetingTopicRef = {
 
 export type MeetingAnswerCommentRef = {
 	content?: string;
-	user?: { uuid?: string; name?: string; email?: string };
+	user?: { uuid?: string; name?: string; email?: string; deleted?: boolean };
 };
 
 export type MeetingAnswerRef = {
@@ -38,6 +38,7 @@ export type MeetingUserRef = {
 	uuid?: string;
 	name?: string;
 	email?: string;
+	deleted?: boolean;
 };
 
 export type MeetingCommentRef = {
@@ -45,7 +46,7 @@ export type MeetingCommentRef = {
 	content?: string;
 	isLimited?: boolean;
 	createdAt?: string;
-	user?: { name?: string };
+	user?: { name?: string; deleted?: boolean };
 };
 
 export type DisplayTopicRow = {

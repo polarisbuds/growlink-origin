@@ -66,6 +66,9 @@ func (repo *MeetingRepository) GetAll() (ret0 []entity.Meeting, err error) {
 	if err != nil {
 		return nil, fmt.Errorf("ミーティング情報の全取得に失敗しました: %w", err)
 	}
+	if err = repo.attachUsersOnMeetingSlice(meetings); err != nil {
+		return nil, err
+	}
 	return meetings, nil
 }
 
@@ -76,6 +79,9 @@ func (repo *MeetingRepository) GetByID(id uint) (ret0 *entity.Meeting, err error
 	if err != nil {
 		return nil, fmt.Errorf("ミーディング情報のID指定取得に失敗しました: %w", err)
 	}
+	if err = repo.attachMeetingUsersUnscoped([]*entity.Meeting{&meeting}); err != nil {
+		return nil, err
+	}
 	return &meeting, nil
 }
 
@@ -85,6 +91,9 @@ func (repo *MeetingRepository) GetByIDs(ids []uint) (ret0 []entity.Meeting, err 
 		Find(repo.ctx)
 	if err != nil {
 		return nil, fmt.Errorf("ミーディング情報のID指定取得に失敗しました: %w", err)
+	}
+	if err = repo.attachUsersOnMeetingSlice(meetings); err != nil {
+		return nil, err
 	}
 	return meetings, nil
 }
@@ -97,6 +106,9 @@ func (repo *MeetingRepository) GetByUUID(uuid uuid.UUID) (ret0 *entity.Meeting, 
 		First(repo.ctx)
 	if err != nil {
 		return nil, fmt.Errorf("ミーディング情報のID指定取得に失敗しました: %w", err)
+	}
+	if err = repo.attachMeetingUsersUnscoped([]*entity.Meeting{&meeting}); err != nil {
+		return nil, err
 	}
 	return &meeting, nil
 }
@@ -112,6 +124,9 @@ func (repo *MeetingRepository) GetByUUIDs(uuids []uuid.UUID) (ret0 []entity.Meet
 		Find(repo.ctx)
 	if err != nil {
 		return nil, fmt.Errorf("ミーディング情報のID指定取得に失敗しました: %w", err)
+	}
+	if err = repo.attachUsersOnMeetingSlice(meetings); err != nil {
+		return nil, err
 	}
 	return meetings, nil
 }
@@ -131,6 +146,9 @@ func (repo *MeetingRepository) GetByPairingID(pairingID uint) (ret0 []entity.Mee
 	if err != nil {
 		return nil, fmt.Errorf("ペアリングID指定でのペアリング情報取得に失敗しました: %w", err)
 	}
+	if err = repo.attachUsersOnMeetingSlice(meetings); err != nil {
+		return nil, err
+	}
 	return meetings, nil
 }
 
@@ -145,6 +163,9 @@ func (repo *MeetingRepository) GetByPairingIDs(pairingIDs []uint) (ret0 []entity
 		Find(repo.ctx)
 	if err != nil {
 		return nil, fmt.Errorf("ペアリングID指定でのペアリング情報取得に失敗しました: %w", err)
+	}
+	if err = repo.attachUsersOnMeetingSlice(meetings); err != nil {
+		return nil, err
 	}
 	return meetings, nil
 }
@@ -172,6 +193,9 @@ func (repo *MeetingRepository) GetByPairingIDsByMonth(pairingIDs []uint, month t
 	if err != nil {
 		return nil, fmt.Errorf("ペアリングID指定でのペアリング情報取得に失敗しました: %w", err)
 	}
+	if err = repo.attachUsersOnMeetingSlice(meetings); err != nil {
+		return nil, err
+	}
 	return meetings, nil
 }
 
@@ -191,6 +215,9 @@ func (repo *MeetingRepository) GetBetweenDates(from, to time.Time) (ret0 []entit
 		Find(repo.ctx)
 	if err != nil {
 		return nil, fmt.Errorf("ミーティング情報の日付指定取得に失敗しました: %w", err)
+	}
+	if err = repo.attachUsersOnMeetingSlice(meetings); err != nil {
+		return nil, err
 	}
 	return meetings, nil
 }

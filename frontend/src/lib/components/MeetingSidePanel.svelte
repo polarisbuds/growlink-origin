@@ -8,6 +8,7 @@
     } from "$lib/planning-directory";
     import SharerSelectModal from "$lib/components/SharerSelectModal.svelte";
     import WorkspacePerson from "$lib/components/WorkspacePerson.svelte";
+    import UserDeletedBadge from "$lib/components/UserDeletedBadge.svelte";
     import PanelRightClose from "lucide-svelte/icons/panel-right-close";
     import PanelRightOpen from "lucide-svelte/icons/panel-right-open";
     import { untrack } from "svelte";
@@ -32,8 +33,8 @@
         open?: boolean;
         uuid: string | undefined;
         implementedDate?: string;
-        mentor?: { uuid?: string; name?: string };
-        mentee?: { uuid?: string; name?: string };
+        mentor?: { uuid?: string; name?: string; deleted?: boolean };
+        mentee?: { uuid?: string; name?: string; deleted?: boolean };
         sharers?: MeetingUserRef[];
         canEditSharers?: boolean;
         canEditImplementedDate?: boolean;
@@ -201,6 +202,7 @@
                     <WorkspacePerson
                         userUuid={mentor?.uuid}
                         name={mentor?.name}
+                        deleted={!!mentor?.deleted}
                         {directoryUsers}
                         {deptMaps} />
                 </dd>
@@ -211,6 +213,7 @@
                     <WorkspacePerson
                         userUuid={mentee?.uuid}
                         name={mentee?.name}
+                        deleted={!!mentee?.deleted}
                         {directoryUsers}
                         {deptMaps} />
                 </dd>
@@ -221,7 +224,10 @@
                     {#if sharers.length}
                         <ul class="space-y-1">
                             {#each sharers as s (s.uuid)}
-                                <li>{s.name || "—"}</li>
+                                <li class="flex flex-wrap items-center gap-1">
+                                    <span>{s.name || "—"}</span>
+                                    <UserDeletedBadge deleted={!!s.deleted} />
+                                </li>
                             {/each}
                         </ul>
                     {:else}

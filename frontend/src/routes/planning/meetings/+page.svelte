@@ -28,6 +28,7 @@
     import { goto } from "$app/navigation";
     import { uploadUrl, withBase } from "$lib/path";
     import Icon from "$lib/components/Icon.svelte";
+    import UserDeletedBadge from "$lib/components/UserDeletedBadge.svelte";
 
     type Meeting = {
         uuid: string;
@@ -36,8 +37,8 @@
         implementedAtString?: string;
         template?: { title?: string };
         pairing?: {
-            mentor?: { uuid?: string; name?: string };
-            mentee?: { uuid?: string; name?: string };
+            mentor?: { uuid?: string; name?: string; deleted?: boolean };
+            mentee?: { uuid?: string; name?: string; deleted?: boolean };
         };
     };
 
@@ -617,7 +618,9 @@
                                     text={m.pairing?.mentor?.name}
                                     width={28}
                                     height={28} />
-                                {m.pairing?.mentor?.name}
+                                <span>{m.pairing?.mentor?.name}</span>
+                                <UserDeletedBadge
+                                    deleted={!!m.pairing?.mentor?.deleted} />
                             </span>
                         </td>
                         <td class="text-sm">
@@ -633,7 +636,9 @@
                                     text={m.pairing?.mentee?.name}
                                     width={28}
                                     height={28} />
-                                {m.pairing?.mentee?.name}
+                                <span>{m.pairing?.mentee?.name}</span>
+                                <UserDeletedBadge
+                                    deleted={!!m.pairing?.mentee?.deleted} />
                             </span>
                         </td>
                         <td>{m.template?.title || "-"}</td>

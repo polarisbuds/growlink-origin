@@ -6,4 +6,5 @@ type UserOutput struct {
 	Name     string  `json:"name"`
 	Email    string  `json:"email"`
 	ImageURI *string `json:"imageUri,omitempty"`
+	Deleted  bool    `json:"deleted"`
 }

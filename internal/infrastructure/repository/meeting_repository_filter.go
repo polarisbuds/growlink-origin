@@ -97,5 +97,8 @@ func (repo *MeetingRepository) GetByFilter(f repository_interface.MeetingListFil
 	if err != nil {
 		return nil, fmt.Errorf("フィルタ済み面談取得に失敗しました: %w", err)
 	}
+	if err = repo.attachUsersOnMeetingSlice(meetings); err != nil {
+		return nil, err
+	}
 	return meetings, nil
 }

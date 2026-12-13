@@ -22,6 +22,7 @@ func UserEntityToOutput(e entity.User) outputmodel.UserOutput {
 		Name:     e.Name,
 		Email:    e.Email,
 		ImageURI: e.ImageURI,
+		Deleted:  e.DeletedAt.Valid,
 	}
 }
 

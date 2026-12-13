@@ -60,6 +60,7 @@
                         <WorkspacePerson
                             userUuid={item.pairing?.mentor?.uuid}
                             name={item.pairing?.mentor?.name}
+                            deleted={!!item.pairing?.mentor?.deleted}
                             {directoryUsers}
                             {deptMaps}
                             showDepartment={false} />
@@ -74,6 +75,7 @@
                         <WorkspacePerson
                             userUuid={item.pairing?.mentee?.uuid}
                             name={item.pairing?.mentee?.name}
+                            deleted={!!item.pairing?.mentee?.deleted}
                             {directoryUsers}
                             {deptMaps}
                             showDepartment={false} />
