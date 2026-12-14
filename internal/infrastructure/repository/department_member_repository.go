@@ -47,6 +47,21 @@ func (repo *DepartmentMemberRepository) GetByDepartmentID(departmentID uint) (re
 	return members, nil
 }
 
+func (repo *DepartmentMemberRepository) GetByDepartmentIDUnscoped(departmentID uint) (ret0 []entity.DepartmentMember, err error) {
+	member, err := gorm.G[entity.DepartmentMember](repo.unscoped).
+		Scopes(func(stmt *gorm.Statement) { stmt.Unscoped = true }).
+		Where("department_id = ?", departmentID).
+		Order("id ASC").
+		Preload("User", nil).
+		Preload("Department", nil).
+		Preload("Role", nil).
+		Find(repo.ctx)
+	if err != nil {
+		return nil, fmt.Errorf("部署ID指定での部署メンバー取得に失敗しました: %w", err)
+	}
+	return member, nil
+}
+
 func (repo *DepartmentMemberRepository) GetByDepartmentIDs(departmentIDs []uint) (ret0 map[uint][]entity.DepartmentMember, err error) {
 	members, err := repo.preloadWhere("department_id IN ?", departmentIDs)
 	if err != nil {

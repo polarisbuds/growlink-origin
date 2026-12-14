@@ -282,11 +282,10 @@ func (uc *OrgAdmin) GetDepartmentDetail(id uint) (ret0 *outputmodel.OrgDetailOut
 	wg.Go(func() {
 		for idx, row := range deptMembers {
 			name := ""
+			suspended := false
 			if row.User != nil {
-				if row.User.Suspended { // TODO; アカウント停止・削除の境界を定義しないといけない。一旦アカウント停止ユーザは非表示
-					continue
-				}
 				name = row.User.Name
+				suspended = row.User.Suspended
 			}
 			title := "メンバー"
 			if row.Role != nil && row.Role.Name != "" {
@@ -296,9 +295,10 @@ func (uc *OrgAdmin) GetDepartmentDetail(id uint) (ret0 *outputmodel.OrgDetailOut
 			userUUID := row.User.UUID.String()
 			userUUIDs[idx] = userUUID
 			members[idx] = outputmodel.OrgMemberOutput{
-				UserUUID: userUUID,
-				UserName: name,
-				Title:    title,
+				UserUUID:  userUUID,
+				UserName:  name,
+				Title:     title,
+				Suspended: suspended,
 			}
 			if row.IsManager && !row.IsHead {
 				managerUUIDs = append(managerUUIDs, userUUID)
@@ -415,11 +415,10 @@ func (uc *OrgAdmin) GetTeamDetail(id uint) (ret0 *outputmodel.OrgDetailOutput, e
 	wg.Go(func() {
 		for idx, m := range members {
 			name := ""
+			suspended := false
 			if m.Member != nil {
-				if m.Member.Suspended { // TODO; アカウント停止・削除の境界を定義しないといけない。一旦アカウント停止ユーザは非表示
-					continue
-				}
 				name = m.Member.Name
+				suspended = m.Member.Suspended
 			}
 			title := "メンバー"
 			if m.IsReader {
@@ -429,9 +428,10 @@ func (uc *OrgAdmin) GetTeamDetail(id uint) (ret0 *outputmodel.OrgDetailOutput, e
 
 			memberIDs[idx] = m.MemberID
 			outMembers[idx] = outputmodel.OrgMemberOutput{
-				UserUUID: m.Member.UUID.String(),
-				UserName: name,
-				Title:    title,
+				UserUUID:  m.Member.UUID.String(),
+				UserName:  name,
+				Title:     title,
+				Suspended: suspended,
 			}
 		}
 	})

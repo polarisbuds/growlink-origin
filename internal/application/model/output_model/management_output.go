@@ -53,9 +53,10 @@ type OrgTreeNodeOutput struct {
 }
 
 type OrgMemberOutput struct {
-	UserUUID string `json:"userUuid"`
-	UserName string `json:"userName"`
-	Title    string `json:"title"`
+	UserUUID  string `json:"userUuid"`
+	UserName  string `json:"userName"`
+	Title     string `json:"title"`
+	Suspended bool   `json:"suspended"`
 }
 
 type OrgDetailOutput struct {

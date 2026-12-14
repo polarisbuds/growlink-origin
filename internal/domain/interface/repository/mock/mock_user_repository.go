@@ -544,6 +544,45 @@ func (c *MockUserRepositoryGetByUUIDsCall) DoAndReturn(f func([]string) ([]entit
 	return c
 }
 
+// OnlyPeriodicallySyncGetLDAPUsers mocks base method.
+func (m *MockUserRepository) OnlyPeriodicallySyncGetLDAPUsers() ([]entity.User, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "OnlyPeriodicallySyncGetLDAPUsers")
+	ret0, _ := ret[0].([]entity.User)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// OnlyPeriodicallySyncGetLDAPUsers indicates an expected call of OnlyPeriodicallySyncGetLDAPUsers.
+func (mr *MockUserRepositoryMockRecorder) OnlyPeriodicallySyncGetLDAPUsers() *MockUserRepositoryOnlyPeriodicallySyncGetLDAPUsersCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "OnlyPeriodicallySyncGetLDAPUsers", reflect.TypeOf((*MockUserRepository)(nil).OnlyPeriodicallySyncGetLDAPUsers))
+	return &MockUserRepositoryOnlyPeriodicallySyncGetLDAPUsersCall{Call: call}
+}
+
+// MockUserRepositoryOnlyPeriodicallySyncGetLDAPUsersCall wrap *gomock.Call
+type MockUserRepositoryOnlyPeriodicallySyncGetLDAPUsersCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockUserRepositoryOnlyPeriodicallySyncGetLDAPUsersCall) Return(arg0 []entity.User, arg1 error) *MockUserRepositoryOnlyPeriodicallySyncGetLDAPUsersCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockUserRepositoryOnlyPeriodicallySyncGetLDAPUsersCall) Do(f func() ([]entity.User, error)) *MockUserRepositoryOnlyPeriodicallySyncGetLDAPUsersCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockUserRepositoryOnlyPeriodicallySyncGetLDAPUsersCall) DoAndReturn(f func() ([]entity.User, error)) *MockUserRepositoryOnlyPeriodicallySyncGetLDAPUsersCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // SetAuthorityByIDs mocks base method.
 func (m *MockUserRepository) SetAuthorityByIDs(ids []uint, authority int) error {
 	m.ctrl.T.Helper()

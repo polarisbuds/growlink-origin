@@ -7,6 +7,7 @@ import "growlink/internal/domain/entity"
 type DepartmentMemberRepository interface {
 	GetAll() ([]entity.DepartmentMember, error)
 	GetByDepartmentID(departmentID uint) ([]entity.DepartmentMember, error)
+	GetByDepartmentIDUnscoped(departmentID uint) (ret0 []entity.DepartmentMember, err error)
 	GetByDepartmentIDs(departmentIDs []uint) (ret0 map[uint][]entity.DepartmentMember, err error)
 	GetByDepartmentIDsUnscoped(departmentIDs []uint) (ret0 map[uint][]entity.DepartmentMember, err error)
 	GetByUserIDsUnscoped(userIDs []uint) (map[uint][]entity.DepartmentMember, error)

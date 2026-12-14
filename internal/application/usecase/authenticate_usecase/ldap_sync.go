@@ -35,7 +35,7 @@ func (uc *AuthUsecase) SyncDirectory(ctx context.Context) (err error) {
 		return nil
 	}
 
-	users, err := uc.userRepo.GetAll()
+	users, err := uc.userRepo.OnlyPeriodicallySyncGetLDAPUsers()
 	if err != nil {
 		return err
 	}

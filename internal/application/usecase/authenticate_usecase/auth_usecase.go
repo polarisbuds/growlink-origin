@@ -96,6 +96,9 @@ func (uc *AuthUsecase) LoginLDAP(ctx context.Context, email, password string) (r
 			return "", outputmodel.UserOutput{}, err
 		}
 	}
+	if user.DeletedAt.Valid {
+		return "", outputmodel.UserOutput{}, fmt.Errorf("アカウントは削除されています")
+	}
 	if user.Suspended {
 		return "", outputmodel.UserOutput{}, fmt.Errorf("アカウントは停止されています")
 	}

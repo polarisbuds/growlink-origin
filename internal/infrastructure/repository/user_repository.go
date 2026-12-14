@@ -185,6 +185,19 @@ func (repo *UserRepository) GetAll() (ret0 []entity.User, err error) {
 	return users, nil
 }
 
+func (repo *UserRepository) OnlyPeriodicallySyncGetLDAPUsers() ([]entity.User, error) {
+	users, err := gorm.G[entity.User](repo.unscoped).
+		Order("id ASC").
+		Scopes(func(db *gorm.Statement) { db.Unscoped = true }).
+		Select("id,email").
+		Where("password IS NULL OR TRIM(password) = ''").
+		Find(repo.ctx)
+	if err != nil {
+		return nil, fmt.Errorf("ユーザの全取得に失敗しました: %w", err)
+	}
+	return users, nil
+}
+
 func preloads(chainInterface gorm.ChainInterface[entity.User]) gorm.ChainInterface[entity.User] {
 	return chainInterface.
 		Preload("DepartmentMembers", nil).

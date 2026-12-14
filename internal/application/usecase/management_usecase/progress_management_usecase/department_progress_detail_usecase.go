@@ -43,10 +43,14 @@ func meetingDetailRow(m entity.Meeting) outputmodel.ProgressDepartmentDetailPair
 	if m.Pairing.Mentor != nil {
 		out.MentorName = m.Pairing.Mentor.Name
 		out.MentorIconURI = m.Pairing.Mentor.ImageURI
+		out.MentorIsSuspended = m.Pairing.Mentor.Suspended
+		out.MentorIsDeleted = m.Pairing.Mentor.DeletedAt.Valid
 	}
 	if m.Pairing.Mentee != nil {
 		out.MenteeName = m.Pairing.Mentee.Name
 		out.MenteeIconURI = m.Pairing.Mentee.ImageURI
+		out.MenteeIsSuspended = m.Pairing.Mentee.Suspended
+		out.MenteeIsDeleted = m.Pairing.Mentee.DeletedAt.Valid
 	}
 	return out
 }
@@ -117,7 +121,7 @@ func (uc *ProgressViewer) Detail(targetKind, targetUUID string, filter ProgressF
 			return nil, fmt.Errorf("部署が見つかりません")
 		}
 		name = dept.Name
-		members, err := uc.deptMemberRepo.GetByDepartmentID(dept.ID)
+		members, err := uc.deptMemberRepo.GetByDepartmentIDUnscoped(dept.ID)
 		if err != nil {
 			return nil, fmt.Errorf("部署メンバー取得に失敗しました: %w", err)
 		}
@@ -140,6 +144,7 @@ func (uc *ProgressViewer) Detail(targetKind, targetUUID string, filter ProgressF
 		return nil, fmt.Errorf("targetKind が不正です")
 	}
 
+	// TODO; 分析者の権限でのみ表示されるタブのため、こちらの処理は不要かも
 	visible, err := uc.visibleUserIDs(filter)
 	if err != nil {
 		return nil, fmt.Errorf("参照権限取得に失敗しました: %w", err)
