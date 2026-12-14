@@ -25,3 +25,5 @@ uploads/*
 samples
 dist
 *.key
+
+diff*.txt
