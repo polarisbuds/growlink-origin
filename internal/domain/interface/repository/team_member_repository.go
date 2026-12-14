@@ -14,4 +14,5 @@ type TeamMemberRepository interface {
 	GetByTeamIDs(teamIDs []uint) (map[uint][]entity.TeamMember, error)
 	GetByMemberID(memberID uint) ([]entity.TeamMember, error)
 	GetByMemberIDs(memberIDs []uint) (map[uint][]entity.TeamMember, error)
+	GetByMemberIDsUnscoped(memberIDs []uint) (map[uint][]entity.TeamMember, error)
 }

@@ -234,7 +234,7 @@ func (uc *UserAdmin) buildManagementUserOutputs(users []entity.User) ([]outputmo
 
 	teamsMapByUserID := map[uint][]outputmodel.UserTeamAssignmentOutput{}
 	group.Go(func() (err error) {
-		teamsMapByUserID, err = uc.loadTeamAssignmentsByUserIDs(userIDs)
+		teamsMapByUserID, err = uc.loadTeamAssignmentsByUserIDs(userIDs, includeDeletedMemberships)
 		if err != nil {
 			return err
 		}
@@ -358,13 +358,17 @@ func (uc *UserAdmin) loadTeamAssignments(userID uint) ([]outputmodel.UserTeamAss
 	return out, nil
 }
 
-func (uc *UserAdmin) loadTeamAssignmentsByUserIDs(userIDs []uint) (map[uint][]outputmodel.UserTeamAssignmentOutput, error) {
+func (uc *UserAdmin) loadTeamAssignmentsByUserIDs(userIDs []uint, includeDeletedMemberships bool) (map[uint][]outputmodel.UserTeamAssignmentOutput, error) {
 	group, _ := errgroup.WithContext(context.Background())
 	var err error
 
 	teamMemberMapByMemberID := map[uint][]entity.TeamMember{}
 	group.Go(func() error {
-		teamMemberMapByMemberID, err = uc.teamMemberRepo.GetByMemberIDs(userIDs)
+		if includeDeletedMemberships {
+			teamMemberMapByMemberID, err = uc.teamMemberRepo.GetByMemberIDsUnscoped(userIDs)
+		} else {
+			teamMemberMapByMemberID, err = uc.teamMemberRepo.GetByMemberIDs(userIDs)
+		}
 		if err != nil {
 			return err
 		}
@@ -383,7 +387,10 @@ func (uc *UserAdmin) loadTeamAssignmentsByUserIDs(userIDs []uint) (map[uint][]ou
 	if err := group.Wait(); err != nil {
 		return nil, err
 	}
+	return teamAssignmentsByMemberID(teamMemberMapByMemberID, teamIDToUUID), nil
+}
 
+func teamAssignmentsByMemberID(teamMemberMapByMemberID map[uint][]entity.TeamMember, teamIDToUUID map[uint]string) map[uint][]outputmodel.UserTeamAssignmentOutput {
 	out := map[uint][]outputmodel.UserTeamAssignmentOutput{}
 	for _, teamMembers := range teamMemberMapByMemberID {
 		seen := map[uint]struct{}{}
@@ -398,14 +405,13 @@ func (uc *UserAdmin) loadTeamAssignmentsByUserIDs(userIDs []uint) (map[uint][]ou
 			if _, ok := out[teamMember.MemberID]; !ok {
 				out[teamMember.MemberID] = []outputmodel.UserTeamAssignmentOutput{}
 			}
-
 			out[teamMember.MemberID] = append(out[teamMember.MemberID], outputmodel.UserTeamAssignmentOutput{
 				TeamUUID: teamIDToUUID[teamMember.TeamID],
 				IsLeader: teamMember.IsReader,
 			})
 		}
 	}
-	return out, nil
+	return out
 }
 
 type DepartmentAssignmentInput struct {
@@ -522,6 +528,9 @@ func (uc *UserAdmin) UpdateUser(userID uint, input UpdateUserInput) (err error) 
 	user, err := uc.userRepo.GetByID(userID)
 	if err != nil {
 		return err
+	}
+	if user.DeletedAt.Valid {
+		return fmt.Errorf("削除済みのアカウントは更新できません")
 	}
 	if len(input.Departments) == 0 {
 		return fmt.Errorf("所属部署を選択してください")
@@ -742,6 +751,9 @@ func (uc *UserAdmin) SetUsersSuspended(uuids []string, suspended bool) (err erro
 	if err != nil {
 		return err
 	}
+	if err = errIfDeletedUsers(users); err != nil {
+		return err
+	}
 	ids := make([]uint, len(users))
 	for idx, user := range users {
 		ids[idx] = user.ID
@@ -778,12 +790,24 @@ func (uc *UserAdmin) DeleteUserByUUID(userUUID string, operatorID uint) (err err
 	return uc.userRepo.SoftDeleteByID(user.ID)
 }
 
+func errIfDeletedUsers(users []entity.User) error {
+	for idx := range users {
+		if users[idx].DeletedAt.Valid {
+			return fmt.Errorf("削除済みのアカウントは更新できません")
+		}
+	}
+	return nil
+}
+
 func (uc *UserAdmin) setUserIDsByUUIDs(uuids []string) (ids []uint, err error) {
 	if len(uuids) == 0 {
 		return nil, fmt.Errorf("対象のユーザが選択されていません")
 	}
 	users, err := uc.userRepo.GetByUUIDs(uuids)
 	if err != nil {
+		return nil, err
+	}
+	if err = errIfDeletedUsers(users); err != nil {
 		return nil, err
 	}
 	ids = make([]uint, len(users))

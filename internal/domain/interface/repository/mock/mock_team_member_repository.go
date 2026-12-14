@@ -233,6 +233,45 @@ func (c *MockTeamMemberRepositoryGetByMemberIDsCall) DoAndReturn(f func([]uint) 
 	return c
 }
 
+// GetByMemberIDsUnscoped mocks base method.
+func (m *MockTeamMemberRepository) GetByMemberIDsUnscoped(memberIDs []uint) (map[uint][]entity.TeamMember, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetByMemberIDsUnscoped", memberIDs)
+	ret0, _ := ret[0].(map[uint][]entity.TeamMember)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetByMemberIDsUnscoped indicates an expected call of GetByMemberIDsUnscoped.
+func (mr *MockTeamMemberRepositoryMockRecorder) GetByMemberIDsUnscoped(memberIDs any) *MockTeamMemberRepositoryGetByMemberIDsUnscopedCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetByMemberIDsUnscoped", reflect.TypeOf((*MockTeamMemberRepository)(nil).GetByMemberIDsUnscoped), memberIDs)
+	return &MockTeamMemberRepositoryGetByMemberIDsUnscopedCall{Call: call}
+}
+
+// MockTeamMemberRepositoryGetByMemberIDsUnscopedCall wrap *gomock.Call
+type MockTeamMemberRepositoryGetByMemberIDsUnscopedCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockTeamMemberRepositoryGetByMemberIDsUnscopedCall) Return(arg0 map[uint][]entity.TeamMember, arg1 error) *MockTeamMemberRepositoryGetByMemberIDsUnscopedCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockTeamMemberRepositoryGetByMemberIDsUnscopedCall) Do(f func([]uint) (map[uint][]entity.TeamMember, error)) *MockTeamMemberRepositoryGetByMemberIDsUnscopedCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockTeamMemberRepositoryGetByMemberIDsUnscopedCall) DoAndReturn(f func([]uint) (map[uint][]entity.TeamMember, error)) *MockTeamMemberRepositoryGetByMemberIDsUnscopedCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // GetByTeamID mocks base method.
 func (m *MockTeamMemberRepository) GetByTeamID(teamID uint) ([]entity.TeamMember, error) {
 	m.ctrl.T.Helper()

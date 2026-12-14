@@ -44,6 +44,7 @@
         departments: DeptAssignment[];
         teams: TeamAssignment[];
         suspended: boolean;
+        deleted: boolean;
     };
 
     type Props = {
@@ -229,6 +230,7 @@
         userListLoading = false;
         if (gen !== userLoadGeneration) return;
         await prefetchUserNeighbors(1, gen);
+        selectedUserUuids = [];
     }
 
     async function refreshUserList() {
@@ -434,7 +436,7 @@
     }
 
     function onUserDepartmentChange() {
-        if (!userForm) return;
+        if (!userForm || userForm.deleted) return;
         userForm = {
             ...userForm,
             teams: pruneTeamRows(userForm.departments, userForm.teams),
@@ -442,7 +444,7 @@
     }
 
     function setUserDepartmentUuid(index: number, departmentUuid: string) {
-        if (!userForm) return;
+        if (!userForm || userForm.deleted) return;
         userForm = {
             ...userForm,
             departments: userForm.departments.map((row, j) =>
@@ -453,7 +455,7 @@
     }
 
     function setUserDepartmentRole(index: number, roleUuid: string) {
-        if (!userForm) return;
+        if (!userForm || userForm.deleted) return;
         userForm = {
             ...userForm,
             departments: userForm.departments.map((row, j) =>
@@ -463,14 +465,14 @@
     }
 
     function addUserDepartmentRow() {
-        if (!userForm) return;
+        if (!userForm || userForm.deleted) return;
         const row = nextDepartmentRow(userForm.departments);
         if (!row) return;
         userForm.departments = [...userForm.departments, row];
     }
 
     function removeUserDepartmentRow(index: number) {
-        if (!userForm) return;
+        if (!userForm || userForm.deleted) return;
         userForm.departments = userForm.departments.filter(
             (_, i) => i !== index,
         );
@@ -478,14 +480,14 @@
     }
 
     function addUserTeamRow() {
-        if (!userForm) return;
+        if (!userForm || userForm.deleted) return;
         const row = nextTeamRow(userForm.departments, userForm.teams);
         if (!row) return;
         userForm.teams = [...userForm.teams, row];
     }
 
     function removeUserTeamRow(index: number) {
-        if (!userForm) return;
+        if (!userForm || userForm.deleted) return;
         userForm.teams = userForm.teams.filter((_, i) => i !== index);
     }
 
@@ -595,6 +597,7 @@
             departments,
             teams: pruneTeamRows(departments, teams),
             suspended: u.suspended,
+            deleted: !!u.deleted,
         };
         authoritySelect = u.authority;
         systemRoleSelect = u.systemRole;
@@ -602,7 +605,7 @@
     }
 
     function onAuthoritySelectChange() {
-        if (!userForm) return;
+        if (!userForm || userForm.deleted) return;
         const newVal = authoritySelect;
         const oldVal = userForm.authority;
         if (newVal === oldVal) return;
@@ -619,7 +622,7 @@
     }
 
     function onSystemRoleSelectChange() {
-        if (!userForm) return;
+        if (!userForm || userForm.deleted) return;
         const newVal = systemRoleSelect;
         const oldVal = userForm.systemRole;
         if (newVal === oldVal) return;
@@ -683,7 +686,7 @@
         showToast("ユーザを追加しました");
     }
     async function saveUser() {
-        if (!userForm) return;
+        if (!userForm || userForm.deleted) return;
         const departments = userForm.departments.map((row) => ({
             departmentUuid: row.departmentUuid,
             roleUuid: row.roleUuid,
@@ -721,7 +724,7 @@
     }
 
     async function deleteUserIcon() {
-        if (!userForm) return;
+        if (!userForm || userForm.deleted) return;
         try {
             await api(
                 "DELETE",
@@ -752,7 +755,7 @@
     }
 
     async function toggleSuspendInModal(unsuspend: boolean) {
-        if (!userForm) return;
+        if (!userForm || userForm.deleted) return;
         const ok = await setSuspendedForUsers([userForm.uuid], !unsuspend);
         if (!ok) return;
         userForm.suspended = !unsuspend;
@@ -765,7 +768,7 @@
     }
 
     function askDeleteUserInModal() {
-        if (!userForm) return;
+        if (!userForm || userForm.deleted) return;
         const targetUuid = userForm.uuid;
         const targetName = userForm.name;
         confirmDanger = true;
@@ -1194,7 +1197,8 @@
 
 <div class="mt-4">
     <div
-        class="flex flex-col sm:flex-row sm:items-end gap-3 mb-3 justify-between">
+        class="flex flex-col sm:flex-row sm:items-end gap-3 mb-3 justify-between"
+    >
         <div class="flex flex-1 flex-col sm:flex-row gap-3 max-w-4xl">
             <div class="form-control flex-1 min-w-0">
                 <div class="label py-0 pb-1">
@@ -1203,13 +1207,15 @@
                     </span>
                 </div>
                 <label
-                    class="input input-bordered flex items-center gap-2 min-w-0">
+                    class="input input-bordered flex items-center gap-2 min-w-0"
+                >
                     <Search class="h-4 w-4 opacity-50 shrink-0" />
                     <input
                         type="search"
                         class="grow placeholder-current min-w-0"
                         placeholder="氏名・アドレスで検索"
-                        bind:value={nameOrMailSearch} />
+                        bind:value={nameOrMailSearch}
+                    />
                 </label>
             </div>
             <div class="form-control w-full sm:w-52 shrink-0">
@@ -1221,7 +1227,8 @@
                     items={options.departments}
                     bind:selectedUuids={userDeptFilter}
                     labelOf={(d: OptionDepartment) => d.name}
-                    placeholder="すべての部署" />
+                    placeholder="すべての部署"
+                />
             </div>
             <div class="form-control w-full sm:w-40 shrink-0">
                 <div class="label py-0 pb-1">
@@ -1230,7 +1237,8 @@
                 <select
                     class="select select-bordered w-full"
                     bind:value={userAccountStatus}
-                    aria-label="アカウント状態">
+                    aria-label="アカウント状態"
+                >
                     {#each USER_ACCOUNT_STATUS_OPTIONS as opt (opt.value)}
                         <option value={opt.value}>{opt.label}</option>
                     {/each}
@@ -1247,26 +1255,30 @@
                 <button
                     type="button"
                     tabindex="0"
-                    class="btn btn-outline btn-sm gap-1 shrink-0">
+                    class="btn btn-outline btn-sm gap-1 shrink-0"
+                >
                     操作
                     <ChevronDown class="h-4 w-4 opacity-60" />
                 </button>
                 <ul
                     role="menu"
                     tabindex="0"
-                    class="menu dropdown-content z-50 mt-2 w-52 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
+                    class="menu dropdown-content z-50 mt-2 w-52 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg"
+                >
                     <li>
                         <button
                             type="button"
                             disabled={!canBulkChangeDept}
-                            onclick={openBulkDeptTransferModal}>
+                            onclick={openBulkDeptTransferModal}
+                        >
                             部署変更
                         </button>
                     </li>
                     <li>
                         <details class:opacity-50={!canBulkChangeDept}>
                             <summary
-                                class:pointer-events-none={!canBulkChangeDept}>
+                                class:pointer-events-none={!canBulkChangeDept}
+                            >
                                 権限更新
                             </summary>
                             <ul>
@@ -1278,7 +1290,8 @@
                                             onclick={() =>
                                                 openBulkAuthorityConfirm(
                                                     opt.value,
-                                                )}>
+                                                )}
+                                        >
                                             {opt.label}
                                         </button>
                                     </li>
@@ -1289,7 +1302,8 @@
                     <li>
                         <details class:opacity-50={!canBulkChangeDept}>
                             <summary
-                                class:pointer-events-none={!canBulkChangeDept}>
+                                class:pointer-events-none={!canBulkChangeDept}
+                            >
                                 ロール更新
                             </summary>
                             <ul>
@@ -1301,7 +1315,8 @@
                                             onclick={() =>
                                                 openBulkSystemRoleConfirm(
                                                     opt.value,
-                                                )}>
+                                                )}
+                                        >
                                             {opt.label}
                                         </button>
                                     </li>
@@ -1314,7 +1329,8 @@
                             type="button"
                             class="text-error"
                             disabled={!canSuspendSelected}
-                            onclick={askSuspend}>
+                            onclick={askSuspend}
+                        >
                             アカウント停止
                         </button>
                     </li>
@@ -1322,7 +1338,8 @@
                         <button
                             type="button"
                             disabled={!canUnsuspendSelected}
-                            onclick={askUnsuspend}>
+                            onclick={askUnsuspend}
+                        >
                             停止解除
                         </button>
                     </li>
@@ -1331,13 +1348,15 @@
             <button
                 type="button"
                 class="btn btn-primary btn-sm shrink-0"
-                onclick={openCreateUserModal}>
+                onclick={openCreateUserModal}
+            >
                 ユーザを追加
             </button>
         </div>
     </div>
     <div
-        class="overflow-hidden rounded-3xl border border-base-300 bg-base-100 shadow-sm">
+        class="overflow-hidden rounded-3xl border border-base-300 bg-base-100 shadow-sm"
+    >
         {#if userListLoading && displayedUsers.length === 0}
             <div class="p-6 space-y-3">
                 {#each Array(5) as _, i (i)}
@@ -1361,7 +1380,8 @@
                                     toggleAllUsers(
                                         (e.currentTarget as HTMLInputElement)
                                             .checked,
-                                    )} />
+                                    )}
+                            />
                         </th>
                         <th>部署</th>
                         <th>チーム</th>
@@ -1377,14 +1397,16 @@
                         {@const teamNames = teamLabels(u)}
                         <tr
                             class="hover:bg-base-200/50 cursor-pointer"
-                            onclick={() => openUserModal(u)}>
+                            onclick={() => openUserModal(u)}
+                        >
                             <!-- svelte-ignore a11y_no_static_element_interactions -->
                             <td onclick={(e) => e.stopPropagation()}>
                                 <input
                                     type="checkbox"
                                     class="checkbox checkbox-sm"
                                     value={u.uuid}
-                                    bind:group={selectedUserUuids} />
+                                    bind:group={selectedUserUuids}
+                                />
                             </td>
                             <td>
                                 <span title={deptNames.join("、")}>
@@ -1412,10 +1434,12 @@
                                         <img
                                             src={userAvatar(u)!}
                                             alt=""
-                                            class="h-9 w-9 rounded-full object-cover border border-base-300" />
+                                            class="h-9 w-9 rounded-full object-cover border border-base-300"
+                                        />
                                     {:else}
                                         <span
-                                            class="grid h-9 w-9 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-content">
+                                            class="grid h-9 w-9 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-content"
+                                        >
                                             {userInitial(u)}
                                         </span>
                                     {/if}
@@ -1424,7 +1448,8 @@
                                             {u.name}
                                         </div>
                                         <div
-                                            class="text-xs text-base-content/50">
+                                            class="text-xs text-base-content/50"
+                                        >
                                             {u.email}
                                         </div>
                                     </div>
@@ -1449,7 +1474,8 @@
                                     <span
                                         class="badge badge-sm"
                                         class:badge-error={u.suspended}
-                                        class:badge-success={!u.suspended}>
+                                        class:badge-success={!u.suspended}
+                                    >
                                         {u.suspended ? "停止" : "有効"}
                                     </span>
                                 {/if}
@@ -1465,12 +1491,14 @@
     </div>
     {#if userListTotal > 0 && !userListLoading}
         <div
-            class="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm">
+            class="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm"
+        >
             <button
                 type="button"
                 class="btn btn-sm btn-ghost"
                 disabled={currentUserPage <= 1}
-                onclick={() => goToUserPage(currentUserPage - 1)}>
+                onclick={() => goToUserPage(currentUserPage - 1)}
+            >
                 前へ
             </button>
             {#each userPagerPages.entries() as [idx, p] (typeof p === "number" ? p : `e-${p}-${idx}`)}
@@ -1482,7 +1510,8 @@
                         class="btn btn-sm {p === currentUserPage
                             ? 'btn-primary'
                             : 'btn-ghost'}"
-                        onclick={() => goToUserPage(p)}>
+                        onclick={() => goToUserPage(p)}
+                    >
                         {p}
                     </button>
                 {/if}
@@ -1491,7 +1520,8 @@
                 type="button"
                 class="btn btn-sm btn-ghost"
                 disabled={currentUserPage >= userLastPage}
-                onclick={() => goToUserPage(currentUserPage + 1)}>
+                onclick={() => goToUserPage(currentUserPage + 1)}
+            >
                 次へ
             </button>
             <span class="ml-2 text-base-content/60">
@@ -1503,17 +1533,22 @@
 
 <dialog class="modal backdrop-blur-sm" class:modal-open={userModalOpen}>
     <div
-        class="modal-box flex min-h-[50vh] max-h-[85vh] max-w-3xl flex-col overflow-hidden! p-0">
+        class="modal-box flex min-h-[50vh] max-h-[85vh] max-w-3xl flex-col overflow-hidden! p-0"
+    >
         <div
-            class="flex justify-between items-start gap-2 p-6 pb-2 border-b border-base-200 shrink-0">
+            class="flex justify-between items-start gap-2 p-6 pb-2 border-b border-base-200 shrink-0"
+        >
             <div>
                 <h3 class="font-bold text-lg">{userForm?.name}</h3>
-                <p class="text-sm text-base-content/60 mt-0.5">権限・所属</p>
+                <p class="text-sm text-base-content/60 mt-0.5">
+                    {userForm?.deleted ? "削除済み（閲覧のみ）" : "権限・所属"}
+                </p>
             </div>
         </div>
         {#if userForm}
             <div
-                class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-5 flex justify-around gap-2">
+                class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-5 flex justify-around gap-2"
+            >
                 <div class="flex flex-col w-1/3 items-around gap-2 h-full">
                     <div class="flex justify-center w-full">
                         <Icon
@@ -1521,39 +1556,46 @@
                             text={userForm.name}
                             height="200px"
                             width="200px"
-                            alt={userForm.name}></Icon>
+                            alt={userForm.name}
+                        ></Icon>
                     </div>
-                    <div class="pt-4 flex flex-wrap gap-2 justify-around">
-                        <button
-                            type="button"
-                            class="btn btn-ghost btn-sm text-error hover:bg-error/10"
-                            onclick={deleteUserIcon}>
-                            <Trash2 class="h-4 w-4" />
-                            アイコンを削除
-                        </button>
-                        {#if !userForm.suspended}
+                    {#if !userForm.deleted}
+                        <div class="pt-4 flex flex-wrap gap-2 justify-around">
                             <button
                                 type="button"
-                                class="btn btn-warning btn-sm"
-                                onclick={() => toggleSuspendInModal(false)}>
-                                アカウント停止
+                                class="btn btn-ghost btn-sm text-error hover:bg-error/10"
+                                onclick={deleteUserIcon}
+                            >
+                                <Trash2 class="h-4 w-4" />
+                                アイコンを削除
                             </button>
-                        {/if}
-                        {#if userForm.suspended}
-                            <button
-                                type="button"
-                                class="btn btn-success btn-sm"
-                                onclick={() => toggleSuspendInModal(true)}>
-                                停止解除
-                            </button>
-                            <button
-                                type="button"
-                                class="btn btn-error btn-sm"
-                                onclick={askDeleteUserInModal}>
-                                アカウント削除
-                            </button>
-                        {/if}
-                    </div>
+                            {#if !userForm.suspended}
+                                <button
+                                    type="button"
+                                    class="btn btn-warning btn-sm"
+                                    onclick={() => toggleSuspendInModal(false)}
+                                >
+                                    アカウント停止
+                                </button>
+                            {/if}
+                            {#if userForm.suspended}
+                                <button
+                                    type="button"
+                                    class="btn btn-success btn-sm"
+                                    onclick={() => toggleSuspendInModal(true)}
+                                >
+                                    停止解除
+                                </button>
+                                <button
+                                    type="button"
+                                    class="btn btn-error btn-sm"
+                                    onclick={askDeleteUserInModal}
+                                >
+                                    アカウント削除
+                                </button>
+                            {/if}
+                        </div>
+                    {/if}
                 </div>
                 <div class="flex flex-col w-2/3">
                     <div class="grid sm:grid-cols-2 gap-4">
@@ -1562,7 +1604,9 @@
                             <select
                                 class="select select-bordered select-sm mt-1"
                                 bind:value={authoritySelect}
-                                onchange={onAuthoritySelectChange}>
+                                disabled={userForm.deleted}
+                                onchange={onAuthoritySelectChange}
+                            >
                                 {#each AUTHORITY_OPTIONS as opt (opt.value)}
                                     <option value={opt.value}>
                                         {opt.label}
@@ -1575,7 +1619,9 @@
                             <select
                                 class="select select-bordered select-sm mt-1"
                                 bind:value={systemRoleSelect}
-                                onchange={onSystemRoleSelectChange}>
+                                disabled={userForm.deleted}
+                                onchange={onSystemRoleSelectChange}
+                            >
                                 {#each SYSTEM_ROLE_OPTIONS as opt (opt.value)}
                                     <option value={opt.value}>
                                         {opt.label}
@@ -1587,25 +1633,30 @@
                     <div class="flex flex-col mt-4 gap-1">
                         <div class="flex items-center justify-between mt-1">
                             <span class="label-text font-medium">所属部署</span>
-                            <button
-                                type="button"
-                                class="btn btn-outline btn-xs"
-                                onclick={addUserDepartmentRow}>
-                                行を追加
-                            </button>
+                            {#if !userForm.deleted}
+                                <button
+                                    type="button"
+                                    class="btn btn-outline btn-xs"
+                                    onclick={addUserDepartmentRow}
+                                >
+                                    行を追加
+                                </button>
+                            {/if}
                         </div>
                         {#each userForm.departments as row, i (`user-dept-${i}`)}
                             <div class="flex items-center gap-1">
                                 <select
                                     class="select select-bordered select-sm flex-1"
                                     value={row.departmentUuid}
+                                    disabled={userForm.deleted}
                                     onchange={(e) =>
                                         setUserDepartmentUuid(
                                             i,
                                             (
                                                 e.currentTarget as HTMLSelectElement
                                             ).value,
-                                        )}>
+                                        )}
+                                >
                                     <option value="">部署を選択</option>
                                     {#each departmentChoices(userForm.departments, i) as d (`user-dept-opt-${i}-${d.uuid}`)}
                                         <option value={d.uuid}>{d.name}</option>
@@ -1614,46 +1665,58 @@
                                 <select
                                     class="select select-bordered select-sm flex-1"
                                     value={row.roleUuid}
+                                    disabled={userForm.deleted}
                                     onchange={(e) =>
                                         setUserDepartmentRole(
                                             i,
                                             (
                                                 e.currentTarget as HTMLSelectElement
                                             ).value,
-                                        )}>
+                                        )}
+                                >
                                     <option value="">役職を選択</option>
                                     {#each options.roles as r (`user-role-opt-${i}-${r.uuid}`)}
                                         <option value={r.uuid}>{r.name}</option>
                                     {/each}
                                 </select>
-                                <button
-                                    type="button"
-                                    class="btn btn-ghost btn-sm"
-                                    onclick={() => removeUserDepartmentRow(i)}>
-                                    削除
-                                </button>
+                                {#if !userForm.deleted}
+                                    <button
+                                        type="button"
+                                        class="btn btn-ghost btn-sm"
+                                        onclick={() =>
+                                            removeUserDepartmentRow(i)}
+                                    >
+                                        削除
+                                    </button>
+                                {/if}
                             </div>
                         {/each}
                     </div>
                     {#if departmentsHaveTeams(userForm.departments)}
                         <div class="flex flex-col gap-1 mt-4">
                             <div
-                                class="flex items-center justify-between gap-2">
+                                class="flex items-center justify-between gap-2"
+                            >
                                 <span class="label-text font-medium">
                                     所属チーム
                                 </span>
-                                <button
-                                    type="button"
-                                    class="btn btn-outline btn-xs"
-                                    onclick={addUserTeamRow}>
-                                    行を追加
-                                </button>
+                                {#if !userForm.deleted}
+                                    <button
+                                        type="button"
+                                        class="btn btn-outline btn-xs"
+                                        onclick={addUserTeamRow}
+                                    >
+                                        行を追加
+                                    </button>
+                                {/if}
                             </div>
                             {#each userForm.teams as row, i (`user-team-${i}`)}
                                 <div class="flex items-center gap-2">
                                     <select
                                         class="select select-bordered select-sm flex-1"
-                                        bind:value={row.teamUuid}>
+                                        bind:value={row.teamUuid}
+                                        disabled={userForm.deleted}
+                                    >
                                         <option value={0} selected>
                                             チームを選択
                                         </option>
@@ -1663,12 +1726,15 @@
                                             </option>
                                         {/each}
                                     </select>
-                                    <button
-                                        type="button"
-                                        class="btn btn-ghost btn-sm"
-                                        onclick={() => removeUserTeamRow(i)}>
-                                        削除
-                                    </button>
+                                    {#if !userForm.deleted}
+                                        <button
+                                            type="button"
+                                            class="btn btn-ghost btn-sm"
+                                            onclick={() => removeUserTeamRow(i)}
+                                        >
+                                            削除
+                                        </button>
+                                    {/if}
                                 </div>
                             {/each}
                         </div>
@@ -1680,12 +1746,19 @@
             <button
                 type="button"
                 class="btn btn-ghost"
-                onclick={() => (userModalOpen = false)}>
+                onclick={() => (userModalOpen = false)}
+            >
                 閉じる
             </button>
-            <button type="button" class="btn btn-primary" onclick={saveUser}>
-                保存
-            </button>
+            {#if userForm && !userForm.deleted}
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    onclick={saveUser}
+                >
+                    保存
+                </button>
+            {/if}
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">
@@ -1696,7 +1769,8 @@
 </dialog>
 <dialog class="modal backdrop-blur-sm" class:modal-open={bulkDeptTransferOpen}>
     <div
-        class="modal-box flex min-h-[40vh] max-h-[85vh] max-w-lg flex-col overflow-hidden! p-0">
+        class="modal-box flex min-h-[40vh] max-h-[85vh] max-w-lg flex-col overflow-hidden! p-0"
+    >
         <div class="p-6 pb-2 border-b border-base-200 shrink-0">
             <h3 class="font-bold text-lg">部署変更</h3>
             <p class="text-sm text-base-content/60 mt-0.5">
@@ -1717,33 +1791,39 @@
                 <span class="label-text font-medium">操作</span>
                 <div class="mt-2 flex flex-wrap gap-4">
                     <label
-                        class="label cursor-pointer gap-2 justify-start py-0">
+                        class="label cursor-pointer gap-2 justify-start py-0"
+                    >
                         <input
                             type="radio"
                             class="radio radio-sm"
                             name="bulk-dept-mode"
                             checked={bulkDeptMode === "transfer"}
-                            onchange={() => setBulkDeptMode("transfer")} />
+                            onchange={() => setBulkDeptMode("transfer")}
+                        />
                         <span class="label-text">異動</span>
                     </label>
                     <label
-                        class="label cursor-pointer gap-2 justify-start py-0">
+                        class="label cursor-pointer gap-2 justify-start py-0"
+                    >
                         <input
                             type="radio"
                             class="radio radio-sm"
                             name="bulk-dept-mode"
                             checked={bulkDeptMode === "add"}
-                            onchange={() => setBulkDeptMode("add")} />
+                            onchange={() => setBulkDeptMode("add")}
+                        />
                         <span class="label-text">追加</span>
                     </label>
                     <label
-                        class="label cursor-pointer gap-2 justify-start py-0">
+                        class="label cursor-pointer gap-2 justify-start py-0"
+                    >
                         <input
                             type="radio"
                             class="radio radio-sm"
                             name="bulk-dept-mode"
                             checked={bulkDeptMode === "exclude"}
-                            onchange={() => setBulkDeptMode("exclude")} />
+                            onchange={() => setBulkDeptMode("exclude")}
+                        />
                         <span class="label-text">除外</span>
                     </label>
                 </div>
@@ -1753,7 +1833,8 @@
                     <span class="label-text font-medium">異動元</span>
                     <select
                         class="select select-bordered mt-1"
-                        bind:value={bulkDeptFromUuid}>
+                        bind:value={bulkDeptFromUuid}
+                    >
                         <option value="">部署を選択</option>
                         {#each bulkDeptFromChoices as d (`bulk-dept-from-${d.uuid}`)}
                             <option value={d.uuid}>{d.name}</option>
@@ -1764,7 +1845,8 @@
                     <span class="label-text font-medium">異動先</span>
                     <select
                         class="select select-bordered mt-1"
-                        bind:value={bulkDeptToUuid}>
+                        bind:value={bulkDeptToUuid}
+                    >
                         <option value="">部署を選択</option>
                         {#each options.departments as d (`bulk-dept-to-${d.uuid}`)}
                             <option value={d.uuid}>{d.name}</option>
@@ -1776,7 +1858,8 @@
                     <span class="label-text font-medium">追加先</span>
                     <select
                         class="select select-bordered mt-1"
-                        bind:value={bulkDeptToUuid}>
+                        bind:value={bulkDeptToUuid}
+                    >
                         <option value="">部署を選択</option>
                         {#each options.departments as d (`bulk-dept-add-${d.uuid}`)}
                             <option value={d.uuid}>{d.name}</option>
@@ -1788,7 +1871,8 @@
                     <span class="label-text font-medium">除外する部署</span>
                     <select
                         class="select select-bordered mt-1"
-                        bind:value={bulkDeptFromUuid}>
+                        bind:value={bulkDeptFromUuid}
+                    >
                         <option value="">部署を選択</option>
                         {#each bulkDeptFromChoices as d (`bulk-dept-exclude-${d.uuid}`)}
                             <option value={d.uuid}>{d.name}</option>
@@ -1801,14 +1885,16 @@
             <button
                 type="button"
                 class="btn btn-ghost"
-                onclick={() => (bulkDeptTransferOpen = false)}>
+                onclick={() => (bulkDeptTransferOpen = false)}
+            >
                 キャンセル
             </button>
             <button
                 type="button"
                 class="btn btn-primary"
                 disabled={!canSubmitBulkDeptTransfer}
-                onclick={submitBulkDeptTransfer}>
+                onclick={submitBulkDeptTransfer}
+            >
                 変更
             </button>
         </div>
@@ -1822,7 +1908,8 @@
 
 <dialog class="modal backdrop-blur-sm" class:modal-open={createUserOpen}>
     <div
-        class="modal-box flex min-h-[40vh] max-h-[85vh] max-w-lg flex-col overflow-hidden! p-0">
+        class="modal-box flex min-h-[40vh] max-h-[85vh] max-w-lg flex-col overflow-hidden! p-0"
+    >
         <div class="p-6 pb-2 border-b border-base-200 shrink-0">
             <h3 class="font-bold text-lg">ユーザを追加</h3>
             <p class="text-sm text-base-content/60 mt-0.5">
@@ -1833,13 +1920,15 @@
             <label class="form-control">
                 <span class="label-text font-medium">氏名</span><input
                     class="input input-bordered"
-                    bind:value={createUserForm.name} />
+                    bind:value={createUserForm.name}
+                />
             </label>
             <label class="form-control">
                 <span class="label-text font-medium">メール</span><input
                     type="email"
                     class="input input-bordered"
-                    bind:value={createUserForm.email} />
+                    bind:value={createUserForm.email}
+                />
             </label>
             <div class="space-y-3">
                 <div class="flex items-center justify-between gap-2">
@@ -1847,7 +1936,8 @@
                     <button
                         type="button"
                         class="btn btn-outline btn-xs"
-                        onclick={addCreateDepartmentRow}>
+                        onclick={addCreateDepartmentRow}
+                    >
                         行を追加
                     </button>
                 </div>
@@ -1856,7 +1946,8 @@
                         <select
                             class="select select-bordered select-sm flex-1"
                             bind:value={row.departmentUuid}
-                            onchange={onCreateDepartmentChange}>
+                            onchange={onCreateDepartmentChange}
+                        >
                             <option value="">部署を選択</option>
                             {#each departmentChoices(createUserForm.departments, i) as d (`new-dept-opt-${i}-${d.uuid}`)}
                                 <option value={d.uuid}>{d.name}</option>
@@ -1864,7 +1955,8 @@
                         </select>
                         <select
                             class="select select-bordered select-sm flex-1"
-                            bind:value={row.roleUuid}>
+                            bind:value={row.roleUuid}
+                        >
                             <option value="">役職を選択</option>
                             {#each options.roles as r (`new-role-opt-${i}-${r.uuid}`)}
                                 <option value={r.uuid}>{r.name}</option>
@@ -1873,7 +1965,8 @@
                         <button
                             type="button"
                             class="btn btn-ghost btn-sm"
-                            onclick={() => removeCreateDepartmentRow(i)}>
+                            onclick={() => removeCreateDepartmentRow(i)}
+                        >
                             削除
                         </button>
                     </div>
@@ -1886,7 +1979,8 @@
                         <button
                             type="button"
                             class="btn btn-outline btn-xs"
-                            onclick={addCreateTeamRow}>
+                            onclick={addCreateTeamRow}
+                        >
                             行を追加
                         </button>
                     </div>
@@ -1894,7 +1988,8 @@
                         <div class="flex items-center gap-2">
                             <select
                                 class="select select-bordered select-sm flex-1"
-                                bind:value={row.teamUuid}>
+                                bind:value={row.teamUuid}
+                            >
                                 <option value={0} selected>チームを選択</option>
                                 {#each teamChoices(createUserForm.departments, createUserForm.teams, i) as t (`new-team-opt-${i}-${t.uuid}`)}
                                     <option value={t.uuid}>{t.name}</option>
@@ -1903,7 +1998,8 @@
                             <button
                                 type="button"
                                 class="btn btn-ghost btn-sm"
-                                onclick={() => removeCreateTeamRow(i)}>
+                                onclick={() => removeCreateTeamRow(i)}
+                            >
                                 削除
                             </button>
                         </div>
@@ -1917,20 +2013,23 @@
                     type="password"
                     class="input input-bordered"
                     bind:value={createUserForm.password}
-                    autocomplete="new-password" />
+                    autocomplete="new-password"
+                />
             </label>
         </div>
         <div class="modal-action border-t border-base-200 p-4 shrink-0">
             <button
                 type="button"
                 class="btn btn-ghost"
-                onclick={() => (createUserOpen = false)}>
+                onclick={() => (createUserOpen = false)}
+            >
                 キャンセル
             </button>
             <button
                 type="button"
                 class="btn btn-primary"
-                onclick={submitCreateUser}>
+                onclick={submitCreateUser}
+            >
                 作成
             </button>
         </div>
@@ -1954,7 +2053,8 @@
                 class="btn"
                 class:btn-error={confirmDanger}
                 class:btn-primary={!confirmDanger}
-                onclick={runConfirm}>
+                onclick={runConfirm}
+            >
                 {confirmDanger ? "確定" : "変更する"}
             </button>
         </div>
@@ -1965,12 +2065,14 @@
 </dialog>
 <dialog
     class="modal backdrop-blur-sm"
-    class:modal-open={bulkRoleAuthorityConfirmOpen}>
+    class:modal-open={bulkRoleAuthorityConfirmOpen}
+>
     <div class="modal-box max-w-lg">
         <h3 class="font-bold">確認</h3>
         <p class="pt-4 text-sm text-base-content/80">{bulkConfirmMessage}</p>
         <ul
-            class="mt-3 max-h-48 overflow-y-auto rounded-lg border border-base-300 bg-base-200/40 px-4 py-2 text-sm space-y-1">
+            class="mt-3 max-h-48 overflow-y-auto rounded-lg border border-base-300 bg-base-200/40 px-4 py-2 text-sm space-y-1"
+        >
             {#each selectedUsers as u (u.uuid)}
                 <li>{u.name}</li>
             {/each}
@@ -1979,13 +2081,15 @@
             <button
                 type="button"
                 class="btn btn-ghost"
-                onclick={closeBulkRoleAuthorityConfirm}>
+                onclick={closeBulkRoleAuthorityConfirm}
+            >
                 いいえ
             </button>
             <button
                 type="button"
                 class="btn btn-primary"
-                onclick={submitBulkRoleAuthorityConfirm}>
+                onclick={submitBulkRoleAuthorityConfirm}
+            >
                 はい
             </button>
         </div>

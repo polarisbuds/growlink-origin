@@ -9,12 +9,12 @@ import (
 )
 
 type TeamMemberRepository struct {
-	ctx context.Context
-	db  *gorm.DB
+	ctx          context.Context
+	db, unscoped *gorm.DB
 }
 
 func NewTeamMemberRepository(ctx context.Context, dp *gorm.DB) *TeamMemberRepository {
-	return &TeamMemberRepository{ctx: ctx, db: dp}
+	return &TeamMemberRepository{ctx: ctx, db: dp, unscoped: dp.Session(&gorm.Session{PropagateUnscoped: true})}
 }
 
 func (repo *TeamMemberRepository) Create(teamID, memberID uint, isReader bool) (err error) {
@@ -117,5 +117,28 @@ func (repo *TeamMemberRepository) GetByMemberIDs(memberIDs []uint) (ret0 map[uin
 		ret0[member.MemberID] = append(ret0[member.MemberID], member)
 	}
 
+	return ret0, nil
+}
+
+func (repo *TeamMemberRepository) GetByMemberIDsUnscoped(memberIDs []uint) (ret0 map[uint][]entity.TeamMember, err error) {
+	if len(memberIDs) == 0 {
+		return map[uint][]entity.TeamMember{}, nil
+	}
+	teamMembers, err := gorm.G[entity.TeamMember](repo.unscoped).
+		Scopes(func(stmt *gorm.Statement) { stmt.Unscoped = true }).
+		Where("member_id IN ?", memberIDs).
+		Order("id ASC").
+		Preload("Team", nil).
+		Find(repo.ctx)
+	if err != nil {
+		return nil, fmt.Errorf("メンバーID指定でのチームメンバー取得に失敗しました: %w", err)
+	}
+	ret0 = map[uint][]entity.TeamMember{}
+	for _, member := range teamMembers {
+		if _, ok := ret0[member.MemberID]; !ok {
+			ret0[member.MemberID] = []entity.TeamMember{}
+		}
+		ret0[member.MemberID] = append(ret0[member.MemberID], member)
+	}
 	return ret0, nil
 }

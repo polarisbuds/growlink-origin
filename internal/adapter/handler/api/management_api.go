@@ -155,6 +155,12 @@ func (h *Handler) SetManagementUsersSystemRole(c *echo.Context) error {
 }
 
 func (h *Handler) DeleteManagementUserIcon(c *echo.Context) error {
+	if err := h.deps.Management.UserAdmin.RejectDeletedUserByUUID(c.Param("uuid")); err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return c.JSON(http.StatusNotFound, map[string]string{"error": "not found"})
+		}
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
+	}
 	userID, err := h.deps.Management.OrgAdmin.ResolveUserID(c.Param("uuid"))
 	if respErr := managementUUIDResolveError(c, err); respErr != nil {
 		return respErr
