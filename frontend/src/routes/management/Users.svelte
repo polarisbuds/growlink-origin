@@ -774,10 +774,7 @@
         confirmMessage = `「${targetName}」のアカウントを削除しますか？この操作は元に戻せません。`;
         confirmAction = async () => {
             try {
-                await api(
-                    "DELETE",
-                    `/api/v1/management/users/${targetUuid}`,
-                );
+                await api("DELETE", `/api/v1/management/users/${targetUuid}`);
             } catch (e) {
                 showToast(apiErrorMessage(e, "削除に失敗しました"), "error");
                 return;

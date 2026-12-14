@@ -60,8 +60,12 @@ export type ProgressDepartmentTable = {
 export type ProgressDetailPairMeeting = {
 	mentorName: string;
 	mentorIconUri?: string | null;
+	mentorIsSuspended?: boolean | null;
+	mentorIsDeleted?: boolean | null;
 	menteeName: string;
 	menteeIconUri?: string | null;
+	menteeIsSuspended?: boolean | null;
+	menteeIsDeleted?: boolean | null;
 	status: string;
 	implementedAt: string;
 };

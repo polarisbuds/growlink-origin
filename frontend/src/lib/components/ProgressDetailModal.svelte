@@ -7,6 +7,7 @@
         lastPageForTotal,
         visiblePageNumbers,
     } from "$lib/planning-meetings-pager";
+    import UserStatusBadge from "./UserStatusBadge.svelte";
 
     const PAGE_SIZE = 10;
 
@@ -27,6 +28,7 @@
     let filterName = $state("");
     let filterStatus = $state("");
 
+    // TODO; 削除済み・停止中ユーザのフィルタを追加したい
     let filteredRows = $derived.by(() => {
         const q = filterName.trim().toLowerCase();
         let list = pairings;
@@ -131,6 +133,17 @@
                                             url={avatarURL(row.mentorIconUri)}
                                             text={row.mentorName.slice(0, 1)} />
                                         <span>{row.mentorName}</span>
+                                        {#if row.mentorIsDeleted}
+                                            <UserStatusBadge
+                                                status={"deleted"}
+                                                badgeCss="shrink-0"
+                                            ></UserStatusBadge>
+                                        {:else if row.mentorIsSuspended}
+                                            <UserStatusBadge
+                                                status={"suspended"}
+                                                badgeCss="shrink-0"
+                                            ></UserStatusBadge>
+                                        {/if}
                                     </div>
                                 </td>
                                 <td>
@@ -141,6 +154,17 @@
                                             url={avatarURL(row.menteeIconUri)}
                                             text={row.menteeName.slice(0, 1)} />
                                         <span>{row.menteeName}</span>
+                                        {#if row.menteeIsDeleted}
+                                            <UserStatusBadge
+                                                status={"deleted"}
+                                                badgeCss="shrink-0"
+                                            ></UserStatusBadge>
+                                        {:else if row.menteeIsSuspended}
+                                            <UserStatusBadge
+                                                status={"suspended"}
+                                                badgeCss="shrink-0"
+                                            ></UserStatusBadge>
+                                        {/if}
                                     </div>
                                 </td>
                                 <td>{row.implementedAt || "—"}</td>

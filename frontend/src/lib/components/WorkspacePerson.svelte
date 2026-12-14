@@ -1,6 +1,6 @@
 <script lang="ts">
     import Icon from "$lib/components/Icon.svelte";
-    import UserDeletedBadge from "$lib/components/UserDeletedBadge.svelte";
+    import UserStatusBadge from "$lib/components/UserStatusBadge.svelte";
     import {
         departmentNameForUser,
         type PlanningDirectoryUser,
@@ -16,7 +16,7 @@
         showDepartment = true,
         nameCss = "",
         departmentCss = "",
-        deleted = false,
+        status = "active",
     }: {
         userUuid?: string;
         name?: string;
@@ -25,7 +25,7 @@
         showDepartment?: boolean;
         nameCss?: string;
         departmentCss?: string;
-        deleted?: boolean;
+        status: "active" | "suspended" | "deleted";
     } = $props();
 
     let directoryUser = $derived(findDirectoryUser(directoryUsers, userUuid));
@@ -45,10 +45,15 @@
             alt={displayName} />
     </span>
     <div class="flex flex-1 flex-col">
-        <span
-            class="flex min-w-0 items-center gap-1 text-sm {displayNameCss}">
+        <span class="flex min-w-0 items-center gap-1 text-sm {displayNameCss}">
             <span class="truncate">{displayName}</span>
-            <UserDeletedBadge {deleted} />
+            {#if status === "deleted"}
+                <UserStatusBadge {status} badgeCss={"shrink-0"}
+                ></UserStatusBadge>
+            {:else if status == "suspended"}
+                <UserStatusBadge {status} badgeCss={"shrink-0"}
+                ></UserStatusBadge>
+            {/if}
         </span>
         {#if showDepartment}
             <p

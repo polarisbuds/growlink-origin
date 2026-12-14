@@ -23,6 +23,7 @@
         type OptionTeam,
     } from "$lib/management-departments";
     import type { ManagementUser } from "$lib/management-users";
+    import UserStatusBadge from "$lib/components/UserStatusBadge.svelte";
 
     type Props = {
         users: ManagementUser[];
@@ -99,12 +100,21 @@
     let orgPickOwner = $state<OrgPickOwner>("edit");
     let orgManagerSearch = $state("");
 
-    let memberPickerUsers = $derived(
+    let memberPickerUsers = $derived<
+        {
+            uuid: string;
+            name: string;
+            email: string;
+            imageUri: string | undefined;
+            suspended: boolean;
+        }[]
+    >(
         users.map((u) => ({
             uuid: u.uuid,
             name: u.name,
             email: u.email,
             imageUri: u.imageUri,
+            suspended: u.suspended,
         })),
     );
 
@@ -117,6 +127,7 @@
     function createTeamLeaderCandidates(departmentUuid: string) {
         if (!departmentUuid) return [];
         return teamLeaderCandidates.filter((u) => {
+            if (u.deleted) return false;
             if (u.departmentUuid === departmentUuid) return true;
             return (u.departments || []).some((d) => {
                 if (d) return d.departmentUuid === departmentUuid;
@@ -130,7 +141,24 @@
             name: u.name,
             email: u.email,
             imageUri: u.imageUri,
+            suspended: u.suspended,
         }));
+    }
+
+    function managerUuids(uuids: string[] | undefined): ManagementUser[] {
+        const ids = uuids || [];
+        if (ids.length === 0) return [];
+        return ids
+            .map(
+                (id) =>
+                    userByUuid(id) ??
+                    ({} as {
+                        name: "未指定";
+                        suspended: false;
+                        deleted: false;
+                    } as ManagementUser),
+            )
+            .filter(Boolean);
     }
 
     function managerNames(uuids: string[] | undefined): string {
@@ -381,6 +409,7 @@
             name: u.name,
             email: u.email,
             imageUri: u.imageUri,
+            suspended: u.suspended,
         })),
     );
     let teamLeaderCandidates = $derived<ManagementUser[]>(users);
@@ -420,14 +449,6 @@
     }
     function userAvatar(u: ManagementUser) {
         return u.imageUri ? uploadUrl(u.imageUri) : null;
-    }
-
-    function userAvatarByUri(uri: string | undefined) {
-        return uri ? uploadUrl(uri) : undefined;
-    }
-
-    function userInitial(u: ManagementUser) {
-        return (u.name || "?").slice(0, 1);
     }
 
     function collapseDeptToRootLevel() {
@@ -846,6 +867,15 @@
                             height={28}
                             alt={u?.name ?? ""}></Icon>
                         <span class="truncate">{u?.name ?? userName(uid)}</span>
+                        {#if u?.deleted}
+                            <UserStatusBadge
+                                status={"deleted"}
+                                badgeCss={"shrink-0"}></UserStatusBadge>
+                        {:else if u?.suspended}
+                            <UserStatusBadge
+                                status={"suspended"}
+                                badgeCss={"shrink-0"}></UserStatusBadge>
+                        {/if}
                     </div>
                 {:else}
                     <p
@@ -960,20 +990,47 @@
         {#if !orgEditMode}
             <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4">
                 {#if orgDetail?.kind === "department"}
+                    {@const headUser =
+                        userByUuid(orgDetail.headUserUuid ?? "") ??
+                        ({
+                            name: "未指定",
+                            suspended: false,
+                            deleted: false,
+                        } as ManagementUser)}
+                    {@const managers = managerUuids(orgDetail.managerUserUuids)}
                     <div
                         class="rounded-xl border border-base-300 bg-base-200/30 px-3 py-2 text-sm">
                         <span class="text-base-content/60">責任者</span>
                         <span class="ml-2 font-medium">
-                            {orgDetail.headUserUuid
-                                ? userName(orgDetail.headUserUuid)
-                                : "未設定"}
+                            {headUser.name}
                         </span>
+                        {#if headUser?.deleted}
+                            <UserStatusBadge
+                                status={"deleted"}
+                                badgeCss="shrink-0"></UserStatusBadge>
+                        {:else if headUser?.suspended}
+                            <UserStatusBadge
+                                status={"suspended"}
+                                badgeCss="shrink-0"></UserStatusBadge>
+                        {/if}
                     </div>
                     <div
                         class="rounded-xl border border-base-300 bg-base-200/30 px-3 py-2 text-sm">
                         <span class="text-base-content/60">管理職</span>
                         <span class="ml-2 font-medium">
-                            {managerNames(orgDetail.managerUserUuids)}
+                            {#each managers.entries() as [idx, manager] (manager.uuid)}
+                                {manager.name}
+                                {#if manager.deleted}
+                                    <UserStatusBadge
+                                        status={"deleted"}
+                                        badgeCss={"shrink-0"}></UserStatusBadge>
+                                {:else if manager.suspended}
+                                    <UserStatusBadge
+                                        status={"suspended"}
+                                        badgeCss={"shrink-0"}></UserStatusBadge>
+                                {/if}
+                                {#if idx < managers.length - 1}、{/if}
+                            {/each}
                         </span>
                     </div>
                     {@render orgUserListBlock(

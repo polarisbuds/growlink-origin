@@ -28,7 +28,7 @@
     import { goto } from "$app/navigation";
     import { uploadUrl, withBase } from "$lib/path";
     import Icon from "$lib/components/Icon.svelte";
-    import UserDeletedBadge from "$lib/components/UserDeletedBadge.svelte";
+    import UserStatusBadge from "$lib/components/UserStatusBadge.svelte";
 
     type Meeting = {
         uuid: string;
@@ -37,8 +37,18 @@
         implementedAtString?: string;
         template?: { title?: string };
         pairing?: {
-            mentor?: { uuid?: string; name?: string; deleted?: boolean };
-            mentee?: { uuid?: string; name?: string; deleted?: boolean };
+            mentor?: {
+                uuid?: string;
+                name?: string;
+                suspended?: boolean;
+                deleted?: boolean;
+            };
+            mentee?: {
+                uuid?: string;
+                name?: string;
+                suspended?: boolean;
+                deleted?: boolean;
+            };
         };
     };
 
@@ -619,8 +629,15 @@
                                     width={28}
                                     height={28} />
                                 <span>{m.pairing?.mentor?.name}</span>
-                                <UserDeletedBadge
-                                    deleted={!!m.pairing?.mentor?.deleted} />
+                                {#if m.pairing?.mentor?.deleted}
+                                    <UserStatusBadge
+                                        status={"deleted"}
+                                        badgeCss="shrinkg-0"></UserStatusBadge>
+                                {:else if m.pairing?.mentor?.suspended}
+                                    <UserStatusBadge
+                                        status={"suspended"}
+                                        badgeCss="shrinkg-0"></UserStatusBadge>
+                                {/if}
                             </span>
                         </td>
                         <td class="text-sm">
@@ -637,8 +654,11 @@
                                     width={28}
                                     height={28} />
                                 <span>{m.pairing?.mentee?.name}</span>
-                                <UserDeletedBadge
-                                    deleted={!!m.pairing?.mentee?.deleted} />
+                                {#if m.pairing?.mentor?.deleted}
+                                    <UserStatusBadge
+                                        status={"deleted"}
+                                        badgeCss="shrinkg-0"></UserStatusBadge>
+                                {/if}
                             </span>
                         </td>
                         <td>{m.template?.title || "-"}</td>

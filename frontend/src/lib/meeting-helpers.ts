@@ -1,6 +1,6 @@
 export type MeetingPairingRef = {
-	mentor?: { uuid?: string; name?: string; deleted?: boolean };
-	mentee?: { uuid?: string; name?: string; deleted?: boolean };
+	mentor?: { uuid?: string; name?: string; suspended?: boolean; deleted?: boolean };
+	mentee?: { uuid?: string; name?: string; suspended?: boolean; deleted?: boolean };
 	mentees?: { name?: string }[];
 };
 
@@ -38,15 +38,30 @@ export type MeetingUserRef = {
 	uuid?: string;
 	name?: string;
 	email?: string;
+	suspended?: boolean;
 	deleted?: boolean;
 };
+
+export function userStatus(user: {
+	uuid?: string;
+	name?: string;
+	suspended?: boolean;
+	deleted?: boolean;
+}): "active" | "suspended" | "deleted" {
+	if (user.deleted) {
+		return "deleted";
+	} else if (user.suspended) {
+		return "suspended";
+	}
+	return "active";
+}
 
 export type MeetingCommentRef = {
 	uuid?: string;
 	content?: string;
 	isLimited?: boolean;
 	createdAt?: string;
-	user?: { name?: string; deleted?: boolean };
+	user?: { name?: string; suspended?: boolean; deleted?: boolean };
 };
 
 export type DisplayTopicRow = {

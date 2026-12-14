@@ -3,6 +3,7 @@
     import { statusBadge, statusLabel } from "$lib/status";
     import {
         canUserAnswerMeeting,
+        userStatus,
         type MeetingListItem,
     } from "$lib/meeting-helpers";
     import {
@@ -45,6 +46,8 @@
         </thead>
         <tbody>
             {#each items as item (item.uuid)}
+                {const mentor = item.pairing?.mentor ?? {}}
+                {const mentee = item.pairing?.mentee ?? {}}
                 <tr
                     class="hover:bg-base-200/40"
                     onclick={() => goto(`/meeting/${item.uuid}`)}
@@ -60,7 +63,7 @@
                         <WorkspacePerson
                             userUuid={item.pairing?.mentor?.uuid}
                             name={item.pairing?.mentor?.name}
-                            deleted={!!item.pairing?.mentor?.deleted}
+                            status={userStatus(mentor)}
                             {directoryUsers}
                             {deptMaps}
                             showDepartment={false} />
@@ -75,7 +78,7 @@
                         <WorkspacePerson
                             userUuid={item.pairing?.mentee?.uuid}
                             name={item.pairing?.mentee?.name}
-                            deleted={!!item.pairing?.mentee?.deleted}
+                            status={userStatus(mentee)}
                             {directoryUsers}
                             {deptMaps}
                             showDepartment={false} />

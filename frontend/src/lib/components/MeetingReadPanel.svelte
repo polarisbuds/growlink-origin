@@ -14,7 +14,7 @@
         type MeetingUserRef,
     } from "$lib/meeting-helpers";
     import { statusBadge, statusLabel } from "$lib/status";
-    import UserDeletedBadge from "$lib/components/UserDeletedBadge.svelte";
+    import UserStatusBadge from "$lib/components/UserStatusBadge.svelte";
 
     let {
         payload,
@@ -93,11 +93,14 @@
             <p class="mt-1 text-sm text-base-content/60">
                 {#if hideContentBeforeSubmit}
                     <span class="inline-flex items-center gap-1">
-                        <span
-                            >{meeting?.pairing?.mentee?.name ??
-                                "メンティー"}</span>
-                        <UserDeletedBadge
-                            deleted={!!meeting?.pairing?.mentee?.deleted} />
+                        <span>
+                            {meeting?.pairing?.mentee?.name ?? "メンティー"}
+                        </span>
+                        {#if meeting?.pairing?.mentee?.deleted}
+                            <UserStatusBadge
+                                status={"deleted"}
+                                badgeCss={"shrink-0"}></UserStatusBadge>
+                        {/if}
                     </span>
                     の回答が提出された後に閲覧が可能となります
                 {:else if done}
@@ -205,9 +208,19 @@
                                         class="flex flex-wrap items-center gap-2 text-xs text-base-content/60">
                                         <span
                                             class="inline-flex items-center gap-1 font-medium text-base-content">
-                                            <span>{c.user?.name || "ユーザ"}</span>
-                                            <UserDeletedBadge
-                                                deleted={!!c.user?.deleted} />
+                                            <span>
+                                                {c.user?.name || "ユーザ"}
+                                            </span>
+                                            {#if c.user?.deleted}
+                                                <UserStatusBadge
+                                                    status={"deleted"}
+                                                    badgeCss={"shrink-0"}
+                                                ></UserStatusBadge>
+                                            {:else if c.user?.suspended}
+                                                <UserStatusBadge
+                                                    status={"suspended"}
+                                                    badgeCss={"shrink-0"} />
+                                            {/if}
                                         </span>
                                         <span>
                                             {formatCommentDate(c.createdAt)}

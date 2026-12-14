@@ -1,6 +1,7 @@
 <script lang="ts">
     import Icon from "$lib/components/Icon.svelte";
     import { uploadUrl } from "$lib/path";
+    import UserStatusBadge from "./UserStatusBadge.svelte";
 
     const PAGE_SIZE = 10;
 
@@ -9,6 +10,7 @@
         name: string;
         email: string;
         imageUri?: string;
+        suspended: boolean;
     };
 
     let {
@@ -233,6 +235,12 @@
                                                 width={28}
                                                 height={28} />
                                             {u.name}
+                                            {#if u.suspended}
+                                                <UserStatusBadge
+                                                    status={"suspended"}
+                                                    badgeCss="shrink-0"
+                                                ></UserStatusBadge>
+                                            {/if}
                                         </span>
                                     </td>
                                     <td class="text-base-content/80">

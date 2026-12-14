@@ -1,14 +1,14 @@
 <script lang="ts">
     import { api } from "$lib/api";
     import { showToast } from "$lib/toast";
-    import { type MeetingUserRef } from "$lib/meeting-helpers";
+    import { type MeetingUserRef, userStatus } from "$lib/meeting-helpers";
     import {
         buildUserDepartmentMaps,
         type PlanningDirectoryUser,
     } from "$lib/planning-directory";
     import SharerSelectModal from "$lib/components/SharerSelectModal.svelte";
     import WorkspacePerson from "$lib/components/WorkspacePerson.svelte";
-    import UserDeletedBadge from "$lib/components/UserDeletedBadge.svelte";
+    import UserStatusBadge from "$lib/components/UserStatusBadge.svelte";
     import PanelRightClose from "lucide-svelte/icons/panel-right-close";
     import PanelRightOpen from "lucide-svelte/icons/panel-right-open";
     import { untrack } from "svelte";
@@ -33,8 +33,18 @@
         open?: boolean;
         uuid: string | undefined;
         implementedDate?: string;
-        mentor?: { uuid?: string; name?: string; deleted?: boolean };
-        mentee?: { uuid?: string; name?: string; deleted?: boolean };
+        mentor?: {
+            uuid?: string;
+            name?: string;
+            suspended?: boolean;
+            deleted?: boolean;
+        };
+        mentee?: {
+            uuid?: string;
+            name?: string;
+            suspended?: boolean;
+            deleted?: boolean;
+        };
         sharers?: MeetingUserRef[];
         canEditSharers?: boolean;
         canEditImplementedDate?: boolean;
@@ -202,7 +212,7 @@
                     <WorkspacePerson
                         userUuid={mentor?.uuid}
                         name={mentor?.name}
-                        deleted={!!mentor?.deleted}
+                        status={userStatus(mentor ?? {})}
                         {directoryUsers}
                         {deptMaps} />
                 </dd>
@@ -213,7 +223,7 @@
                     <WorkspacePerson
                         userUuid={mentee?.uuid}
                         name={mentee?.name}
-                        deleted={!!mentee?.deleted}
+                        status={userStatus(mentee ?? {})}
                         {directoryUsers}
                         {deptMaps} />
                 </dd>
@@ -226,7 +236,17 @@
                             {#each sharers as s (s.uuid)}
                                 <li class="flex flex-wrap items-center gap-1">
                                     <span>{s.name || "—"}</span>
-                                    <UserDeletedBadge deleted={!!s.deleted} />
+                                    {#if s.deleted}
+                                        <UserStatusBadge
+                                            status={"deleted"}
+                                            badgeCss={"shrink-0"}
+                                        ></UserStatusBadge>
+                                    {:else if s.suspended}
+                                        <UserStatusBadge
+                                            status={"deleted"}
+                                            badgeCss={"shrink-0"}
+                                        ></UserStatusBadge>
+                                    {/if}
                                 </li>
                             {/each}
                         </ul>

@@ -9,6 +9,7 @@
         splitByMeetingPeriod,
         filterMeetingsByImplementedRange,
         canUserAnswerMeeting,
+        userStatus,
         type MeetingListItem,
     } from "$lib/meeting-helpers";
     import {
@@ -108,7 +109,10 @@
                 class="tab"
                 class:tab-active={periodTab === section.key}
                 onclick={() => workspace.changeTab(section.key)}>
-                {section.tabLabel} ({periods[section.key].length})
+                {section.tabLabel}
+                <div class="badge badge-sm">
+                    {periods[section.key].length}
+                </div>
             </button>
         {/each}
     </div>
@@ -146,6 +150,8 @@
 {#snippet meetingCards(items: MeetingListItem[], empty: string)}
     <div class="mt-4 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         {#each items as item (item.uuid)}
+            {@const mentor = item.pairing?.mentor ?? {}}
+            {@const mentee = item.pairing?.mentee ?? {}}
             <div
                 role="button"
                 tabindex="0"
@@ -174,9 +180,9 @@
                             <label class="cursor-pointer">
                                 <p class="label-text text-xs">メンター</p>
                                 <WorkspacePerson
-                                    userUuid={item.pairing?.mentor?.uuid}
-                                    name={item.pairing?.mentor?.name}
-                                    deleted={!!item.pairing?.mentor?.deleted}
+                                    userUuid={mentor?.uuid}
+                                    name={mentor?.name}
+                                    status={userStatus(mentor)}
                                     nameCss="max-w-32"
                                     departmentCss="max-w-32"
                                     {directoryUsers}
@@ -187,9 +193,9 @@
                             <label class="cursor-pointer">
                                 <p class="label-text text-xs">メンティー</p>
                                 <WorkspacePerson
-                                    userUuid={item.pairing?.mentee?.uuid}
-                                    name={item.pairing?.mentee?.name}
-                                    deleted={!!item.pairing?.mentee?.deleted}
+                                    userUuid={mentee?.uuid}
+                                    name={mentee?.name}
+                                    status={userStatus(mentee)}
                                     nameCss="max-w-32"
                                     departmentCss="max-w-32"
                                     {directoryUsers}

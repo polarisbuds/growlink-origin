@@ -32,7 +32,7 @@ export type OrgTreeNode = {
     departmentCount?: number;
 };
 
-export type OrgMember = { userUuid: string; userName: string; title: string };
+export type OrgMember = { userUuid: string; userName: string; title: string; suspended: boolean };
 
 export type OrgDetail = {
     uuid: string;
