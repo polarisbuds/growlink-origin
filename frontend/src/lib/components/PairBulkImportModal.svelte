@@ -13,9 +13,11 @@
 
     const SAMPLE_SLIDE_MS = 200;
 
-    const CSV_SAMPLE_TEXT = `メンター,メンティー
-山田 太郎,佐藤 花子,高橋 美咲,jio.tanaka@cap-net.co.jp
-taro.suzuki@cap-net.co.jp,鈴木 一郎,田中 次郎`;
+    const CSV_SAMPLE_TEXT = `メンター,メンティ,共有者
+山田 太郎,佐藤 花子
+山田 太郎,高橋 美咲
+taro.suzuki@cap-net.co.jp,鈴木 一郎,hanako.sato@cap-net.co.jp,misaki.takahashi@cap-net.co.jp
+taro.suzuki@cap-net.co.jp,田中 次郎,hanako.sato@cap-net.co.jp,misaki.takahashi@cap-net.co.jp`;
 
     const JSON_SAMPLE_TEXT = `[
     {
@@ -64,7 +66,7 @@ taro.suzuki@cap-net.co.jp,鈴木 一郎,田中 次郎`;
 
     let formatExplanation = $derived(
         format === "csv"
-            ? "1列目にメンター、2列目以降にメンティ（複数可）を指定できます。氏名またはメールアドレスが利用できます。"
+            ? "1列目にメンター、2列目にメンティ、3列目以降に面談内容を共有する人物（複数可）を指定できます。"
             : `以下のフォーマット(sharersは省略可)で指定できます。氏名またはメールアドレスが利用できます。
 ブラケット括弧（[]）内の波括弧（{}）は複数行指定可能でサンプルのように改行されていても問題ありません。
 [{"mentor": "メンター", "mentees": ["メンティー1",..., "メンティーN"]}
@@ -113,6 +115,90 @@ taro.suzuki@cap-net.co.jp,鈴木 一郎,田中 次郎`;
     function close() {
         clearParsed();
         onClose();
+    }
+
+    function downloadTemplate() {
+        let content = "";
+        let filename = "";
+        if (format === "csv") {
+            content =
+                "メンター,メンティ,共有者(部署の責任者、管理者、所属チームのリーダー以外で面談の内容を閲覧させたい人達)\r\n";
+            filename = "bulk-register-template.csv";
+        } else if (format === "json") {
+            content = `[
+    {
+        "mentor": "",
+        "mentees": [],
+        "sharers": []
+    },
+    { "mentor": "", "mentees": [], "sharers": [] },
+    { "mentor": "", "mentees": [], "sharers": [] },
+    { "mentor": "", "mentees": [], "sharers": [] },
+    { "mentor": "", "mentees": [], "sharers": [] }
+]`;
+            filename = "bulk-register-template.json";
+        }
+        localDownload(filename, content);
+    }
+
+    function downloadSample() {
+        let content = "";
+        let filename = "";
+        if (format === "csv") {
+            content =
+                `メンター,メンティ,共有者(部署の責任者、管理者、所属チームのリーダー以外で面談の内容を閲覧させたい人達)
+メンター 太郎,メンティ 花子
+メンター 太郎,メンティ 次郎
+メンティ 花子,新卒 良子,人事 智,人事 幸子,OJT 五郎,OJT 六郎
+メンティ 花子,新卒 三郎,人事 智,人事 幸子,OJT 五郎,OJT 六郎
+メンティ 花子,新卒 四郎,人事 智,人事 幸子,OJT 五郎,OJT 六郎
+OJT 五郎,トレーニ 鍛子,OJT 管理太郎,OJT 責任次郎
+OJT 五郎,トレーニ 鍛男,OJT 管理太郎,OJT 責任次郎
+OJT 五郎,トレーナ 教男,OJT 管理太郎,OJT 責任次郎`.replaceAll("\n", "\r\n");
+            filename = "bulk-register-sample.csv";
+        } else if (format === "json") {
+            content = `[
+    {
+        "mentor": "メンター 太郎",
+        "mentees": ["メンティ 花子", "メンティ 次郎"]
+    },
+    {
+        "mentor": "メンティ 花子",
+        "mentees": ["新卒 良子", "新卒 三郎", "新卒 四郎"],
+        "sharers": ["人事 智","人事 幸子", "OJT 五郎", "OJT 六郎"]
+    },
+    {
+        "mentor": "OJT 五郎",
+        "mentees": ["トレーニ 鍛子", "トレーニ 鍛男", "トレーナ 教男"],
+        "sharers": ["OJT 管理太郎", "OJT 責任次郎"]
+    }
+]`;
+            filename = "bulk-register-sample.json";
+        }
+        localDownload(filename, content);
+    }
+
+    function localDownload(filename: string, content: string) {
+        let blob = new Blob();
+        if (format === "csv") {
+            const bom = new Uint8Array([0xef, 0xbb, 0xbf]);
+            blob = new Blob([bom, content], {
+                type: "text/plain;charset=utf-8",
+            });
+        } else {
+            blob = new Blob([content], {
+                type: "text/plain;charset=utf-8",
+            });
+        }
+
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+
+        a.href = url;
+        a.download = filename;
+        a.click();
+
+        URL.revokeObjectURL(url);
     }
 
     async function onFile(event: Event) {
@@ -277,17 +363,34 @@ taro.suzuki@cap-net.co.jp,鈴木 一郎,田中 次郎`;
                 </table>
             </div>
         {/if}
-        <div class="modal-action">
-            <button type="button" class="btn btn-ghost" onclick={close}>
-                キャンセル
-            </button>
-            <button
-                type="button"
-                class="btn btn-primary"
-                disabled={!canSubmit}
-                onclick={submit}>
-                登録
-            </button>
+        <div class="modal-action flex justify-between">
+            <div class="flex flex-col">
+                <span class="label-text text-xs">ダウンロード</span>
+                <div class="flex gap-2 items-center">
+                    <button
+                        class="btn btn-sm btn-outline"
+                        onclick={downloadTemplate}>
+                        雛形
+                    </button>
+                    <button
+                        class="btn btn-sm btn-outline"
+                        onclick={downloadSample}>
+                        サンプル
+                    </button>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button type="button" class="btn btn-ghost" onclick={close}>
+                    キャンセル
+                </button>
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    disabled={!canSubmit}
+                    onclick={submit}>
+                    登録
+                </button>
+            </div>
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">

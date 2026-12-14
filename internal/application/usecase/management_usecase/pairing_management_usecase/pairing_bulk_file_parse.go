@@ -81,26 +81,30 @@ func groupsFromCSVRows(rows [][]string) ([]bulkFileGroup, error) {
 }
 
 func csvRowToBulkGroup(row []string) bulkFileGroup {
-	menteeCount := 0
-	for i := 1; i < len(row); i++ {
+	sharerCount := 0
+	for i := 2; i < len(row); i++ {
 		if row[i] != "" {
-			menteeCount++
+			sharerCount++
 		}
 	}
-	mentees := make([]bulkFilePerson, menteeCount)
+	sharers := make([]bulkFilePerson, sharerCount)
 	w := 0
-	for i := 1; i < len(row); i++ {
+	for i := 2; i < len(row); i++ {
 		if row[i] == "" {
 			continue
 		}
-		mentees[w] = cellToBulkPerson(row[i])
+		sharers[w] = cellToBulkPerson(row[i])
 		w++
 	}
 	mentorCell := ""
 	if len(row) > 0 {
 		mentorCell = row[0]
 	}
-	return bulkFileGroup{Mentor: cellToBulkPerson(mentorCell), Mentees: mentees, Sharers: nil}
+	menteeCell := ""
+	if len(row) > 1 {
+		menteeCell = row[1]
+	}
+	return bulkFileGroup{Mentor: cellToBulkPerson(mentorCell), Mentees: []bulkFilePerson{cellToBulkPerson(menteeCell)}, Sharers: sharers}
 }
 
 func groupsFromJSON(data []json.RawMessage) ([]bulkFileGroup, error) {

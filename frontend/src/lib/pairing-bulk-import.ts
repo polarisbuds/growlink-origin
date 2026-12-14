@@ -14,9 +14,6 @@ export function parseCsvGroups(text: string): { groups: RawGroup[]; error: strin
 	if (rows.length === 0 || rows[0].length === 0) {
 		return { groups: [], error: "ファイルが空です" };
 	}
-	if (rows[0][0].toLowerCase() !== "mentor") {
-		return { groups: [], error: "先頭列は mentor にしてください" };
-	}
 	return groupsFromCsvRows(rows);
 }
 
@@ -62,18 +59,18 @@ function groupsFromCsvRows(rows: string[][]): { groups: RawGroup[]; error: strin
 }
 
 function csvRowToGroup(row: string[]): RawGroup {
-	let menteeCount = 0;
-	for (let i = 1; i < row.length; i++) {
-		if (row[i] !== "") menteeCount++;
+	let sharerCount = 0;
+	for (let i = 2; i < row.length; i++) {
+		if (row[i] !== "") sharerCount++;
 	}
-	const mentees: RawPerson[] = new Array(menteeCount);
+	const sharers: RawPerson[] = new Array(sharerCount);
 	let w = 0;
 	for (let i = 1; i < row.length; i++) {
 		if (row[i] === "") continue;
-		mentees[w] = cellToPerson(row[i]);
+		sharers[w] = cellToPerson(row[i]);
 		w++;
 	}
-	return { mentor: cellToPerson(row[0] ?? ""), mentees, sharers: [] };
+	return { mentor: cellToPerson(row[0] ?? ""), mentees: [cellToPerson(row[1] ?? "")], sharers: sharers };
 }
 
 function groupsFromJson(data: unknown[]): { groups: RawGroup[]; error: string } {
