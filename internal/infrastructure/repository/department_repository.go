@@ -44,8 +44,8 @@ func (repo *DepartmentRepository) GetByIDs(ids []uint) (ret0 []entity.Department
 
 func (repo *DepartmentRepository) GetByName(name string) (ret0 *entity.Department, err error) {
 	if cnt, err := gorm.G[entity.Department](repo.db).Where("name = ?", name).Count(repo.ctx, "id"); err != nil {
-		if !errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, gorm.ErrRecordNotFound
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, err
 		}
 		return nil, fmt.Errorf("指定された部署名は存在しませんでした: %w", err)
 	} else if cnt == 0 {

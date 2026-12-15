@@ -189,7 +189,8 @@ func (repo *UserRepository) OnlyPeriodicallySyncGetLDAPUsers() ([]entity.User, e
 	users, err := gorm.G[entity.User](repo.unscoped).
 		Order("id ASC").
 		Scopes(func(db *gorm.Statement) { db.Unscoped = true }).
-		Select("id,email").
+		Select("id,name,email,suspended").
+		Preload("DepartmentMembers", nil).
 		Where("password IS NULL OR TRIM(password) = ''").
 		Find(repo.ctx)
 	if err != nil {
