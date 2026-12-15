@@ -48,6 +48,10 @@ func NewEcho(accessLogger, panicLogger *slog.Logger) *echo.Echo {
 		"/api/v1/avatar/me":          {},
 		"/api/v1/management/options": {},
 	}
+	var bodyLimitSkipPaths = map[string]struct{}{
+		"/api/v1/setting/icon":             {},
+		"/api/v1/management/pairings/bulk": {},
+	}
 
 	recoverMW := newRecoverMiddleware(panicLogger)
 	middleWares := []echo.MiddlewareFunc{
@@ -74,7 +78,10 @@ func NewEcho(accessLogger, panicLogger *slog.Logger) *echo.Echo {
 		}),
 		middleware.BodyLimitWithConfig(middleware.BodyLimitConfig{
 			Skipper: func(c *echo.Context) bool {
-				return c.Path() == "/api/v1/setting/icon"
+				if _, ok := bodyLimitSkipPaths[c.Path()]; ok {
+					return true
+				}
+				return false
 			},
 			LimitBytes: 5 * 1024 * 1024, // 5MB
 		}),

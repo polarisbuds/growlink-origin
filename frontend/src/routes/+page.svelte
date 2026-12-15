@@ -50,7 +50,7 @@
 
 <svelte:head><title>ワークスペース - Growlink</title></svelte:head>
 
-<div class="flex flex-wrap items-end justify-between gap-4">
+<div class="flex flex-wrap items-center justify-between gap-4">
     <div>
         <h1 class="font-display text-2xl font-semibold">ワークスペース</h1>
         <p class="mt-1 text-sm text-base-content/60">

@@ -6,6 +6,7 @@ frontend/.svelte-kit/
 static/css/output.css
 static/vendor/
 static/app/
+static/app.prod/
 tmp/
 
 doc/*
@@ -27,3 +28,4 @@ dist
 *.key
 
 diff*.txt
+test*result.txt

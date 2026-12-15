@@ -3,7 +3,13 @@ import { fileURLToPath } from 'node:url';
 import adapter from '@sveltejs/adapter-static';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 
-const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../static/app');
+function staticAppDir() {
+	const base = path.dirname(fileURLToPath(import.meta.url));
+	const rel = process.env.MODE === 'PRODUCT' ? '../static/app.prod' : '../static/app';
+	return path.resolve(base, rel);
+}
+
+const appDir = staticAppDir();
 
 function kitBase() {
 	let value = (process.env.BASE_PATH ?? '').trim();

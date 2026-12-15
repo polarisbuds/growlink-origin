@@ -4,6 +4,12 @@
 }
 
 http://hrga-app {
+	handle /favicon.ico {
+		root * /srv/caddy
+		rewrite * /favicon.ico
+		file_server
+	}
+
 	handle /solvi/favicon.ico {
 		root * /srv/solvi
 		rewrite * /favicon.ico

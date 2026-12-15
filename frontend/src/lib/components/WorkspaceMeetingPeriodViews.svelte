@@ -14,9 +14,9 @@
     } from "$lib/meeting-helpers";
     import {
         buildUserDepartmentMaps,
+        departmentNameForUser,
         type PlanningDirectoryUser,
     } from "$lib/planning-directory";
-    import WorkspaceMeetingTable from "$lib/components/WorkspaceMeetingTable.svelte";
     import WorkspacePerson from "$lib/components/WorkspacePerson.svelte";
     import ChevronRight from "lucide-svelte/icons/chevron-right";
     import { goto } from "$app/navigation";
@@ -90,6 +90,10 @@
     let singleItems = $derived(
         periodTab === "all" ? [] : periods[periodTab as PeriodKey],
     );
+
+    async function gotoWithBase(to: string) {
+        await goto(withBase(to));
+    }
 </script>
 
 <div class="mt-6 flex flex-wrap items-end justify-between gap-3 w-full">
@@ -100,7 +104,10 @@
             class="tab"
             class:tab-active={periodTab === "all"}
             onclick={() => workspace.changeTab("all")}>
-            すべて ({rangedMeetings.length})
+            すべて
+            <div class="badge badge-sm">
+                {rangedMeetings.length}
+            </div>
         </button>
         {#each sections as section (section.key)}
             <button
@@ -147,6 +154,99 @@
     </div>
 </div>
 
+{#snippet meetingTable(items: MeetingListItem[], empty: string)}
+    <div
+        class="overflow-x-auto rounded-3xl border border-base-300 bg-base-100 shadow-sm">
+        <table class="table">
+            <thead>
+                <tr class="text-base-content/70">
+                    <th>部署</th>
+                    <th>メンター</th>
+                    <th>部署</th>
+                    <th>メンティー</th>
+                    <th>テンプレート</th>
+                    <th>状態</th>
+                    <th>実施予定日</th>
+                    <th class="text-right">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {#each items as item (item.uuid)}
+                    {@const mentor = item.pairing?.mentor ?? {}}
+                    {@const mentee = item.pairing?.mentee ?? {}}
+                    <tr
+                        class="hover:bg-base-200/40 cursor-pointer"
+                        onclick={() => gotoWithBase(`/meeting/${item.uuid}`)}
+                        onkeydown={(e) =>
+                            e.key === "Enter" &&
+                            gotoWithBase(`/meeting/${item.uuid}`)}>
+                        <td class="text-sm whitespace-nowrap">
+                            {departmentNameForUser(
+                                item.pairing?.mentor?.uuid,
+                                deptMaps,
+                            ) || "—"}
+                        </td>
+                        <td>
+                            <WorkspacePerson
+                                userUuid={item.pairing?.mentor?.uuid}
+                                name={item.pairing?.mentor?.name}
+                                status={userStatus(mentor)}
+                                {directoryUsers}
+                                {deptMaps}
+                                showDepartment={false} />
+                        </td>
+                        <td class="text-sm whitespace-nowrap">
+                            {departmentNameForUser(
+                                item.pairing?.mentee?.uuid,
+                                deptMaps,
+                            ) || "—"}
+                        </td>
+                        <td>
+                            <WorkspacePerson
+                                userUuid={item.pairing?.mentee?.uuid}
+                                name={item.pairing?.mentee?.name}
+                                status={userStatus(mentee)}
+                                {directoryUsers}
+                                {deptMaps}
+                                showDepartment={false} />
+                        </td>
+                        <td>{item.template?.title || "1on1"}</td>
+                        <td>
+                            <span
+                                class="badge badge-sm {statusBadge(
+                                    item.status ?? 0,
+                                )}">
+                                {statusLabel(item.status ?? 0)}
+                            </span>
+                        </td>
+                        <td class="whitespace-nowrap">
+                            {item.implementedAtString ?? "-"}
+                        </td>
+                        <td class="text-right">
+                            <div class="flex flex-wrap justify-end gap-1">
+                                {#if canUserAnswerMeeting(item, currentUserUuid)}
+                                    <button class="btn btn-xs btn-primary">
+                                        記入
+                                    </button>
+                                {:else}
+                                    <button class="btn btn-xs btn-ghost">
+                                        閲覧
+                                    </button>
+                                {/if}
+                            </div>
+                        </td>
+                    </tr>
+                {/each}
+            </tbody>
+        </table>
+        {#if items.length === 0}
+            <p class="p-8 text-center text-sm text-base-content/50">
+                {empty}
+            </p>
+        {/if}
+    </div>
+{/snippet}
+
 {#snippet meetingCards(items: MeetingListItem[], empty: string)}
     <div class="mt-4 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         {#each items as item (item.uuid)}
@@ -156,9 +256,9 @@
                 role="button"
                 tabindex="0"
                 class="group cursor-pointer rounded-3xl border border-base-300 bg-base-100 p-4 ;shadow-sm hover:border-primary/40 transition-colors"
-                onclick={() => goto(`/meeting/${item.uuid}`)}
+                onclick={() => gotoWithBase(`/meeting/${item.uuid}`)}
                 onkeydown={(e) =>
-                    e.key === "Enter" && goto(`/meeting/${item.uuid}`)}>
+                    e.key === "Enter" && gotoWithBase(`/meeting/${item.uuid}`)}>
                 <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0 flex-1">
                         <div class="flex w-full justify-between items-center">
@@ -233,11 +333,7 @@
             </h2>
             {#if viewMode === "table"}
                 <div class="mt-4">
-                    <WorkspaceMeetingTable
-                        {items}
-                        {currentUserUuid}
-                        {directoryUsers}
-                        emptyMessage={section.empty} />
+                    {@render meetingTable(items, section.empty)}
                 </div>
             {:else}
                 {@render meetingCards(items, section.empty)}
@@ -246,11 +342,10 @@
     {/each}
 {:else if viewMode === "table"}
     <div class="mt-4">
-        <WorkspaceMeetingTable
-            items={singleItems}
-            {currentUserUuid}
-            {directoryUsers}
-            emptyMessage={activeSection?.empty ?? "面談はありません"} />
+        {@render meetingTable(
+            singleItems,
+            activeSection?.empty ?? "面談はありません",
+        )}
     </div>
 {:else}
     {@render meetingCards(

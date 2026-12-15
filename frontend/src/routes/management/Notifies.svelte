@@ -267,7 +267,7 @@
 
 <div
     class="mt-6"
-    class:max-w-3xl={remindSection === "send"}
+    class:max-w-4xl={remindSection === "send"}
     class:max-w-6xl={remindSection === "messages"}>
     {#if notifiesLoading}
         <div
@@ -277,7 +277,7 @@
             {/each}
         </div>
     {:else}
-        <div role="tablist" class="tabs tabs-bordered mb-4 max-w-4xl">
+        <div role="tablist" class="tabs tabs-bordered mb-4 max-w-4xl w-full">
             <button
                 type="button"
                 role="tab"

@@ -1,10 +1,15 @@
 services:
     web-builder:
         container_name: "web-builder"
-        image: oven/bun:1.2.18
+        build:
+            context: .
+            dockerfile: docker/builder/Dockerfile.web.builder
+        image: growlink-web-builder
         working_dir: /src
         volumes:
             - .:/src
+            - builder_frontend_node_modules:/src/frontend/node_modules
+            - builder_bun_cache:/root/.bun
         environment:
             BASE_PATH: /growlink
             MODE: PRODUCT
@@ -14,20 +19,29 @@ services:
             - -c
             - |
                 set -e
-                OUT=/src/dist/$$(date +%Y%m%d)/static
+                OUT=/src/dist/$$(date +%Y%m%d%H%M)/static
                 mkdir -p "$$OUT"
+                if [ -z "$$(ls -A /src/frontend/node_modules 2>/dev/null)" ]; then
+                  mkdir -p /src/frontend/node_modules
+                  cp -a /opt/web-deps/node_modules/. /src/frontend/node_modules/
+                fi
                 cd /src/frontend
                 bun install
                 bun run build
-                cp -a /src/static/app /src/static/css /src/static/vendor "$$OUT/"
+                cp -a /src/static/app.prod "$$OUT/app"
+                cp -a /src/static/css /src/static/vendor "$$OUT/"
         restart: "no"
 
     app-builder:
         container_name: "app-builder"
-        image: golang:1.27.4
+        build:
+            context: .
+            dockerfile: docker/builder/Dockerfile.app.builder
+        image: growlink-app-builder
         working_dir: /src
         volumes:
             - .:/src
+            - builder_go_build_cache:/root/.cache/go-build
         environment:
             BASE_PATH: /growlink
             MODE: PRODUCT
@@ -40,15 +54,25 @@ services:
             - -c
             - |
                 set -e
-                OUT=/src/dist/$$(date +%Y%m%d)/bin
+                OUT=/src/dist/$$(date +%Y%m%d%H%M)/bin
                 mkdir -p "$$OUT"
                 go build -o "$$OUT/growlink" ./cmd/app/
         restart: "no"
 
-    hello:
-        image: hello-world
+    builder-hello:
+        image: busybox:1.37
         depends_on:
-            app:
+            app-builder:
                 condition: service_completed_successfully
-            web:
+            web-builder:
                 condition: service_completed_successfully
+        command: ["echo", "Hello, World!?"]
+        restart: "no"
+
+volumes:
+    builder_frontend_node_modules:
+        name: growlink-builder-frontend-node-modules
+    builder_bun_cache:
+        name: growlink-builder-bun-cache
+    builder_go_build_cache:
+        name: growlink-builder-go-build-cache
