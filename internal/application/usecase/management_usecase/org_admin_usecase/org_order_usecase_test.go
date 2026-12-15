@@ -18,7 +18,6 @@ func TestMoveOrder_DepartmentSameIndex(t *testing.T) {
 	u1 := uuid.New()
 	deptRepo := repomock.NewMockDepartmentRepository(ctrl)
 	hierRepo := repomock.NewMockDepartmentHierarchyRepository(ctrl)
-	deptRepo.EXPECT().GetByUUID(u1).Return(&entity.Department{Model: gorm.Model{ID: 1}, UUID: u1}, nil)
 	deptRepo.EXPECT().GetAll().Return([]entity.Department{
 		{Model: gorm.Model{ID: 1}, UUID: u1, Name: "A", OrderNo: 1},
 		{Model: gorm.Model{ID: 2}, Name: "B", OrderNo: 2},
@@ -35,7 +34,6 @@ func TestMoveOrder_DepartmentIndexOutOfRange(t *testing.T) {
 	u1 := uuid.New()
 	deptRepo := repomock.NewMockDepartmentRepository(ctrl)
 	hierRepo := repomock.NewMockDepartmentHierarchyRepository(ctrl)
-	deptRepo.EXPECT().GetByUUID(u1).Return(&entity.Department{Model: gorm.Model{ID: 1}, UUID: u1}, nil)
 	deptRepo.EXPECT().GetAll().Return([]entity.Department{
 		{Model: gorm.Model{ID: 1}, UUID: u1, Name: "A", OrderNo: 1},
 	}, nil)
@@ -51,7 +49,6 @@ func TestMoveOrder_DepartmentMoveToIndex0(t *testing.T) {
 	u1, u2 := uuid.New(), uuid.New()
 	deptRepo := repomock.NewMockDepartmentRepository(ctrl)
 	hierRepo := repomock.NewMockDepartmentHierarchyRepository(ctrl)
-	deptRepo.EXPECT().GetByUUID(u2).Return(&entity.Department{Model: gorm.Model{ID: 2}, UUID: u2}, nil)
 	deptRepo.EXPECT().GetAll().Return([]entity.Department{
 		{Model: gorm.Model{ID: 1}, UUID: u1, Name: "A", OrderNo: 1},
 		{Model: gorm.Model{ID: 2}, UUID: u2, Name: "B", OrderNo: 2},
@@ -78,7 +75,6 @@ func TestMoveOrder_DepartmentRenumberUnassigned(t *testing.T) {
 	u1, u2 := uuid.New(), uuid.New()
 	deptRepo := repomock.NewMockDepartmentRepository(ctrl)
 	hierRepo := repomock.NewMockDepartmentHierarchyRepository(ctrl)
-	deptRepo.EXPECT().GetByUUID(u2).Return(&entity.Department{Model: gorm.Model{ID: 2}, UUID: u2}, nil)
 	deptRepo.EXPECT().GetAll().Return([]entity.Department{
 		{Model: gorm.Model{ID: 1}, UUID: u1, Name: "A", OrderNo: 0},
 		{Model: gorm.Model{ID: 2}, UUID: u2, Name: "B", OrderNo: 0},

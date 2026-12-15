@@ -38,7 +38,7 @@ func TestParsePlanningMeetingsListQuery_InvalidPage(t *testing.T) {
 }
 
 func TestParsePlanningMeetingsListQuery_InvalidStatus(t *testing.T) {
-	c := newEchoGET("/api/v1/meetings/all?status=4")
+	c := newEchoGET("/api/v1/meetings/all?status=5")
 	_, _, _, err := parsePlanningMeetingsListQuery(c)
 	require.Error(t, err)
 }

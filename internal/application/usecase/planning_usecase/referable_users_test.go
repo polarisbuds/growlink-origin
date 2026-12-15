@@ -22,9 +22,11 @@ func TestReferableUserIDs_AdminUnrestricted(t *testing.T) {
 func TestReferableUserIDs_MentorMentee(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	pairing := repomock.NewMockPairingRepository(ctrl)
-	pairing.EXPECT().GetAll().Return([]entity.Pairing{
-		{Model: gorm.Model{ID: 1}, MentorID: 9, MenteeID: 42, IsTemporary: true},
+	pairing.EXPECT().GetByMentorID(uint(9)).Return([]entity.Pairing{
+		{Model: gorm.Model{ID: 1}, MentorID: 9, MenteeID: 42},
 	}, nil)
+	pairing.EXPECT().GetPairingIDsBySharerUserID(uint(9)).Return([]uint{}, nil)
+	pairing.EXPECT().GetByIDs([]uint{}).Return(nil, nil)
 
 	uc := &PlanningAccessUsecase{pairingRepo: pairing}
 	ids, err := uc.ReferableUserIDs(9, valueobject.SystemRoleNone)

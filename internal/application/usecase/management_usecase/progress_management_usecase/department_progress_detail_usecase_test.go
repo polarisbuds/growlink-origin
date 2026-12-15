@@ -49,7 +49,7 @@ func TestDetail_DepartmentDirectMembersOnly(t *testing.T) {
 		Name:  "本部",
 	}, nil)
 	deptMem := repomock.NewMockDepartmentMemberRepository(ctrl)
-	deptMem.EXPECT().GetByDepartmentID(uint(1)).Return([]entity.DepartmentMember{
+	deptMem.EXPECT().GetByDepartmentIDUnscoped(uint(1)).Return([]entity.DepartmentMember{
 		{DepartmentID: 1, UserID: 10},
 	}, nil)
 

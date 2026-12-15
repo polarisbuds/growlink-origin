@@ -32,11 +32,11 @@ func TestSyncDirectory_CreatesMissingUser(t *testing.T) {
 		Name:       "新規ユーザー",
 		Department: "新規部署",
 	}}, nil)
-	userRepo.EXPECT().GetAll().Return([]entity.User{}, nil)
+	userRepo.EXPECT().OnlyPeriodicallySyncGetLDAPUsers().Return([]entity.User{}, nil)
 
 	dept := &entity.Department{Name: "新規部署"}
 	gomock.InOrder(
-		deptRepo.EXPECT().GetByName("新規部署").Return(nil, gorm.ErrRecordNotFound),
+		deptRepo.EXPECT().GetByName("新規部署").Return(nil, nil),
 		deptRepo.EXPECT().Create(gomock.AssignableToTypeOf(dept)).DoAndReturn(func(d *entity.Department) error {
 			d.ID = 99
 			return nil
@@ -77,7 +77,7 @@ func TestSyncDirectory_MovesDepartmentAndKeepsRole(t *testing.T) {
 		Name:       "更新後",
 		Department: "営業部",
 	}}, nil)
-	userRepo.EXPECT().GetAll().Return([]entity.User{{
+	userRepo.EXPECT().OnlyPeriodicallySyncGetLDAPUsers().Return([]entity.User{{
 		Model: gorm.Model{ID: 4},
 		Name:  "更新前",
 		Email: "user@cap-net.co.jp",
@@ -116,7 +116,7 @@ func TestSyncDirectory_SkipsPasswordUsersAndSuspendsMissing(t *testing.T) {
 		Name:       "在籍",
 		Department: "開発部",
 	}}, nil)
-	userRepo.EXPECT().GetAll().Return([]entity.User{
+	userRepo.EXPECT().OnlyPeriodicallySyncGetLDAPUsers().Return([]entity.User{
 		{Model: gorm.Model{ID: 1}, Name: "ローカル", Email: "local@example.com", Password: &password},
 		{Model: gorm.Model{ID: 2}, Name: "在籍", Email: "kept@cap-net.co.jp", DepartmentMembers: []entity.DepartmentMember{{
 			Model: gorm.Model{ID: 1}, DepartmentID: 5, UserID: 2, RoleID: 1,
@@ -143,7 +143,7 @@ func TestSyncDirectory_DoesNotUnsuspend(t *testing.T) {
 		Name:       "復帰候補",
 		Department: "開発部",
 	}}, nil)
-	userRepo.EXPECT().GetAll().Return([]entity.User{{
+	userRepo.EXPECT().OnlyPeriodicallySyncGetLDAPUsers().Return([]entity.User{{
 		Model:     gorm.Model{ID: 9},
 		Name:      "復帰候補",
 		Email:     "back@cap-net.co.jp",

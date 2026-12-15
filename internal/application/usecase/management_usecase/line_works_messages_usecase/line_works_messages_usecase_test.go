@@ -10,7 +10,11 @@ func validMessages() []LineWorksMessageUpdateItem {
 	return []LineWorksMessageUpdateItem{
 		{UUID: uuid.NewString(), Content: "[year]年[month]月のログが未提出です。"},
 		{UUID: uuid.NewString(), Content: "[mentee]さんが[month]月のログを提出しました。"},
+		{UUID: uuid.NewString(), Content: "提出を取り消しました。"},
 		{UUID: uuid.NewString(), Content: "[year]年[month]月の面談が未実施です。"},
+		{UUID: uuid.NewString(), Content: "面談が作成されました。"},
+		{UUID: uuid.NewString(), Content: "実施日が設定されました。"},
+		{UUID: uuid.NewString(), Content: "実施日がクリアされました。"},
 	}
 }
 

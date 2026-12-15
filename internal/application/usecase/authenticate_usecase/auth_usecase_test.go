@@ -41,7 +41,7 @@ func TestLoginLDAP_NewUser_CreatesDepartmentAndAssignsMembership(t *testing.T) {
 
 	dept := &entity.Department{Name: deptName}
 	gomock.InOrder(
-		deptRepo.EXPECT().GetByName(deptName).Return(nil, gorm.ErrRecordNotFound),
+		deptRepo.EXPECT().GetByName(deptName).Return(nil, nil),
 		deptRepo.EXPECT().Create(gomock.AssignableToTypeOf(dept)).DoAndReturn(func(d *entity.Department) error {
 			d.ID = 99
 			return nil
@@ -163,7 +163,7 @@ func TestLoginLDAP_ExistingUser_CreatesDepartmentWithoutChangingMembership(t *te
 	}
 	ldap.EXPECT().Authenticate("exist", "secret").Return(ldapUser, nil)
 
-	deptRepo.EXPECT().GetByName(deptName).Return(nil, gorm.ErrRecordNotFound)
+	deptRepo.EXPECT().GetByName(deptName).Return(nil, nil)
 	deptRepo.EXPECT().Create(gomock.Any()).DoAndReturn(func(d *entity.Department) error {
 		d.ID = 50
 		return nil
