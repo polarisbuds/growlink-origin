@@ -78,40 +78,78 @@ func (c *MockSettingUsecaseRegistIconCall) DoAndReturn(f func(uint, string, io.R
 	return c
 }
 
-// RemoveIcon mocks base method.
-func (m *MockSettingUsecase) RemoveIcon(userID uint) error {
+// RemoveIconByUserID mocks base method.
+func (m *MockSettingUsecase) RemoveIconByUserID(userID uint) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "RemoveIcon", userID)
+	ret := m.ctrl.Call(m, "RemoveIconByUserID", userID)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
-// RemoveIcon indicates an expected call of RemoveIcon.
-func (mr *MockSettingUsecaseMockRecorder) RemoveIcon(userID any) *MockSettingUsecaseRemoveIconCall {
+// RemoveIconByUserID indicates an expected call of RemoveIconByUserID.
+func (mr *MockSettingUsecaseMockRecorder) RemoveIconByUserID(userID any) *MockSettingUsecaseRemoveIconByUserIDCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RemoveIcon", reflect.TypeOf((*MockSettingUsecase)(nil).RemoveIcon), userID)
-	return &MockSettingUsecaseRemoveIconCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RemoveIconByUserID", reflect.TypeOf((*MockSettingUsecase)(nil).RemoveIconByUserID), userID)
+	return &MockSettingUsecaseRemoveIconByUserIDCall{Call: call}
 }
 
-// MockSettingUsecaseRemoveIconCall wrap *gomock.Call
-type MockSettingUsecaseRemoveIconCall struct {
+// MockSettingUsecaseRemoveIconByUserIDCall wrap *gomock.Call
+type MockSettingUsecaseRemoveIconByUserIDCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockSettingUsecaseRemoveIconCall) Return(arg0 error) *MockSettingUsecaseRemoveIconCall {
+func (c *MockSettingUsecaseRemoveIconByUserIDCall) Return(arg0 error) *MockSettingUsecaseRemoveIconByUserIDCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockSettingUsecaseRemoveIconCall) Do(f func(uint) error) *MockSettingUsecaseRemoveIconCall {
+func (c *MockSettingUsecaseRemoveIconByUserIDCall) Do(f func(uint) error) *MockSettingUsecaseRemoveIconByUserIDCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockSettingUsecaseRemoveIconCall) DoAndReturn(f func(uint) error) *MockSettingUsecaseRemoveIconCall {
+func (c *MockSettingUsecaseRemoveIconByUserIDCall) DoAndReturn(f func(uint) error) *MockSettingUsecaseRemoveIconByUserIDCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// RemoveIconByUserUUID mocks base method.
+func (m *MockSettingUsecase) RemoveIconByUserUUID(userUUIDStr string) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RemoveIconByUserUUID", userUUIDStr)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// RemoveIconByUserUUID indicates an expected call of RemoveIconByUserUUID.
+func (mr *MockSettingUsecaseMockRecorder) RemoveIconByUserUUID(userUUIDStr any) *MockSettingUsecaseRemoveIconByUserUUIDCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RemoveIconByUserUUID", reflect.TypeOf((*MockSettingUsecase)(nil).RemoveIconByUserUUID), userUUIDStr)
+	return &MockSettingUsecaseRemoveIconByUserUUIDCall{Call: call}
+}
+
+// MockSettingUsecaseRemoveIconByUserUUIDCall wrap *gomock.Call
+type MockSettingUsecaseRemoveIconByUserUUIDCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockSettingUsecaseRemoveIconByUserUUIDCall) Return(arg0 error) *MockSettingUsecaseRemoveIconByUserUUIDCall {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockSettingUsecaseRemoveIconByUserUUIDCall) Do(f func(string) error) *MockSettingUsecaseRemoveIconByUserUUIDCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockSettingUsecaseRemoveIconByUserUUIDCall) DoAndReturn(f func(string) error) *MockSettingUsecaseRemoveIconByUserUUIDCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -202,40 +240,78 @@ func (m *MockIconRemover) EXPECT() *MockIconRemoverMockRecorder {
 	return m.recorder
 }
 
-// RemoveIcon mocks base method.
-func (m *MockIconRemover) RemoveIcon(userID uint) error {
+// RemoveIconByUserID mocks base method.
+func (m *MockIconRemover) RemoveIconByUserID(userID uint) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "RemoveIcon", userID)
+	ret := m.ctrl.Call(m, "RemoveIconByUserID", userID)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
-// RemoveIcon indicates an expected call of RemoveIcon.
-func (mr *MockIconRemoverMockRecorder) RemoveIcon(userID any) *MockIconRemoverRemoveIconCall {
+// RemoveIconByUserID indicates an expected call of RemoveIconByUserID.
+func (mr *MockIconRemoverMockRecorder) RemoveIconByUserID(userID any) *MockIconRemoverRemoveIconByUserIDCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RemoveIcon", reflect.TypeOf((*MockIconRemover)(nil).RemoveIcon), userID)
-	return &MockIconRemoverRemoveIconCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RemoveIconByUserID", reflect.TypeOf((*MockIconRemover)(nil).RemoveIconByUserID), userID)
+	return &MockIconRemoverRemoveIconByUserIDCall{Call: call}
 }
 
-// MockIconRemoverRemoveIconCall wrap *gomock.Call
-type MockIconRemoverRemoveIconCall struct {
+// MockIconRemoverRemoveIconByUserIDCall wrap *gomock.Call
+type MockIconRemoverRemoveIconByUserIDCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockIconRemoverRemoveIconCall) Return(arg0 error) *MockIconRemoverRemoveIconCall {
+func (c *MockIconRemoverRemoveIconByUserIDCall) Return(arg0 error) *MockIconRemoverRemoveIconByUserIDCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockIconRemoverRemoveIconCall) Do(f func(uint) error) *MockIconRemoverRemoveIconCall {
+func (c *MockIconRemoverRemoveIconByUserIDCall) Do(f func(uint) error) *MockIconRemoverRemoveIconByUserIDCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockIconRemoverRemoveIconCall) DoAndReturn(f func(uint) error) *MockIconRemoverRemoveIconCall {
+func (c *MockIconRemoverRemoveIconByUserIDCall) DoAndReturn(f func(uint) error) *MockIconRemoverRemoveIconByUserIDCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// RemoveIconByUserUUID mocks base method.
+func (m *MockIconRemover) RemoveIconByUserUUID(userUUIDStr string) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RemoveIconByUserUUID", userUUIDStr)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// RemoveIconByUserUUID indicates an expected call of RemoveIconByUserUUID.
+func (mr *MockIconRemoverMockRecorder) RemoveIconByUserUUID(userUUIDStr any) *MockIconRemoverRemoveIconByUserUUIDCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RemoveIconByUserUUID", reflect.TypeOf((*MockIconRemover)(nil).RemoveIconByUserUUID), userUUIDStr)
+	return &MockIconRemoverRemoveIconByUserUUIDCall{Call: call}
+}
+
+// MockIconRemoverRemoveIconByUserUUIDCall wrap *gomock.Call
+type MockIconRemoverRemoveIconByUserUUIDCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockIconRemoverRemoveIconByUserUUIDCall) Return(arg0 error) *MockIconRemoverRemoveIconByUserUUIDCall {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockIconRemoverRemoveIconByUserUUIDCall) Do(f func(string) error) *MockIconRemoverRemoveIconByUserUUIDCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockIconRemoverRemoveIconByUserUUIDCall) DoAndReturn(f func(string) error) *MockIconRemoverRemoveIconByUserUUIDCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

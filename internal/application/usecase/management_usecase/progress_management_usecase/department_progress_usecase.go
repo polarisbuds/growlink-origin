@@ -425,6 +425,7 @@ func (uc *ProgressViewer) DepartmentTable(filter ProgressFilter) (ret0 *outputmo
 		meetings    []entity.Meeting
 	)
 	group.Go(func() error {
+		var err error
 		visible, err = uc.visibleUserIDs(filter)
 		if err != nil {
 			return fmt.Errorf("参照権限取得に失敗しました: %w", err)
@@ -455,6 +456,7 @@ func (uc *ProgressViewer) DepartmentTable(filter ProgressFilter) (ret0 *outputmo
 	var deptMembers []entity.DepartmentMember
 	membersByDept := map[uint][]entity.DepartmentMember{}
 	group.Go(func() error {
+		var err error
 		deptMembers, err = uc.deptMemberRepo.GetAll()
 		if err != nil {
 			return err
@@ -469,6 +471,7 @@ func (uc *ProgressViewer) DepartmentTable(filter ProgressFilter) (ret0 *outputmo
 	teamsByDept := map[uint][]entity.Team{}
 	teamMembersByTeam := map[uint][]entity.TeamMember{}
 	group.Go(func() error {
+		var err error
 		teamMembers, err = uc.teamMemberRepo.GetAll()
 		if err != nil {
 			return err

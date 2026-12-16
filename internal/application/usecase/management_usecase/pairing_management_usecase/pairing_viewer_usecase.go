@@ -71,6 +71,25 @@ func (uc *PairingViewer) GetPairing(pairingID uint) (ret0 *outputmodel.PairingOu
 	return &outputPairing, nil
 }
 
+func (uc *PairingViewer) GetPairings(pairingIDs []uint) (ret0 []outputmodel.PairingOutput, err error) {
+	const op = "pairing_mng_usecase.GetPairing"
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
+		slog.Any("pairing_ids", pairingIDs),
+	)
+	defer func() {
+		done(err)
+	}()
+	if len(pairingIDs) == 0 {
+		return []outputmodel.PairingOutput{}, nil
+	}
+	pairings, err := uc.pairingRepo.GetByIDs(pairingIDs)
+	if err != nil {
+		return nil, fmt.Errorf("ペアリング情報のID指定取得に失敗しました: %w", err)
+	}
+	outputPairings := converter.PairingEntitiesToOutputs(pairings)
+	return outputPairings, nil
+}
+
 func (uc *PairingViewer) ListPairingsByAll() (ret0 []outputmodel.PairingOutput, err error) {
 	const op = "pairing_mng_usecase.ListPairingsByAll"
 	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)

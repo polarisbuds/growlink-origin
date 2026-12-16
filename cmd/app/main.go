@@ -137,21 +137,20 @@ func main() {
 		ldapClient = ldap.NewClient(ldapSetting)
 	}
 
-	// setting, ok, err := lineworks.Load()
-	// if err != nil {
-	// 	slog.Error("Line WorksのAPIの設定の読込に失敗しました: %w", slog.String("err", err.Error()))
-	// 	os.Exit(2)
-	// }
-	// if !ok {
-	// 	slog.Error("Line WorksのAPIの設定取得に失敗しました")
-	// 	os.Exit(2)
-	// }
-	// client, err := lineworks.NewClient(setting)
-	// if err != nil {
-	// 	slog.Error("Line Worksのクライアント作成に失敗しました: %w", slog.String("err", err.Error()))
-	// 	os.Exit(2)
-	// }
-	client, _ := lineworks.NewClient(lineworks.Setting{})
+	setting, ok, err := lineworks.Load()
+	if err != nil {
+		slog.Error("Line WorksのAPIの設定の読込に失敗しました: %w", slog.String("err", err.Error()))
+		os.Exit(2)
+	}
+	if !ok {
+		slog.Error("Line WorksのAPIの設定取得に失敗しました")
+		os.Exit(2)
+	}
+	client, err := lineworks.NewClient(setting)
+	if err != nil {
+		slog.Error("Line Worksのクライアント作成に失敗しました: %w", slog.String("err", err.Error()))
+		os.Exit(2)
+	}
 
 	authUC := authenticate_usecase.NewAuthUsecase(ldapClient, userRepo, deptRepo, deptMemberRepo)
 	answerCommenter := meeting_usecase.NewAnswerCommenterUsecase(answerCommentRepo)
@@ -178,6 +177,7 @@ func main() {
 		meetingBundle.AnswerCommenter,
 	)
 
+	gormTransactor := infrastructure.NewGormTransactor(ctx, db, config.GetUploadDir())
 	managementBundle := management_usecase.Bundle{
 		Meeting:         meeting_mng_usecase.NewMeetingViewer(meetingRepo, pairingRepo, userRepo, teamMemberRepo),
 		MeetingCreator:  meeting_mng_usecase.NewMeetingCreator(meetingRepo, pairingRepo, userRepo, templateRepo),
@@ -199,8 +199,12 @@ func main() {
 			deptRepo,
 			teamRepo,
 			roleRepo,
+			gormTransactor,
 		),
-		OrgAdmin:          org_admin_usecase.NewOrgAdmin(deptRepo, teamRepo, deptHierarchyRepo, deptMemberRepo, teamMemberRepo, userRepo),
+		OrgAdmin: org_admin_usecase.NewOrgAdmin(
+			deptRepo, teamRepo, deptHierarchyRepo, deptMemberRepo, teamMemberRepo, userRepo,
+			gormTransactor,
+		),
 		RemindSettings:    remind_settings_usecase.NewRemindSettings(systemSettingsRepo),
 		LineWorksMessages: line_works_messages_usecase.NewLineWorksMessages(lineWorksMessageSettingRepo),
 		RoleAdmin:         role_admin_usecase.NewRoleAdmin(roleRepo),

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"slices"
 
 	"growlink/internal/application/converter"
 	outputmodel "growlink/internal/application/model/output_model"
@@ -166,18 +167,20 @@ func (uc *PlanningAccessUsecase) ListPlanningMeetings(userID uint, authority val
 		return applyPairingsToMeetings(outs, pairings), nil
 	}
 
-	merged := []outputmodel.MeetingOutput{}
 	group, _ := errgroup.WithContext(context.Background())
+	var involvedMeetings []outputmodel.MeetingOutput
 	group.Go(func() error {
-		involved, err := uc.meetingList.ListInvolvedMeetings(userID, "all")
+		var err error
+		involvedMeetings, err = uc.meetingList.ListInvolvedMeetings(userID, "all")
 		if err != nil {
 			return err
 		}
-		merged = append(merged, involved...)
 		return nil
 	})
 
+	var referableMeetings []outputmodel.MeetingOutput
 	group.Go(func() error {
+		var err error
 		referable, err := uc.ReferableUserIDs(userID, systemRole)
 		if err != nil {
 			return err
@@ -188,11 +191,10 @@ func (uc *PlanningAccessUsecase) ListPlanningMeetings(userID uint, authority val
 			menteeIDs[menteeIdx] = id
 			menteeIdx++
 		}
-		scopedMeetings, err := uc.listMeetingsByMenteeIDs(menteeIDs)
+		referableMeetings, err = uc.listMeetingsByMenteeIDs(menteeIDs)
 		if err != nil {
 			return err
 		}
-		merged = append(merged, scopedMeetings...)
 
 		deletedScoped := deletedPairingsInPlanningScope(pairings, userID, referable)
 		if len(deletedScoped) > 0 {
@@ -200,17 +202,19 @@ func (uc *PlanningAccessUsecase) ListPlanningMeetings(userID uint, authority val
 			if err != nil {
 				return err
 			}
-			merged = append(merged, fromDeleted...)
+
+			referableMeetings = append(referableMeetings, fromDeleted...)
 		}
 		return nil
 	})
 
+	var sharedMeetings []outputmodel.MeetingOutput
 	group.Go(func() error {
-		shared, err := uc.meetingList.ListSharedMeetings(userID)
+		var err error
+		sharedMeetings, err = uc.meetingList.ListSharedMeetings(userID)
 		if err != nil {
 			return err
 		}
-		merged = append(merged, shared...)
 		return nil
 	})
 
@@ -218,6 +222,7 @@ func (uc *PlanningAccessUsecase) ListPlanningMeetings(userID uint, authority val
 		return []outputmodel.MeetingOutput{}, fmt.Errorf("面談一覧の取得に失敗しました: %w", err)
 	}
 
+	merged := slices.Concat(involvedMeetings, referableMeetings, sharedMeetings)
 	merged = dedupeMeetings(merged)
 	return applyPairingsToMeetings(merged, pairings), nil
 }
@@ -312,27 +317,49 @@ func (uc *PlanningAccessUsecase) ListPairingsForMeeting(userID uint, authority v
 		return uc.pairingViewer.ListPairingsByAllExTemporary()
 	}
 
-	merged := []outputmodel.PairingOutput{}
-	mentorPairs, err := uc.pairingViewer.ListPairingsByMentor(userID)
-	if err != nil {
-		return nil, err
-	}
-	merged = append(merged, mentorPairs...)
-
-	if menteePairings, err := uc.pairingRepo.GetByMenteeID(userID); err == nil {
-		for _, p := range menteePairings {
-			out, err := uc.pairingViewer.GetPairing(p.ID)
-			if err == nil && out != nil {
-				merged = append(merged, *out)
-			}
+	group, _ := errgroup.WithContext(context.Background())
+	mentorPairings := []outputmodel.PairingOutput{}
+	group.Go(func() error {
+		var err error
+		mentorPairings, err = uc.pairingViewer.ListPairingsByMentor(userID)
+		if err != nil {
+			return err
 		}
-	}
+		return nil
+	})
 
-	scoped, err := uc.listReferableScopedPairings(userID, systemRole)
-	if err != nil {
+	menteePairings := []outputmodel.PairingOutput{}
+	group.Go(func() error {
+		pairings, err := uc.pairingRepo.GetByMenteeID(userID)
+		if err != nil {
+			return err
+		}
+		pairingIDs := make([]uint, len(pairings))
+		for idx, p := range pairings {
+			pairingIDs[idx] = p.ID
+		}
+		menteePairings, err = uc.pairingViewer.GetPairings(pairingIDs)
+		if err != nil {
+			return err
+		}
+		return nil
+	})
+
+	referablePairings := []outputmodel.PairingOutput{}
+	group.Go(func() error {
+		var err error
+		referablePairings, err = uc.listReferableScopedPairings(userID, systemRole)
+		if err != nil {
+			return err
+		}
+		return nil
+	})
+
+	if err := group.Wait(); err != nil {
 		return nil, err
 	}
-	merged = append(merged, scoped...)
+
+	merged := slices.Concat(mentorPairings, menteePairings, referablePairings)
 	return dedupePairings(merged), nil
 }
 

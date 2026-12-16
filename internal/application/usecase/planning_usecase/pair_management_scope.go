@@ -38,11 +38,11 @@ func (uc *PlanningAccessUsecase) PairManagementScopeUserIDs(userID uint, authori
 	if err != nil {
 		return nil, err
 	}
-	for _, teamID := range teamIDs {
-		members, err := uc.teamMemberRepo.GetByTeamID(teamID)
-		if err != nil {
-			return nil, err
-		}
+	memberMapByTeamID, err := uc.teamMemberRepo.GetByTeamIDs(teamIDs)
+	if err != nil {
+		return nil, err
+	}
+	for _, members := range memberMapByTeamID {
 		for _, member := range members {
 			if member.MemberID > 0 {
 				visible[member.MemberID] = true

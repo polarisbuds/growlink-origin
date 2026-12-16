@@ -183,7 +183,7 @@ func TestIconRemoverUsecase_IconRemover(t *testing.T) {
 			name:        "異常系_ユーザ更新失敗",
 			userID:      validUserID,
 			wantErr:     true,
-			errContains: "ユーザアイコンの削除に失敗しました",
+			errContains: "ユーザアイコンの削除後のカラム更新に失敗しました",
 			setup: func(_ *testing.T, user *repomock.MockUserRepository, file *repomock.MockUploadFileRepository, cap *iconRemoverCaptures) {
 				user.EXPECT().GetByID(validUserID).Return(newTestUser(validUserID, &existingIcon), nil)
 				file.EXPECT().Exists(existingIcon).Return(true, nil)
@@ -250,7 +250,7 @@ func TestIconRemoverUsecase_IconRemover(t *testing.T) {
 				tt.setup(t, userRepo, fileRepo, cap)
 			}
 
-			gotErr := uc.RemoveIcon(tt.userID)
+			gotErr := uc.RemoveIconByUserID(tt.userID)
 			assertUsecaseErr(t, gotErr, tt.wantErr, tt.errContains, "IconRemover")
 			if t.Failed() {
 				return

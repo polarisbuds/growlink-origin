@@ -76,12 +76,10 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 	spa := page.ServeSPA
 	auth := e.Group("", JWTConfig(auditLogger), ActiveUserCheck(deps.UserRepo, auditLogger))
 	auth.GET("/", spa, auditLogging(auditLogger, false))
-	auth.GET("/meeting", spa, auditLogging(auditLogger, false))
-	auth.GET("/meeting/new", spa, auditLogging(auditLogger, false))
-	auth.GET("/meeting/:uuid", spa, auditLogging(auditLogger, false))
 
 	auth.GET("/planning/meetings", spa, auditLogging(auditLogger, false))
 	auth.GET("/planning/meetings/new", spa, auditLogging(auditLogger, false))
+	auth.GET("/planning/meetings/:uuid", spa, auditLogging(auditLogger, false))
 	auth.GET("/planning/templates", spa, auditLogging(auditLogger, false))
 	auth.GET("/planning/templates/new", spa, auditLogging(auditLogger, false))
 	auth.GET("/planning/templates/:uuid", spa, auditLogging(auditLogger, false))
@@ -120,6 +118,7 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 	apiAuth.POST("/meetings/monthly", ah.CreateMeetingMonthly, auditLogging(auditLogger, false))
 	apiAuth.POST("/meetings/month/pairings", ah.CreateMeetingMonthByPairings, auditLogging(auditLogger, false))
 	apiAuth.POST("/meetings/monthly/pairings", ah.CreateMeetingMonthlyByPairings, auditLogging(auditLogger, false))
+	apiAuth.GET("/meetings/pairings", ah.ListPairingsForMeeting, auditLogging(auditLogger, false))
 
 	apiAuth.GET("/templates", ah.ListTemplates, auditLogging(auditLogger, false))
 	apiAuth.GET("/templates/:uuid", ah.GetTemplate, auditLogging(auditLogger, false))
@@ -175,7 +174,6 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 	apiAuth.PUT("/management/settings/line-works-messages", ah.UpdateLineWorksMessages, SystemAdminAPI(), auditLogging(auditLogger, false))
 	apiAuth.POST("/management/settings/line-works-messages/preview", ah.PreviewLineWorksMessage, SystemAdminAPI(), auditLogging(auditLogger, false))
 	apiAuth.GET("/management/options", ah.ListManagementOptions, SystemAdminAPI(), auditLogging(auditLogger, false))
-	apiAuth.GET("/management/pairings/meeting", ah.ListPairingsForMeeting, auditLogging(auditLogger, false))
 	apiAuth.GET("/management/pairings", ah.ListPairings, SystemAdminAPI(), auditLogging(auditLogger, false))
 	apiAuth.GET("/management/pairings/:uuid", ah.GetPairing, SystemAdminAPI(), auditLogging(auditLogger, false))
 	apiAuth.GET("/management/pairings/:uuid/sharers", ah.ListPairingSharers, SystemAdminAPI(), auditLogging(auditLogger, false))

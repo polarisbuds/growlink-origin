@@ -105,6 +105,9 @@ func (h *Handler) DeleteManagementUser(c *echo.Context) error {
 		}
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
 	}
+	if err := h.deps.SettingRm.RemoveIconByUserUUID(c.Param("uuid")); err != nil {
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+	}
 	return c.JSON(http.StatusOK, map[string]string{"ok": "true"})
 }
 
@@ -165,7 +168,7 @@ func (h *Handler) DeleteManagementUserIcon(c *echo.Context) error {
 	if respErr := managementUUIDResolveError(c, err); respErr != nil {
 		return respErr
 	}
-	if err := h.deps.SettingRm.RemoveIcon(userID); err != nil {
+	if err := h.deps.SettingRm.RemoveIconByUserID(userID); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
 	return c.JSON(http.StatusOK, map[string]string{"ok": "true"})

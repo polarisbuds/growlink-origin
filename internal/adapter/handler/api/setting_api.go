@@ -34,7 +34,7 @@ func (h *Handler) DeleteIcon(c *echo.Context) error {
 	if claims == nil {
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
 	}
-	if err := h.deps.SettingRm.RemoveIcon(claims.UserID); err != nil {
+	if err := h.deps.SettingRm.RemoveIconByUserID(claims.UserID); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
 	return c.JSON(http.StatusOK, map[string]string{"ok": "true"})
