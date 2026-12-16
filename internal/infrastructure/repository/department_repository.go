@@ -29,6 +29,9 @@ func (repo *DepartmentRepository) GetByID(id uint) (ret0 *entity.Department, err
 }
 
 func (repo *DepartmentRepository) GetByIDs(ids []uint) (ret0 []entity.Department, err error) {
+	if len(ids) == 0 {
+		return []entity.Department{}, nil
+	}
 	depts, err := gorm.G[entity.Department](repo.db).Where("id IN ?", ids).
 		Preload("Teams", nil).
 		Preload("Teams.TeamMembers", nil).
@@ -71,6 +74,9 @@ func (repo *DepartmentRepository) GetByUUID(deptUUID uuid.UUID) (ret0 *entity.De
 }
 
 func (repo *DepartmentRepository) GetByUUIDs(deptUUIDs []string) (ret0 []entity.Department, err error) {
+	if len(deptUUIDs) == 0 {
+		return []entity.Department{}, nil
+	}
 	depts, err := gorm.G[entity.Department](repo.db).Where("uuid IN ?", deptUUIDs).
 		Preload("Teams", nil).
 		Preload("Teams.TeamMembers", nil).

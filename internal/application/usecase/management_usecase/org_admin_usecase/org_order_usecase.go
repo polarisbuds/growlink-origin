@@ -56,10 +56,12 @@ func (uc *OrgAdmin) moveDepartmentOrder(uuidStr string, newIndex int) error {
 	}
 	siblings := collectDepartmentSiblingsOf(depts, parentByChild, childSet, target)
 	sortDepartmentsByOrder(siblings)
-	if err := uc.ensureDepartmentOrderNos(siblings); err != nil {
-		return err
-	}
-	return uc.applyDepartmentSiblingOrder(siblings, uuidStr, newIndex)
+	return uc.inTx(func(txUC *OrgAdmin) error {
+		if err := txUC.ensureDepartmentOrderNos(siblings); err != nil {
+			return err
+		}
+		return txUC.applyDepartmentSiblingOrder(siblings, uuidStr, newIndex)
+	})
 }
 
 func (uc *OrgAdmin) moveTeamOrder(uuidStr string, newIndex int) error {
@@ -76,10 +78,12 @@ func (uc *OrgAdmin) moveTeamOrder(uuidStr string, newIndex int) error {
 		return err
 	}
 	sortTeamsByOrder(siblings)
-	if err := uc.ensureTeamOrderNos(siblings); err != nil {
-		return err
-	}
-	return uc.applyTeamSiblingOrder(siblings, uuidStr, newIndex)
+	return uc.inTx(func(txUC *OrgAdmin) error {
+		if err := txUC.ensureTeamOrderNos(siblings); err != nil {
+			return err
+		}
+		return txUC.applyTeamSiblingOrder(siblings, uuidStr, newIndex)
+	})
 }
 
 func (uc *OrgAdmin) applyDepartmentSiblingOrder(siblings []entity.Department, uuidStr string, newIndex int) error {

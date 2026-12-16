@@ -26,6 +26,7 @@ type UserAdmin struct {
 	deptRepo       repository_interface.DepartmentRepository
 	teamRepo       repository_interface.TeamRepository
 	roleRepo       repository_interface.RoleRepository
+	tx             repository_interface.Transactor
 }
 
 func NewUserAdmin(
@@ -35,6 +36,7 @@ func NewUserAdmin(
 	deptRepo repository_interface.DepartmentRepository,
 	teamRepo repository_interface.TeamRepository,
 	roleRepo repository_interface.RoleRepository,
+	tx repository_interface.Transactor,
 ) *UserAdmin {
 	return &UserAdmin{
 		userRepo:       userRepo,
@@ -43,6 +45,7 @@ func NewUserAdmin(
 		deptRepo:       deptRepo,
 		teamRepo:       teamRepo,
 		roleRepo:       roleRepo,
+		tx:             tx,
 	}
 }
 
@@ -115,7 +118,6 @@ func (uc *UserAdmin) ListUsersPaged(filter ManagementUsersListFilter, page, size
 		}
 		hasDeptFilter := len(deptUUIDs) > 0
 		deptMemberUserUUIDs := []string{}
-		deptMemberUserUUIDSet := map[string]struct{}{}
 		if hasDeptFilter {
 			depts, err := uc.deptRepo.GetByUUIDs(deptUUIDs)
 			if err != nil {
@@ -136,6 +138,7 @@ func (uc *UserAdmin) ListUsersPaged(filter ManagementUsersListFilter, page, size
 				return outputmodel.ManagementUsersPageOutput{}, err
 			}
 
+			deptMemberUserUUIDSet := map[string]struct{}{}
 			for _, departmentMembers := range departmentMemberByDeptUUID {
 				for _, member := range departmentMembers {
 					if member.User == nil {
@@ -144,16 +147,18 @@ func (uc *UserAdmin) ListUsersPaged(filter ManagementUsersListFilter, page, size
 					deptMemberUserUUIDSet[member.User.UUID.String()] = struct{}{}
 				}
 			}
-			deptMemberUserUUIDs = make([]string, 0, len(deptMemberUserUUIDSet))
+			deptMemberUserUUIDs = make([]string, len(deptMemberUserUUIDSet))
+			var idx int
 			for userUUID := range deptMemberUserUUIDSet {
-				deptMemberUserUUIDs = append(deptMemberUserUUIDs, userUUID)
+				deptMemberUserUUIDs[idx] = userUUID
+				idx++
 			}
 		}
 		var suspended *bool
 		if !filter.deletedOnly() {
 			suspended = filter.suspendedFilter()
 		}
-		users, err = uc.userRepo.GetByFilter(filter.Text, deptMemberUserUUIDs, suspended, filter.deletedOnly())
+		users, err = uc.userRepo.GetByFilter(filter.Text, hasDeptFilter, deptMemberUserUUIDs, suspended, filter.deletedOnly())
 	} else {
 		users, err = uc.userRepo.GetAll()
 	}
@@ -317,8 +322,12 @@ func (uc *UserAdmin) loadDepartmentAssignmentsByUserIDs(userIDs []uint, deptIDTo
 			if _, ok := departmentAssingmentByUserIDMap[userID]; !ok {
 				departmentAssingmentByUserIDMap[userID] = []outputmodel.UserDepartmentAssignmentOutput{}
 			}
+			departmentName := ""
+			if member.Department != nil {
+				departmentName = member.Department.Name
+			}
 			departmentAssingmentByUserIDMap[userID] = append(departmentAssingmentByUserIDMap[userID], outputmodel.UserDepartmentAssignmentOutput{
-				DepartmentName: member.Department.Name,
+				DepartmentName: departmentName,
 				DepartmentUUID: deptIDToUUID[member.DepartmentID],
 				RoleUUID:       roleIDToUUID[member.RoleID],
 			})
@@ -364,6 +373,7 @@ func (uc *UserAdmin) loadTeamAssignmentsByUserIDs(userIDs []uint, includeDeleted
 
 	teamMemberMapByMemberID := map[uint][]entity.TeamMember{}
 	group.Go(func() error {
+		var err error
 		if includeDeletedMemberships {
 			teamMemberMapByMemberID, err = uc.teamMemberRepo.GetByMemberIDsUnscoped(userIDs)
 		} else {
@@ -384,7 +394,7 @@ func (uc *UserAdmin) loadTeamAssignmentsByUserIDs(userIDs []uint, includeDeleted
 		teamIDToUUID[team.ID] = team.UUID.String()
 	}
 
-	if err := group.Wait(); err != nil {
+	if err = group.Wait(); err != nil {
 		return nil, err
 	}
 	return teamAssignmentsByMemberID(teamMemberMapByMemberID, teamIDToUUID), nil
@@ -479,11 +489,16 @@ func (uc *UserAdmin) CreateUser(input CreateUserInput) (ret0 *outputmodel.Manage
 		}
 		user.Password = &hashed
 	}
-	if err = uc.userRepo.Create(user); err != nil {
-		return nil, err
-	}
-	if err = uc.syncAffiliations(user.ID, departments, teamsResolved); err != nil {
-		return nil, err
+	if err := uc.inTx(func(ua *UserAdmin) error {
+		if err = ua.userRepo.Create(user); err != nil {
+			return err
+		}
+		if err = ua.syncAffiliations(user.ID, departments, teamsResolved); err != nil {
+			return err
+		}
+		return nil
+	}); err != nil {
+		return nil, fmt.Errorf("ユーザの作成と部署の同期に失敗しました: %w", err)
 	}
 	teams, err := uc.loadTeamAssignments(user.ID)
 	if err != nil {
@@ -529,9 +544,6 @@ func (uc *UserAdmin) UpdateUser(userID uint, input UpdateUserInput) (err error) 
 	if err != nil {
 		return err
 	}
-	if user.DeletedAt.Valid {
-		return fmt.Errorf("削除済みのアカウントは更新できません")
-	}
 	if len(input.Departments) == 0 {
 		return fmt.Errorf("所属部署を選択してください")
 	}
@@ -547,12 +559,14 @@ func (uc *UserAdmin) UpdateUser(userID uint, input UpdateUserInput) (err error) 
 	if err != nil {
 		return err
 	}
-	if len(columns) > 0 {
-		if err = uc.userRepo.UpdateColumns(user.ID, columns); err != nil {
-			return err
+	return uc.inTx(func(txUC *UserAdmin) error {
+		if len(columns) > 0 {
+			if err = txUC.userRepo.UpdateColumns(user.ID, columns); err != nil {
+				return err
+			}
 		}
-	}
-	return uc.syncAffiliations(userID, departments, teamsResolved)
+		return txUC.syncAffiliations(userID, departments, teamsResolved)
+	})
 }
 
 func userColumnChanges(user *entity.User, input UpdateUserInput, departments []deptAssignmentResolved) (map[string]any, error) {
@@ -751,7 +765,7 @@ func (uc *UserAdmin) SetUsersSuspended(uuids []string, suspended bool) (err erro
 	if err != nil {
 		return err
 	}
-	if err = errIfDeletedUsers(users); err != nil {
+	if err = errIfAnyUserUUIDMissing(uuids, users); err != nil {
 		return err
 	}
 	ids := make([]uint, len(users))
@@ -778,9 +792,6 @@ func (uc *UserAdmin) DeleteUserByUUID(userUUID string, operatorID uint) (err err
 	if err != nil {
 		return err
 	}
-	if user.DeletedAt.Valid {
-		return gorm.ErrRecordNotFound
-	}
 	if !user.Suspended {
 		return fmt.Errorf("停止済みのアカウントのみ削除できます")
 	}
@@ -790,10 +801,23 @@ func (uc *UserAdmin) DeleteUserByUUID(userUUID string, operatorID uint) (err err
 	return uc.userRepo.SoftDeleteByID(user.ID)
 }
 
-func errIfDeletedUsers(users []entity.User) error {
+func errIfAnyUserUUIDMissing(requested []string, users []entity.User) error {
+	found := make(map[string]struct{}, len(users))
 	for idx := range users {
-		if users[idx].DeletedAt.Valid {
-			return fmt.Errorf("削除済みのアカウントは更新できません")
+		found[strings.ToLower(users[idx].UUID.String())] = struct{}{}
+	}
+	seen := make(map[string]struct{}, len(requested))
+	for _, raw := range requested {
+		key := strings.ToLower(strings.TrimSpace(raw))
+		if key == "" {
+			continue
+		}
+		if _, dup := seen[key]; dup {
+			continue
+		}
+		seen[key] = struct{}{}
+		if _, ok := found[key]; !ok {
+			return fmt.Errorf("指定されたユーザが見つかりません")
 		}
 	}
 	return nil
@@ -807,7 +831,7 @@ func (uc *UserAdmin) setUserIDsByUUIDs(uuids []string) (ids []uint, err error) {
 	if err != nil {
 		return nil, err
 	}
-	if err = errIfDeletedUsers(users); err != nil {
+	if err = errIfAnyUserUUIDMissing(uuids, users); err != nil {
 		return nil, err
 	}
 	ids = make([]uint, len(users))

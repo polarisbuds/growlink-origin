@@ -24,12 +24,8 @@ func (uc *UserAdmin) RejectDeletedUserByUUID(userUUID string) error {
 	if err != nil {
 		return fmt.Errorf("invalid user uuid")
 	}
-	user, err := uc.userRepo.GetByUUID(parsed)
-	if err != nil {
+	if _, err = uc.userRepo.GetByUUID(parsed); err != nil {
 		return err
-	}
-	if user.DeletedAt.Valid {
-		return fmt.Errorf("削除済みのアカウントは更新できません")
 	}
 	return nil
 }

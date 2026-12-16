@@ -23,6 +23,7 @@ type OrgAdmin struct {
 	deptMemberRepo repository_interface.DepartmentMemberRepository
 	teamMemberRepo repository_interface.TeamMemberRepository
 	userRepo       repository_interface.UserRepository
+	tx             repository_interface.Transactor
 }
 
 func NewOrgAdmin(
@@ -32,6 +33,7 @@ func NewOrgAdmin(
 	deptMemberRepo repository_interface.DepartmentMemberRepository,
 	teamMemberRepo repository_interface.TeamMemberRepository,
 	userRepo repository_interface.UserRepository,
+	tx repository_interface.Transactor,
 ) *OrgAdmin {
 	return &OrgAdmin{
 		deptRepo:       deptRepo,
@@ -40,6 +42,7 @@ func NewOrgAdmin(
 		deptMemberRepo: deptMemberRepo,
 		teamMemberRepo: teamMemberRepo,
 		userRepo:       userRepo,
+		tx:             tx,
 	}
 }
 
@@ -66,6 +69,7 @@ func (uc *OrgAdmin) ListTree() (ret0 []outputmodel.OrgTreeNodeOutput, err error)
 	headRoleByUserDept := map[uint]map[uint]string{}
 	membersByDeptIDMap := map[uint][]entity.DepartmentMember{}
 	group.Go(func() error {
+		var err error
 		depts, err = uc.deptRepo.GetAll()
 		if err != nil {
 			return err
@@ -107,6 +111,7 @@ func (uc *OrgAdmin) ListTree() (ret0 []outputmodel.OrgTreeNodeOutput, err error)
 	childMap := map[uint][]uint{}
 	childSet := map[uint]bool{}
 	group.Go(func() error {
+		var err error
 		hierarchies, err = uc.hierarchyRepo.GetAll()
 		if err != nil {
 			return err
@@ -121,6 +126,7 @@ func (uc *OrgAdmin) ListTree() (ret0 []outputmodel.OrgTreeNodeOutput, err error)
 
 	teamsByDept := map[uint][]entity.Team{}
 	group.Go(func() error {
+		var err error
 		teams, err = uc.teamRepo.GetAll()
 		if err != nil {
 			return err
@@ -135,6 +141,7 @@ func (uc *OrgAdmin) ListTree() (ret0 []outputmodel.OrgTreeNodeOutput, err error)
 	leaderRoleByTeam := map[uint]string{}
 	membersByTeam := map[uint][]uint{}
 	group.Go(func() error {
+		var err error
 		membersByDeptID, err = uc.teamMemberRepo.GetAll()
 		if err != nil {
 			return err
@@ -153,7 +160,7 @@ func (uc *OrgAdmin) ListTree() (ret0 []outputmodel.OrgTreeNodeOutput, err error)
 		return nil
 	})
 
-	if err := group.Wait(); err != nil {
+	if err = group.Wait(); err != nil {
 		return nil, fmt.Errorf("部署階層取得処理に失敗しました: %w", err)
 	}
 
@@ -283,16 +290,17 @@ func (uc *OrgAdmin) GetDepartmentDetail(id uint) (ret0 *outputmodel.OrgDetailOut
 		for idx, row := range deptMembers {
 			name := ""
 			suspended := false
+			userUUID := ""
 			if row.User != nil {
 				name = row.User.Name
 				suspended = row.User.Suspended
+				userUUID = row.User.UUID.String()
 			}
 			title := "メンバー"
 			if row.Role != nil && row.Role.Name != "" {
 				title = row.Role.Name
 			}
 
-			userUUID := row.User.UUID.String()
 			userUUIDs[idx] = userUUID
 			members[idx] = outputmodel.OrgMemberOutput{
 				UserUUID:  userUUID,
@@ -325,11 +333,16 @@ func (uc *OrgAdmin) GetDepartmentDetail(id uint) (ret0 *outputmodel.OrgDetailOut
 			return err
 		}
 
-		childUUIDs = uc.departmentUUIDByIDs(childIDs...)
+		if childUUIDs, err = uc.departmentUUIDByIDs(childIDs...); err != nil {
+			return err
+		}
 		return nil
 	})
 
-	teams, _ := uc.teamRepo.GetByDepartmentID(id)
+	teams, err := uc.teamRepo.GetByDepartmentID(id)
+	if err != nil {
+		return nil, err
+	}
 	teamUUIDs := make([]string, len(teams))
 	for idx, t := range teams {
 		teamUUIDs[idx] = t.UUID.String()
@@ -340,6 +353,13 @@ func (uc *OrgAdmin) GetDepartmentDetail(id uint) (ret0 *outputmodel.OrgDetailOut
 		return nil, err
 	}
 
+	var headUserUUID string
+	if dept.HeadUserID != 0 {
+		var err error
+		if headUserUUID, err = uc.userUUIDByID(dept.HeadUserID); err != nil {
+			return nil, err
+		}
+	}
 	return &outputmodel.OrgDetailOutput{
 		Kind:                 "department",
 		UUID:                 dept.UUID.String(),
@@ -350,7 +370,7 @@ func (uc *OrgAdmin) GetDepartmentDetail(id uint) (ret0 *outputmodel.OrgDetailOut
 		ChildDepartmentUUIDs: childUUIDs,
 		TeamUUIDs:            teamUUIDs,
 		UserUUIDs:            userUUIDs,
-		HeadUserUUID:         uc.userUUIDByID(dept.HeadUserID),
+		HeadUserUUID:         headUserUUID,
 		ManagerUserUUIDs:     managerUUIDs,
 	}, nil
 }
@@ -379,7 +399,7 @@ func (uc *OrgAdmin) departmentMeta(id uint) (isRoot bool, childIDs []uint, err e
 	if err != nil {
 		return false, nil, err
 	}
-	if parentHierarchies != nil && len(parentHierarchies) == 0 {
+	if len(parentHierarchies) == 0 {
 		isRoot = true
 	}
 
@@ -416,9 +436,11 @@ func (uc *OrgAdmin) GetTeamDetail(id uint) (ret0 *outputmodel.OrgDetailOutput, e
 		for idx, m := range members {
 			name := ""
 			suspended := false
+			userUUID := ""
 			if m.Member != nil {
 				name = m.Member.Name
 				suspended = m.Member.Suspended
+				userUUID = m.Member.UUID.String()
 			}
 			title := "メンバー"
 			if m.IsReader {
@@ -428,7 +450,7 @@ func (uc *OrgAdmin) GetTeamDetail(id uint) (ret0 *outputmodel.OrgDetailOutput, e
 
 			memberIDs[idx] = m.MemberID
 			outMembers[idx] = outputmodel.OrgMemberOutput{
-				UserUUID:  m.Member.UUID.String(),
+				UserUUID:  userUUID,
 				UserName:  name,
 				Title:     title,
 				Suspended: suspended,
@@ -442,15 +464,29 @@ func (uc *OrgAdmin) GetTeamDetail(id uint) (ret0 *outputmodel.OrgDetailOutput, e
 	}
 
 	wg.Wait()
-	memberUUIDs := uc.userUUIDByIDs(memberIDs...)
+	memberUUIDs, err := uc.userUUIDByIDs(memberIDs...)
+	if err != nil {
+		return nil, fmt.Errorf("メンバーのIDからUUIDへの変換に失敗しました: %w", err)
+	}
+	var leaderUUID string
+	if leaderID != 0 {
+		if leaderUUID, err = uc.userUUIDByID(leaderID); err != nil {
+			return nil, fmt.Errorf("リーダーのIDからUUIDへの変換に失敗しました: %w", err)
+		}
+	}
+	departmentUUID, err := uc.departmentUUIDByID(team.DepartmentID)
+	if err != nil {
+		return nil, fmt.Errorf("部署のIDからUUIDへの変換に失敗しました: %w", err)
+	}
+
 	return &outputmodel.OrgDetailOutput{
 		Kind:           "team",
 		UUID:           team.UUID.String(),
 		Name:           team.Name,
-		DepartmentUUID: uc.departmentUUIDByID(team.DepartmentID),
+		DepartmentUUID: departmentUUID,
 		Members:        outMembers,
 		MemberUUIDs:    memberUUIDs,
-		LeaderUUID:     uc.userUUIDByID(leaderID),
+		LeaderUUID:     leaderUUID,
 	}, nil
 }
 
@@ -479,84 +515,13 @@ func (uc *OrgAdmin) UpdateDepartment(id uint, input UpdateDepartmentInput) (err 
 	if err != nil {
 		return err
 	}
-	if input.Name != "" {
-		dept.Name = input.Name
-		if err = uc.deptRepo.UpdateByID(dept); err != nil {
-			return err
-		}
-	}
-	reparentedChildIDs := make([]uint, 0)
 	childDepartmentIDs, err := uc.resolveDepartmentUUIDs(input.ChildDepartmentUUIDs)
 	if err != nil {
 		return err
 	}
-	if childDepartmentIDs != nil {
-		hierarchies, err := uc.hierarchyRepo.GetAll()
-		if err != nil {
-			return err
-		}
-		parentOf := map[uint]uint{}
-		for _, h := range hierarchies {
-			parentOf[h.ChildDepartmentID] = h.ParentDepartmentID
-		}
-		want := map[uint]bool{}
-		for _, childID := range childDepartmentIDs {
-			if childID == id {
-				return fmt.Errorf("自分自身を子部署に指定できません")
-			}
-			if departmentIsAncestor(childID, id, parentOf) {
-				return fmt.Errorf("循環する子部署は指定できません")
-			}
-			want[childID] = true
-		}
-		existing, err := uc.hierarchyRepo.GetByParentDepartmentID(id)
-		if err != nil {
-			return err
-		}
-		have := map[uint]uint{}
-		for _, row := range existing {
-			have[row.ChildDepartmentID] = row.ID
-		}
-		for childID, hierarchyID := range have {
-			if !want[childID] {
-				if err = uc.hierarchyRepo.Delete(hierarchyID); err != nil {
-					return err
-				}
-			}
-		}
-		for childID := range want {
-			if have[childID] != 0 {
-				continue
-			}
-			reparentedChildIDs = append(reparentedChildIDs, childID)
-			parents, err := uc.hierarchyRepo.GetByChildDepartmentID(childID)
-			if err != nil {
-				return err
-			}
-			for _, p := range parents {
-				if err = uc.hierarchyRepo.Delete(p.ID); err != nil {
-					return err
-				}
-			}
-			if err = uc.hierarchyRepo.Create(id, childID); err != nil {
-				return err
-			}
-		}
-	}
 	teams, err := uc.teamRepo.GetByUUIDs(input.TeamUUIDs)
 	if err != nil {
 		return err
-	}
-	movedTeams := make([]entity.Team, 0, len(teams))
-	for i := range teams {
-		team := teams[i]
-		if team.DepartmentID != id {
-			movedTeams = append(movedTeams, team)
-		}
-		team.DepartmentID = id
-		if err = uc.teamRepo.UpdateByID(&team); err != nil {
-			return err
-		}
 	}
 	userIDs, err := uc.resolveUserUUIDs(input.UserUUIDs)
 	if err != nil {
@@ -576,22 +541,132 @@ func (uc *OrgAdmin) UpdateDepartment(id uint, input UpdateDepartmentInput) (err 
 	if err = uc.validateDepartmentLeadersCandidate(managerUserIDs); err != nil {
 		return err
 	}
-	if userIDs != nil {
-		if err = uc.syncDepartmentMemberFlags(id, userIDs, headUserID, managerUserIDs); err != nil {
+	return uc.inTx(func(txUC *OrgAdmin) error {
+		if input.Name != "" {
+			dept.Name = input.Name
+			if err = txUC.deptRepo.UpdateByID(dept); err != nil {
+				return err
+			}
+		}
+
+		if userIDs != nil {
+			if err = txUC.syncDepartmentMemberFlags(id, userIDs, headUserID, managerUserIDs); err != nil {
+				return err
+			}
+		} else if err = txUC.applyDepartmentHeadOnly(id, headUserID, managerUserIDs); err != nil {
 			return err
 		}
-	} else if err = uc.applyDepartmentHeadOnly(id, headUserID, managerUserIDs); err != nil {
+
+		movedTeams := make([]entity.Team, 0, len(teams))
+		var err error
+		for i := range teams {
+			team := teams[i]
+			if team.DepartmentID != id {
+				movedTeams = append(movedTeams, team)
+			}
+			team.DepartmentID = id
+			if err = txUC.teamRepo.UpdateByID(&team); err != nil {
+				return err
+			}
+		}
+		if len(movedTeams) > 0 {
+			if err = txUC.syncDepartmentAffiliationsForMovedTeams(id, movedTeams); err != nil {
+				return err
+			}
+		}
+
+		reparentedChildIDs := make([]uint, 0)
+		if childDepartmentIDs != nil {
+			reparentedChildIDs, err = txUC.syncChildDepartments(id, childDepartmentIDs)
+			if err != nil {
+				return err
+			}
+		}
+		if len(reparentedChildIDs) > 0 {
+			return txUC.syncDepartmentAffiliationsForReparentedChildren(id, reparentedChildIDs)
+		}
+		return nil
+	})
+}
+
+// syncChildDepartments は id の子部署を wantChildIDs に差分更新し、新たに付いた子部署IDを返す。
+func (uc *OrgAdmin) syncChildDepartments(id uint, wantChildIDs []uint) ([]uint, error) {
+	want, err := uc.validateChildDepartments(id, wantChildIDs)
+	if err != nil {
+		return nil, err
+	}
+	existing, err := uc.hierarchyRepo.GetByParentDepartmentID(id)
+	if err != nil {
+		return nil, err
+	}
+	have := make(map[uint]struct{}, len(existing))
+	removeHierarchyIDs := make([]uint, 0, len(existing))
+	for _, row := range existing {
+		have[row.ChildDepartmentID] = struct{}{}
+		if _, keep := want[row.ChildDepartmentID]; !keep {
+			removeHierarchyIDs = append(removeHierarchyIDs, row.ID)
+		}
+	}
+	if err = uc.hierarchyRepo.Deletes(removeHierarchyIDs); err != nil {
+		return nil, err
+	}
+
+	addChildIDs := make([]uint, 0, len(want))
+	for _, childID := range wantChildIDs {
+		if _, ok := have[childID]; ok {
+			continue
+		}
+		have[childID] = struct{}{}
+		addChildIDs = append(addChildIDs, childID)
+	}
+	if err = uc.detachCurrentParents(addChildIDs); err != nil {
+		return nil, err
+	}
+	for _, childID := range addChildIDs {
+		if err = uc.hierarchyRepo.Create(id, childID); err != nil {
+			return nil, err
+		}
+	}
+	return addChildIDs, nil
+}
+
+// validateChildDepartments は自己参照・循環を検証し、重複排除した子部署の集合を返す。
+func (uc *OrgAdmin) validateChildDepartments(id uint, childIDs []uint) (map[uint]struct{}, error) {
+	hierarchies, err := uc.hierarchyRepo.GetAll()
+	if err != nil {
+		return nil, err
+	}
+	parentOf := make(map[uint]uint, len(hierarchies))
+	for _, h := range hierarchies {
+		parentOf[h.ChildDepartmentID] = h.ParentDepartmentID
+	}
+	want := make(map[uint]struct{}, len(childIDs))
+	for _, childID := range childIDs {
+		if childID == id {
+			return nil, fmt.Errorf("自分自身を子部署に指定できません")
+		}
+		if departmentIsAncestor(childID, id, parentOf) {
+			return nil, fmt.Errorf("循環する子部署は指定できません")
+		}
+		want[childID] = struct{}{}
+	}
+	return want, nil
+}
+
+// detachCurrentParents は childIDs が現在持っている親子リンクをまとめて外す。
+func (uc *OrgAdmin) detachCurrentParents(childIDs []uint) error {
+	if len(childIDs) == 0 {
+		return nil
+	}
+	parents, err := uc.hierarchyRepo.GetByChildDepartmentIDs(childIDs)
+	if err != nil {
 		return err
 	}
-	if len(movedTeams) > 0 {
-		if err = uc.syncDepartmentAffiliationsForMovedTeams(id, movedTeams); err != nil {
-			return err
-		}
+	parentHierarchyIDs := make([]uint, len(parents))
+	for idx, p := range parents {
+		parentHierarchyIDs[idx] = p.ID
 	}
-	if len(reparentedChildIDs) > 0 {
-		return uc.syncDepartmentAffiliationsForReparentedChildren(id, reparentedChildIDs)
-	}
-	return nil
+	return uc.hierarchyRepo.Deletes(parentHierarchyIDs)
 }
 
 func (uc *OrgAdmin) validateDepartmentLeaderCandidate(userID uint) error {
@@ -767,28 +842,36 @@ func (uc *OrgAdmin) CreateTeam(input CreateTeamInput) (ret0 *outputmodel.TeamOpt
 	if err != nil {
 		return nil, err
 	}
-	orderNo := maxTeamOrderNo(siblingTeams) + 1
-	team := &entity.Team{Name: name, DepartmentID: departmentID, OrderNo: orderNo}
-	if err = uc.teamRepo.Create(team); err != nil {
-		return nil, err
-	}
 	memberIDs, err := uc.resolveUserUUIDs(input.MemberUUIDs)
 	if err != nil {
 		return nil, err
 	}
-	if memberIDs != nil {
-		for _, memberID := range memberIDs {
-			isReader := memberID == leaderID
-			if err = uc.teamMemberRepo.Create(team.ID, memberID, isReader); err != nil {
-				return nil, err
+	orderNo := maxTeamOrderNo(siblingTeams) + 1
+	team := &entity.Team{Name: name, DepartmentID: departmentID, OrderNo: orderNo}
+	if err = uc.inTx(func(txUC *OrgAdmin) error {
+		if err = txUC.teamRepo.Create(team); err != nil {
+			return err
+		}
+		if memberIDs != nil {
+			for _, memberID := range memberIDs {
+				isReader := memberID == leaderID
+				if err = txUC.teamMemberRepo.Create(team.ID, memberID, isReader); err != nil {
+					return err
+				}
 			}
+			return nil
 		}
-	} else if leaderID != 0 {
-		if err = uc.applyTeamLeaderOnly(team.ID, leaderID); err != nil {
-			return nil, err
+		if leaderID != 0 {
+			return txUC.applyTeamLeaderOnly(team.ID, leaderID)
 		}
+		return nil
+	}); err != nil {
+		return nil, err
 	}
-	deptUUID := uc.departmentUUIDByID(team.DepartmentID)
+	deptUUID, err := uc.departmentUUIDByID(team.DepartmentID)
+	if err != nil {
+		return nil, fmt.Errorf("部署のIDからUUIDへの変換に失敗しました: %w", err)
+	}
 	return &outputmodel.TeamOptionOutput{UUID: team.UUID.String(), Name: team.Name, DepartmentUUID: deptUUID}, nil
 }
 
@@ -812,12 +895,6 @@ func (uc *OrgAdmin) UpdateTeam(id uint, input UpdateTeamInput) (err error) {
 	if err != nil {
 		return err
 	}
-	if input.Name != "" {
-		team.Name = input.Name
-		if err = uc.teamRepo.UpdateByID(team); err != nil {
-			return err
-		}
-	}
 	memberIDs, err := uc.resolveUserUUIDs(input.MemberUUIDs)
 	if err != nil {
 		return err
@@ -826,54 +903,62 @@ func (uc *OrgAdmin) UpdateTeam(id uint, input UpdateTeamInput) (err error) {
 	if err != nil {
 		return err
 	}
-	if memberIDs != nil {
-		want := map[uint]struct{}{}
-		for _, memberID := range memberIDs {
-			if memberID == 0 {
-				continue
-			}
-			want[memberID] = struct{}{}
-		}
-		existing, err := uc.teamMemberRepo.GetByTeamID(id)
-		if err != nil {
-			return err
-		}
-		byMember := map[uint]*entity.TeamMember{}
-		for i := range existing {
-			m := &existing[i]
-			if prev, ok := byMember[m.MemberID]; ok {
-				if err = uc.teamMemberRepo.Delete(prev.ID); err != nil {
-					return err
-				}
-			}
-			byMember[m.MemberID] = m
-		}
-		for memberID, m := range byMember {
-			if _, keep := want[memberID]; !keep {
-				if err = uc.teamMemberRepo.Delete(m.ID); err != nil {
-					return err
-				}
-				delete(byMember, memberID)
-			}
-		}
-		for memberID := range want {
-			isReader := memberID == leaderID
-			if m, ok := byMember[memberID]; ok {
-				if m.IsReader != isReader {
-					m.IsReader = isReader
-					if err = uc.teamMemberRepo.Update(m.ID, m); err != nil {
-						return err
-					}
-				}
-				continue
-			}
-			if err = uc.teamMemberRepo.Create(id, memberID, isReader); err != nil {
+	return uc.inTx(func(txUC *OrgAdmin) error {
+		if input.Name != "" {
+			team.Name = input.Name
+			if err = txUC.teamRepo.UpdateByID(team); err != nil {
 				return err
 			}
 		}
-		return nil
-	}
-	return uc.applyTeamLeaderOnly(id, leaderID)
+		if memberIDs != nil {
+			want := map[uint]struct{}{}
+			for _, memberID := range memberIDs {
+				if memberID == 0 {
+					continue
+				}
+				want[memberID] = struct{}{}
+			}
+			existing, err := txUC.teamMemberRepo.GetByTeamID(id)
+			if err != nil {
+				return err
+			}
+			byMember := map[uint]*entity.TeamMember{}
+			for i := range existing {
+				m := &existing[i]
+				if prev, ok := byMember[m.MemberID]; ok {
+					if err = txUC.teamMemberRepo.Delete(prev.ID); err != nil {
+						return err
+					}
+				}
+				byMember[m.MemberID] = m
+			}
+			for memberID, m := range byMember {
+				if _, keep := want[memberID]; !keep {
+					if err = txUC.teamMemberRepo.Delete(m.ID); err != nil {
+						return err
+					}
+					delete(byMember, memberID)
+				}
+			}
+			for memberID := range want {
+				isReader := memberID == leaderID
+				if m, ok := byMember[memberID]; ok {
+					if m.IsReader != isReader {
+						m.IsReader = isReader
+						if err = txUC.teamMemberRepo.Update(m.ID, m); err != nil {
+							return err
+						}
+					}
+					continue
+				}
+				if err = txUC.teamMemberRepo.Create(id, memberID, isReader); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+		return txUC.applyTeamLeaderOnly(id, leaderID)
+	})
 }
 
 func (uc *OrgAdmin) applyTeamLeaderOnly(teamID uint, leaderID uint) error {
@@ -930,25 +1015,27 @@ func (uc *OrgAdmin) DeleteDepartment(id uint) (err error) {
 	if len(users) > 0 {
 		return fmt.Errorf("所属ユーザが存在するため削除できません")
 	}
-	if err = uc.deptMemberRepo.ReplaceByDepartment(id, nil); err != nil {
-		return err
-	}
-	if isRoot {
-		if err = uc.hierarchyRepo.DeleteByParentDepartmentID(id); err != nil {
+	return uc.inTx(func(txUC *OrgAdmin) error {
+		if err = txUC.deptMemberRepo.ReplaceByDepartment(id, nil); err != nil {
 			return err
 		}
-	} else {
-		parents, err := uc.hierarchyRepo.GetByChildDepartmentID(id)
-		if err != nil {
-			return err
-		}
-		for _, p := range parents {
-			if err = uc.hierarchyRepo.Delete(p.ID); err != nil {
+		if isRoot {
+			if err = txUC.hierarchyRepo.DeleteByParentDepartmentID(id); err != nil {
 				return err
 			}
+		} else {
+			parents, err := txUC.hierarchyRepo.GetByChildDepartmentID(id)
+			if err != nil {
+				return err
+			}
+			for _, p := range parents {
+				if err = txUC.hierarchyRepo.Delete(p.ID); err != nil {
+					return err
+				}
+			}
 		}
-	}
-	return uc.deptRepo.Delete(id)
+		return txUC.deptRepo.Delete(id)
+	})
 }
 
 func (uc *OrgAdmin) DeleteTeam(id uint) (err error) {
@@ -963,12 +1050,14 @@ func (uc *OrgAdmin) DeleteTeam(id uint) (err error) {
 	if err != nil {
 		return err
 	}
-	for _, m := range members {
-		if err = uc.teamMemberRepo.Delete(m.ID); err != nil {
-			return err
+	return uc.inTx(func(txUC *OrgAdmin) error {
+		for _, m := range members {
+			if err = txUC.teamMemberRepo.Delete(m.ID); err != nil {
+				return err
+			}
 		}
-	}
-	return uc.teamRepo.Delete(id)
+		return txUC.teamRepo.Delete(id)
+	})
 }
 
 type CreateDepartmentInput struct {
@@ -1018,21 +1107,6 @@ func (uc *OrgAdmin) CreateDepartment(input CreateDepartmentInput) (ret0 *outputm
 	parentByChild, childSet := buildParentMaps(hierarchies)
 	siblings := collectDepartmentSiblingsForParent(depts, parentByChild, childSet, parentDepartmentID)
 	orderNo := maxDepartmentOrderNo(siblings) + 1
-	dept := &entity.Department{Name: name, OrderNo: orderNo}
-	if err = uc.deptRepo.Create(dept); err != nil {
-		return nil, err
-	}
-	if parentDepartmentID > 0 {
-		if _, err = uc.deptRepo.GetByID(parentDepartmentID); err != nil {
-			return nil, fmt.Errorf("親部署が見つかりません")
-		}
-		if parentDepartmentID == dept.ID {
-			return nil, fmt.Errorf("自分自身を親部署に指定できません")
-		}
-		if err = uc.hierarchyRepo.Create(parentDepartmentID, dept.ID); err != nil {
-			return nil, err
-		}
-	}
 	managerUserIDs, err := uc.resolveUserUUIDs(input.ManagerUserUUIDs)
 	if err != nil {
 		return nil, err
@@ -1044,14 +1118,33 @@ func (uc *OrgAdmin) CreateDepartment(input CreateDepartmentInput) (ret0 *outputm
 	if err != nil {
 		return nil, err
 	}
-	if userIDs != nil {
-		if err = uc.syncDepartmentMemberFlags(dept.ID, userIDs, headUserID, managerUserIDs); err != nil {
-			return nil, err
+	dept := &entity.Department{Name: name, OrderNo: orderNo}
+	if parentDepartmentID > 0 {
+		if _, err = uc.deptRepo.GetByID(parentDepartmentID); err != nil {
+			return nil, fmt.Errorf("親部署が見つかりません")
 		}
-	} else if headUserID != 0 || len(managerUserIDs) > 0 {
-		if err = uc.applyDepartmentHeadOnly(dept.ID, headUserID, managerUserIDs); err != nil {
-			return nil, err
+	}
+	if err = uc.inTx(func(txUC *OrgAdmin) error {
+		if err = txUC.deptRepo.Create(dept); err != nil {
+			return err
 		}
+		if parentDepartmentID > 0 {
+			if parentDepartmentID == dept.ID {
+				return fmt.Errorf("自分自身を親部署に指定できません")
+			}
+			if err = txUC.hierarchyRepo.Create(parentDepartmentID, dept.ID); err != nil {
+				return err
+			}
+		}
+		if userIDs != nil {
+			return txUC.syncDepartmentMemberFlags(dept.ID, userIDs, headUserID, managerUserIDs)
+		}
+		if headUserID != 0 || len(managerUserIDs) > 0 {
+			return txUC.applyDepartmentHeadOnly(dept.ID, headUserID, managerUserIDs)
+		}
+		return nil
+	}); err != nil {
+		return nil, err
 	}
 	return &outputmodel.DepartmentOptionOutput{UUID: dept.UUID.String(), Name: dept.Name}, nil
 }

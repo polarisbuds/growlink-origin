@@ -29,6 +29,9 @@ func (repo *TeamRepository) GetByID(id uint) (ret0 *entity.Team, err error) {
 }
 
 func (repo *TeamRepository) GetByIDs(ids []uint) (ret0 []entity.Team, err error) {
+	if len(ids) == 0 {
+		return []entity.Team{}, nil
+	}
 	team, err := gorm.G[entity.Team](repo.db).Where("id IN ?", ids).Order("id ASC").Find(repo.ctx)
 	if err != nil {
 		return nil, fmt.Errorf("チームの取得に失敗しました: %w", err)
@@ -48,6 +51,9 @@ func (repo *TeamRepository) GetByUUID(teamUUID uuid.UUID) (ret0 *entity.Team, er
 }
 
 func (repo *TeamRepository) GetByUUIDs(teamUUIDs []string) (ret0 []entity.Team, err error) {
+	if len(teamUUIDs) == 0 {
+		return []entity.Team{}, nil
+	}
 	teams, err := gorm.G[entity.Team](repo.db).Where("uuid IN ?", teamUUIDs).
 		Preload("TeamMembers", nil).
 		Preload("TeamMembers.Member", nil).

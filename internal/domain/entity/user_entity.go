@@ -11,8 +11,8 @@ type User struct {
 	gorm.Model
 
 	UUID        uuid.UUID `gorm:"type:uuid;not null;uniqueIndex;default:gen_random_uuid()"`
-	Name        string    `gorm:"type:text;not null"`
-	Email       string    `gorm:"type:text;not null"`
+	Name        string    `gorm:"type:text;not null;uniqueIndex:idx_users_email,where:deleted_at IS NULL"`
+	Email       string    `gorm:"type:text;not null;uniqueIndex:idx_users_email,where:deleted_at IS NULL"`
 	Password    *string   `gorm:"type:text"`
 	ImageURI    *string   `gorm:"type:text"`
 	ImageBase64 *string   `gorm:"-"`

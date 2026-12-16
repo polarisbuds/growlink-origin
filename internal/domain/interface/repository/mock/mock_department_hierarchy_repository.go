@@ -154,6 +154,44 @@ func (c *MockDepartmentHierarchyRepositoryDeleteByParentDepartmentIDCall) DoAndR
 	return c
 }
 
+// Deletes mocks base method.
+func (m *MockDepartmentHierarchyRepository) Deletes(id []uint) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Deletes", id)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// Deletes indicates an expected call of Deletes.
+func (mr *MockDepartmentHierarchyRepositoryMockRecorder) Deletes(id any) *MockDepartmentHierarchyRepositoryDeletesCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Deletes", reflect.TypeOf((*MockDepartmentHierarchyRepository)(nil).Deletes), id)
+	return &MockDepartmentHierarchyRepositoryDeletesCall{Call: call}
+}
+
+// MockDepartmentHierarchyRepositoryDeletesCall wrap *gomock.Call
+type MockDepartmentHierarchyRepositoryDeletesCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockDepartmentHierarchyRepositoryDeletesCall) Return(arg0 error) *MockDepartmentHierarchyRepositoryDeletesCall {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockDepartmentHierarchyRepositoryDeletesCall) Do(f func([]uint) error) *MockDepartmentHierarchyRepositoryDeletesCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockDepartmentHierarchyRepositoryDeletesCall) DoAndReturn(f func([]uint) error) *MockDepartmentHierarchyRepositoryDeletesCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // GetAll mocks base method.
 func (m *MockDepartmentHierarchyRepository) GetAll() ([]entity.DepartmentHierarchy, error) {
 	m.ctrl.T.Helper()
@@ -228,6 +266,45 @@ func (c *MockDepartmentHierarchyRepositoryGetByChildDepartmentIDCall) Do(f func(
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
 func (c *MockDepartmentHierarchyRepositoryGetByChildDepartmentIDCall) DoAndReturn(f func(uint) ([]entity.DepartmentHierarchy, error)) *MockDepartmentHierarchyRepositoryGetByChildDepartmentIDCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// GetByChildDepartmentIDs mocks base method.
+func (m *MockDepartmentHierarchyRepository) GetByChildDepartmentIDs(childDepartmentID []uint) ([]entity.DepartmentHierarchy, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetByChildDepartmentIDs", childDepartmentID)
+	ret0, _ := ret[0].([]entity.DepartmentHierarchy)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetByChildDepartmentIDs indicates an expected call of GetByChildDepartmentIDs.
+func (mr *MockDepartmentHierarchyRepositoryMockRecorder) GetByChildDepartmentIDs(childDepartmentID any) *MockDepartmentHierarchyRepositoryGetByChildDepartmentIDsCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetByChildDepartmentIDs", reflect.TypeOf((*MockDepartmentHierarchyRepository)(nil).GetByChildDepartmentIDs), childDepartmentID)
+	return &MockDepartmentHierarchyRepositoryGetByChildDepartmentIDsCall{Call: call}
+}
+
+// MockDepartmentHierarchyRepositoryGetByChildDepartmentIDsCall wrap *gomock.Call
+type MockDepartmentHierarchyRepositoryGetByChildDepartmentIDsCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockDepartmentHierarchyRepositoryGetByChildDepartmentIDsCall) Return(arg0 []entity.DepartmentHierarchy, arg1 error) *MockDepartmentHierarchyRepositoryGetByChildDepartmentIDsCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockDepartmentHierarchyRepositoryGetByChildDepartmentIDsCall) Do(f func([]uint) ([]entity.DepartmentHierarchy, error)) *MockDepartmentHierarchyRepositoryGetByChildDepartmentIDsCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockDepartmentHierarchyRepositoryGetByChildDepartmentIDsCall) DoAndReturn(f func([]uint) ([]entity.DepartmentHierarchy, error)) *MockDepartmentHierarchyRepositoryGetByChildDepartmentIDsCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

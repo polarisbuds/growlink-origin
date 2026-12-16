@@ -89,6 +89,9 @@ func (repo *TeamMemberRepository) GetByMemberID(memberID uint) (ret0 []entity.Te
 }
 
 func (repo *TeamMemberRepository) GetByTeamIDs(teamIDs []uint) (ret0 map[uint][]entity.TeamMember, err error) {
+	if len(teamIDs) == 0 {
+		return map[uint][]entity.TeamMember{}, nil
+	}
 	teamMembers, err := repo.preloadWhere("team_id IN ?", teamIDs)
 	if err != nil {
 		return nil, fmt.Errorf("チームID指定でのチームメンバー取得に失敗しました: %w", err)
@@ -105,6 +108,9 @@ func (repo *TeamMemberRepository) GetByTeamIDs(teamIDs []uint) (ret0 map[uint][]
 }
 
 func (repo *TeamMemberRepository) GetByMemberIDs(memberIDs []uint) (ret0 map[uint][]entity.TeamMember, err error) {
+	if len(memberIDs) == 0 {
+		return map[uint][]entity.TeamMember{}, nil
+	}
 	teamMembers, err := repo.preloadWhere("member_id IN ?", memberIDs)
 	if err != nil {
 		return nil, fmt.Errorf("メンバーID指定でのチームメンバー取得に失敗しました: %w", err)

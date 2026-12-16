@@ -11,6 +11,7 @@ import (
 type UserRepository interface {
 	GetByID(id uint) (*entity.User, error)
 	GetByUUID(userUUID uuid.UUID) (*entity.User, error)
+	GetDeleteUserByUUID(userUUID uuid.UUID) (*entity.User, error)
 	GetByUUIDs(userUUIDs []string) ([]entity.User, error)
 	AttachImageBase64(user *entity.User)
 	GetByEmail(email string) (*entity.User, error)
@@ -21,12 +22,13 @@ type UserRepository interface {
 	GetByDepartmentID(departmentID uint) ([]entity.User, error)
 	GetAll() ([]entity.User, error)
 	OnlyPeriodicallySyncGetLDAPUsers() ([]entity.User, error)
-	GetByFilter(textQuery string, departmentMemberUUIDs []string, suspended *bool, deletedOnly bool) (filteredUsers []entity.User, err error)
+	GetByFilter(textQ string, hasDepartmentFilter bool, departmentMemberUUIDs []string, suspended *bool, deletedOnly bool) (filteredUsers []entity.User, err error)
 	SetSuspendedByIDs(ids []uint, suspended bool) error
 	SetAuthorityByIDs(ids []uint, authority int) error
 	SetSystemRoleByIDs(ids []uint, systemRole int) error
 	Create(user *entity.User) error
 	UpdateByID(user *entity.User) error
 	UpdateColumns(id uint, columns map[string]any) error
+	ClearDeletedUserImageURI(id uint) error
 	SoftDeleteByID(id uint) error
 }

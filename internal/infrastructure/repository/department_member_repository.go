@@ -63,6 +63,9 @@ func (repo *DepartmentMemberRepository) GetByDepartmentIDUnscoped(departmentID u
 }
 
 func (repo *DepartmentMemberRepository) GetByDepartmentIDs(departmentIDs []uint) (ret0 map[uint][]entity.DepartmentMember, err error) {
+	if len(departmentIDs) == 0 {
+		return map[uint][]entity.DepartmentMember{}, nil
+	}
 	members, err := repo.preloadWhere("department_id IN ?", departmentIDs)
 	if err != nil {
 		return nil, fmt.Errorf("部署ID指定での部署メンバー取得に失敗しました: %w", err)
@@ -172,6 +175,9 @@ func (repo *DepartmentMemberRepository) GetByUserID(userID uint) (ret0 []entity.
 }
 
 func (repo *DepartmentMemberRepository) GetByUserIDs(userIDs []uint) (ret0 map[uint][]entity.DepartmentMember, err error) {
+	if len(userIDs) == 0 {
+		return map[uint][]entity.DepartmentMember{}, nil
+	}
 	departmentMembers, err := repo.preloadWhere("user_id IN ?", userIDs)
 	if err != nil {
 		return nil, fmt.Errorf("ユーザID指定での部署メンバー取得に失敗しました: %w", err)

@@ -77,6 +77,44 @@ func (c *MockUserRepositoryAttachImageBase64Call) DoAndReturn(f func(*entity.Use
 	return c
 }
 
+// ClearDeletedUserImageURI mocks base method.
+func (m *MockUserRepository) ClearDeletedUserImageURI(id uint) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ClearDeletedUserImageURI", id)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// ClearDeletedUserImageURI indicates an expected call of ClearDeletedUserImageURI.
+func (mr *MockUserRepositoryMockRecorder) ClearDeletedUserImageURI(id any) *MockUserRepositoryClearDeletedUserImageURICall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ClearDeletedUserImageURI", reflect.TypeOf((*MockUserRepository)(nil).ClearDeletedUserImageURI), id)
+	return &MockUserRepositoryClearDeletedUserImageURICall{Call: call}
+}
+
+// MockUserRepositoryClearDeletedUserImageURICall wrap *gomock.Call
+type MockUserRepositoryClearDeletedUserImageURICall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockUserRepositoryClearDeletedUserImageURICall) Return(arg0 error) *MockUserRepositoryClearDeletedUserImageURICall {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockUserRepositoryClearDeletedUserImageURICall) Do(f func(uint) error) *MockUserRepositoryClearDeletedUserImageURICall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockUserRepositoryClearDeletedUserImageURICall) DoAndReturn(f func(uint) error) *MockUserRepositoryClearDeletedUserImageURICall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // Create mocks base method.
 func (m *MockUserRepository) Create(user *entity.User) error {
 	m.ctrl.T.Helper()
@@ -311,18 +349,18 @@ func (c *MockUserRepositoryGetByEmailsCall) DoAndReturn(f func([]string) ([]enti
 }
 
 // GetByFilter mocks base method.
-func (m *MockUserRepository) GetByFilter(textQuery string, departmentMemberUUIDs []string, suspended *bool, deletedOnly bool) ([]entity.User, error) {
+func (m *MockUserRepository) GetByFilter(textQ string, hasDepartmentFilter bool, departmentMemberUUIDs []string, suspended *bool, deletedOnly bool) ([]entity.User, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetByFilter", textQuery, departmentMemberUUIDs, suspended, deletedOnly)
+	ret := m.ctrl.Call(m, "GetByFilter", textQ, hasDepartmentFilter, departmentMemberUUIDs, suspended, deletedOnly)
 	ret0, _ := ret[0].([]entity.User)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // GetByFilter indicates an expected call of GetByFilter.
-func (mr *MockUserRepositoryMockRecorder) GetByFilter(textQuery, departmentMemberUUIDs, suspended, deletedOnly any) *MockUserRepositoryGetByFilterCall {
+func (mr *MockUserRepositoryMockRecorder) GetByFilter(textQ, hasDepartmentFilter, departmentMemberUUIDs, suspended, deletedOnly any) *MockUserRepositoryGetByFilterCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetByFilter", reflect.TypeOf((*MockUserRepository)(nil).GetByFilter), textQuery, departmentMemberUUIDs, suspended, deletedOnly)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetByFilter", reflect.TypeOf((*MockUserRepository)(nil).GetByFilter), textQ, hasDepartmentFilter, departmentMemberUUIDs, suspended, deletedOnly)
 	return &MockUserRepositoryGetByFilterCall{Call: call}
 }
 
@@ -338,13 +376,13 @@ func (c *MockUserRepositoryGetByFilterCall) Return(filteredUsers []entity.User, 
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockUserRepositoryGetByFilterCall) Do(f func(string, []string, *bool, bool) ([]entity.User, error)) *MockUserRepositoryGetByFilterCall {
+func (c *MockUserRepositoryGetByFilterCall) Do(f func(string, bool, []string, *bool, bool) ([]entity.User, error)) *MockUserRepositoryGetByFilterCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockUserRepositoryGetByFilterCall) DoAndReturn(f func(string, []string, *bool, bool) ([]entity.User, error)) *MockUserRepositoryGetByFilterCall {
+func (c *MockUserRepositoryGetByFilterCall) DoAndReturn(f func(string, bool, []string, *bool, bool) ([]entity.User, error)) *MockUserRepositoryGetByFilterCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -540,6 +578,45 @@ func (c *MockUserRepositoryGetByUUIDsCall) Do(f func([]string) ([]entity.User, e
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
 func (c *MockUserRepositoryGetByUUIDsCall) DoAndReturn(f func([]string) ([]entity.User, error)) *MockUserRepositoryGetByUUIDsCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// GetDeleteUserByUUID mocks base method.
+func (m *MockUserRepository) GetDeleteUserByUUID(userUUID uuid.UUID) (*entity.User, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetDeleteUserByUUID", userUUID)
+	ret0, _ := ret[0].(*entity.User)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetDeleteUserByUUID indicates an expected call of GetDeleteUserByUUID.
+func (mr *MockUserRepositoryMockRecorder) GetDeleteUserByUUID(userUUID any) *MockUserRepositoryGetDeleteUserByUUIDCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetDeleteUserByUUID", reflect.TypeOf((*MockUserRepository)(nil).GetDeleteUserByUUID), userUUID)
+	return &MockUserRepositoryGetDeleteUserByUUIDCall{Call: call}
+}
+
+// MockUserRepositoryGetDeleteUserByUUIDCall wrap *gomock.Call
+type MockUserRepositoryGetDeleteUserByUUIDCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockUserRepositoryGetDeleteUserByUUIDCall) Return(arg0 *entity.User, arg1 error) *MockUserRepositoryGetDeleteUserByUUIDCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockUserRepositoryGetDeleteUserByUUIDCall) Do(f func(uuid.UUID) (*entity.User, error)) *MockUserRepositoryGetDeleteUserByUUIDCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockUserRepositoryGetDeleteUserByUUIDCall) DoAndReturn(f func(uuid.UUID) (*entity.User, error)) *MockUserRepositoryGetDeleteUserByUUIDCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

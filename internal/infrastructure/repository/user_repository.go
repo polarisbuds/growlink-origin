@@ -42,7 +42,7 @@ func (repo *UserRepository) AttachImageBase64(user *entity.User) {
 }
 
 func (repo *UserRepository) GetByEmail(email string) (ret0 *entity.User, err error) {
-	user, err := gorm.G[entity.User](repo.db).Where("email = ?", email).Order("id ASC").First(repo.ctx)
+	user, err := gorm.G[entity.User](repo.db).Where("LOWER(email) = ? AND deleted_at IS NULL", email).Order("id ASC").First(repo.ctx)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, gorm.ErrRecordNotFound
@@ -57,7 +57,7 @@ func (repo *UserRepository) GetByEmails(emails []string) (ret0 []entity.User, er
 		return []entity.User{}, nil
 	}
 	users, err := gorm.G[entity.User](repo.db).
-		Where("LOWER(email) IN ?", emails).
+		Where("LOWER(email) IN ? AND deleted_at IS NULL", emails).
 		Order("id ASC").
 		Find(repo.ctx)
 	if err != nil {
@@ -91,7 +91,7 @@ func (repo *UserRepository) Create(user *entity.User) (err error) {
 }
 
 func (repo *UserRepository) GetByID(id uint) (ret0 *entity.User, err error) {
-	user, err := gorm.G[entity.User](repo.unscoped).Where("id = ?", id).Scopes(func(stmt *gorm.Statement) { stmt.Unscoped = true }).Order("id ASC").First(repo.ctx)
+	user, err := gorm.G[entity.User](repo.db).Where("id = ?", id).Order("id ASC").First(repo.ctx)
 	if err != nil {
 		return nil, fmt.Errorf("指定されたユーザIDは存在しませんでした: %w", err)
 	}
@@ -99,7 +99,7 @@ func (repo *UserRepository) GetByID(id uint) (ret0 *entity.User, err error) {
 }
 
 func (repo *UserRepository) GetByUUID(userUUID uuid.UUID) (ret0 *entity.User, err error) {
-	user, err := gorm.G[entity.User](repo.unscoped).Where("uuid = ?", userUUID.String()).Scopes(func(stmt *gorm.Statement) { stmt.Unscoped = true }).Order("id ASC").First(repo.ctx)
+	user, err := gorm.G[entity.User](repo.db).Where("uuid = ?", userUUID.String()).Order("id ASC").First(repo.ctx)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, gorm.ErrRecordNotFound
@@ -110,8 +110,26 @@ func (repo *UserRepository) GetByUUID(userUUID uuid.UUID) (ret0 *entity.User, er
 	return &user, nil
 }
 
+// GetDeleteUserByUUID は論理削除済みのユーザのみを UUID 指定で取得する。
+func (repo *UserRepository) GetDeleteUserByUUID(userUUID uuid.UUID) (ret0 *entity.User, err error) {
+	user, err := gorm.G[entity.User](repo.unscoped).
+		Scopes(func(stmt *gorm.Statement) { stmt.Unscoped = true }).
+		Where("uuid = ? AND deleted_at IS NOT NULL", userUUID.String()).
+		Order("id ASC").First(repo.ctx)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, gorm.ErrRecordNotFound
+		}
+		return nil, fmt.Errorf("指定された削除済みユーザUUIDは存在しませんでした: %w", err)
+	}
+	return &user, nil
+}
+
 func (repo *UserRepository) GetByUUIDs(userUUIDs []string) (ret0 []entity.User, err error) {
-	users, err := gorm.G[entity.User](repo.unscoped).Where("uuid IN ?", userUUIDs).Scopes(func(stmt *gorm.Statement) { stmt.Unscoped = true }).Order("id ASC").Find(repo.ctx)
+	if len(userUUIDs) == 0 {
+		return []entity.User{}, nil
+	}
+	users, err := gorm.G[entity.User](repo.db).Where("uuid IN ?", userUUIDs).Order("id ASC").Find(repo.ctx)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, gorm.ErrRecordNotFound
@@ -214,8 +232,11 @@ func likeContains(q string) string {
 	return "%" + q + "%"
 }
 
-func (repo *UserRepository) GetByFilter(textQ string, departmentMemberUUIDs []string, suspended *bool, deletedOnly bool) (filteredUsers []entity.User, err error) {
+func (repo *UserRepository) GetByFilter(textQ string, hasDepartmentFilter bool, departmentMemberUUIDs []string, suspended *bool, deletedOnly bool) (filteredUsers []entity.User, err error) {
 	var query gorm.ChainInterface[entity.User]
+	if hasDepartmentFilter && len(departmentMemberUUIDs) == 0 {
+		return []entity.User{}, nil
+	}
 	if deletedOnly {
 		query = gorm.G[entity.User](repo.unscoped).
 			Scopes(func(stmt *gorm.Statement) { stmt.Unscoped = true }).
@@ -225,8 +246,8 @@ func (repo *UserRepository) GetByFilter(textQ string, departmentMemberUUIDs []st
 		query = preloads(gorm.G[entity.User](repo.db).Order("id ASC"))
 	}
 	if strings.TrimSpace(textQ) != "" {
-		query = query.Where("name LIKE ? ESCAPE '\\'", likeContains(strings.ToLower(textQ))).
-			Or("email LIKE ? ESCAPE '\\'", likeContains(strings.ToLower(textQ)))
+		nameOrEmailQuery := likeContains(strings.ToLower(textQ))
+		query = query.Where("(name LIKE ? ESCAPE '\\' OR email LIKE ? ESCAPE '\\')", nameOrEmailQuery, nameOrEmailQuery)
 	}
 	if len(departmentMemberUUIDs) > 0 {
 		query = query.Where("uuid IN ?", departmentMemberUUIDs)
@@ -290,6 +311,19 @@ func (repo *UserRepository) UpdateColumns(id uint, columns map[string]any) (err 
 	}
 	if err = repo.db.WithContext(repo.ctx).Model(&entity.User{}).Where("id = ?", id).Updates(columns).Error; err != nil {
 		return fmt.Errorf("ユーザ情報の更新に失敗しました: %w", err)
+	}
+	return nil
+}
+
+// ClearDeletedUserImageURI は論理削除済みユーザの image_uri のみを NULL にする。
+func (repo *UserRepository) ClearDeletedUserImageURI(id uint) (err error) {
+	if id == 0 {
+		return fmt.Errorf("対象のユーザが指定されていません")
+	}
+	if err = repo.unscoped.WithContext(repo.ctx).Unscoped().Model(&entity.User{}).
+		Where("id = ? AND deleted_at IS NOT NULL", id).
+		UpdateColumn("image_uri", nil).Error; err != nil {
+		return fmt.Errorf("削除済みユーザのアイコンURIのクリアに失敗しました: %w", err)
 	}
 	return nil
 }

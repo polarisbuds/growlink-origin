@@ -1,37 +1,57 @@
 package org_admin_usecase
 
 import (
+	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/google/uuid"
 )
 
+// resolveDepartmentUUIDs は UUID 一覧を、小文字化・重複除去したうえで部署ID一覧に変換する。
+// 戻り値は入力の順序を保ち、見つからなかった UUID は含めない。
 func (uc *OrgAdmin) resolveDepartmentUUIDs(uuids []string) ([]uint, error) {
 	if uuids == nil {
 		return nil, nil
 	}
-	out := make([]uint, len(uuids))
-	depts, err := uc.deptRepo.GetByUUIDs(uuids)
+	uniqueUUIDs := make([]string, len(uuids))
+	seen := make(map[string]struct{}, len(uuids))
+	var uniqueCount int
+	for _, raw := range uuids {
+		u := strings.ToLower(raw)
+		if _, ok := seen[u]; ok {
+			continue
+		}
+		seen[u] = struct{}{}
+		uniqueUUIDs[uniqueCount] = u
+		uniqueCount++
+	}
+	uniqueUUIDs = uniqueUUIDs[:uniqueCount]
+
+	depts, err := uc.deptRepo.GetByUUIDs(uniqueUUIDs)
 	if err != nil {
 		return nil, err
 	}
-	for idx, dept := range depts {
-		out[idx] = dept.ID
+	idByUUID := make(map[string]uint, len(depts))
+	for _, dept := range depts {
+		idByUUID[dept.UUID.String()] = dept.ID
 	}
-	return out, nil
-}
 
-func (uc *OrgAdmin) resolveTeamUUIDs(uuids []string) ([]uint, error) {
-	if uuids == nil {
-		return nil, nil
+	found := 0
+	for _, u := range uniqueUUIDs {
+		if _, ok := idByUUID[u]; ok {
+			found++
+		}
 	}
-	out := make([]uint, len(uuids))
-	teams, err := uc.teamRepo.GetByUUIDs(uuids)
-	if err != nil {
-		return nil, fmt.Errorf("チームが見つかりません")
-	}
-	for idx, team := range teams {
-		out[idx] = team.ID
+	out := make([]uint, found)
+	var idx int
+	for _, u := range uniqueUUIDs {
+		id, ok := idByUUID[u]
+		if !ok {
+			continue
+		}
+		out[idx] = id
+		idx++
 	}
 	return out, nil
 }
@@ -40,13 +60,36 @@ func (uc *OrgAdmin) resolveUserUUIDs(uuids []string) ([]uint, error) {
 	if uuids == nil {
 		return nil, nil
 	}
-	out := make([]uint, len(uuids))
-	users, err := uc.userRepo.GetByUUIDs(uuids)
-	if err != nil {
-		return nil, fmt.Errorf("invalid user uuid")
+	uniqueUUIDs := make([]string, len(uuids))
+	seen := make(map[string]struct{}, len(uuids))
+	var uniqueCount int
+	for _, raw := range uuids {
+		u := strings.ToLower(raw)
+		if _, ok := seen[u]; ok {
+			continue
+		}
+		seen[u] = struct{}{}
+		uniqueUUIDs[uniqueCount] = u
+		uniqueCount++
 	}
-	for idx, user := range users {
-		out[idx] = user.ID
+	uniqueUUIDs = uniqueUUIDs[:uniqueCount]
+
+	users, err := uc.userRepo.GetByUUIDs(uniqueUUIDs)
+	if err != nil {
+		return nil, fmt.Errorf("invalid user uuid: %w", err)
+	}
+	idByUUID := make(map[string]uint, len(users))
+	for _, user := range users {
+		idByUUID[user.UUID.String()] = user.ID
+	}
+
+	out := make([]uint, len(uniqueUUIDs))
+	for idx, u := range uniqueUUIDs {
+		id, ok := idByUUID[u]
+		if !ok {
+			return nil, fmt.Errorf("ユーザが見つかりません: %s", u)
+		}
+		out[idx] = id
 	}
 	return out, nil
 }
@@ -81,18 +124,15 @@ func (uc *OrgAdmin) resolveDepartmentUUIDOptional(s string) (uint, error) {
 	return dept.ID, nil
 }
 
-func (uc *OrgAdmin) userUUIDByID(id uint) string {
-	if id == 0 {
-		return ""
-	}
+func (uc *OrgAdmin) userUUIDByID(id uint) (string, error) {
 	user, err := uc.userRepo.GetByID(id)
 	if err != nil {
-		return ""
+		return "", err
 	}
-	return user.UUID.String()
+	return user.UUID.String(), err
 }
 
-func (uc *OrgAdmin) userUUIDByIDs(ids ...uint) []string {
+func (uc *OrgAdmin) userUUIDByIDs(ids ...uint) ([]string, error) {
 	searchIDs := []uint{}
 	for _, id := range ids {
 		if id != 0 {
@@ -101,7 +141,7 @@ func (uc *OrgAdmin) userUUIDByIDs(ids ...uint) []string {
 	}
 	users, err := uc.userRepo.GetByIDs(searchIDs)
 	if err != nil {
-		return nil
+		return nil, err
 	}
 
 	result := []string{}
@@ -109,21 +149,21 @@ func (uc *OrgAdmin) userUUIDByIDs(ids ...uint) []string {
 		result = append(result, user.UUID.String())
 	}
 
-	return result
+	return result, nil
 }
 
-func (uc *OrgAdmin) departmentUUIDByID(id uint) string {
+func (uc *OrgAdmin) departmentUUIDByID(id uint) (string, error) {
 	if id == 0 {
-		return ""
+		return "", errors.New("cannot be specified to 0.")
 	}
 	dept, err := uc.deptRepo.GetByID(id)
 	if err != nil {
-		return ""
+		return "", err
 	}
-	return dept.UUID.String()
+	return dept.UUID.String(), nil
 }
 
-func (uc *OrgAdmin) departmentUUIDByIDs(ids ...uint) []string {
+func (uc *OrgAdmin) departmentUUIDByIDs(ids ...uint) ([]string, error) {
 	searchIDs := []uint{}
 	for _, id := range ids {
 		if id != 0 {
@@ -132,7 +172,7 @@ func (uc *OrgAdmin) departmentUUIDByIDs(ids ...uint) []string {
 	}
 	depts, err := uc.deptRepo.GetByIDs(searchIDs)
 	if err != nil {
-		return nil
+		return nil, err
 	}
 
 	result := []string{}
@@ -140,16 +180,16 @@ func (uc *OrgAdmin) departmentUUIDByIDs(ids ...uint) []string {
 		result = append(result, dept.UUID.String())
 	}
 
-	return result
+	return result, nil
 }
 
-func (uc *OrgAdmin) teamUUIDByID(id uint) string {
+func (uc *OrgAdmin) teamUUIDByID(id uint) (string, error) {
 	if id == 0 {
-		return ""
+		return "", errors.New("cannot be specified to 0.")
 	}
 	team, err := uc.teamRepo.GetByID(id)
 	if err != nil {
-		return ""
+		return "", err
 	}
-	return team.UUID.String()
+	return team.UUID.String(), nil
 }
