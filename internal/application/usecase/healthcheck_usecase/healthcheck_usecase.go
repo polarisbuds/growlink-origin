@@ -5,16 +5,25 @@ import (
 	repository_interface "growlink/internal/domain/interface/repository"
 )
 
-type HealthcheckUsecase struct {
-	healthCheckRepo repository_interface.HealthcheckRepository
+type redisPinger interface {
+	Ping(ctx context.Context) error
 }
 
-func NewHealthcheckUsecase(healthCheckRepo repository_interface.HealthcheckRepository) *HealthcheckUsecase {
+type HealthcheckUsecase struct {
+	healthCheckRepo repository_interface.HealthcheckRepository
+	redis           redisPinger
+}
+
+func NewHealthcheckUsecase(healthCheckRepo repository_interface.HealthcheckRepository, redis redisPinger) *HealthcheckUsecase {
 	return &HealthcheckUsecase{
 		healthCheckRepo: healthCheckRepo,
+		redis:           redis,
 	}
 }
 
 func (uc *HealthcheckUsecase) Check(ctx context.Context) error {
-	return uc.healthCheckRepo.Healthcheck(ctx)
+	if err := uc.healthCheckRepo.Healthcheck(ctx); err != nil {
+		return err
+	}
+	return uc.redis.Ping(ctx)
 }

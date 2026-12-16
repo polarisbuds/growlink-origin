@@ -32,6 +32,7 @@ import (
 	"growlink/internal/infrastructure/external/lineworks"
 	applogger "growlink/internal/infrastructure/logger"
 	infrastructure "growlink/internal/infrastructure/postgresql"
+	"growlink/internal/infrastructure/redis"
 	"growlink/internal/infrastructure/repository"
 	"growlink/internal/shared/config"
 	"growlink/internal/shared/utils"
@@ -128,6 +129,13 @@ func main() {
 		slog.Error("Healthcheck用のリポジトリが起動できませんでした", "err", err.Error())
 		os.Exit(3)
 	}
+	redisCli, err := redis.NewRedisClient()
+	if err != nil {
+		slog.Error("Redisクライアントの作成に失敗しました", "err", err)
+		os.Exit(1)
+	}
+	defer redisCli.Close()
+	sessionRepo := repository.NewSessionRepository(redisCli)
 
 	ldapSetting, err := ldap.NewLDAPSetting()
 	var ldapClient *ldap.LDAPClient
@@ -237,7 +245,7 @@ func main() {
 		teamMemberRepo,
 	)
 
-	healthcheckUC := healthcheck_usecase.NewHealthcheckUsecase(healthcheckRepo)
+	healthcheckUC := healthcheck_usecase.NewHealthcheckUsecase(healthcheckRepo, sessionRepo)
 
 	pairingListCreatorUC := pairing_usecase.NewPairingListCreatorUsecase(pairingRepo, userRepo)
 	deps := handler.Deps{
