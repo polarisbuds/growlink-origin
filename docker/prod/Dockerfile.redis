@@ -1,0 +1,28 @@
+FROM redis:8.8.0 AS builder
+LABEL MAINTAINER="ryota.kashio"
+
+RUN set -eux; \
+    mkdir -p /runtime/usr/local/bin /runtime/lib/x86_64-linux-gnu /runtime/data; \
+    cp /usr/local/bin/redis-server /usr/local/bin/redis-cli /runtime/usr/local/bin/; \
+    for lib in \
+      /lib/x86_64-linux-gnu/libm.so.6 \
+      /lib/x86_64-linux-gnu/libssl.so.3 \
+      /lib/x86_64-linux-gnu/libcrypto.so.3 \
+      /lib/x86_64-linux-gnu/libc.so.6 \
+      /lib/x86_64-linux-gnu/libz.so.1 \
+      /lib/x86_64-linux-gnu/libzstd.so.1 \
+      /lib/x86_64-linux-gnu/ld-linux-x86-64.so.2; do \
+      cp -a "$lib" /runtime/lib/x86_64-linux-gnu/; \
+    done; \
+    chown -R 65532:65532 /runtime/data
+
+FROM gcr.io/distroless/base-debian13:nonroot
+WORKDIR /data
+
+COPY --from=builder --chown=nonroot:nonroot /runtime/data /data
+COPY --from=builder /runtime/usr/local/bin/redis-server /usr/local/bin/redis-server
+COPY --from=builder /runtime/usr/local/bin/redis-cli /usr/local/bin/redis-cli
+COPY --from=builder /runtime/lib/x86_64-linux-gnu/ /lib/x86_64-linux-gnu/
+
+EXPOSE 6379
+CMD ["/usr/local/bin/redis-server"]

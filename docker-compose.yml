@@ -34,7 +34,7 @@ services:
         working_dir: /app
         depends_on:
             - postgresql
-            - dynamodb
+            - redis
         command: ["air"]
 
     postgresql:
@@ -51,23 +51,25 @@ services:
         volumes:
             - postgres_data:/var/lib/postgresql
 
-    dynamodb:
-        container_name: "growlink-dynamodb"
+    redis:
+        container_name: "growlink-redis"
         build:
             context: .
-            dockerfile: docker/database/dynamodb/Dockerfile
+            dockerfile: docker/database/redis/Dockerfile
         ports:
-            - "8000:8000"
+            - "6379:6379"
         command:
             [
-                "-jar",
-                "DynamoDBLocal.jar",
-                "-sharedDb",
-                "-dbPath",
-                "/home/dynamodblocal/data",
+                "redis-server",
+                "--bind",
+                "0.0.0.0",
+                "--protected-mode",
+                "no",
+                "--requirepass",
+                "${AWS_REDIS_PASSWORD:-password}",
             ]
         volumes:
-            - dynamodb_data:/home/dynamodblocal/data
+            - redis_data:/data
 
 volumes:
     frontend_node_modules:
@@ -76,5 +78,5 @@ volumes:
         name: growlink-app-volume
     postgres_data:
         name: growlink-postgresql-volume
-    dynamodb_data:
-        name: growlink-dynamodb-volume
+    redis_data:
+        name: growlink-redis-volume

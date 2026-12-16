@@ -18,6 +18,8 @@ services:
         depends_on:
             postgresql:
                 condition: service_healthy
+            redis:
+                condition: service_healthy
         healthcheck:
             test: ["CMD", "/app/growlink", "healthcheck"]
             interval: 30s
@@ -47,6 +49,42 @@ services:
             retries: 5
             start_period: 10s
 
+    redis:
+        container_name: growlink-redis-prod
+        build:
+            context: .
+            dockerfile: docker/prod/Dockerfile.redis
+        environment:
+            REDISCLI_AUTH: ${AWS_REDIS_PASSWORD:?AWS_REDIS_PASSWORD is required}
+        ports:
+            - "6380:6379"
+        command:
+            [
+                "/usr/local/bin/redis-server",
+                "--bind",
+                "0.0.0.0",
+                "--protected-mode",
+                "no",
+                "--requirepass",
+                "${AWS_REDIS_PASSWORD:?AWS_REDIS_PASSWORD is required}",
+            ]
+        volumes:
+            - redis_data:/data
+        healthcheck:
+            test:
+                [
+                    "CMD",
+                    "/usr/local/bin/redis-cli",
+                    "--no-auth-warning",
+                    "ping",
+                ]
+            interval: 10s
+            timeout: 5s
+            start_period: 10s
+            retries: 5
+
 volumes:
     postgres_data:
         name: growlink-postgresql-prod
+    redis_data:
+        name: growlink-redis-prod
