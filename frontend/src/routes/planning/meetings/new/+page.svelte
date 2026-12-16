@@ -320,7 +320,7 @@
         try {
             pairings = await api<MeetingPairingItem[]>(
                 "GET",
-                "/api/v1/management/pairings/meeting",
+                "/api/v1/meetings/pairings",
             );
             pairingsLoaded = true;
         } finally {
@@ -466,27 +466,19 @@
                         break;
                     case "month":
                         if (!validateMonthSchedule()) return;
-                        await api(
-                            "POST",
-                            "/api/v1/meetings/month/pairings",
-                            {
-                                ...monthPayloadBase(),
-                                sharerUserUuids: sharerPayload,
-                                pairingUuids,
-                            },
-                        );
+                        await api("POST", "/api/v1/meetings/month/pairings", {
+                            ...monthPayloadBase(),
+                            sharerUserUuids: sharerPayload,
+                            pairingUuids,
+                        });
                         break;
                     case "monthly":
                         if (!validateMonthlySchedule()) return;
-                        await api(
-                            "POST",
-                            "/api/v1/meetings/monthly/pairings",
-                            {
-                                ...monthlyPayloadBase(),
-                                sharerUserUuids: sharerPayload,
-                                pairingUuids,
-                            },
-                        );
+                        await api("POST", "/api/v1/meetings/monthly/pairings", {
+                            ...monthlyPayloadBase(),
+                            sharerUserUuids: sharerPayload,
+                            pairingUuids,
+                        });
                         break;
                 }
             } else {
