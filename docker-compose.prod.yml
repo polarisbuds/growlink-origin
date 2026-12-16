@@ -56,8 +56,6 @@ services:
             dockerfile: docker/prod/Dockerfile.redis
         environment:
             REDISCLI_AUTH: ${AWS_REDIS_PASSWORD:?AWS_REDIS_PASSWORD is required}
-        ports:
-            - "6380:6379"
         command:
             [
                 "/usr/local/bin/redis-server",
