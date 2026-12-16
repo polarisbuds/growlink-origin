@@ -1,0 +1,13 @@
+---
+description: Go + Echo + SvelteKit static SPA の変更内容に応じたSubagent委譲と品質ゲート
+alwaysApply: true
+---
+
+# Subagent workflow
+- 変更前に既存Rules、README、設定、差分を確認する。growlinkはEcho v5、GORM/PostgreSQL、Bun + Node開発スクリプト、adapter-static構成。現在のmanifest・lockfileを優先し、未導入の検証ツールを勝手に追加しない。変更が設計境界に及ぶ場合は architecture-reviewer に設計レビューを依頼する。
+- 親Agentが実装・修正を担当する。変更確定後、Go/Echoは go-reviewer、Svelte/TS/CSS/Alpine/D3/DnDは svelte-reviewer を必要に応じ呼ぶ。API契約が変われば api-contract-reviewer、配信/ビルドが変われば build-deploy-reviewer、認証/LDAP/JWT/入力/機密情報等が変われば security-reviewer、GORM model/repository/SQL/transaction/schemaが変われば database-reviewer を追加する。
+- 読み取り専用Reviewerは同じ確定済み差分に対して並列実行してよい。レビュー中は対象コードを編集しない。結果を待ち、重複・誤検出を整理してから修正する。すべてのAgentを毎回呼ばない。
+- 回帰テストが必要でテスト編集を委譲する場合は test-writer を使用。複数Agentが同じファイルを編集しないようにする。
+- Criticalは根拠を確認して解消するか、未解消理由をユーザーへ明示する。Warning/Nitは費用対効果で判断し、無関係な変更を避ける。
+- 重要なコード変更の最終段階で verifier に検証を依頼する。必要なSubagentの完了を確認し、FAIL/BLOCKEDをPASSと報告しない。修正後は関係する検証を再実行する。
+- 最終報告に変更概要、レビュー結果、検証結果、未解決事項を記載する。Subagentを利用できない場合は親Agent自身が同じ観点を確認し、代替した旨を明記する。
