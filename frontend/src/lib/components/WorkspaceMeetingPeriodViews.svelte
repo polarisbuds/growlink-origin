@@ -176,11 +176,10 @@
                     {@const mentee = item.pairing?.mentee ?? {}}
                     <tr
                         class="hover:bg-base-200/40 cursor-pointer"
-                        onclick={() =>
-                            gotoWithBase(`/planning/meetings/${item.uuid}`)}
+                        onclick={() => gotoWithBase(`/meetings/${item.uuid}`)}
                         onkeydown={(e) =>
                             e.key === "Enter" &&
-                            gotoWithBase(`/planning/meetings/${item.uuid}`)}>
+                            gotoWithBase(`/meetings/${item.uuid}`)}>
                         <td class="text-sm whitespace-nowrap">
                             {departmentNameForUser(
                                 item.pairing?.mentor?.uuid,
@@ -257,10 +256,10 @@
                 role="button"
                 tabindex="0"
                 class="group cursor-pointer rounded-3xl border border-base-300 bg-base-100 p-4 ;shadow-sm hover:border-primary/40 transition-colors"
-                onclick={() => gotoWithBase(`/planning/meetings/${item.uuid}`)}
+                onclick={() => gotoWithBase(`/meetings/${item.uuid}`)}
                 onkeydown={(e) =>
                     e.key === "Enter" &&
-                    gotoWithBase(`/planning/meetings/${item.uuid}`)}>
+                    gotoWithBase(`/meetings/${item.uuid}`)}>
                 <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0 flex-1">
                         <div class="flex w-full justify-between items-center">

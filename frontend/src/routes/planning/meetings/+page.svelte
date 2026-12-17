@@ -599,8 +599,7 @@
                     )}
                     <tr
                         class="hover:bg-base-200/40 cursor-pointer"
-                        onclick={() =>
-                            goto(withBase("/planning/meetings/" + m.uuid))}>
+                        onclick={() => goto(withBase("/meetings/" + m.uuid))}>
                         <td onclick={(e) => e.stopPropagation()}>
                             <input
                                 type="checkbox"
