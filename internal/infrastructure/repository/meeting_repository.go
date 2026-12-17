@@ -179,9 +179,6 @@ func (repo *MeetingRepository) GetByPairingIDsByMonth(pairingIDs []uint, month t
 	monthEnd := monthStart.AddDate(0, 1, 0)
 
 	meetings, err := gorm.G[entity.Meeting](repo.db).
-		Scopes(func(stmt *gorm.Statement) {
-			stmt.Unscoped = true
-		}).
 		Where("pairing_id IN ?", pairingIDs).
 		Where("implemented_at >= ? AND implemented_at < ?", monthStart, monthEnd).
 		Order("id ASC").
