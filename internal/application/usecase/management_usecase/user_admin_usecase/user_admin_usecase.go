@@ -49,6 +49,17 @@ func NewUserAdmin(
 	}
 }
 
+func (uc *UserAdmin) UserIsActive(userID uint) (bool, error) {
+	user, err := uc.userRepo.GetByID(userID)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return false, nil
+		}
+		return false, err
+	}
+	return !user.Suspended, nil
+}
+
 func (uc *UserAdmin) ListUsers() (ret0 []outputmodel.ManagementUserOutput, err error) {
 	const op = "user_admin_usecase.ListUsers"
 	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)

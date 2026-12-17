@@ -65,10 +65,13 @@ func TestLoginLDAP_NewUser_CreatesDepartmentAndAssignsMembership(t *testing.T) {
 		return nil
 	})
 
-	uc := authenticate_usecase.NewAuthUsecase(ldap, userRepo, deptRepo, deptMember)
-	token, _, err := uc.LoginLDAP(context.Background(), "new@cap-net.co.jp", "secret")
+	redisRepo := repomock.NewMockRedisRepository(ctrl)
+	redisRepo.EXPECT().Set(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(nil)
+
+	uc := authenticate_usecase.NewAuthUsecase(ldap, userRepo, deptRepo, deptMember, redisRepo)
+	result, err := uc.LoginLDAP(context.Background(), "new@cap-net.co.jp", "secret")
 	require.NoError(t, err)
-	assert.NotEmpty(t, token)
+	assert.NotEmpty(t, result.Token)
 }
 
 func TestLoginLDAP_NewUser_ExistingDepartmentName(t *testing.T) {
@@ -104,8 +107,11 @@ func TestLoginLDAP_NewUser_ExistingDepartmentName(t *testing.T) {
 		return nil
 	})
 
-	uc := authenticate_usecase.NewAuthUsecase(ldap, userRepo, deptRepo, deptMember)
-	_, _, err := uc.LoginLDAP(context.Background(), "dev@cap-net.co.jp", "secret")
+	redisRepo := repomock.NewMockRedisRepository(ctrl)
+	redisRepo.EXPECT().Set(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(nil)
+
+	uc := authenticate_usecase.NewAuthUsecase(ldap, userRepo, deptRepo, deptMember, redisRepo)
+	_, err := uc.LoginLDAP(context.Background(), "dev@cap-net.co.jp", "secret")
 	require.NoError(t, err)
 }
 
@@ -136,8 +142,11 @@ func TestLoginLDAP_NewUser_EmptyDepartmentUsesDefault(t *testing.T) {
 	deptMember.EXPECT().GetByDepartmentID(uint(1)).Return(nil, nil)
 	deptMember.EXPECT().ReplaceByDepartment(uint(1), gomock.Any()).Return(nil)
 
-	uc := authenticate_usecase.NewAuthUsecase(ldap, userRepo, deptRepo, deptMember)
-	_, _, err := uc.LoginLDAP(context.Background(), "blank@cap-net.co.jp", "secret")
+	redisRepo := repomock.NewMockRedisRepository(ctrl)
+	redisRepo.EXPECT().Set(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(nil)
+
+	uc := authenticate_usecase.NewAuthUsecase(ldap, userRepo, deptRepo, deptMember, redisRepo)
+	_, err := uc.LoginLDAP(context.Background(), "blank@cap-net.co.jp", "secret")
 	require.NoError(t, err)
 }
 
@@ -175,7 +184,10 @@ func TestLoginLDAP_ExistingUser_CreatesDepartmentWithoutChangingMembership(t *te
 	deptMember.EXPECT().GetByDepartmentID(gomock.Any()).Times(0)
 	deptMember.EXPECT().ReplaceByDepartment(gomock.Any(), gomock.Any()).Times(0)
 
-	uc := authenticate_usecase.NewAuthUsecase(ldap, userRepo, deptRepo, deptMember)
-	_, _, err := uc.LoginLDAP(context.Background(), "exist@cap-net.co.jp", "secret")
+	redisRepo := repomock.NewMockRedisRepository(ctrl)
+	redisRepo.EXPECT().Set(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(nil)
+
+	uc := authenticate_usecase.NewAuthUsecase(ldap, userRepo, deptRepo, deptMember, redisRepo)
+	_, err := uc.LoginLDAP(context.Background(), "exist@cap-net.co.jp", "secret")
 	require.NoError(t, err)
 }

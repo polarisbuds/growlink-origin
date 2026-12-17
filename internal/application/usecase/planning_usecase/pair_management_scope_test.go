@@ -17,6 +17,7 @@ func TestPairManagementScopeUserIDs_NoOrgRole(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	teamMember := repomock.NewMockTeamMemberRepository(ctrl)
 	teamMember.EXPECT().GetByMemberID(uint(7)).Return(nil, nil)
+	teamMember.EXPECT().GetByTeamIDs([]uint{}).Return(nil, nil)
 
 	uc := &PlanningAccessUsecase{teamMemberRepo: teamMember}
 
@@ -31,9 +32,11 @@ func TestPairManagementScopeUserIDs_TeamLeader(t *testing.T) {
 	teamMember.EXPECT().GetByMemberID(uint(3)).Return([]entity.TeamMember{
 		{TeamID: 10, MemberID: 3, IsReader: true},
 	}, nil)
-	teamMember.EXPECT().GetByTeamID(uint(10)).Return([]entity.TeamMember{
-		{TeamID: 10, MemberID: 3, IsReader: true},
-		{TeamID: 10, MemberID: 42, IsReader: false},
+	teamMember.EXPECT().GetByTeamIDs([]uint{10}).Return(map[uint][]entity.TeamMember{
+		10: {
+			{TeamID: 10, MemberID: 3, IsReader: true},
+			{TeamID: 10, MemberID: 42, IsReader: false},
+		},
 	}, nil)
 
 	uc := &PlanningAccessUsecase{teamMemberRepo: teamMember}
@@ -48,9 +51,11 @@ func TestPairManagementScopeUserIDs_GeneralMentorMentees(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	teamMember := repomock.NewMockTeamMemberRepository(ctrl)
 	teamMember.EXPECT().GetByMemberID(uint(9)).Return(nil, nil)
+	teamMember.EXPECT().GetByTeamIDs([]uint{}).Return(nil, nil)
+
 	pairing := repomock.NewMockPairingRepository(ctrl)
 	pairing.EXPECT().GetByMentorID(uint(9)).Return([]entity.Pairing{
-		{Model: gorm.Model{ID: 1}, MentorID: 9, MenteeID: 42},
+		{ID: 1, MentorID: 9, MenteeID: 42},
 	}, nil)
 	pairing.EXPECT().GetByMenteeID(uint(9)).Return(nil, nil)
 
@@ -70,6 +75,7 @@ func TestPairManagementScopeUserIDs_BossWithoutDeptRole_NoSubordinates(t *testin
 	hierarchy := repomock.NewMockDepartmentHierarchyRepository(ctrl)
 	teamMember := repomock.NewMockTeamMemberRepository(ctrl)
 	teamMember.EXPECT().GetByMemberID(uint(5)).Return(nil, nil)
+	teamMember.EXPECT().GetByTeamIDs([]uint{}).Return(nil, nil)
 
 	uc := &PlanningAccessUsecase{
 		deptMemberRepo: deptMember,
@@ -89,6 +95,7 @@ func TestPairManagementScopeUserIDs_BossSkipsMentorMentees(t *testing.T) {
 	hierarchy := repomock.NewMockDepartmentHierarchyRepository(ctrl)
 	teamMember := repomock.NewMockTeamMemberRepository(ctrl)
 	teamMember.EXPECT().GetByMemberID(uint(9)).Return(nil, nil)
+	teamMember.EXPECT().GetByTeamIDs([]uint{}).Return(nil, nil)
 
 	pairing := repomock.NewMockPairingRepository(ctrl)
 	pairing.EXPECT().GetByMentorID(uint(9)).Return(nil, nil)
@@ -127,6 +134,7 @@ func TestPairManagementScopeUserIDs_ManagerIncludesHead(t *testing.T) {
 	}, nil)
 	teamMember := repomock.NewMockTeamMemberRepository(ctrl)
 	teamMember.EXPECT().GetByMemberID(manager).Return(nil, nil)
+	teamMember.EXPECT().GetByTeamIDs([]uint{}).Return(nil, nil)
 
 	uc := &PlanningAccessUsecase{
 		deptMemberRepo: deptMember,
@@ -174,6 +182,7 @@ func TestPairManagementScopeUserIDs_HeadIncludesChildDepartmentAndTeam(t *testin
 	teamMember.EXPECT().GetByTeamID(teamID).Return([]entity.TeamMember{
 		{TeamID: teamID, MemberID: teamUser},
 	}, nil)
+	teamMember.EXPECT().GetByTeamIDs([]uint{}).Return(nil, nil)
 	teamMember.EXPECT().GetByMemberID(head).Return(nil, nil)
 
 	uc := &PlanningAccessUsecase{
@@ -197,6 +206,7 @@ func TestHasPairManagementAccess_UsesPairScopeNotMentor(t *testing.T) {
 	pairing := repomock.NewMockPairingRepository(ctrl)
 	pairing.EXPECT().GetByMentorID(uint(9)).Return(nil, nil)
 	pairing.EXPECT().GetByMenteeID(uint(9)).Return(nil, nil)
+	teamMember.EXPECT().GetByTeamIDs([]uint{}).Return(nil, nil)
 
 	uc := &PlanningAccessUsecase{teamMemberRepo: teamMember, pairingRepo: pairing}
 
@@ -211,9 +221,10 @@ func TestHasPairManagementAccess_UsesPairScopeMentorWithMentee(t *testing.T) {
 	teamMember.EXPECT().GetByMemberID(uint(9)).Return(nil, nil)
 	pairing := repomock.NewMockPairingRepository(ctrl)
 	pairing.EXPECT().GetByMentorID(uint(9)).Return([]entity.Pairing{
-		{Model: gorm.Model{ID: 1}, MentorID: 9, MenteeID: 42},
+		{ID: 1, MentorID: 9, MenteeID: 42},
 	}, nil)
 	pairing.EXPECT().GetByMenteeID(uint(9)).Return(nil, nil)
+	teamMember.EXPECT().GetByTeamIDs([]uint{}).Return(nil, nil)
 
 	uc := &PlanningAccessUsecase{teamMemberRepo: teamMember, pairingRepo: pairing}
 

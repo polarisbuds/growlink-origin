@@ -21,6 +21,8 @@ import (
 	logutils "growlink/internal/shared/logUtils"
 
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/google/uuid"
+	"github.com/redis/go-redis/v9"
 	"gorm.io/gorm"
 )
 
@@ -29,15 +31,31 @@ type AuthUsecase struct {
 	userRepo       repository_interface.UserRepository
 	deptRepo       repository_interface.DepartmentRepository
 	deptMemberRepo repository_interface.DepartmentMemberRepository
+	redisRepo      repository_interface.RedisRepository
+}
+
+type LoginResult struct {
+	Token string
+	User  outputmodel.UserOutput
 }
 
 const opAuth = "auth_usecase"
 
-func NewAuthUsecase(ldapClient ldap_interface.LDAPClient, userRepo repository_interface.UserRepository, deptRepo repository_interface.DepartmentRepository, deptMemberRepo repository_interface.DepartmentMemberRepository) *AuthUsecase {
-	return &AuthUsecase{ldapClient: ldapClient, userRepo: userRepo, deptRepo: deptRepo, deptMemberRepo: deptMemberRepo}
+func NewAuthUsecase(ldapClient ldap_interface.LDAPClient,
+	userRepo repository_interface.UserRepository,
+	deptRepo repository_interface.DepartmentRepository,
+	deptMemberRepo repository_interface.DepartmentMemberRepository,
+	redisRepo repository_interface.RedisRepository) *AuthUsecase {
+	return &AuthUsecase{
+		ldapClient:     ldapClient,
+		userRepo:       userRepo,
+		deptRepo:       deptRepo,
+		deptMemberRepo: deptMemberRepo,
+		redisRepo:      redisRepo,
+	}
 }
 
-func (uc *AuthUsecase) LoginLDAP(ctx context.Context, email, password string) (ret0 string, ret1 outputmodel.UserOutput, err error) {
+func (uc *AuthUsecase) LoginLDAP(ctx context.Context, email, password string) (loginResult LoginResult, err error) {
 	const op = opAuth + ".LoginLDAP"
 	done := logutils.Begin(ctx, logutils.LayerUsecase, op,
 		slog.String("email", email),
@@ -46,24 +64,24 @@ func (uc *AuthUsecase) LoginLDAP(ctx context.Context, email, password string) (r
 		done(err)
 	}()
 	if uc.ldapClient == nil {
-		return "", outputmodel.UserOutput{}, fmt.Errorf("LDAP認証は設定されていません")
+		return LoginResult{}, fmt.Errorf("LDAP認証は設定されていません")
 	}
 	loginName := strings.TrimSuffix(email, "@cap-net.co.jp")
 
 	ldapUser, err := uc.ldapClient.Authenticate(loginName, password)
 	if err != nil {
 		logutils.Error(ctx, logutils.LayerUsecase, op, "LDAP認証失敗", slog.String("email", email), slog.String("err", err.Error()))
-		return "", outputmodel.UserOutput{}, fmt.Errorf("LDAP認証に失敗しました: %w", err)
+		return LoginResult{}, fmt.Errorf("LDAP認証に失敗しました: %w", err)
 	}
 
 	if _, err = uc.ensureDepartmentFromLDAP(ctx, ldapUser.Department); err != nil {
-		return "", outputmodel.UserOutput{}, err
+		return LoginResult{}, err
 	}
 
 	user, err := uc.userRepo.GetByEmail(ldapUser.Mail)
 	if err != nil {
 		if !errors.Is(err, gorm.ErrRecordNotFound) {
-			return "", outputmodel.UserOutput{}, err
+			return LoginResult{}, err
 		}
 		user = &entity.User{
 			Name:      ldapUser.Name,
@@ -71,16 +89,16 @@ func (uc *AuthUsecase) LoginLDAP(ctx context.Context, email, password string) (r
 			Authority: valueobject.AuthorityGeneral,
 		}
 		if err = uc.userRepo.Create(user); err != nil {
-			return "", outputmodel.UserOutput{}, err
+			return LoginResult{}, err
 		}
 		deptID, err := uc.departmentIDForNewLDAPUser(ldapUser.Department)
 		if err != nil {
-			return "", outputmodel.UserOutput{}, err
+			return LoginResult{}, err
 		}
 		roleID := defaultRoleID()
 		members, err := uc.deptMemberRepo.GetByDepartmentID(deptID)
 		if err != nil {
-			return "", outputmodel.UserOutput{}, err
+			return LoginResult{}, err
 		}
 		members = append(members, entity.DepartmentMember{
 			DepartmentID: deptID,
@@ -88,34 +106,41 @@ func (uc *AuthUsecase) LoginLDAP(ctx context.Context, email, password string) (r
 			RoleID:       roleID,
 		})
 		if err = uc.deptMemberRepo.ReplaceByDepartment(deptID, members); err != nil {
-			return "", outputmodel.UserOutput{}, err
+			return LoginResult{}, err
 		}
 	} else {
 		user.Name = ldapUser.Name
 		if err = uc.userRepo.UpdateByID(user); err != nil {
-			return "", outputmodel.UserOutput{}, err
+			return LoginResult{}, err
 		}
 	}
 	if user.DeletedAt.Valid {
-		return "", outputmodel.UserOutput{}, fmt.Errorf("アカウントは削除されています")
+		return LoginResult{}, fmt.Errorf("アカウントは削除されています")
 	}
 	if user.Suspended {
-		return "", outputmodel.UserOutput{}, fmt.Errorf("アカウントは停止されています")
+		return LoginResult{}, fmt.Errorf("アカウントは停止されています")
 	}
 
-	token, err := issueToken(user)
+	token, jti, err := issueToken(user)
 	if err != nil {
-		return "", outputmodel.UserOutput{}, err
+		return LoginResult{}, err
 	}
 	logutils.Info(ctx, logutils.LayerUsecase, op, "ログイン成功",
 		slog.String("method", "ldap"),
 		slog.Uint64("user_id", uint64(user.ID)),
 		slog.String("operator_uuid", user.UUID.String()),
 	)
-	return token, converter.UserEntityToOutput(*user), nil
+	if err := uc.setLoginSession(ctx, user.UUID.String(), jti); err != nil {
+		return LoginResult{}, fmt.Errorf("セッション情報の書き込みに失敗しました: %w", err)
+	}
+	loginResult = LoginResult{
+		Token: token,
+		User:  converter.UserEntityToOutput(*user),
+	}
+	return loginResult, nil
 }
 
-func (uc *AuthUsecase) LoginBasic(ctx context.Context, email, password string) (ret0 string, ret1 outputmodel.UserOutput, err error) {
+func (uc *AuthUsecase) LoginBasic(ctx context.Context, email, password string) (loginResult LoginResult, err error) {
 	const op = opAuth + ".LoginBasic"
 	done := logutils.Begin(ctx, logutils.LayerUsecase, op,
 		slog.String("email", email),
@@ -125,32 +150,57 @@ func (uc *AuthUsecase) LoginBasic(ctx context.Context, email, password string) (
 	}()
 	user, err := uc.userRepo.GetByEmail(email)
 	if err != nil {
-		return "", outputmodel.UserOutput{}, fmt.Errorf("アカウントが存在しません")
+		return LoginResult{}, fmt.Errorf("アカウントが存在しません")
 	}
 	if user.Password == nil {
-		return "", outputmodel.UserOutput{}, fmt.Errorf("パスワードが入力されていません")
+		return LoginResult{}, fmt.Errorf("パスワードが入力されていません")
 	}
 	ok, err := crypto.VerifyPassword(password, config.GetPepper(), *user.Password)
 	if err != nil || !ok {
-		return "", outputmodel.UserOutput{}, fmt.Errorf("メールアドレスかパスワードが誤っています")
+		return LoginResult{}, fmt.Errorf("メールアドレスかパスワードが誤っています")
 	}
 	if user.Suspended {
-		return "", outputmodel.UserOutput{}, fmt.Errorf("アカウントは停止されています")
+		return LoginResult{}, fmt.Errorf("アカウントは停止されています")
 	}
-	token, err := issueToken(user)
+	token, jti, err := issueToken(user)
 	if err != nil {
-		return "", outputmodel.UserOutput{}, err
+		return LoginResult{}, err
 	}
 	logutils.Info(ctx, logutils.LayerUsecase, op, "ログイン成功",
 		slog.String("method", "basic"),
 		slog.Uint64("user_id", uint64(user.ID)),
 		slog.String("operator_uuid", user.UUID.String()),
 	)
-	return token, converter.UserEntityToOutput(*user), nil
+	if err := uc.setLoginSession(ctx, user.UUID.String(), jti); err != nil {
+		return LoginResult{}, fmt.Errorf("セッション情報の書き込みに失敗しました: %w", err)
+	}
+	loginResult = LoginResult{
+		Token: token,
+		User:  converter.UserEntityToOutput(*user),
+	}
+	return loginResult, nil
 }
 
-func issueToken(user *entity.User) (string, error) {
+func (uc *AuthUsecase) setLoginSession(ctx context.Context, uuid, jti string) error {
+	session := entity.UserSession{
+		JTI:       jti,
+		LoginedAt: time.Now(),
+	}
+
+	if err := uc.redisRepo.Set(ctx, uuid, session, &redis.SetArgs{
+		TTL:     1 * time.Hour,
+		KeepTTL: false,
+	}); err != nil {
+		logutils.Error(ctx, logutils.LayerUsecase, opAuth+".setLoginSession", "セッションの作成に失敗しました", "uuid", uuid, "jti", jti, "err", err.Error())
+		return err
+	}
+	return nil
+}
+
+func issueToken(user *entity.User) (token string, jti string, err error) {
+	jti = uuid.NewString()
 	claims := auth.CustomClaims{
+		ID:         jti,
 		UserID:     user.ID,
 		UUID:       user.UUID.String(),
 		Email:      user.Email,
@@ -160,7 +210,8 @@ func issueToken(user *entity.User) (string, error) {
 		ExpiresAt:  jwt.NewNumericDate(time.Now().Add(1 * time.Hour)),
 		IssuedAt:   jwt.NewNumericDate(time.Now()),
 	}
-	return jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString([]byte(config.GetJWTKey()))
+	token, err = jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString([]byte(config.GetJWTKey()))
+	return token, jti, err
 }
 
 func defaultRoleID() uint {

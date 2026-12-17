@@ -13,8 +13,8 @@ import (
 	"growlink/internal/application/usecase/meeting_usecase"
 	"growlink/internal/application/usecase/pairing_usecase"
 	"growlink/internal/application/usecase/planning_usecase"
+	"growlink/internal/application/usecase/redis_usecase"
 	"growlink/internal/application/usecase/setting_usecase"
-	repository_interface "growlink/internal/domain/interface/repository"
 	"growlink/internal/shared/config"
 
 	"github.com/labstack/echo/v5"
@@ -34,23 +34,14 @@ type Deps struct {
 	Planning    *planning_usecase.PlanningAccessUsecase
 	LineWorks   *lineworks_usecase.LineWorksUsecase
 	Log         *log_usecase.LogUsecase
-
-	MeetingRepo    repository_interface.MeetingRepository
-	AnswerRepo     repository_interface.AnswerRepository
-	PairingRepo    repository_interface.PairingRepository
-	TemplateRepo   repository_interface.TemplateRepository
-	UserRepo       repository_interface.UserRepository
-	TeamRepo       repository_interface.TeamRepository
-	TeamMemberRepo repository_interface.TeamMemberRepository
-	DepartmentRepo repository_interface.DepartmentRepository
-	RoleRepo       repository_interface.RoleRepository
+	UserSession *redis_usecase.UserSessionUsecase
 }
 
 func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 	e.File("/favicon.ico", "favicon.ico")
 	e.Static("/static", "static")
 	e.Static("/_app", "static/app/_app")
-	e.Static("/uploads", config.GetUploadDir(), JWTConfig(auditLogger), ActiveUserCheck(deps.UserRepo, auditLogger))
+	e.Static("/uploads", config.GetUploadDir(), JWTConfig(auditLogger), ActiveUserCheck(deps.Management.UserAdmin, auditLogger), LivingSessionCheck(deps.UserSession, auditLogger))
 
 	ah := api.New(api.Deps{
 		Auth:        deps.Auth,
@@ -65,6 +56,7 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 		Lineworks:   deps.LineWorks,
 		Log:         deps.Log,
 		HealthCheck: deps.Healthcheck,
+		UserSession: deps.UserSession,
 	})
 
 	// ログインページのみGoサーバで担当
@@ -74,12 +66,12 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 	e.GET("/api/v1/health", ah.Helthcheck)
 
 	spa := page.ServeSPA
-	auth := e.Group("", JWTConfig(auditLogger), ActiveUserCheck(deps.UserRepo, auditLogger))
+	auth := e.Group("", JWTConfig(auditLogger), ActiveUserCheck(deps.Management.UserAdmin, auditLogger), LivingSessionCheck(deps.UserSession, auditLogger))
 	auth.GET("/", spa, auditLogging(auditLogger, false))
 
+	auth.GET("/meetings/:uuid", spa, auditLogging(auditLogger, false))
 	auth.GET("/planning/meetings", spa, auditLogging(auditLogger, false))
 	auth.GET("/planning/meetings/new", spa, auditLogging(auditLogger, false))
-	auth.GET("/planning/meetings/:uuid", spa, auditLogging(auditLogger, false))
 	auth.GET("/planning/templates", spa, auditLogging(auditLogger, false))
 	auth.GET("/planning/templates/new", spa, auditLogging(auditLogger, false))
 	auth.GET("/planning/templates/:uuid", spa, auditLogging(auditLogger, false))
@@ -90,7 +82,7 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 	auth.GET("/progress", spa, ProgressPage(), auditLogging(auditLogger, false))
 	auth.GET("/logout", ph.LogoutPage, auditLogging(auditLogger, true))
 
-	apiAuth := e.Group("/api/v1", APIJWTConfig(auditLogger), ActiveUserCheckAPI(deps.UserRepo, auditLogger))
+	apiAuth := e.Group("/api/v1", APIJWTConfig(auditLogger), ActiveUserCheckAPI(deps.Management.UserAdmin, auditLogger), LivingSessionCheckAPI(deps.UserSession, auditLogger))
 	apiAuth.POST("/logout", ah.Logout, auditLogging(auditLogger, true))
 	apiAuth.GET("/avatar/me", ah.AvatarMe, auditLogging(auditLogger, false))
 	apiAuth.GET("/avatar/:uuid", ah.AvatarByUUID, auditLogging(auditLogger, false))

@@ -9,6 +9,7 @@ import (
 	"growlink/internal/application/usecase/meeting_usecase"
 	"growlink/internal/application/usecase/pairing_usecase"
 	"growlink/internal/application/usecase/planning_usecase"
+	"growlink/internal/application/usecase/redis_usecase"
 	"growlink/internal/application/usecase/setting_usecase"
 )
 
@@ -25,6 +26,7 @@ type Deps struct {
 	Lineworks   *lineworks_usecase.LineWorksUsecase
 	Log         *log_usecase.LogUsecase
 	HealthCheck *healthcheck_usecase.HealthcheckUsecase
+	UserSession *redis_usecase.UserSessionUsecase
 }
 
 type Handler struct {

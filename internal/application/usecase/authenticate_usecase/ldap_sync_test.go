@@ -61,7 +61,7 @@ func TestSyncDirectory_CreatesMissingUser(t *testing.T) {
 		return nil
 	})
 
-	uc := authenticate_usecase.NewAuthUsecase(ldap, userRepo, deptRepo, deptMember)
+	uc := authenticate_usecase.NewAuthUsecase(ldap, userRepo, deptRepo, deptMember, nil)
 	require.NoError(t, uc.SyncDirectory(context.Background()))
 }
 
@@ -99,7 +99,7 @@ func TestSyncDirectory_MovesDepartmentAndKeepsRole(t *testing.T) {
 		return nil
 	})
 
-	uc := authenticate_usecase.NewAuthUsecase(ldap, userRepo, deptRepo, deptMember)
+	uc := authenticate_usecase.NewAuthUsecase(ldap, userRepo, deptRepo, deptMember, nil)
 	require.NoError(t, uc.SyncDirectory(context.Background()))
 }
 
@@ -127,7 +127,7 @@ func TestSyncDirectory_SkipsPasswordUsersAndSuspendsMissing(t *testing.T) {
 	deptRepo.EXPECT().GetByName("開発部").Return(&entity.Department{Model: gorm.Model{ID: 5}, Name: "開発部"}, nil)
 	userRepo.EXPECT().SetSuspendedByIDs([]uint{3}, true).Return(nil)
 
-	uc := authenticate_usecase.NewAuthUsecase(ldap, userRepo, deptRepo, deptMember)
+	uc := authenticate_usecase.NewAuthUsecase(ldap, userRepo, deptRepo, deptMember, nil)
 	require.NoError(t, uc.SyncDirectory(context.Background()))
 }
 
@@ -154,7 +154,7 @@ func TestSyncDirectory_DoesNotUnsuspend(t *testing.T) {
 	}}, nil)
 	deptRepo.EXPECT().GetByName("開発部").Return(&entity.Department{Model: gorm.Model{ID: 5}, Name: "開発部"}, nil)
 
-	uc := authenticate_usecase.NewAuthUsecase(ldap, userRepo, deptRepo, deptMember)
+	uc := authenticate_usecase.NewAuthUsecase(ldap, userRepo, deptRepo, deptMember, nil)
 	require.NoError(t, uc.SyncDirectory(context.Background()))
 }
 
@@ -166,12 +166,12 @@ func TestSyncDirectory_EmptyOrFailedListChangesNothing(t *testing.T) {
 
 	ldapEmpty := ldapmock.NewMockLDAPClient(ctrl)
 	ldapEmpty.EXPECT().ListProperActive().Return([]ldap_entity.LDAPUser{}, nil)
-	uc := authenticate_usecase.NewAuthUsecase(ldapEmpty, userRepo, deptRepo, deptMember)
+	uc := authenticate_usecase.NewAuthUsecase(ldapEmpty, userRepo, deptRepo, deptMember, nil)
 	require.NoError(t, uc.SyncDirectory(context.Background()))
 
 	ldapErr := ldapmock.NewMockLDAPClient(ctrl)
 	ldapErr.EXPECT().ListProperActive().Return(nil, errors.New("dial failed"))
-	uc = authenticate_usecase.NewAuthUsecase(ldapErr, userRepo, deptRepo, deptMember)
+	uc = authenticate_usecase.NewAuthUsecase(ldapErr, userRepo, deptRepo, deptMember, nil)
 	require.NoError(t, uc.SyncDirectory(context.Background()))
 }
 

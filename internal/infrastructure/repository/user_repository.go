@@ -93,7 +93,10 @@ func (repo *UserRepository) Create(user *entity.User) (err error) {
 func (repo *UserRepository) GetByID(id uint) (ret0 *entity.User, err error) {
 	user, err := gorm.G[entity.User](repo.db).Where("id = ?", id).Order("id ASC").First(repo.ctx)
 	if err != nil {
-		return nil, fmt.Errorf("指定されたユーザIDは存在しませんでした: %w", err)
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, err
+		}
+		return nil, fmt.Errorf("指定ユーザの取得に失敗しました: %w", err)
 	}
 	return &user, nil
 }

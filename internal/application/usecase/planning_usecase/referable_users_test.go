@@ -137,6 +137,8 @@ func TestHasPairManagementAccess_NoScope(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	teamMember := repomock.NewMockTeamMemberRepository(ctrl)
 	teamMember.EXPECT().GetByMemberID(uint(7)).Return(nil, nil)
+	teamMember.EXPECT().GetByTeamIDs([]uint{}).Return(nil, nil)
+
 	pairing := repomock.NewMockPairingRepository(ctrl)
 	pairing.EXPECT().GetByMentorID(uint(7)).Return(nil, nil)
 	pairing.EXPECT().GetByMenteeID(uint(7)).Return(nil, nil)

@@ -26,6 +26,7 @@ import (
 	"growlink/internal/application/usecase/meeting_usecase"
 	"growlink/internal/application/usecase/pairing_usecase"
 	"growlink/internal/application/usecase/planning_usecase"
+	"growlink/internal/application/usecase/redis_usecase"
 	"growlink/internal/application/usecase/setting_usecase"
 	"growlink/internal/domain/valueobject"
 	"growlink/internal/infrastructure/external/ldap"
@@ -160,7 +161,7 @@ func main() {
 		os.Exit(2)
 	}
 
-	authUC := authenticate_usecase.NewAuthUsecase(ldapClient, userRepo, deptRepo, deptMemberRepo)
+	authUC := authenticate_usecase.NewAuthUsecase(ldapClient, userRepo, deptRepo, deptMemberRepo, sessionRepo)
 	answerCommenter := meeting_usecase.NewAnswerCommenterUsecase(answerCommentRepo)
 	meetingBundle := meeting_usecase.Bundle{
 		List:                   meeting_usecase.NewMeetingListUsecase(meetingRepo, pairingRepo),
@@ -249,27 +250,19 @@ func main() {
 
 	pairingListCreatorUC := pairing_usecase.NewPairingListCreatorUsecase(pairingRepo, userRepo)
 	deps := handler.Deps{
-		Healthcheck:    healthcheckUC,
-		Auth:           authUC,
-		Meeting:        meetingBundle,
-		Management:     managementBundle,
-		Pairing:        pairingListCreatorUC,
-		PairingBrk:     pairing_usecase.NewPairingBreakerUsecase(pairingRepo, userRepo),
-		Setting:        setting_usecase.NewIconRegisterUsecase(uploadRepo, userRepo),
-		SettingRm:      setting_usecase.NewIconRemoverUsecase(uploadRepo, userRepo),
-		Profile:        setting_usecase.NewProfileUsecase(userRepo),
-		MeetingRepo:    meetingRepo,
-		AnswerRepo:     answerRepo,
-		PairingRepo:    pairingRepo,
-		TemplateRepo:   templateRepo,
-		UserRepo:       userRepo,
-		TeamRepo:       teamRepo,
-		TeamMemberRepo: teamMemberRepo,
-		DepartmentRepo: deptRepo,
-		RoleRepo:       roleRepo,
-		Planning:       planningAccess,
-		LineWorks:      lineworks_usecase.New(client, lineWorksMessageSettingRepo, meetingRepo, pairingRepo),
-		Log:            log_usecase.NewLogUsecase(logRepo),
+		Healthcheck: healthcheckUC,
+		Auth:        authUC,
+		Meeting:     meetingBundle,
+		Management:  managementBundle,
+		Pairing:     pairingListCreatorUC,
+		PairingBrk:  pairing_usecase.NewPairingBreakerUsecase(pairingRepo, userRepo),
+		Setting:     setting_usecase.NewIconRegisterUsecase(uploadRepo, userRepo),
+		SettingRm:   setting_usecase.NewIconRemoverUsecase(uploadRepo, userRepo),
+		Profile:     setting_usecase.NewProfileUsecase(userRepo),
+		Planning:    planningAccess,
+		LineWorks:   lineworks_usecase.New(client, lineWorksMessageSettingRepo, meetingRepo, pairingRepo),
+		Log:         log_usecase.NewLogUsecase(logRepo),
+		UserSession: redis_usecase.NewUserSessionUsecase(sessionRepo),
 	}
 
 	handler.RegisterRoutes(ec, deps, logs.Audit)

@@ -5,7 +5,8 @@ import (
 	"net/http"
 
 	"growlink/internal/adapter/handler/authctx"
-	repository_interface "growlink/internal/domain/interface/repository"
+	"growlink/internal/application/usecase/management_usecase/user_admin_usecase"
+	"growlink/internal/application/usecase/redis_usecase"
 	"growlink/internal/domain/valueobject"
 	"growlink/internal/shared/auth"
 	"growlink/internal/shared/config"
@@ -130,36 +131,73 @@ func AuthorityAtLeastAPI(min valueobject.Authority) echo.MiddlewareFunc {
 	}
 }
 
-func ActiveUserCheck(userRepo repository_interface.UserRepository, auditLogger *slog.Logger) echo.MiddlewareFunc {
+func ActiveUserCheck(userAdminUC *user_admin_usecase.UserAdmin, auditLogger *slog.Logger) echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c *echo.Context) error {
 			claims := authctx.Claims(c)
 			if claims == nil {
 				return next(c)
 			}
-			user, err := userRepo.GetByID(claims.UserID)
-			if err != nil || user.Suspended {
-				c.SetCookie(&http.Cookie{Name: authctx.CookieNameToken, Value: "", Path: config.CookiePath(), MaxAge: -1})
-				return c.Redirect(http.StatusFound, config.PublicPath("/login"))
+
+			if isActive, err := userAdminUC.UserIsActive(claims.UserID); err == nil && isActive {
+				return next(c)
 			}
-			return next(c)
+
+			authctx.ClearTokenCookie(c)
+			return c.Redirect(http.StatusFound, config.PublicPath("/login"))
 		}
 	}
 }
 
-func ActiveUserCheckAPI(userRepo repository_interface.UserRepository, auditLogger *slog.Logger) echo.MiddlewareFunc {
+func ActiveUserCheckAPI(userAdminUC *user_admin_usecase.UserAdmin, auditLogger *slog.Logger) echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c *echo.Context) error {
 			claims := authctx.Claims(c)
 			if claims == nil {
 				return next(c)
 			}
-			user, err := userRepo.GetByID(claims.UserID)
-			if err != nil || user.Suspended {
-				c.SetCookie(&http.Cookie{Name: authctx.CookieNameToken, Value: "", Path: config.CookiePath(), MaxAge: -1})
-				return c.JSON(http.StatusForbidden, map[string]string{"error": "account suspended"})
+
+			if isActive, err := userAdminUC.UserIsActive(claims.UserID); err == nil && isActive {
+				return next(c)
 			}
-			return next(c)
+
+			authctx.ClearTokenCookie(c)
+			return c.JSON(http.StatusForbidden, map[string]string{"error": "account suspended"})
+		}
+	}
+}
+
+func LivingSessionCheck(sessionUC *redis_usecase.UserSessionUsecase, auditLogger *slog.Logger) echo.MiddlewareFunc {
+	return func(next echo.HandlerFunc) echo.HandlerFunc {
+		return func(c *echo.Context) error {
+			claims := authctx.Claims(c)
+			if claims == nil {
+				return next(c)
+			}
+
+			if sessionUC.IsLivingSession(c.Request().Context(), claims.UUID, claims.ID) {
+				return next(c)
+			}
+
+			authctx.ClearTokenCookie(c)
+			return c.Redirect(http.StatusFound, config.PublicPath("/login"))
+		}
+	}
+}
+
+func LivingSessionCheckAPI(sessionUC *redis_usecase.UserSessionUsecase, auditLogger *slog.Logger) echo.MiddlewareFunc {
+	return func(next echo.HandlerFunc) echo.HandlerFunc {
+		return func(c *echo.Context) error {
+			claims := authctx.Claims(c)
+			if claims == nil {
+				return next(c)
+			}
+
+			if sessionUC.IsLivingSession(c.Request().Context(), claims.UUID, claims.ID) {
+				return next(c)
+			}
+
+			return c.JSON(http.StatusForbidden, map[string]string{"error": "session timeout"})
 		}
 	}
 }
