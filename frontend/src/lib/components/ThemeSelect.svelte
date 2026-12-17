@@ -79,7 +79,7 @@
             onclick={closeModal}
             aria-label="閉じる">✕</button>
         <h3 id="theme-modal-title" class="pr-10 text-lg font-bold">
-            テーマのリスト
+            Theme
         </h3>
         <div
             class="mt-4 grid min-h-0 flex-1 grid-cols-2 gap-3 overflow-y-auto px-1 py-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
