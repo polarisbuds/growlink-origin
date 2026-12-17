@@ -2,6 +2,7 @@ package outputmodel
 
 type TemplateOutput struct {
 	ID          uint          `json:"-"`
+	No          uint          `json:"no"`
 	UUID        string        `json:"uuid"`
 	Title       string        `json:"title"`
 	Description string        `json:"description"`

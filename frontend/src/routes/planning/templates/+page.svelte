@@ -17,6 +17,7 @@
         isRequire?: boolean;
     };
     type Template = {
+        no: number;
         uuid: string;
         createdAt?: string;
         title?: string;
@@ -46,15 +47,23 @@
         topics: [],
     });
 
-    function sortByCreatedAt(list: Template[]) {
+    function sortByNo(list: Template[]) {
         return [...list].sort((a, b) => {
-            const aTime = a.createdAt ? Date.parse(a.createdAt) : 0;
-            const bTime = b.createdAt ? Date.parse(b.createdAt) : 0;
-            if (aTime !== bTime) return bTime - aTime;
-            const titleCmp = (a.title || "").localeCompare(b.title || "", "ja");
-            if (titleCmp !== 0) return titleCmp;
-            return a.uuid.localeCompare(b.uuid);
+            const asc = a.no - b.no;
+            if (asc === 0) {
+                return sortByCreatedAt(a, b);
+            }
+            return asc;
         });
+    }
+
+    function sortByCreatedAt(a: Template, b: Template): number {
+        const aTime = a.createdAt ? Date.parse(a.createdAt) : 0;
+        const bTime = b.createdAt ? Date.parse(b.createdAt) : 0;
+        if (aTime !== bTime) return bTime - aTime;
+        const titleCmp = (a.title || "").localeCompare(b.title || "", "ja");
+        if (titleCmp !== 0) return titleCmp;
+        return a.uuid.localeCompare(b.uuid);
     }
 
     let displayedTemplates = $derived.by(() => {
@@ -67,7 +76,7 @@
 
     async function reloadTemplates() {
         const list = await api<Template[]>("GET", "/api/v1/templates");
-        templates = sortByCreatedAt(list);
+        templates = sortByNo(list);
         if (active) {
             const next = templates.find((x) => x.uuid === active!.uuid);
             if (next) active = next;
@@ -98,7 +107,7 @@
             api<{ name?: string }>("GET", "/api/v1/setting/profile"),
             ensureSession(),
         ]);
-        templates = sortByCreatedAt(list);
+        templates = sortByNo(list);
         currentUserName = profile.name || "";
         isSystemAdmin = avatar?.isSystemAdmin ?? false;
     });
@@ -254,7 +263,9 @@
         </p>
     </div>
     <div class="flex justify-end items-center">
-        <a href={withBase("/planning/templates/new")} class="btn btn-primary btn-sm">
+        <a
+            href={withBase("/planning/templates/new")}
+            class="btn btn-primary btn-sm">
             <Plus></Plus>
             新規作成
         </a>
@@ -284,7 +295,7 @@
             該当するテンプレートがありません
         </div>
     {:else}
-        {#each displayedTemplates.entries() as [idx, t] (t.uuid)}
+        {#each displayedTemplates as t (t.uuid)}
             <div
                 role="button"
                 tabindex="0"
@@ -293,7 +304,7 @@
                 onkeydown={(e) => e.key === "Enter" && openView(t)}>
                 <div class="flex min-w-0 items-center justify-between gap-3">
                     <div class="flex min-w-0 items-center gap-2">
-                        <span class="badge badge-ghost shrink-0">#{idx}</span>
+                        <span class="badge badge-ghost shrink-0">#{t.no}</span>
                         <span class="truncate font-medium">{t.title}</span>
                         {#if t.isSample}
                             <span class="badge badge-outline shrink-0">

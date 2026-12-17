@@ -29,6 +29,7 @@ func TemplateEntityToOutput(e entity.Template) outputmodel.TemplateOutput {
 		createdAt = e.CreatedAt.UTC().Format(time.RFC3339)
 	}
 	return outputmodel.TemplateOutput{
+		No:          e.No,
 		ID:          e.ID,
 		UUID:        e.UUID.String(),
 		Title:       e.Title,
