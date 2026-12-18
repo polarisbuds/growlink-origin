@@ -3,6 +3,7 @@ node_modules
 
 # Generated files
 frontend/.svelte-kit/
+frontend/.svelte-kit-prod/
 static/css/output.css
 static/vendor/
 static/app/

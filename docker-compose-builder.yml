@@ -9,6 +9,7 @@ services:
         volumes:
             - .:/src
             - builder_frontend_node_modules:/src/frontend/node_modules
+            - builder_frontend_svelte_kit:/src/frontend/.svelte-kit-prod
             - builder_bun_cache:/root/.bun
         environment:
             BASE_PATH: /growlink
@@ -72,6 +73,8 @@ services:
 volumes:
     builder_frontend_node_modules:
         name: growlink-builder-frontend-node-modules
+    builder_frontend_svelte_kit:
+        name: growlink-builder-frontend-svelte-kit
     builder_bun_cache:
         name: growlink-builder-bun-cache
     builder_go_build_cache:
