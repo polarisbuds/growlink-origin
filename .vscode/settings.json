@@ -10,5 +10,7 @@
     },
     "[svelte]": {
         "editor.defaultFormatter": "svelte.svelte-vscode"
-    }
+    },
+    "css.lint.unknownAtRules": "ignore",
+    "json.schemaDownload.enable": true
 }
