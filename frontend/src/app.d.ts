@@ -1,9 +1,9 @@
 declare global {
-	namespace App {
-		interface PageData {
-			breadcrumb?: string;
-		}
-	}
+    namespace App {
+        interface PageData {
+            breadcrumb?: string;
+        }
+    }
 }
 
 export {};

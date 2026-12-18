@@ -18,9 +18,7 @@ export function orgSiblingGroupKey(n: OrgTreeNode): string {
     return `${n.kind}::${n.parentUuid ?? ""}`;
 }
 
-export function buildOrgSiblingOrders(
-    tree: OrgTreeNode[],
-): Record<string, string[]> {
+export function buildOrgSiblingOrders(tree: OrgTreeNode[]): Record<string, string[]> {
     const out: Record<string, string[]> = {};
     for (const n of tree) {
         const key = orgSiblingGroupKey(n);
@@ -32,10 +30,7 @@ export function buildOrgSiblingOrders(
     return out;
 }
 
-export function siblingIndex(
-    orders: Record<string, string[]>,
-    n: OrgTreeNode,
-): number {
+export function siblingIndex(orders: Record<string, string[]>, n: OrgTreeNode): number {
     const ids = orders[orgSiblingGroupKey(n)] ?? [];
     return ids.indexOf(n.uuid);
 }
@@ -52,10 +47,7 @@ function subtreeEndIndex(visible: OrgTreeNode[], deptRowIndex: number): number {
     return end;
 }
 
-function visibleTeamRowIndices(
-    visible: OrgTreeNode[],
-    parentUuid: string,
-): number[] {
+function visibleTeamRowIndices(visible: OrgTreeNode[], parentUuid: string): number[] {
     const idx: number[] = [];
     for (let i = 0; i < visible.length; i++) {
         const n = visible[i];
@@ -66,10 +58,7 @@ function visibleTeamRowIndices(
     return idx;
 }
 
-function visibleDepartmentSiblingIndices(
-    visible: OrgTreeNode[],
-    parentUuid: string,
-): number[] {
+function visibleDepartmentSiblingIndices(visible: OrgTreeNode[], parentUuid: string): number[] {
     const idx: number[] = [];
     for (let i = 0; i < visible.length; i++) {
         const n = visible[i];
@@ -145,18 +134,12 @@ export function visibleBlockRange(
     return { start, end: subtreeEndIndex(nodes, start) };
 }
 
-export function removeVisibleBlock(
-    nodes: OrgTreeNode[],
-    uuid: string,
-): OrgTreeNode[] {
+export function removeVisibleBlock(nodes: OrgTreeNode[], uuid: string): OrgTreeNode[] {
     const range = visibleBlockRange(nodes, uuid);
     if (!range) {
         return nodes;
     }
-    return [
-        ...nodes.slice(0, range.start),
-        ...nodes.slice(range.end + 1),
-    ];
+    return [...nodes.slice(0, range.start), ...nodes.slice(range.end + 1)];
 }
 
 /** 表示リスト上でブロックを insertAt へ移す（切り出し後のインデックス） */
@@ -170,10 +153,7 @@ export function moveVisibleBlock(
         return null;
     }
     const block = nodes.slice(range.start, range.end + 1);
-    const without = [
-        ...nodes.slice(0, range.start),
-        ...nodes.slice(range.end + 1),
-    ];
+    const without = [...nodes.slice(0, range.start), ...nodes.slice(range.end + 1)];
     return [...without.slice(0, insertAt), ...block, ...without.slice(insertAt)];
 }
 

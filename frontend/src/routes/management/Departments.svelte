@@ -175,10 +175,7 @@
     }
 
     let orgMemberPickUsers = $derived.by(() => {
-        if (
-            orgMemberPickTarget === "manager" ||
-            orgMemberPickTarget === "head"
-        ) {
+        if (orgMemberPickTarget === "manager" || orgMemberPickTarget === "head") {
             return managerPickerUsers;
         }
         if (
@@ -240,22 +237,16 @@
     });
 
     let orgMemberPickExcludeUuids = $derived.by(() => {
-        if (
-            orgMemberPickTarget === "head" ||
-            orgMemberPickTarget === "leader"
-        ) {
+        if (orgMemberPickTarget === "head" || orgMemberPickTarget === "leader") {
             return [] as string[];
         }
         if (orgPickOwner === "createDept") {
             if (orgMemberPickTarget === "manager") {
-                return createDeptForm.headUserUuid
-                    ? [createDeptForm.headUserUuid]
-                    : [];
+                return createDeptForm.headUserUuid ? [createDeptForm.headUserUuid] : [];
             }
-            return [
-                createDeptForm.headUserUuid,
-                ...createDeptForm.managerUserUuids,
-            ].filter((id): id is string => !!id);
+            return [createDeptForm.headUserUuid, ...createDeptForm.managerUserUuids].filter(
+                (id): id is string => !!id,
+            );
         }
         if (orgPickOwner === "createTeam") {
             return createTeamForm.leaderUuid ? [createTeamForm.leaderUuid] : [];
@@ -263,11 +254,9 @@
         if (orgMemberPickTarget === "manager") {
             return orgEdit.headUserUuid ? [orgEdit.headUserUuid] : [];
         }
-        return [
-            orgEdit.headUserUuid,
-            ...orgEdit.managerUserUuids,
-            orgEdit.leaderUuid,
-        ].filter((id): id is string => !!id);
+        return [orgEdit.headUserUuid, ...orgEdit.managerUserUuids, orgEdit.leaderUuid].filter(
+            (id): id is string => !!id,
+        );
     });
 
     function applyOrgMemberPick(uuids: string[]) {
@@ -327,14 +316,10 @@
         orgListPickTarget === "child" ? "子部署を選択" : "チームを選択",
     );
 
-    let orgListPickUnitLabel = $derived(
-        orgListPickTarget === "child" ? "部署" : "チーム",
-    );
+    let orgListPickUnitLabel = $derived(orgListPickTarget === "child" ? "部署" : "チーム");
 
     let orgListPickSelectedUuids = $derived(
-        orgListPickTarget === "child"
-            ? orgEdit.childDepartmentUuids
-            : orgEdit.teamUuids,
+        orgListPickTarget === "child" ? orgEdit.childDepartmentUuids : orgEdit.teamUuids,
     );
 
     function applyOrgListPick(uuids: string[]) {
@@ -347,16 +332,11 @@
     }
 
     function departmentNameByUuid(uuid: string): string {
-        return (
-            options.departments.find((d: OptionDepartment) => d.uuid === uuid)
-                ?.name || uuid
-        );
+        return options.departments.find((d: OptionDepartment) => d.uuid === uuid)?.name || uuid;
     }
 
     function teamNameByUuid(uuid: string): string {
-        return (
-            options.teams.find((t: OptionTeam) => t.uuid === uuid)?.name || uuid
-        );
+        return options.teams.find((t: OptionTeam) => t.uuid === uuid)?.name || uuid;
     }
 
     function filteredListedOrgUuids(
@@ -367,10 +347,7 @@
         const q = search.trim().toLowerCase();
         if (!q) return uuids;
         return uuids.filter((id) => {
-            const label =
-                kind === "child"
-                    ? departmentNameByUuid(id)
-                    : teamNameByUuid(id);
+            const label = kind === "child" ? departmentNameByUuid(id) : teamNameByUuid(id);
             return label.toLowerCase().includes(q);
         });
     }
@@ -400,9 +377,7 @@
         return u.authority !== "general";
     }
 
-    let departmentLeaderCandidates = $derived(
-        users.filter(isDepartmentLeaderCandidate),
-    );
+    let departmentLeaderCandidates = $derived(users.filter(isDepartmentLeaderCandidate));
     let managerPickerUsers = $derived(
         departmentLeaderCandidates.map((u) => ({
             uuid: u.uuid,
@@ -453,9 +428,7 @@
 
     function collapseDeptToRootLevel() {
         expandedDeptUuids = new Set(
-            orgTree
-                .filter((n) => n.kind === "department" && n.depth < 1)
-                .map((n) => n.uuid),
+            orgTree.filter((n) => n.kind === "department" && n.depth < 1).map((n) => n.uuid),
         );
     }
 
@@ -478,10 +451,7 @@
         const tree = await loadOrgTreeApi();
         if (tree) {
             orgTree = tree;
-            expandedDeptUuids = syncExpandedAfterOrgTreeLoad(
-                orgTree,
-                expandedDeptUuids,
-            );
+            expandedDeptUuids = syncExpandedAfterOrgTreeLoad(orgTree, expandedDeptUuids);
         } else if (!silent) {
             orgTree = [];
             expandedDeptUuids = new Set();
@@ -489,11 +459,7 @@
         if (!silent) orgLoading = false;
     }
 
-    async function moveOrgOrder(
-        kind: "department" | "team",
-        uuid: string,
-        index: number,
-    ) {
+    async function moveOrgOrder(kind: "department" | "team", uuid: string, index: number) {
         try {
             await api("POST", "/api/v1/management/org/order", {
                 kind,
@@ -533,8 +499,7 @@
         try {
             await api("POST", "/api/v1/management/departments", {
                 name: createDeptForm.name,
-                parentDepartmentUuid:
-                    createDeptForm.parentDepartmentUuid || undefined,
+                parentDepartmentUuid: createDeptForm.parentDepartmentUuid || undefined,
                 headUserUuid: headUuid || undefined,
                 managerUserUuids,
                 userUuids,
@@ -590,10 +555,7 @@
                 memberUuids,
             });
         } catch (e) {
-            showToast(
-                apiErrorMessage(e, "チームの作成に失敗しました"),
-                "error",
-            );
+            showToast(apiErrorMessage(e, "チームの作成に失敗しました"), "error");
             return;
         }
         createTeamOpen = false;
@@ -644,18 +606,14 @@
                     headUuid ? [headUuid] : [],
                     managerUserUuids,
                 ]);
-                await api(
-                    "PUT",
-                    `/api/v1/management/departments/${orgDetail.uuid}`,
-                    {
-                        name: orgEdit.name,
-                        childDepartmentUuids: orgEdit.childDepartmentUuids,
-                        teamUuids: orgEdit.teamUuids,
-                        headUserUuid: headUuid,
-                        managerUserUuids,
-                        userUuids,
-                    },
-                );
+                await api("PUT", `/api/v1/management/departments/${orgDetail.uuid}`, {
+                    name: orgEdit.name,
+                    childDepartmentUuids: orgEdit.childDepartmentUuids,
+                    teamUuids: orgEdit.teamUuids,
+                    headUserUuid: headUuid,
+                    managerUserUuids,
+                    userUuids,
+                });
             }
         } catch (e) {
             showToast(apiErrorMessage(e, "保存に失敗しました"), "error");
@@ -775,8 +733,7 @@
             </button>
         </div>
     </div>
-    <div
-        class="rounded-3xl border border-base-300 bg-base-100 shadow-sm overflow-hidden">
+    <div class="rounded-3xl border border-base-300 bg-base-100 shadow-sm overflow-hidden">
         {#if orgLoading}
             <div class="p-6 space-y-3">
                 {#each Array(6) as _, i (i)}
@@ -810,9 +767,7 @@
     onPick: () => void,
 )}
     {@const listSearch =
-        searchKind === "member" || searchKind === "leader"
-            ? orgMemberSearch
-            : orgManagerSearch}
+        searchKind === "member" || searchKind === "leader" ? orgMemberSearch : orgManagerSearch}
     {@const visibleUuids = filteredListedUuids(uuids, listSearch)}
     <div class="space-y-2">
         <div class="flex items-center justify-between gap-2">
@@ -825,10 +780,7 @@
                 {/if}
             </span>
             {#if editable}
-                <button
-                    type="button"
-                    class="btn btn-outline btn-xs"
-                    onclick={onPick}>
+                <button type="button" class="btn btn-outline btn-xs" onclick={onPick}>
                     {pickButtonLabel}
                 </button>
             {/if}
@@ -854,32 +806,25 @@
                     bind:value={orgMemberSearch}
                     autocomplete="off" />
             {/if}
-            <div
-                class="border border-base-300 rounded-2xl max-h-44 overflow-y-auto p-2">
+            <div class="border border-base-300 rounded-2xl max-h-44 overflow-y-auto p-2">
                 {#each visibleUuids as uid (`org-${searchKind}-${uid}`)}
                     {@const u = userByUuid(uid)}
-                    <div
-                        class="flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm">
+                    <div class="flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm">
                         <Icon
                             url={u ? userAvatar(u) : null}
                             text={u?.name ?? userName(uid)}
                             width={28}
                             height={28}
-                            alt={u?.name ?? ""}></Icon>
+                            alt={u?.name ?? ""} />
                         <span class="truncate">{u?.name ?? userName(uid)}</span>
                         {#if u?.deleted}
-                            <UserStatusBadge
-                                status={"deleted"}
-                                badgeCss={"shrink-0"}></UserStatusBadge>
+                            <UserStatusBadge status={"deleted"} badgeCss={"shrink-0"} />
                         {:else if u?.suspended}
-                            <UserStatusBadge
-                                status={"suspended"}
-                                badgeCss={"shrink-0"}></UserStatusBadge>
+                            <UserStatusBadge status={"suspended"} badgeCss={"shrink-0"} />
                         {/if}
                     </div>
                 {:else}
-                    <p
-                        class="px-2 py-3 text-center text-sm text-base-content/50">
+                    <p class="px-2 py-3 text-center text-sm text-base-content/50">
                         該当するユーザがありません
                     </p>
                 {/each}
@@ -896,13 +841,8 @@
     searchKind: "child" | "team",
     onPick: () => void,
 )}
-    {@const listSearch =
-        searchKind === "child" ? orgChildSearch : orgTeamSearch}
-    {@const visibleUuids = filteredListedOrgUuids(
-        uuids,
-        listSearch,
-        searchKind,
-    )}
+    {@const listSearch = searchKind === "child" ? orgChildSearch : orgTeamSearch}
+    {@const visibleUuids = filteredListedOrgUuids(uuids, listSearch, searchKind)}
     <div class="space-y-2">
         <div class="flex items-center justify-between gap-2">
             <span class="label-text font-medium">
@@ -914,10 +854,7 @@
                 {/if}
             </span>
             {#if editable}
-                <button
-                    type="button"
-                    class="btn btn-outline btn-xs"
-                    onclick={onPick}>
+                <button type="button" class="btn btn-outline btn-xs" onclick={onPick}>
                     {pickButtonLabel}
                 </button>
             {/if}
@@ -943,11 +880,9 @@
                     bind:value={orgTeamSearch}
                     autocomplete="off" />
             {/if}
-            <div
-                class="border border-base-300 rounded-2xl max-h-44 overflow-y-auto p-2">
+            <div class="border border-base-300 rounded-2xl max-h-44 overflow-y-auto p-2">
                 {#each visibleUuids as uid (`org-${searchKind}-${uid}`)}
-                    <div
-                        class="flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm">
+                    <div class="flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm">
                         <span class="truncate">
                             {searchKind === "child"
                                 ? departmentNameByUuid(uid)
@@ -955,8 +890,7 @@
                         </span>
                     </div>
                 {:else}
-                    <p
-                        class="px-2 py-3 text-center text-sm text-base-content/50">
+                    <p class="px-2 py-3 text-center text-sm text-base-content/50">
                         該当する項目がありません
                     </p>
                 {/each}
@@ -966,8 +900,7 @@
 {/snippet}
 
 <dialog class="modal backdrop-blur-sm" class:modal-open={orgModalOpen}>
-    <div
-        class="modal-box flex min-h-[50vh] max-h-[85vh] max-w-3xl flex-col overflow-hidden! p-0">
+    <div class="modal-box flex min-h-[50vh] max-h-[85vh] max-w-3xl flex-col overflow-hidden! p-0">
         <div
             class="flex justify-between items-start gap-2 p-6 pb-2 border-b border-base-200 shrink-0">
             <div>
@@ -998,36 +931,26 @@
                             deleted: false,
                         } as ManagementUser)}
                     {@const managers = managerUuids(orgDetail.managerUserUuids)}
-                    <div
-                        class="rounded-xl border border-base-300 bg-base-200/30 px-3 py-2 text-sm">
+                    <div class="rounded-xl border border-base-300 bg-base-200/30 px-3 py-2 text-sm">
                         <span class="text-base-content/60">責任者</span>
                         <span class="ml-2 font-medium">
                             {headUser.name}
                         </span>
                         {#if headUser?.deleted}
-                            <UserStatusBadge
-                                status={"deleted"}
-                                badgeCss="shrink-0"></UserStatusBadge>
+                            <UserStatusBadge status={"deleted"} badgeCss="shrink-0" />
                         {:else if headUser?.suspended}
-                            <UserStatusBadge
-                                status={"suspended"}
-                                badgeCss="shrink-0"></UserStatusBadge>
+                            <UserStatusBadge status={"suspended"} badgeCss="shrink-0" />
                         {/if}
                     </div>
-                    <div
-                        class="rounded-xl border border-base-300 bg-base-200/30 px-3 py-2 text-sm">
+                    <div class="rounded-xl border border-base-300 bg-base-200/30 px-3 py-2 text-sm">
                         <span class="text-base-content/60">管理職</span>
                         <span class="ml-2 font-medium">
                             {#each managers.entries() as [idx, manager] (manager.uuid)}
                                 {manager.name}
                                 {#if manager.deleted}
-                                    <UserStatusBadge
-                                        status={"deleted"}
-                                        badgeCss={"shrink-0"}></UserStatusBadge>
+                                    <UserStatusBadge status={"deleted"} badgeCss={"shrink-0"} />
                                 {:else if manager.suspended}
-                                    <UserStatusBadge
-                                        status={"suspended"}
-                                        badgeCss={"shrink-0"}></UserStatusBadge>
+                                    <UserStatusBadge status={"suspended"} badgeCss={"shrink-0"} />
                                 {/if}
                                 {#if idx < managers.length - 1}、{/if}
                             {/each}
@@ -1043,13 +966,10 @@
                     )}
                 {/if}
                 {#if orgDetail?.kind === "team"}
-                    <div
-                        class="rounded-xl border border-base-300 bg-base-200/30 px-3 py-2 text-sm">
+                    <div class="rounded-xl border border-base-300 bg-base-200/30 px-3 py-2 text-sm">
                         <span class="text-base-content/60">チームリーダー</span>
                         <span class="ml-2 font-medium">
-                            {orgDetail.leaderUuid
-                                ? userName(orgDetail.leaderUuid)
-                                : "未設定"}
+                            {orgDetail.leaderUuid ? userName(orgDetail.leaderUuid) : "未設定"}
                         </span>
                     </div>
                     {@render orgUserListBlock(
@@ -1136,21 +1056,14 @@
         {/if}
         {#if !orgEditMode}
             <div class="modal-action border-t border-base-200 p-4 shrink-0">
-                <button
-                    type="button"
-                    class="btn btn-ghost"
-                    onclick={() => (orgModalOpen = false)}>
+                <button type="button" class="btn btn-ghost" onclick={() => (orgModalOpen = false)}>
                     閉じる
                 </button>
             </div>
         {/if}
         {#if orgEditMode}
-            <div
-                class="modal-action border-t border-base-200 p-4 shrink-0 flex justify-between">
-                <button
-                    type="button"
-                    class="btn btn-error btn-outline"
-                    onclick={askDeleteOrg}>
+            <div class="modal-action border-t border-base-200 p-4 shrink-0 flex justify-between">
+                <button type="button" class="btn btn-error btn-outline" onclick={askDeleteOrg}>
                     削除
                 </button>
                 <div>
@@ -1160,25 +1073,17 @@
                         onclick={() => (orgModalOpen = false)}>
                         閉じる
                     </button>
-                    <button
-                        type="button"
-                        class="btn btn-primary"
-                        onclick={saveOrg}>
-                        保存
-                    </button>
+                    <button type="button" class="btn btn-primary" onclick={saveOrg}> 保存 </button>
                 </div>
             </div>
         {/if}
     </div>
     <form method="dialog" class="modal-backdrop">
-        <button type="button" onclick={() => (orgModalOpen = false)}>
-            close
-        </button>
+        <button type="button" onclick={() => (orgModalOpen = false)}> close </button>
     </form>
 </dialog>
 <dialog class="modal backdrop-blur-sm" class:modal-open={createDeptOpen}>
-    <div
-        class="modal-box flex min-h-[50vh] max-h-[85vh] max-w-3xl flex-col overflow-hidden! p-0">
+    <div class="modal-box flex min-h-[50vh] max-h-[85vh] max-w-3xl flex-col overflow-hidden! p-0">
         <div class="p-6 pb-2 border-b border-base-200 shrink-0">
             <h3 class="font-bold text-lg">部署を追加</h3>
         </div>
@@ -1225,24 +1130,14 @@
             )}
         </div>
         <div class="modal-action border-t border-base-200 p-4 shrink-0">
-            <button
-                type="button"
-                class="btn btn-ghost"
-                onclick={() => (createDeptOpen = false)}>
+            <button type="button" class="btn btn-ghost" onclick={() => (createDeptOpen = false)}>
                 キャンセル
             </button>
-            <button
-                type="button"
-                class="btn btn-primary"
-                onclick={submitCreateDept}>
-                作成
-            </button>
+            <button type="button" class="btn btn-primary" onclick={submitCreateDept}> 作成 </button>
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">
-        <button type="button" onclick={() => (createDeptOpen = false)}>
-            close
-        </button>
+        <button type="button" onclick={() => (createDeptOpen = false)}> close </button>
     </form>
 </dialog>
 <dialog class="modal backdrop-blur-sm" class:modal-open={confirmOpen}>
@@ -1268,8 +1163,7 @@
     </form>
 </dialog>
 <dialog class="modal backdrop-blur-sm" class:modal-open={createTeamOpen}>
-    <div
-        class="modal-box flex min-h-[50vh] max-h-[85vh] max-w-3xl flex-col overflow-hidden! p-0">
+    <div class="modal-box flex min-h-[50vh] max-h-[85vh] max-w-3xl flex-col overflow-hidden! p-0">
         <div class="p-6 pb-2 border-b border-base-200 shrink-0">
             <h3 class="font-bold text-lg">チームを追加</h3>
         </div>
@@ -1288,9 +1182,7 @@
             </label>
             <label class="form-control">
                 <span class="label-text font-medium">チーム名</span>
-                <input
-                    class="input input-bordered"
-                    bind:value={createTeamForm.name} />
+                <input class="input input-bordered" bind:value={createTeamForm.name} />
             </label>
             {@render orgUserListBlock(
                 "チームリーダー",
@@ -1310,24 +1202,14 @@
             )}
         </div>
         <div class="modal-action border-t border-base-200 p-4 shrink-0">
-            <button
-                type="button"
-                class="btn btn-ghost"
-                onclick={() => (createTeamOpen = false)}>
+            <button type="button" class="btn btn-ghost" onclick={() => (createTeamOpen = false)}>
                 キャンセル
             </button>
-            <button
-                type="button"
-                class="btn btn-primary"
-                onclick={saveCreateTeam}>
-                作成
-            </button>
+            <button type="button" class="btn btn-primary" onclick={saveCreateTeam}> 作成 </button>
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">
-        <button type="button" onclick={() => (createTeamOpen = false)}>
-            close
-        </button>
+        <button type="button" onclick={() => (createTeamOpen = false)}> close </button>
     </form>
 </dialog>
 

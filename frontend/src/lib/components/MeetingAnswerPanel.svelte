@@ -34,18 +34,10 @@
     let viewerRole = $derived(payload.viewerRole ?? "viewer");
     let canWriteMentee = $derived(!!payload.canWriteAnswers);
     let canWriteMentor = $derived(!!payload.canWriteTopicComments);
-    let showMentorAnswerForm = $derived(
-        viewerRole === "mentor" && canWriteMentor,
-    );
-    let canEditImplementedDate = $derived(
-        !!payload.canEditSharers || !!payload.canEdit,
-    );
-    let templateTitle = $derived(
-        payload.meeting?.template?.title || "面談記入",
-    );
-    let templateDescription = $derived(
-        payload.meeting?.template?.description?.trim() || "",
-    );
+    let showMentorAnswerForm = $derived(viewerRole === "mentor" && canWriteMentor);
+    let canEditImplementedDate = $derived(!!payload.canEditSharers || !!payload.canEdit);
+    let templateTitle = $derived(payload.meeting?.template?.title || "面談記入");
+    let templateDescription = $derived(payload.meeting?.template?.description?.trim() || "");
 
     $effect(() => {
         const next = ownAnswerDrafts(payload, payload.viewerRole);
@@ -61,10 +53,7 @@
         current: Record<string, string>,
         baseline: Record<string, string>,
     ): boolean {
-        const keys = new Set([
-            ...Object.keys(current),
-            ...Object.keys(baseline),
-        ]);
+        const keys = new Set([...Object.keys(current), ...Object.keys(baseline)]);
         for (const key of keys) {
             if ((current[key] ?? "") !== (baseline[key] ?? "")) {
                 return false;
@@ -160,17 +149,9 @@
                 onclick={saveDraft}>
                 下書き保存
             </button>
-            <button
-                type="button"
-                class="btn btn-sm btn-primary"
-                onclick={submit}>
-                提出
-            </button>
+            <button type="button" class="btn btn-sm btn-primary" onclick={submit}> 提出 </button>
         {:else if showMentorAnswerForm}
-            <button
-                type="button"
-                class="btn btn-sm btn-primary"
-                onclick={saveMentorComplete}>
+            <button type="button" class="btn btn-sm btn-primary" onclick={saveMentorComplete}>
                 保存し完了する
             </button>
         {/if}
@@ -187,28 +168,24 @@
     <div class="min-w-0 flex-1 space-y-4">
         {#each rows as row, i (rowKey(row))}
             {@const topicUuid = row.topic?.uuid}
-            <div
-                class="rounded-3xl border border-base-300 bg-base-100 p-5 shadow-sm">
+            <div class="rounded-3xl border border-base-300 bg-base-100 p-5 shadow-sm">
                 <div class="flex items-start gap-2">
                     <span class="badge badge-primary badge-outline shrink-0">
                         Q{row.displayNo || i + 1}
                     </span>
-                    <div
-                        class="flex min-w-0 flex-1 items-center justify-between gap-3">
+                    <div class="flex min-w-0 flex-1 items-center justify-between gap-3">
                         <div class="min-w-0">
                             <p class="font-medium leading-relaxed">
                                 {row.topic?.question}
                             </p>
                             {#if row.topic?.description}
-                                <p
-                                    class="mt-1 whitespace-pre-wrap text-sm text-base-content/60">
+                                <p class="mt-1 whitespace-pre-wrap text-sm text-base-content/60">
                                     {row.topic.description}
                                 </p>
                             {/if}
                         </div>
                         {#if row.topic?.isRequire}
-                            <span
-                                class="badge badge-error badge-outline badge-sm shrink-0">
+                            <span class="badge badge-error badge-outline badge-sm shrink-0">
                                 回答必須
                             </span>
                         {/if}
@@ -218,25 +195,18 @@
                 {#if showMentorAnswerForm}
                     <div class="mt-4 space-y-3">
                         <div class="rounded-2xl bg-base-200/40 p-3">
-                            <p
-                                class="text-xs font-semibold text-base-content/60">
-                                メンティー
-                            </p>
+                            <p class="text-xs font-semibold text-base-content/60">メンティー</p>
                             {#if row.menteeAnswer?.content}
                                 <p class="mt-1 whitespace-pre-wrap text-sm">
                                     {row.menteeAnswer.content}
                                 </p>
                             {:else}
-                                <p
-                                    class="mt-1 text-sm italic text-base-content/40">
-                                    （未回答）
-                                </p>
+                                <p class="mt-1 text-sm italic text-base-content/40">（未回答）</p>
                             {/if}
                         </div>
                         {#if topicUuid}
                             <div>
-                                <p
-                                    class="text-xs font-semibold text-base-content/60">
+                                <p class="text-xs font-semibold text-base-content/60">
                                     メンター（あなた）
                                 </p>
                                 <textarea
@@ -244,8 +214,7 @@
                                     rows="3"
                                     value={drafts[topicUuid] ?? ""}
                                     oninput={(e) => {
-                                        drafts[topicUuid] =
-                                            e.currentTarget.value;
+                                        drafts[topicUuid] = e.currentTarget.value;
                                     }}></textarea>
                             </div>
                         {/if}
@@ -261,9 +230,7 @@
                 {/if}
             </div>
         {:else}
-            <p class="text-sm text-base-content/60">
-                表示できる質問がありません
-            </p>
+            <p class="text-sm text-base-content/60">表示できる質問がありません</p>
         {/each}
     </div>
 

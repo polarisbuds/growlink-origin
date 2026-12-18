@@ -92,9 +92,7 @@
 
         if (filterDeptUuids.length > 0) {
             const nameSet = new Set(
-                departments
-                    .filter((d) => filterDeptUuids.includes(d.uuid))
-                    .map((d) => d.name),
+                departments.filter((d) => filterDeptUuids.includes(d.uuid)).map((d) => d.name),
             );
             list = list.filter((u) =>
                 [...nameSet].some((n) => (u.departmentNames || "").includes(n)),
@@ -102,13 +100,9 @@
         }
         if (filterTeamUuids.length > 0) {
             const nameSet = new Set(
-                teams
-                    .filter((t) => filterTeamUuids.includes(t.uuid))
-                    .map((t) => t.name),
+                teams.filter((t) => filterTeamUuids.includes(t.uuid)).map((t) => t.name),
             );
-            list = list.filter((u) =>
-                [...nameSet].some((n) => (u.teamNames || "").includes(n)),
-            );
+            list = list.filter((u) => [...nameSet].some((n) => (u.teamNames || "").includes(n)));
         }
 
         list.sort((a, b) => {
@@ -121,9 +115,7 @@
         return list;
     });
 
-    let pageCount = $derived(
-        Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE)),
-    );
+    let pageCount = $derived(Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE)));
 
     $effect(() => {
         if (page > pageCount) page = pageCount;
@@ -202,12 +194,8 @@
 
 <svelte:window onkeydown={onWindowKeydown} />
 
-<dialog
-    bind:this={dialogEl}
-    class="modal backdrop-blur-sm"
-    class:modal-open={open}>
-    <div
-        class="modal-box flex max-h-[85vh] max-w-4xl flex-col !overflow-hidden p-0 {boxClass}">
+<dialog bind:this={dialogEl} class="modal backdrop-blur-sm" class:modal-open={open}>
+    <div class="modal-box flex max-h-[85vh] max-w-4xl flex-col !overflow-hidden p-0 {boxClass}">
         <div
             class="flex shrink-0 items-center justify-between gap-2 border-b border-base-200 px-6 py-4">
             <h3 class="text-lg font-bold">{title}</h3>
@@ -267,9 +255,7 @@
                                         checked={allPageSelected}
                                         onchange={(e) =>
                                             toggleAllOnPage(
-                                                (
-                                                    e.currentTarget as HTMLInputElement
-                                                ).checked,
+                                                (e.currentTarget as HTMLInputElement).checked,
                                             )} />
                                 </th>
                                 <th>部署</th>
@@ -290,9 +276,7 @@
                                             onchange={(e) =>
                                                 setDraft(
                                                     u.uuid,
-                                                    (
-                                                        e.currentTarget as HTMLInputElement
-                                                    ).checked,
+                                                    (e.currentTarget as HTMLInputElement).checked,
                                                 )} />
                                     </td>
                                     <td>{u.departmentNames || "所属無し"}</td>
@@ -314,8 +298,7 @@
                 {/if}
             </div>
 
-            <div
-                class="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <span class="text-base-content/60">
                     選択中: {draftUuids.size} 人（表示 {filteredRows.length} 人）
                 </span>
@@ -328,16 +311,14 @@
                             onclick={() => (page = Math.max(1, page - 1))}>
                             前へ
                         </button>
-                        <span
-                            class="btn btn-sm join-item btn-disabled pointer-events-none">
+                        <span class="btn btn-sm join-item btn-disabled pointer-events-none">
                             {page} / {pageCount}
                         </span>
                         <button
                             type="button"
                             class="btn btn-sm join-item"
                             disabled={page >= pageCount}
-                            onclick={() =>
-                                (page = Math.min(pageCount, page + 1))}>
+                            onclick={() => (page = Math.min(pageCount, page + 1))}>
                             次へ
                         </button>
                     </div>
@@ -345,8 +326,7 @@
             </div>
         </div>
 
-        <div
-            class="modal-action shrink-0 border-t border-base-200 p-4 flex justify-end">
+        <div class="modal-action shrink-0 border-t border-base-200 p-4 flex justify-end">
             <button
                 type="button"
                 class="btn btn-primary"

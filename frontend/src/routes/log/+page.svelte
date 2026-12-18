@@ -38,12 +38,8 @@
     let filename = $state("");
     let saved = $state(false);
 
-    let selectedTypes = $derived(
-        typeOptions.map((item) => item.id).filter((id) => checked[id]),
-    );
-    let rangeInvalid = $derived(
-        mode === "range" && Boolean(from && to && from > to),
-    );
+    let selectedTypes = $derived(typeOptions.map((item) => item.id).filter((id) => checked[id]));
+    let rangeInvalid = $derived(mode === "range" && Boolean(from && to && from > to));
     let canDownload = $derived(
         selectedTypes.length > 0 &&
             !issuing &&
@@ -137,8 +133,7 @@
         ※ログファイルは全て暗号化されています。解凍には 7-Zip等の AES-256 に対応した解凍ソフトを利用してください。
     </p>
 
-    <section
-        class="mt-6 rounded-2xl border border-base-300 bg-base-100 p-6 shadow-sm">
+    <section class="mt-6 rounded-2xl border border-base-300 bg-base-100 p-6 shadow-sm">
         <fieldset>
             <legend class="text-sm font-medium">取得方法</legend>
             <div class="mt-3 flex flex-wrap gap-4 text-sm">
@@ -185,23 +180,15 @@
             <div class="mt-5 flex flex-wrap items-end gap-3">
                 <label class="form-control">
                     <span class="label-text text-sm">開始日</span>
-                    <input
-                        type="date"
-                        class="input input-bordered"
-                        bind:value={from} />
+                    <input type="date" class="input input-bordered" bind:value={from} />
                 </label>
                 <label class="form-control">
                     <span class="label-text text-sm">終了日</span>
-                    <input
-                        type="date"
-                        class="input input-bordered"
-                        bind:value={to} />
+                    <input type="date" class="input input-bordered" bind:value={to} />
                 </label>
             </div>
             {#if rangeInvalid}
-                <p class="mt-2 text-sm text-error">
-                    開始日は終了日以前にしてください
-                </p>
+                <p class="mt-2 text-sm text-error">開始日は終了日以前にしてください</p>
             {/if}
         {:else}
             <!-- svelte-ignore block_empty -->
@@ -254,9 +241,7 @@
                     <h3 class="mb-6 text-lg font-bold tracking-tight">
                         ダウンロードを準備しています
                     </h3>
-                    <span
-                        class="loading loading-spinner loading-lg text-primary"
-                    ></span>
+                    <span class="loading loading-spinner loading-lg text-primary"></span>
                     <p class="mt-6 text-sm text-base-content/70">
                         ダウンロードキーの発行が完了するまでお待ちください。
                     </p>
@@ -270,9 +255,7 @@
                     パスワードの取り扱いにはお気をつけてください。
                 </p>
                 <label class="form-control mt-6">
-                    <span class="label-text text-sm font-medium">
-                        パスワード
-                    </span>
+                    <span class="label-text text-sm font-medium"> パスワード </span>
                     <div class="join w-full">
                         <input
                             type="text"
@@ -298,10 +281,7 @@
                 </div>
             {/if}
         </div>
-        <button
-            type="button"
-            class="modal-backdrop"
-            aria-label="閉じる"
-            onclick={closeModal}></button>
+        <button type="button" class="modal-backdrop" aria-label="閉じる" onclick={closeModal}
+        ></button>
     </div>
 {/if}

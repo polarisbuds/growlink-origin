@@ -35,15 +35,11 @@
         const [shared, profile, directory] = await Promise.all([
             api<MeetingListItem[]>("GET", "/api/v1/meetings/shared"),
             api<{ email?: string }>("GET", "/api/v1/setting/profile"),
-            api<{ users?: PlanningDirectoryUser[] }>(
-                "GET",
-                "/api/v1/planning/directory",
-            ),
+            api<{ users?: PlanningDirectoryUser[] }>("GET", "/api/v1/planning/directory"),
             loadOwnMeetings(),
         ]);
         directoryUsers = directory.users || [];
-        currentUserUuid =
-            directory.users?.find((u) => u.email === profile.email)?.uuid || "";
+        currentUserUuid = directory.users?.find((u) => u.email === profile.email)?.uuid || "";
         sharedMeetings = shared;
     });
 </script>
@@ -53,25 +49,19 @@
 <div class="flex flex-wrap items-center justify-between gap-4">
     <div>
         <h1 class="font-display text-2xl font-semibold">ワークスペース</h1>
-        <p class="mt-1 text-sm text-base-content/60">
-            あなたの1on1と共有された1on1
-        </p>
+        <p class="mt-1 text-sm text-base-content/60">あなたの1on1と共有された1on1</p>
     </div>
     <div class="join">
         <button
             type="button"
-            class="btn btn-sm join-item {viewMode === 'table'
-                ? 'btn-primary'
-                : 'btn-ghost'}"
+            class="btn btn-sm join-item {viewMode === 'table' ? 'btn-primary' : 'btn-ghost'}"
             onclick={() => workspace.changeViewMode("table")}
             aria-label="テーブル表示">
             <Table class="h-4 w-4" />
         </button>
         <button
             type="button"
-            class="btn btn-sm join-item {viewMode === 'card'
-                ? 'btn-primary'
-                : 'btn-ghost'}"
+            class="btn btn-sm join-item {viewMode === 'card' ? 'btn-primary' : 'btn-ghost'}"
             onclick={() => workspace.changeViewMode("card")}
             aria-label="カード表示">
             <LayoutGrid class="h-4 w-4" />

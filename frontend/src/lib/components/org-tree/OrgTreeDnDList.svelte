@@ -26,11 +26,7 @@
         onOpen: (n: OrgTreeNode) => void;
         onCreateDept: (parentUuid: string) => void;
         onCreateTeam: (parentUuid: string) => void;
-        onReorder: (
-            kind: "department" | "team",
-            uuid: string,
-            index: number,
-        ) => Promise<void>;
+        onReorder: (kind: "department" | "team", uuid: string, index: number) => Promise<void>;
     };
 
     type DragPreview = {
@@ -88,17 +84,11 @@
         );
     }
 
-    function toDisplayFlatIndex(
-        full: OrgTreeNode[],
-        uuid: string,
-        withoutIndex: number,
-    ): number {
+    function toDisplayFlatIndex(full: OrgTreeNode[], uuid: string, withoutIndex: number): number {
         const range = visibleBlockRange(full, uuid);
         if (!range) return withoutIndex;
         const blockLen = range.end - range.start + 1;
-        return withoutIndex >= range.start
-            ? withoutIndex + blockLen
-            : withoutIndex;
+        return withoutIndex >= range.start ? withoutIndex + blockLen : withoutIndex;
     }
 
     function syncDragPreview(event: DragOverEvent | DragEndEvent): boolean {
@@ -115,9 +105,7 @@
         if (kind !== "department" && kind !== "team") {
             return false;
         }
-        const group = String(
-            (source.data as { group?: string } | undefined)?.group ?? "",
-        );
+        const group = String((source.data as { group?: string } | undefined)?.group ?? "");
         const key = `${kind}::${group}`;
         const prev = siblingOrders[key];
         if (!prev) {
@@ -131,13 +119,7 @@
             return false;
         }
         const withoutDrag = removeVisibleBlock(displayNodes, uuid);
-        const flatIndex = flatPlaceholderIndex(
-            withoutDrag,
-            kind,
-            group,
-            targetIndex,
-            prev.length,
-        );
+        const flatIndex = flatPlaceholderIndex(withoutDrag, kind, group, targetIndex, prev.length);
         if (flatIndex == null) {
             return false;
         }
@@ -179,11 +161,7 @@
             return;
         }
         const nextIds = move(prevIds, event);
-        const moved = moveVisibleBlock(
-            displayNodes,
-            preview.uuid,
-            preview.flatIndex,
-        );
+        const moved = moveVisibleBlock(displayNodes, preview.uuid, preview.flatIndex);
         if (moved) {
             displayNodes = moved;
         }
@@ -206,11 +184,7 @@
                 applyOptimisticDrop(preview, event);
                 dragPreview = null;
                 try {
-                    await onReorder(
-                        preview.kind,
-                        preview.uuid,
-                        preview.targetIndex,
-                    );
+                    await onReorder(preview.kind, preview.uuid, preview.targetIndex);
                 } catch {
                     /* parent reverts via loadOrgTree */
                 }
@@ -225,9 +199,7 @@
         if (!source) return;
         const kind = source.type;
         if (kind !== "department" && kind !== "team") return;
-        const group = String(
-            (source.data as { group?: string } | undefined)?.group ?? "",
-        );
+        const group = String((source.data as { group?: string } | undefined)?.group ?? "");
         const key = `${kind}::${group}`;
         const prev = siblingOrders[key];
         if (!prev) return;
@@ -300,18 +272,22 @@
                             <button
                                 type="button"
                                 class="btn btn-ghost btn-xs"
-                                onclick={() => onCreateDept(n.uuid)}
-                                >部署を追加</button>
+                                onclick={() => onCreateDept(n.uuid)}>
+                                部署を追加
+                            </button>
                             <button
                                 type="button"
                                 class="btn btn-ghost btn-xs"
-                                onclick={() => onCreateTeam(n.uuid)}
-                                >チームを追加</button>
+                                onclick={() => onCreateTeam(n.uuid)}>
+                                チームを追加
+                            </button>
                         {/if}
                         <button
                             type="button"
                             class="btn btn-ghost btn-xs"
-                            onclick={() => onOpen(n)}>詳細</button>
+                            onclick={() => onOpen(n)}>
+                            詳細
+                        </button>
                         <button
                             type="button"
                             class="btn btn-ghost btn-xs btn-square shrink-0 cursor-grab active:cursor-grabbing touch-none"
@@ -331,7 +307,9 @@
                         <button
                             type="button"
                             class="btn btn-ghost btn-xs"
-                            onclick={() => onOpen(n)}>編集</button>
+                            onclick={() => onOpen(n)}>
+                            編集
+                        </button>
                         <button
                             type="button"
                             class="btn btn-ghost btn-xs btn-square shrink-0 cursor-grab active:cursor-grabbing touch-none"

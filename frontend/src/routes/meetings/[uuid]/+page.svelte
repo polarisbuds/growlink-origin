@@ -12,8 +12,7 @@
 
     let uuid = $derived(page.params.uuid);
     let showAnswerPanel = $derived(
-        !!payload &&
-            (!!payload.canWriteAnswers || !!payload.canWriteTopicComments),
+        !!payload && (!!payload.canWriteAnswers || !!payload.canWriteTopicComments),
     );
     let pageTitle = $derived(showAnswerPanel ? "面談記入" : "面談閲覧");
 
@@ -37,12 +36,7 @@
             bind:sharers
             reload={loadPayload} />
     {:else}
-        <MeetingReadPanel
-            {payload}
-            {uuid}
-            bind:implementedDate
-            bind:sharers
-            reload={loadPayload} />
+        <MeetingReadPanel {payload} {uuid} bind:implementedDate bind:sharers reload={loadPayload} />
     {/if}
 {:else}
     <p class="text-sm text-base-content/60">読み込み中…</p>

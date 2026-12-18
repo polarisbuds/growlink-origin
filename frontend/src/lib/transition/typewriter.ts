@@ -14,6 +14,6 @@ export function typewriter(node: HTMLElement, { speed = 1 }: { speed?: number })
         tick: (t: number) => {
             const i = ~~(text.length * t);
             node.textContent = text.slice(0, i);
-        }
+        },
     };
 }

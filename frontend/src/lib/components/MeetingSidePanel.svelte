@@ -2,10 +2,7 @@
     import { api } from "$lib/api";
     import { showToast } from "$lib/toast";
     import { type MeetingUserRef, userStatus } from "$lib/meeting-helpers";
-    import {
-        buildUserDepartmentMaps,
-        type PlanningDirectoryUser,
-    } from "$lib/planning-directory";
+    import { buildUserDepartmentMaps, type PlanningDirectoryUser } from "$lib/planning-directory";
     import SharerSelectModal from "$lib/components/SharerSelectModal.svelte";
     import WorkspacePerson from "$lib/components/WorkspacePerson.svelte";
     import UserStatusBadge from "$lib/components/UserStatusBadge.svelte";
@@ -64,9 +61,7 @@
         (sharers || []).map((s) => s.uuid).filter((id): id is string => !!id),
     );
 
-    let implementedDateUnchanged = $derived(
-        implementedDate === savedImplementedDate,
-    );
+    let implementedDateUnchanged = $derived(implementedDate === savedImplementedDate);
 
     let deptMaps = $derived(buildUserDepartmentMaps(directoryUsers));
 
@@ -135,10 +130,7 @@
                 uuid,
             });
         } catch (err) {
-            const message =
-                err instanceof Error
-                    ? err.message
-                    : "日付の初期化に失敗しました";
+            const message = err instanceof Error ? err.message : "日付の初期化に失敗しました";
             showToast(message, "error");
         } finally {
             showToast("実施予定日をクリアしました");
@@ -159,8 +151,7 @@
             savedImplementedDate = implementedDate;
             showToast("実施予定日を保存しました");
         } catch (err) {
-            const message =
-                err instanceof Error ? err.message : "保存に失敗しました";
+            const message = err instanceof Error ? err.message : "保存に失敗しました";
             showToast(message, "error");
         } finally {
             savingImplementedDate = false;
@@ -237,15 +228,9 @@
                                 <li class="flex flex-wrap items-center gap-1">
                                     <span>{s.name || "—"}</span>
                                     {#if s.deleted}
-                                        <UserStatusBadge
-                                            status={"deleted"}
-                                            badgeCss={"shrink-0"}
-                                        ></UserStatusBadge>
+                                        <UserStatusBadge status={"deleted"} badgeCss={"shrink-0"} />
                                     {:else if s.suspended}
-                                        <UserStatusBadge
-                                            status={"deleted"}
-                                            badgeCss={"shrink-0"}
-                                        ></UserStatusBadge>
+                                        <UserStatusBadge status={"deleted"} badgeCss={"shrink-0"} />
                                     {/if}
                                 </li>
                             {/each}
@@ -270,9 +255,7 @@
                 </dt>
                 <dd class="mt-1">
                     {#if canEditImplementedDate && implementedDate === ""}
-                        <button
-                            class="btn btn-outline btn-sm w-full"
-                            onclick={settingImplementAt}>
+                        <button class="btn btn-outline btn-sm w-full" onclick={settingImplementAt}>
                             実施予定日を設定する
                         </button>
                     {:else if canEditImplementedDate && implementedDate !== ""}
@@ -292,9 +275,7 @@
                                     !implementedDate ||
                                     implementedDateUnchanged}
                                 onclick={saveImplementedDate}>
-                                {savingImplementedDate
-                                    ? "保存中…"
-                                    : "実施予定日を保存"}
+                                {savingImplementedDate ? "保存中…" : "実施予定日を保存"}
                             </button>
                         {/if}
                     {:else}

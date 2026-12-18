@@ -140,15 +140,11 @@
 
 <div class="mt-6 max-w-7xl">
     <div class="flex justify-end mb-4">
-        <button
-            type="button"
-            class="btn btn-primary btn-sm"
-            onclick={openCreateRoleModal}>
+        <button type="button" class="btn btn-primary btn-sm" onclick={openCreateRoleModal}>
             役職を追加
         </button>
     </div>
-    <div
-        class="overflow-hidden rounded-3xl border border-base-300 bg-base-100 shadow-sm">
+    <div class="overflow-hidden rounded-3xl border border-base-300 bg-base-100 shadow-sm">
         {#if rolesLoading}
             <div class="p-6 space-y-3">
                 {#each Array(3) as _, i (i)}
@@ -224,29 +220,17 @@
         <h3 class="font-bold text-lg">役職を追加</h3>
         <label class="form-control mt-4">
             <span class="label-text font-medium">役職名</span>
-            <input
-                class="input input-bordered"
-                bind:value={createRoleForm.name} />
+            <input class="input input-bordered" bind:value={createRoleForm.name} />
         </label>
         <div class="modal-action">
-            <button
-                type="button"
-                class="btn btn-ghost"
-                onclick={() => (createRoleOpen = false)}>
+            <button type="button" class="btn btn-ghost" onclick={() => (createRoleOpen = false)}>
                 キャンセル
             </button>
-            <button
-                type="button"
-                class="btn btn-primary"
-                onclick={saveCreateRole}>
-                追加
-            </button>
+            <button type="button" class="btn btn-primary" onclick={saveCreateRole}> 追加 </button>
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">
-        <button type="button" onclick={() => (createRoleOpen = false)}>
-            close
-        </button>
+        <button type="button" onclick={() => (createRoleOpen = false)}> close </button>
     </form>
 </dialog>
 
@@ -255,28 +239,16 @@
         <h3 class="font-bold text-lg">役職名の変更</h3>
         <label class="form-control mt-4">
             <span class="label-text font-medium">役職名</span>
-            <input
-                class="input input-bordered"
-                bind:value={editRoleForm.name} />
+            <input class="input input-bordered" bind:value={editRoleForm.name} />
         </label>
         <div class="modal-action">
-            <button
-                type="button"
-                class="btn btn-ghost"
-                onclick={() => (editRoleOpen = false)}>
+            <button type="button" class="btn btn-ghost" onclick={() => (editRoleOpen = false)}>
                 キャンセル
             </button>
-            <button
-                type="button"
-                class="btn btn-primary"
-                onclick={saveEditRole}>
-                保存
-            </button>
+            <button type="button" class="btn btn-primary" onclick={saveEditRole}> 保存 </button>
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">
-        <button type="button" onclick={() => (editRoleOpen = false)}>
-            close
-        </button>
+        <button type="button" onclick={() => (editRoleOpen = false)}> close </button>
     </form>
 </dialog>

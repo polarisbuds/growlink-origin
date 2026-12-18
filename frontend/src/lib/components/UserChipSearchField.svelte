@@ -38,9 +38,7 @@
         return `${u.name ?? ""} (${u.email ?? ""})`;
     }
 
-    let excluded = $derived(
-        new Set([...excludeUuids, ...chips.map((c) => c.uuid)]),
-    );
+    let excluded = $derived(new Set([...excludeUuids, ...chips.map((c) => c.uuid)]));
     let availableItems = $derived(items.filter((i) => !excluded.has(i.uuid)));
     let filtered = $derived(filterItems(availableItems, query, itemLabel));
 
@@ -77,13 +75,14 @@
         {#each chips as chip (chip.uuid)}
             <span
                 class="inline-flex max-w-full shrink-0 items-center gap-0.5 rounded-full bg-base-200 pl-2.5 pr-0.5 py-0.5 text-sm text-base-content">
-                <span class="max-w-[11rem] truncate" title={chip.name}
-                    >{chip.name}</span>
+                <span class="max-w-[11rem] truncate" title={chip.name}>{chip.name}</span>
                 <button
                     type="button"
                     class="btn btn-ghost btn-xs btn-circle h-5 min-h-5 w-5 shrink-0 opacity-70 hover:opacity-100"
                     aria-label="{chip.name}を削除"
-                    onclick={() => onRemove(chip.uuid)}>×</button>
+                    onclick={() => onRemove(chip.uuid)}>
+                    ×
+                </button>
             </span>
         {/each}
         <input

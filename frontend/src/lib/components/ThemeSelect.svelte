@@ -1,10 +1,5 @@
 <script lang="ts">
-    import {
-        themeOptions,
-        applyTheme,
-        THEME_KEY,
-        DEFAULT_THEME,
-    } from "$lib/themes";
+    import { themeOptions, applyTheme, THEME_KEY, DEFAULT_THEME } from "$lib/themes";
     import ChevronDown from "lucide-svelte/icons/chevron-down";
 
     let open = $state(false);
@@ -77,10 +72,10 @@
             type="button"
             class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3"
             onclick={closeModal}
-            aria-label="閉じる">✕</button>
-        <h3 id="theme-modal-title" class="pr-10 text-lg font-bold">
-            Theme
-        </h3>
+            aria-label="閉じる">
+            ✕
+        </button>
+        <h3 id="theme-modal-title" class="pr-10 text-lg font-bold">Theme</h3>
         <div
             class="mt-4 grid min-h-0 flex-1 grid-cols-2 gap-3 overflow-y-auto px-1 py-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
             {#each themeOptions as opt}
@@ -93,15 +88,13 @@
                         : ''}"
                     onclick={() => pick(opt.value)}
                     aria-label={opt.label}>
-                    <span class="text-sm font-medium capitalize"
-                        >{opt.label}</span>
+                    <span class="text-sm font-medium capitalize">{opt.label}</span>
                     {@render themeSwatch()}
                 </button>
             {/each}
         </div>
         <div class="modal-action mt-4 shrink-0">
-            <button type="button" class="btn" onclick={closeModal}
-                >閉じる</button>
+            <button type="button" class="btn" onclick={closeModal}>閉じる</button>
         </div>
     </div>
     <button

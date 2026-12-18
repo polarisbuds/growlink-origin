@@ -1,19 +1,12 @@
 <script lang="ts">
     import { draw } from "svelte/transition";
 
-    let { class: className = "h-8 w-8 rounded-full" }: { class?: string } =
-        $props();
+    let { class: className = "h-8 w-8 rounded-full" }: { class?: string } = $props();
 </script>
 
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class={className}>
     <defs>
-        <linearGradient
-            id="bgcolor"
-            x1="0"
-            y1="0"
-            x2="512"
-            y2="512"
-            gradientUnits="userSpaceOnUse">
+        <linearGradient id="bgcolor" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
             <stop offset="0%" style="stop-color: oklch(var(--p));" />
             <stop offset="100%" style="stop-color: oklch(var(--n));" />
         </linearGradient>
@@ -66,12 +59,7 @@
         </clipPath>
 
         <!-- 若葉の背後の温かい光彩 -->
-        <radialGradient
-            id="warmGlow"
-            cx="256"
-            cy="140"
-            r="90"
-            gradientUnits="userSpaceOnUse">
+        <radialGradient id="warmGlow" cx="256" cy="140" r="90" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stop-color="#FFB84D" stop-opacity="0.42" />
             <stop offset="60%" stop-color="#FFB84D" stop-opacity="0.12" />
             <stop offset="100%" stop-color="#FFB84D" stop-opacity="0" />
@@ -79,14 +67,7 @@
     </defs>
 
     <!-- 角丸スクエア背景（濃紺） -->
-    <rect
-        x="-64"
-        y="-64"
-        width="640"
-        height="640"
-        rx="143"
-        ry="143"
-        fill="url(#bgcolor)" />
+    <rect x="-64" y="-64" width="640" height="640" rx="143" ry="143" fill="url(#bgcolor)" />
 
     <!-- ロゴシンボル全体（視覚的な重心に合わせて中央配置） -->
     <g transform="translate(0, 26)">
@@ -175,9 +156,7 @@
             stroke-linecap="round" />
 
         <!-- 左の葉（オレンジゴールド） -->
-        <path
-            d="M 245,177 C 235,147 212,137 184,141 C 194,167 216,181 245,177 Z"
-            fill="#F89B38" />
+        <path d="M 245,177 C 235,147 212,137 184,141 C 194,167 216,181 245,177 Z" fill="#F89B38" />
         <path
             d="M 242,175 C 226,163 212,155 198,149"
             fill="none"
@@ -186,9 +165,7 @@
             stroke-linecap="round" />
 
         <!-- 中央の葉（ゴールデンイエロー） -->
-        <path
-            d="M 256,151 C 238,123 242,97 256,77 C 270,97 274,123 256,151 Z"
-            fill="#FCD053" />
+        <path d="M 256,151 C 238,123 242,97 256,77 C 270,97 274,123 256,151 Z" fill="#FCD053" />
         <path
             d="M 256,145 L 256,93"
             fill="none"
@@ -197,9 +174,7 @@
             stroke-linecap="round" />
 
         <!-- 右の葉（フレッシュグリーン） -->
-        <path
-            d="M 267,173 C 276,139 302,127 332,131 C 322,161 298,175 267,173 Z"
-            fill="#84CC49" />
+        <path d="M 267,173 C 276,139 302,127 332,131 C 322,161 298,175 267,173 Z" fill="#84CC49" />
         <path
             d="M 270,170 C 286,159 302,149 316,141"
             fill="none"

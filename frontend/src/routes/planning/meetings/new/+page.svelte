@@ -79,18 +79,13 @@
     let mentorUuid = $state("");
     let menteeUuids = $state<string[]>([]);
     let sharerUserUuids = $state<string[]>([]);
-    let pickableUsers = $derived(
-        mentorUuid ? users.filter((u) => u.uuid !== mentorUuid) : users,
-    );
+    let pickableUsers = $derived(mentorUuid ? users.filter((u) => u.uuid !== mentorUuid) : users);
     let selectedMenteeRows = $derived.by(() => {
         const rows = menteeUuids
             .map((uuid) => users.find((u) => u.uuid === uuid))
             .filter((u): u is User => u != null);
         rows.sort((a, b) => {
-            const c = (a.departmentNames || "").localeCompare(
-                b.departmentNames || "",
-                "ja",
-            );
+            const c = (a.departmentNames || "").localeCompare(b.departmentNames || "", "ja");
             if (c !== 0) return c;
             return a.name.localeCompare(b.name, "ja");
         });
@@ -106,9 +101,7 @@
         ),
     );
     let templateModalOpen = $state(false);
-    let selectedTemplate = $derived(
-        templates.find((t) => t.uuid === form.templateUuid),
-    );
+    let selectedTemplate = $derived(templates.find((t) => t.uuid === form.templateUuid));
 
     $effect(() => {
         if (selectedMenteeTablePage > selectedMenteePageCount) {
@@ -126,10 +119,7 @@
             .map((uuid) => users.find((u) => u.uuid === uuid))
             .filter((u): u is User => u != null);
         rows.sort((a, b) => {
-            const c = (a.departmentNames || "").localeCompare(
-                b.departmentNames || "",
-                "ja",
-            );
+            const c = (a.departmentNames || "").localeCompare(b.departmentNames || "", "ja");
             if (c !== 0) return c;
             return a.name.localeCompare(b.name, "ja");
         });
@@ -224,8 +214,7 @@
     }
     function addableMemberCount(members?: User[]) {
         if (!members?.length) return 0;
-        return members.filter((m) => m?.uuid && m.uuid !== currentUserUuid)
-            .length;
+        return members.filter((m) => m?.uuid && m.uuid !== currentUserUuid).length;
     }
     function managedTeamLabelOf(item: ManagedTeam) {
         const n = addableMemberCount(item.members);
@@ -233,9 +222,7 @@
     }
     function departmentLabelOf(item: Dept) {
         const n = users.filter(
-            (u) =>
-                u.uuid !== currentUserUuid &&
-                (u.departmentUuids || []).includes(item.uuid),
+            (u) => u.uuid !== currentUserUuid && (u.departmentUuids || []).includes(item.uuid),
         ).length;
         return `${item.name}（${n}人）`;
     }
@@ -318,10 +305,7 @@
         if (pairingsLoaded || pairingsLoading) return;
         pairingsLoading = true;
         try {
-            pairings = await api<MeetingPairingItem[]>(
-                "GET",
-                "/api/v1/meetings/pairings",
-            );
+            pairings = await api<MeetingPairingItem[]>("GET", "/api/v1/meetings/pairings");
             pairingsLoaded = true;
         } finally {
             pairingsLoading = false;
@@ -370,8 +354,7 @@
             name: t.name,
             members: t.members,
         }));
-        currentUserUuid =
-            users.find((u) => u.email === profile.email)?.uuid || "";
+        currentUserUuid = users.find((u) => u.email === profile.email)?.uuid || "";
         canSpecifyPair = getAvatar()?.canSpecifyPair ?? false;
         const defaultTpl = templates.find((x) => x.isDefault) ?? templates[0];
         form.templateUuid = defaultTpl?.uuid || "";
@@ -390,9 +373,7 @@
         }
         submitting = true;
         try {
-            const sharerPayload = sharerUserUuids.length
-                ? sharerUserUuids
-                : undefined;
+            const sharerPayload = sharerUserUuids.length ? sharerUserUuids : undefined;
 
             if (target === "manual") {
                 if (!mentorUuid) {
@@ -482,8 +463,7 @@
                         break;
                 }
             } else {
-                error =
-                    "対象者が不正になっています。「作成」か「ペア指定」から選択してください。";
+                error = "対象者が不正になっています。「作成」か「ペア指定」から選択してください。";
                 return;
             }
             await goto(withBase("/planning/meetings"));
@@ -522,8 +502,7 @@
             </button>
         {/if}
     </div>
-    <div
-        class="mt-6 space-y-4 rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm">
+    <div class="mt-6 space-y-4 rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm">
         {#if error}
             <div class="alert alert-error text-sm">{error}</div>
         {/if}
@@ -564,8 +543,7 @@
                 {:else if selectedPairRows.length === 0}
                     <p class="text-sm text-base-content/50">未選択</p>
                 {:else}
-                    <div
-                        class="overflow-x-auto overflow-hidden rounded-2xl border border-base-300">
+                    <div class="overflow-x-auto overflow-hidden rounded-2xl border border-base-300">
                         <table class="table table-sm">
                             <thead>
                                 <tr>
@@ -586,8 +564,7 @@
                                     )}
                                     <tr>
                                         <td>
-                                            <span
-                                                class="flex items-center gap-2">
+                                            <span class="flex items-center gap-2">
                                                 <Icon
                                                     url={avatarURL(mentorUser)}
                                                     text={row.mentorName}
@@ -597,14 +574,11 @@
                                             </span>
                                         </td>
                                         <td>
-                                            {departmentNameForUser(
-                                                row.mentorUserUuid,
-                                                deptMaps,
-                                            ) || "—"}
+                                            {departmentNameForUser(row.mentorUserUuid, deptMaps) ||
+                                                "—"}
                                         </td>
                                         <td>
-                                            <span
-                                                class="flex items-center gap-2">
+                                            <span class="flex items-center gap-2">
                                                 <Icon
                                                     url={avatarURL(menteeUser)}
                                                     text={row.menteeName}
@@ -614,16 +588,11 @@
                                             </span>
                                         </td>
                                         <td>
-                                            {departmentNameForUser(
-                                                row.menteeUserUuid,
-                                                deptMaps,
-                                            ) || "—"}
+                                            {departmentNameForUser(row.menteeUserUuid, deptMaps) ||
+                                                "—"}
                                         </td>
                                         <td>
-                                            {teamNameForUser(
-                                                row.menteeUserUuid,
-                                                teamMaps,
-                                            ) || "—"}
+                                            {teamNameForUser(row.menteeUserUuid, teamMaps) || "—"}
                                         </td>
                                     </tr>
                                 {/each}
@@ -643,16 +612,14 @@
                                     ))}>
                                 前へ
                             </button>
-                            <span
-                                class="btn btn-sm join-item btn-disabled pointer-events-none">
+                            <span class="btn btn-sm join-item btn-disabled pointer-events-none">
                                 {selectedPairTablePage} /
                                 {selectedPairPageCount}
                             </span>
                             <button
                                 type="button"
                                 class="btn btn-sm join-item"
-                                disabled={selectedPairTablePage >=
-                                    selectedPairPageCount}
+                                disabled={selectedPairTablePage >= selectedPairPageCount}
                                 onclick={() =>
                                     (selectedPairTablePage = Math.min(
                                         selectedPairPageCount,
@@ -682,8 +649,7 @@
                     {#if !selectedMentorUser}
                         <p class="text-sm text-base-content/50">未選択</p>
                     {:else}
-                        <div
-                            class="overflow-hidden rounded-2xl border border-base-300">
+                        <div class="overflow-hidden rounded-2xl border border-base-300">
                             <table class="table table-sm">
                                 <thead>
                                     <tr>
@@ -695,19 +661,15 @@
                                 <tbody>
                                     <tr>
                                         <td>
-                                            {selectedMentorUser.departmentNames ||
-                                                "所属無し"}
+                                            {selectedMentorUser.departmentNames || "所属無し"}
                                         </td>
                                         <td>
                                             {selectedMentorUser.teamNames || ""}
                                         </td>
                                         <td>
-                                            <span
-                                                class="flex items-center gap-2">
+                                            <span class="flex items-center gap-2">
                                                 <Icon
-                                                    url={avatarURL(
-                                                        selectedMentorUser,
-                                                    )}
+                                                    url={avatarURL(selectedMentorUser)}
                                                     text={selectedMentorUser.name}
                                                     width={28}
                                                     height={28} />
@@ -724,9 +686,7 @@
                     <div class="form-control">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex">
-                                <span class="label-text font-medium">
-                                    メンティ
-                                </span>
+                                <span class="label-text font-medium"> メンティ </span>
                             </div>
                             <div class="flex gap-2 items-end">
                                 <button
@@ -739,8 +699,7 @@
                                     <button
                                         type="button"
                                         class="btn btn-outline btn-xs"
-                                        onclick={() =>
-                                            (departmentModalOpen = true)}>
+                                        onclick={() => (departmentModalOpen = true)}>
                                         部署指定
                                     </button>
                                 {/if}
@@ -748,8 +707,7 @@
                                     <button
                                         type="button"
                                         class="btn btn-outline btn-xs"
-                                        onclick={() =>
-                                            (teamPickModalOpen = true)}>
+                                        onclick={() => (teamPickModalOpen = true)}>
                                         チーム指定
                                     </button>
                                 {/if}
@@ -757,8 +715,7 @@
                                     <button
                                         type="button"
                                         class="btn btn-outline btn-xs"
-                                        onclick={() =>
-                                            (managedTeamModalOpen = true)}>
+                                        onclick={() => (managedTeamModalOpen = true)}>
                                         管理チーム選択
                                     </button>
                                 {/if}
@@ -770,8 +727,7 @@
                     {#if selectedMenteeRows.length === 0}
                         <p class="text-sm text-base-content/50">未選択</p>
                     {:else}
-                        <div
-                            class="overflow-hidden rounded-2xl border border-base-300">
+                        <div class="overflow-hidden rounded-2xl border border-base-300">
                             <table class="table table-sm">
                                 <thead>
                                     <tr>
@@ -784,15 +740,13 @@
                                     {#each selectedMenteePageRows as u (u.uuid)}
                                         <tr>
                                             <td>
-                                                {u.departmentNames ||
-                                                    "所属無し"}
+                                                {u.departmentNames || "所属無し"}
                                             </td>
                                             <td>
                                                 {u.teamNames || ""}
                                             </td>
                                             <td>
-                                                <span
-                                                    class="flex items-center gap-2">
+                                                <span class="flex items-center gap-2">
                                                     <Icon
                                                         url={avatarURL(u)}
                                                         text={u.name}
@@ -819,16 +773,14 @@
                                         ))}>
                                     前へ
                                 </button>
-                                <span
-                                    class="btn btn-sm join-item btn-disabled pointer-events-none">
+                                <span class="btn btn-sm join-item btn-disabled pointer-events-none">
                                     {selectedMenteeTablePage} /
                                     {selectedMenteePageCount}
                                 </span>
                                 <button
                                     type="button"
                                     class="btn btn-sm join-item"
-                                    disabled={selectedMenteeTablePage >=
-                                        selectedMenteePageCount}
+                                    disabled={selectedMenteeTablePage >= selectedMenteePageCount}
                                     onclick={() =>
                                         (selectedMenteeTablePage = Math.min(
                                             selectedMenteePageCount,
@@ -895,16 +847,14 @@
                                 ))}>
                             前へ
                         </button>
-                        <span
-                            class="btn btn-sm join-item btn-disabled pointer-events-none">
+                        <span class="btn btn-sm join-item btn-disabled pointer-events-none">
                             {selectedSharerTablePage} /
                             {selectedSharerPageCount}
                         </span>
                         <button
                             type="button"
                             class="btn btn-sm join-item"
-                            disabled={selectedSharerTablePage >=
-                                selectedSharerPageCount}
+                            disabled={selectedSharerTablePage >= selectedSharerPageCount}
                             onclick={() =>
                                 (selectedSharerTablePage = Math.min(
                                     selectedSharerPageCount,
@@ -919,10 +869,8 @@
                 </p>
             {/if}
         </div>
-        <section
-            class="rounded-2xl border border-base-300 bg-base-200/30 p-4 space-y-4">
-            <div
-                class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <section class="rounded-2xl border border-base-300 bg-base-200/30 p-4 space-y-4">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <span class="label-text font-medium">日程</span>
                 <div class="join">
                     <button
@@ -995,9 +943,7 @@
                     </label>
                     <label class="form-control">
                         <span class="label-text font-medium">実施週</span>
-                        <select
-                            class="select select-bordered mt-1"
-                            bind:value={form.week}>
+                        <select class="select select-bordered mt-1" bind:value={form.week}>
                             <option value={1}>第1週</option>
                             <option value={2}>第2週</option>
                             <option value={3}>第3週</option>
@@ -1007,9 +953,7 @@
                     </label>
                     <label class="form-control">
                         <span class="label-text font-medium">曜日</span>
-                        <select
-                            class="select select-bordered mt-1"
-                            bind:value={form.weekday}>
+                        <select class="select select-bordered mt-1" bind:value={form.weekday}>
                             <option value={1}>月曜</option>
                             <option value={2}>火曜</option>
                             <option value={3}>水曜</option>
@@ -1021,18 +965,10 @@
             {/if}
         </section>
         <div class="flex flex-wrap justify-end gap-2 pt-2">
-            <button
-                type="button"
-                class="btn btn-primary"
-                disabled={submitting}
-                onclick={submit}>
+            <button type="button" class="btn btn-primary" disabled={submitting} onclick={submit}>
                 {submitLabel()}
             </button>
-            <a
-                href={withBase("/planning/meetings")}
-                class="btn btn-ghost　btn-outline">
-                戻る
-            </a>
+            <a href={withBase("/planning/meetings")} class="btn btn-ghost　btn-outline"> 戻る </a>
         </div>
     </div>
 </main>
@@ -1120,8 +1056,7 @@
     }} />
 
 <dialog class="modal backdrop-blur-sm" class:modal-open={departmentModalOpen}>
-    <div
-        class="modal-box flex min-h-80 max-h-[85vh] max-w-lg flex-col !overflow-hidden">
+    <div class="modal-box flex min-h-80 max-h-[85vh] max-w-lg flex-col !overflow-hidden">
         <h3 class="text-lg font-bold shrink-0">部署指定</h3>
         <p class="mt-1 text-sm text-base-content/60">
             部署を選ぶと、その所属ユーザがメンティに追加されます。
@@ -1137,25 +1072,19 @@
                 onSelect={pickDepartmentFromSelect} />
         </div>
         <div class="modal-action">
-            <button
-                type="button"
-                class="btn"
-                onclick={() => (departmentModalOpen = false)}>
+            <button type="button" class="btn" onclick={() => (departmentModalOpen = false)}>
                 閉じる
             </button>
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">
-        <button
-            type="button"
-            aria-label="閉じる"
-            onclick={() => (departmentModalOpen = false)}></button>
+        <button type="button" aria-label="閉じる" onclick={() => (departmentModalOpen = false)}
+        ></button>
     </form>
 </dialog>
 
 <dialog class="modal backdrop-blur-sm" class:modal-open={teamPickModalOpen}>
-    <div
-        class="modal-box flex min-h-80 max-h-[85vh] max-w-lg flex-col !overflow-hidden">
+    <div class="modal-box flex min-h-80 max-h-[85vh] max-w-lg flex-col !overflow-hidden">
         <h3 class="text-lg font-bold shrink-0">チーム指定</h3>
         <p class="mt-1 text-sm text-base-content/60">
             チームを選ぶと、そのメンバーがメンティに追加されます。
@@ -1171,25 +1100,19 @@
                 onSelect={pickTeamFromSelect} />
         </div>
         <div class="modal-action">
-            <button
-                type="button"
-                class="btn"
-                onclick={() => (teamPickModalOpen = false)}>
+            <button type="button" class="btn" onclick={() => (teamPickModalOpen = false)}>
                 閉じる
             </button>
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">
-        <button
-            type="button"
-            aria-label="閉じる"
-            onclick={() => (teamPickModalOpen = false)}></button>
+        <button type="button" aria-label="閉じる" onclick={() => (teamPickModalOpen = false)}
+        ></button>
     </form>
 </dialog>
 
 <dialog class="modal backdrop-blur-sm" class:modal-open={managedTeamModalOpen}>
-    <div
-        class="modal-box flex min-h-80 max-h-[85vh] max-w-lg flex-col !overflow-hidden">
+    <div class="modal-box flex min-h-80 max-h-[85vh] max-w-lg flex-col !overflow-hidden">
         <h3 class="text-lg font-bold shrink-0">管理チーム選択</h3>
         <p class="mt-1 text-sm text-base-content/60">
             あなたがリーダーのチームを選ぶと、そのメンバーがメンティに追加されます。
@@ -1205,18 +1128,13 @@
                 onSelect={pickManagedTeamFromSelect} />
         </div>
         <div class="modal-action">
-            <button
-                type="button"
-                class="btn"
-                onclick={() => (managedTeamModalOpen = false)}>
+            <button type="button" class="btn" onclick={() => (managedTeamModalOpen = false)}>
                 閉じる
             </button>
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">
-        <button
-            type="button"
-            aria-label="閉じる"
-            onclick={() => (managedTeamModalOpen = false)}></button>
+        <button type="button" aria-label="閉じる" onclick={() => (managedTeamModalOpen = false)}
+        ></button>
     </form>
 </dialog>

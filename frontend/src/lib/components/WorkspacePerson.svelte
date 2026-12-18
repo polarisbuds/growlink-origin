@@ -48,16 +48,13 @@
         <span class="flex min-w-0 items-center gap-1 text-sm {displayNameCss}">
             <span class="truncate">{displayName}</span>
             {#if status === "deleted"}
-                <UserStatusBadge {status} badgeCss={"shrink-0"}
-                ></UserStatusBadge>
+                <UserStatusBadge {status} badgeCss={"shrink-0"} />
             {:else if status == "suspended"}
-                <UserStatusBadge {status} badgeCss={"shrink-0"}
-                ></UserStatusBadge>
+                <UserStatusBadge {status} badgeCss={"shrink-0"} />
             {/if}
         </span>
         {#if showDepartment}
-            <p
-                class="text-xs text-base-content/60 truncate {displayDepartmentCss}">
+            <p class="text-xs text-base-content/60 truncate {displayDepartmentCss}">
                 {department}
             </p>
         {/if}

@@ -12,16 +12,12 @@
         node: OrgTreeNode;
         index: number;
         collapsed: boolean;
-        row: Snippet<
-            [handleRef: import("svelte/attachments").Attachment<Element>]
-        >;
+        row: Snippet<[handleRef: import("svelte/attachments").Attachment<Element>]>;
     };
 
     let { node, index, collapsed = false, row }: Props = $props();
 
-    const group = $derived(
-        orgSiblingGroupKey(node).slice(node.kind.length + 2),
-    );
+    const group = $derived(orgSiblingGroupKey(node).slice(node.kind.length + 2));
 
     const { ref, handleRef } = useSortable({
         id: () => node.uuid,

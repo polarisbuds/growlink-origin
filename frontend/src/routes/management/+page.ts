@@ -1,1 +1,1 @@
-export const load = () => ({ breadcrumb: '管理' });
+export const load = () => ({ breadcrumb: "管理" });

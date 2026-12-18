@@ -1,10 +1,7 @@
 <script lang="ts">
     import { withBase } from "$lib/path";
     import { statusBadge, statusLabel } from "$lib/status";
-    import {
-        workspace,
-        type WorkspaceTab,
-    } from "$lib/stores/workspaceTab.svelte";
+    import { workspace, type WorkspaceTab } from "$lib/stores/workspaceTab.svelte";
     import {
         splitByMeetingPeriod,
         filterMeetingsByImplementedRange,
@@ -48,11 +45,7 @@
     let viewMode = $derived(workspace.viewMode);
 
     let rangedMeetings = $derived(
-        filterMeetingsByImplementedRange(
-            meetings,
-            filterDateFrom,
-            filterDateTo,
-        ),
+        filterMeetingsByImplementedRange(meetings, filterDateFrom, filterDateTo),
     );
     let periods = $derived(splitByMeetingPeriod(rangedMeetings));
 
@@ -83,13 +76,14 @@
     ];
 
     let activeSection = $derived(
-        periodTab === "all"
-            ? null
-            : (sections.find((s) => s.key === periodTab) ?? sections[0]),
+        periodTab === "all" ? null : (sections.find((s) => s.key === periodTab) ?? sections[0]),
     );
-    let singleItems = $derived(
-        periodTab === "all" ? [] : periods[periodTab as PeriodKey],
-    );
+    let singleItems = $derived(periodTab === "all" ? [] : periods[periodTab as PeriodKey]);
+
+    function implementedAtTitle(status: number | undefined): string {
+        if (status === 3) return "実施日";
+        return "実施予定日";
+    }
 
     async function gotoWithBase(to: string) {
         await goto(withBase(to));
@@ -126,17 +120,11 @@
     <div class="flex flex-wrap items-end justify-end gap-3">
         <label class="form-control">
             <span class="label-text text-xs">実施日（から）</span>
-            <input
-                type="date"
-                class="input input-bordered input-sm"
-                bind:value={filterDateFrom} />
+            <input type="date" class="input input-bordered input-sm" bind:value={filterDateFrom} />
         </label>
         <label class="form-control">
             <span class="label-text text-xs">実施日（まで）</span>
-            <input
-                type="date"
-                class="input input-bordered input-sm"
-                bind:value={filterDateTo} />
+            <input type="date" class="input input-bordered input-sm" bind:value={filterDateTo} />
         </label>
         {#if onMeetingTargetChange}
             <label class="form-control">
@@ -155,8 +143,7 @@
 </div>
 
 {#snippet meetingTable(items: MeetingListItem[], empty: string)}
-    <div
-        class="overflow-x-auto rounded-3xl border border-base-300 bg-base-100 shadow-sm">
+    <div class="overflow-x-auto rounded-3xl border border-base-300 bg-base-100 shadow-sm">
         <table class="table">
             <thead>
                 <tr class="text-base-content/70">
@@ -178,13 +165,9 @@
                         class="hover:bg-base-200/40 cursor-pointer"
                         onclick={() => gotoWithBase(`/meetings/${item.uuid}`)}
                         onkeydown={(e) =>
-                            e.key === "Enter" &&
-                            gotoWithBase(`/meetings/${item.uuid}`)}>
+                            e.key === "Enter" && gotoWithBase(`/meetings/${item.uuid}`)}>
                         <td class="text-sm whitespace-nowrap">
-                            {departmentNameForUser(
-                                item.pairing?.mentor?.uuid,
-                                deptMaps,
-                            ) || "—"}
+                            {departmentNameForUser(item.pairing?.mentor?.uuid, deptMaps) || "—"}
                         </td>
                         <td>
                             <WorkspacePerson
@@ -196,10 +179,7 @@
                                 showDepartment={false} />
                         </td>
                         <td class="text-sm whitespace-nowrap">
-                            {departmentNameForUser(
-                                item.pairing?.mentee?.uuid,
-                                deptMaps,
-                            ) || "—"}
+                            {departmentNameForUser(item.pairing?.mentee?.uuid, deptMaps) || "—"}
                         </td>
                         <td>
                             <WorkspacePerson
@@ -212,10 +192,7 @@
                         </td>
                         <td>{item.template?.title || "1on1"}</td>
                         <td>
-                            <span
-                                class="badge badge-sm {statusBadge(
-                                    item.status ?? 0,
-                                )}">
+                            <span class="badge badge-sm {statusBadge(item.status ?? 0)}">
                                 {statusLabel(item.status ?? 0)}
                             </span>
                         </td>
@@ -225,13 +202,9 @@
                         <td class="text-right">
                             <div class="flex flex-wrap justify-end gap-1">
                                 {#if canUserAnswerMeeting(item, currentUserUuid)}
-                                    <button class="btn btn-xs btn-primary">
-                                        記入
-                                    </button>
+                                    <button class="btn btn-xs btn-primary"> 記入 </button>
                                 {:else}
-                                    <button class="btn btn-xs btn-ghost">
-                                        閲覧
-                                    </button>
+                                    <button class="btn btn-xs btn-ghost"> 閲覧 </button>
                                 {/if}
                             </div>
                         </td>
@@ -257,26 +230,18 @@
                 tabindex="0"
                 class="group cursor-pointer rounded-3xl border border-base-300 bg-base-100 p-4 ;shadow-sm hover:border-primary/40 transition-colors"
                 onclick={() => gotoWithBase(`/meetings/${item.uuid}`)}
-                onkeydown={(e) =>
-                    e.key === "Enter" &&
-                    gotoWithBase(`/meetings/${item.uuid}`)}>
+                onkeydown={(e) => e.key === "Enter" && gotoWithBase(`/meetings/${item.uuid}`)}>
                 <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0 flex-1">
                         <div class="flex w-full justify-between items-center">
                             <p class="text-sm text-base-content/70">
-                                実施予定日: {item.implementedAtString ??
+                                {implementedAtTitle(item.status)}: {item.implementedAtString ??
                                     "未指定"}
                             </p>
-                            <span
-                                class="badge shrink-0 {statusBadge(
-                                    item.status ?? 0,
-                                )}">
+                            <span class="badge shrink-0 {statusBadge(item.status ?? 0)}">
                                 {statusLabel(item.status ?? 0)}
                             </span>
                         </div>
-                        <h3 class="mt-2 font-semibold">
-                            {item.template?.title || "1on1"}
-                        </h3>
                         <div class="flex flex-1 w-full gap-2 mt-2">
                             <label class="cursor-pointer">
                                 <p class="label-text text-xs">メンター</p>
@@ -289,8 +254,7 @@
                                     {directoryUsers}
                                     {deptMaps} />
                             </label>
-                            <ChevronRight class="h-4 w-2 mt-4 self-center"
-                            ></ChevronRight>
+                            <ChevronRight class="h-4 w-2 mt-4 self-center" />
                             <label class="cursor-pointer">
                                 <p class="label-text text-xs">メンティー</p>
                                 <WorkspacePerson
@@ -309,9 +273,7 @@
                     {#if canUserAnswerMeeting(item, currentUserUuid)}
                         <button class="btn btn-sm btn-primary">記入</button>
                     {:else}
-                        <button class="btn btn-sm btn-ghost btn-outline">
-                            閲覧
-                        </button>
+                        <button class="btn btn-sm btn-ghost btn-outline"> 閲覧 </button>
                     {/if}
                 </div>
             </div>
@@ -343,14 +305,8 @@
     {/each}
 {:else if viewMode === "table"}
     <div class="mt-4">
-        {@render meetingTable(
-            singleItems,
-            activeSection?.empty ?? "面談はありません",
-        )}
+        {@render meetingTable(singleItems, activeSection?.empty ?? "面談はありません")}
     </div>
 {:else}
-    {@render meetingCards(
-        singleItems,
-        activeSection?.empty ?? "面談はありません",
-    )}
+    {@render meetingCards(singleItems, activeSection?.empty ?? "面談はありません")}
 {/if}

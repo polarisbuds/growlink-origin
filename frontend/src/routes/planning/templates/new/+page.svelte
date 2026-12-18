@@ -33,11 +33,7 @@
             .map((t, idx: number) => ({ ...t, displayNo: idx + 1 }));
     }
     async function save() {
-        const validationError = validateTemplateForm(
-            title,
-            description,
-            topics,
-        );
+        const validationError = validateTemplateForm(title, description, topics);
         if (validationError) {
             showToast(validationError, "error");
             return;
@@ -51,10 +47,7 @@
             showToast("テンプレートを作成しました");
             await goto(withBase("/planning/templates"));
         } catch (e) {
-            showToast(
-                e instanceof Error ? e.message : "保存に失敗しました",
-                "error",
-            );
+            showToast(e instanceof Error ? e.message : "保存に失敗しました", "error");
         }
     }
 </script>
@@ -63,11 +56,8 @@
 
 <main class="mx-auto w-full max-w-6xl p-4 md:p-8">
     <h1 class="font-display text-2xl font-semibold">テンプレート新規作成</h1>
-    <p class="mt-1 text-sm text-base-content/60">
-        質問を追加して面談のひな形を作ります
-    </p>
-    <div
-        class="mt-6 space-y-4 rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm">
+    <p class="mt-1 text-sm text-base-content/60">質問を追加して面談のひな形を作ります</p>
+    <div class="mt-6 space-y-4 rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm">
         <label class="form-control">
             <span class="label-text font-medium">タイトル</span>
             <input class="input input-bordered" bind:value={title} />
@@ -81,8 +71,7 @@
                 placeholder="このテンプレートの目的や使い方（任意）"></textarea>
         </label>
         {#each topics as topic, i (i)}
-            <div
-                class="flex items-center gap-2 rounded-2xl border border-base-300 p-2">
+            <div class="flex items-center gap-2 rounded-2xl border border-base-300 p-2">
                 <span class="badge badge-ghost shrink-0">Q{i + 1}</span>
                 <div class="min-w-0 flex-1 space-y-1">
                     <input
@@ -107,18 +96,17 @@
                     class="btn btn-ghost btn-xs btn-square text-error"
                     title="削除"
                     disabled={topics.length <= 1}
-                    onclick={() => removeTopic(i)}>×</button>
+                    onclick={() => removeTopic(i)}>
+                    ×
+                </button>
             </div>
         {/each}
-        <button
-            type="button"
-            class="btn btn-outline btn-sm w-full"
-            onclick={addTopic}>質問を追加</button>
+        <button type="button" class="btn btn-outline btn-sm w-full" onclick={addTopic}>
+            質問を追加
+        </button>
         <div class="flex flex-1 justify-end gap-2">
-            <a class="btn btn-ghost btn-outline" href={withBase("/planning/templates")}
-                >戻る</a>
-            <button type="button" class="btn btn-primary" onclick={save}
-                >保存</button>
+            <a class="btn btn-ghost btn-outline" href={withBase("/planning/templates")}>戻る</a>
+            <button type="button" class="btn btn-primary" onclick={save}>保存</button>
         </div>
     </div>
 </main>

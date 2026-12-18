@@ -101,22 +101,17 @@
     let canBulkAction = $derived(selectedMeetings.length > 0);
     let selectedUuids = $derived(selectedMeetings.map((m) => m.uuid));
     let canBulkTemplate = $derived(
-        canBulkAction &&
-            selectedMeetings.every((m) => m.status === STATUS_PENDING),
+        canBulkAction && selectedMeetings.every((m) => m.status === STATUS_PENDING),
     );
     let canBulkDelete = $derived(
         canBulkAction &&
-            selectedMeetings.every(
-                (m) => m.status === STATUS_PENDING || m.status === STATUS_DRAFT,
-            ),
+            selectedMeetings.every((m) => m.status === STATUS_PENDING || m.status === STATUS_DRAFT),
     );
     let canBulkImplementDate = $derived(
-        canBulkAction &&
-            selectedMeetings.every((m) => m.status !== STATUS_DONE),
+        canBulkAction && selectedMeetings.every((m) => m.status !== STATUS_DONE),
     );
     let pageAllSelected = $derived(
-        displayedMeetings.length > 0 &&
-            displayedMeetings.every((m) => isMeetingSelected(m.uuid)),
+        displayedMeetings.length > 0 && displayedMeetings.every((m) => isMeetingSelected(m.uuid)),
     );
 
     function isMeetingSelected(uuid: string) {
@@ -126,10 +121,7 @@
     function toggleMeetingSelection(m: Meeting, checked: boolean) {
         if (checked) {
             if (isMeetingSelected(m.uuid)) return;
-            selectedMeetings = [
-                ...selectedMeetings,
-                { uuid: m.uuid, status: m.status },
-            ];
+            selectedMeetings = [...selectedMeetings, { uuid: m.uuid, status: m.status }];
             return;
         }
         selectedMeetings = selectedMeetings.filter((x) => x.uuid !== m.uuid);
@@ -138,9 +130,7 @@
     function togglePageSelection() {
         if (pageAllSelected) {
             const onPage = new Set(displayedMeetings.map((m) => m.uuid));
-            selectedMeetings = selectedMeetings.filter(
-                (m) => !onPage.has(m.uuid),
-            );
+            selectedMeetings = selectedMeetings.filter((m) => !onPage.has(m.uuid));
             return;
         }
         const next = [...selectedMeetings];
@@ -156,10 +146,7 @@
 
     async function ensureTemplates() {
         if (templates.length > 0) return;
-        templates = await api<TemplatePickerTemplate[]>(
-            "GET",
-            "/api/v1/templates",
-        );
+        templates = await api<TemplatePickerTemplate[]>("GET", "/api/v1/templates");
     }
 
     async function openBulkTemplate() {
@@ -250,9 +237,7 @@
                 meetingUuids: selectedUuids,
             });
             const n = selectedUuids.length;
-            await afterBulkSuccess(
-                n === 1 ? "面談を削除しました" : `${n} 件の面談を削除しました`,
-            );
+            await afterBulkSuccess(n === 1 ? "面談を削除しました" : `${n} 件の面談を削除しました`);
         } catch {
             showToast("削除に失敗しました", "error");
         } finally {
@@ -283,16 +268,10 @@
         pageCache = next;
     }
 
-    async function fetchPage(
-        page: number,
-        gen: number,
-    ): Promise<MeetingsPageResponse | null> {
+    async function fetchPage(page: number, gen: number): Promise<MeetingsPageResponse | null> {
         const qs = buildMeetingsAllQuery(listQuery(page));
         try {
-            const res = await api<MeetingsPageResponse>(
-                "GET",
-                `/api/v1/meetings/all?${qs}`,
-            );
+            const res = await api<MeetingsPageResponse>("GET", `/api/v1/meetings/all?${qs}`);
             if (gen !== loadGeneration) return null;
             return res;
         } catch {
@@ -420,10 +399,8 @@
         <p class="mt-1 text-sm text-base-content/60">組織内の面談を一覧表示</p>
     </div>
     <div class="flex flex-wrap justify-end items-center">
-        <a
-            href={withBase("/planning/meetings/new")}
-            class="btn btn-sm btn-primary">
-            <Plus></Plus>
+        <a href={withBase("/planning/meetings/new")} class="btn btn-sm btn-primary">
+            <Plus />
             新規作成
         </a>
     </div>
@@ -462,9 +439,7 @@
     <div class="grid grid-cols-7 gap-2 sm:col-span-3 items-end">
         <label class="form-control h-full">
             <span class="label-text text-xs">状態</span>
-            <select
-                class="select select-bordered select-sm h-full"
-                bind:value={filterStatus}>
+            <select class="select select-bordered select-sm h-full" bind:value={filterStatus}>
                 <option value="">すべて</option>
                 <option value="1">未着手</option>
                 <option value="2">下書き</option>
@@ -486,8 +461,7 @@
                 class="input input-bordered input-sm h-full"
                 bind:value={filterDateTo} />
         </label>
-        <label
-            class="form-control cursor-pointer flex flex-col gap-1 h-12 items-center">
+        <label class="form-control cursor-pointer flex flex-col gap-1 h-12 items-center">
             <span class="label-text text-xs">削除済表示</span>
             <input
                 type="checkbox"
@@ -517,10 +491,7 @@
                         </button>
                     </li>
                     <li>
-                        <button
-                            type="button"
-                            disabled={!canBulkAction}
-                            onclick={openBulkSharer}>
+                        <button type="button" disabled={!canBulkAction} onclick={openBulkSharer}>
                             共有者変更
                         </button>
                     </li>
@@ -547,16 +518,11 @@
     </div>
 </div>
 
-<div
-    class="mt-4 overflow-hidden rounded-3xl border border-base-300 bg-base-100 shadow-sm">
+<div class="mt-4 overflow-hidden rounded-3xl border border-base-300 bg-base-100 shadow-sm">
     {#if listLoading && displayedMeetings.length === 0}
-        <div class="p-12 text-center text-sm text-base-content/50">
-            読み込み中…
-        </div>
+        <div class="p-12 text-center text-sm text-base-content/50">読み込み中…</div>
     {:else if total === 0}
-        <div class="p-12 text-center text-sm text-base-content/50">
-            該当する面談がありません
-        </div>
+        <div class="p-12 text-center text-sm text-base-content/50">該当する面談がありません</div>
     {:else}
         <table class="table table-pin-rows max-h-full">
             <thead>
@@ -610,16 +576,12 @@
                                     e.stopPropagation();
                                     toggleMeetingSelection(
                                         m,
-                                        (e.currentTarget as HTMLInputElement)
-                                            .checked,
+                                        (e.currentTarget as HTMLInputElement).checked,
                                     );
                                 }} />
                         </td>
                         <td class="text-sm">
-                            {departmentNameForUser(
-                                m.pairing?.mentor?.uuid,
-                                deptMaps,
-                            )}
+                            {departmentNameForUser(m.pairing?.mentor?.uuid, deptMaps)}
                         </td>
                         <td>
                             <span class="flex gap-2 items-center">
@@ -630,21 +592,14 @@
                                     height={28} />
                                 <span>{m.pairing?.mentor?.name}</span>
                                 {#if m.pairing?.mentor?.deleted}
-                                    <UserStatusBadge
-                                        status={"deleted"}
-                                        badgeCss="shrinkg-0"></UserStatusBadge>
+                                    <UserStatusBadge status={"deleted"} badgeCss="shrinkg-0" />
                                 {:else if m.pairing?.mentor?.suspended}
-                                    <UserStatusBadge
-                                        status={"suspended"}
-                                        badgeCss="shrinkg-0"></UserStatusBadge>
+                                    <UserStatusBadge status={"suspended"} badgeCss="shrinkg-0" />
                                 {/if}
                             </span>
                         </td>
                         <td class="text-sm">
-                            {departmentNameForUser(
-                                m.pairing?.mentee?.uuid,
-                                deptMaps,
-                            )}
+                            {departmentNameForUser(m.pairing?.mentee?.uuid, deptMaps)}
                         </td>
                         <td>
                             <span class="flex gap-2 items-center">
@@ -655,22 +610,19 @@
                                     height={28} />
                                 <span>{m.pairing?.mentee?.name}</span>
                                 {#if m.pairing?.mentor?.deleted}
-                                    <UserStatusBadge
-                                        status={"deleted"}
-                                        badgeCss="shrinkg-0"></UserStatusBadge>
+                                    <UserStatusBadge status={"deleted"} badgeCss="shrinkg-0" />
                                 {/if}
                             </span>
                         </td>
                         <td>{m.template?.title || "-"}</td>
                         <td>
-                            <span
-                                class="badge badge-sm {statusBadge(m.status)}">
+                            <span class="badge badge-sm {statusBadge(m.status)}">
                                 {statusLabel(m.status)}
                             </span>
                         </td>
                         <td>{m.implementedAtString ?? "-"}</td>
                         <td>
-                            <ChevronRight></ChevronRight>
+                            <ChevronRight />
                         </td>
                     </tr>
                 {/each}
@@ -694,9 +646,7 @@
             {:else}
                 <button
                     type="button"
-                    class="btn btn-sm {p === currentPage
-                        ? 'btn-primary'
-                        : 'btn-ghost'}"
+                    class="btn btn-sm {p === currentPage ? 'btn-primary' : 'btn-ghost'}"
                     onclick={() => goToPage(p)}>
                     {p}
                 </button>
@@ -740,16 +690,10 @@
         <h3 class="font-bold text-lg">実施日を変更</h3>
         <label class="form-control mt-4">
             <span class="label-text text-xs">実施日</span>
-            <input
-                type="date"
-                class="input input-bordered"
-                bind:value={bulkDateValue} />
+            <input type="date" class="input input-bordered" bind:value={bulkDateValue} />
         </label>
         <div class="modal-action">
-            <button
-                type="button"
-                class="btn btn-ghost"
-                onclick={() => (dateModalOpen = false)}>
+            <button type="button" class="btn btn-ghost" onclick={() => (dateModalOpen = false)}>
                 キャンセル
             </button>
             <button
@@ -762,9 +706,7 @@
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">
-        <button type="button" onclick={() => (dateModalOpen = false)}>
-            close
-        </button>
+        <button type="button" onclick={() => (dateModalOpen = false)}> close </button>
     </form>
 </dialog>
 
@@ -774,10 +716,7 @@
             選択した {selectedMeetings.length} 件の面談を削除しますか？
         </h3>
         <div class="modal-action">
-            <button
-                type="button"
-                class="btn btn-ghost"
-                onclick={() => (bulkDeleteOpen = false)}>
+            <button type="button" class="btn btn-ghost" onclick={() => (bulkDeleteOpen = false)}>
                 いいえ
             </button>
             <button
@@ -790,8 +729,6 @@
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">
-        <button type="button" onclick={() => (bulkDeleteOpen = false)}>
-            close
-        </button>
+        <button type="button" onclick={() => (bulkDeleteOpen = false)}> close </button>
     </form>
 </dialog>

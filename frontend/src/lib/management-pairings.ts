@@ -1,8 +1,5 @@
 import { api } from "$lib/api";
-import {
-    type PairingListItem,
-    expandUserPairings,
-} from "$lib/pairing-helpers";
+import { type PairingListItem, expandUserPairings } from "$lib/pairing-helpers";
 import type { PlanningDirectoryUser } from "$lib/planning-directory";
 import {
     buildPairingsQuery,
@@ -23,15 +20,10 @@ export async function loadDirectory(): Promise<PlanningDirectory> {
     return await api<PlanningDirectory>("GET", "/api/v1/planning/directory");
 }
 
-export async function fetchPaged(
-    query: PairingListQuery,
-): Promise<PairingsPageResponse | null> {
+export async function fetchPaged(query: PairingListQuery): Promise<PairingsPageResponse | null> {
     const qs = buildPairingsQuery(query);
     try {
-        return await api<PairingsPageResponse>(
-            "GET",
-            `/api/v1/management/pairings?${qs}`,
-        );
+        return await api<PairingsPageResponse>("GET", `/api/v1/management/pairings?${qs}`);
     } catch {
         return null;
     }
@@ -44,9 +36,7 @@ export async function loadDepartmentPairings(
     try {
         const res = await api<PairingListItem[]>(
             "GET",
-            qs
-                ? `/api/v1/management/pairings?${qs}`
-                : "/api/v1/management/pairings",
+            qs ? `/api/v1/management/pairings?${qs}` : "/api/v1/management/pairings",
         );
         return expandUserPairings(res);
     } catch {

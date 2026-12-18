@@ -29,14 +29,12 @@ export function remindWeekdayUuidsFromFlags(flags: {
 export const LINE_WORKS_MESSAGE_META = [
     {
         title: "未提出",
-        description:
-            "回答の未提出を通知する通知文です。「メンティーにのみ」通知が送信されます。",
+        description: "回答の未提出を通知する通知文です。「メンティーにのみ」通知が送信されます。",
         allowsCtrl: false,
     },
     {
         title: "未実施",
-        description:
-            "面談の未実施を通知する通知文です。「メンターにのみ」通知が送信されます。",
+        description: "面談の未実施を通知する通知文です。「メンターにのみ」通知が送信されます。",
         allowsCtrl: false,
     },
     {
@@ -110,9 +108,7 @@ export async function loadRemind(): Promise<RemindSettings | null> {
         }>("GET", "/api/v1/management/settings/remind");
         return {
             notifyStartWeek:
-                data.notifyStartWeek && data.notifyStartWeek >= 1
-                    ? data.notifyStartWeek
-                    : 1,
+                data.notifyStartWeek && data.notifyStartWeek >= 1 ? data.notifyStartWeek : 1,
             notifyTime: (data.notifyTime || "09:00").slice(0, 5),
             notifyAtMonday: data.notifyAtMonday ?? true,
             notifyAtTuesday: data.notifyAtTuesday ?? true,

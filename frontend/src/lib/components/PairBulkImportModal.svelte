@@ -59,7 +59,9 @@ taro.suzuki@cap-net.co.jp,田中 次郎,hanako.sato@cap-net.co.jp,misaki.takahas
 
     const HELP_CSV_EXAMPLE_TEXT = `メンター,メンティ,共有者
 山田 太郎,佐藤 花子
-山田 太郎,高橋 美咲,人事 智`;
+山田 太郎,高橋 美咲,人事 智
+taro.suzuki@cap-net.co.jp,鈴木 一郎,hanako.sato@cap-net.co.jp,misaki.takahashi@cap-net.co.jp
+taro.suzuki@cap-net.co.jp,田中 次郎,hanako.sato@cap-net.co.jp,misaki.takahashi@cap-net.co.jp`;
 
     type Format = "csv" | "json";
 
@@ -83,9 +85,7 @@ taro.suzuki@cap-net.co.jp,田中 次郎,hanako.sato@cap-net.co.jp,misaki.takahas
     let sampleRevealText = $state(false);
     let openHelpModal = $state(false);
 
-    let sampleText = $derived(
-        format === "csv" ? CSV_SAMPLE_TEXT : JSON_SAMPLE_TEXT,
-    );
+    let sampleText = $derived(format === "csv" ? CSV_SAMPLE_TEXT : JSON_SAMPLE_TEXT);
 
     let canSubmit = $derived(
         !submitting &&
@@ -154,12 +154,13 @@ taro.suzuki@cap-net.co.jp,田中 次郎,hanako.sato@cap-net.co.jp,misaki.takahas
     }
 
     function downloadTemplate() {
+        const nowMs = Date.now();
         let content = "";
         let filename = "";
         if (format === "csv") {
             content =
                 "メンター,メンティ,共有者(部署の責任者、管理者、所属チームのリーダー以外で面談の内容を閲覧させたい人達)\r\n";
-            filename = "bulk-register-template.csv";
+            filename = `pair-register-template-${nowMs}.csv`;
         } else if (format === "json") {
             content = `[
     {
@@ -168,12 +169,13 @@ taro.suzuki@cap-net.co.jp,田中 次郎,hanako.sato@cap-net.co.jp,misaki.takahas
         "sharers": []
     }
 ]`;
-            filename = "bulk-register-template.json";
+            filename = `pair-register-template-${nowMs}.json`;
         }
         localDownload(filename, content);
     }
 
     function downloadSample() {
+        const nowMs = Date.now();
         let content = "";
         let filename = "";
         if (format === "csv") {
@@ -187,7 +189,7 @@ taro.suzuki@cap-net.co.jp,田中 次郎,hanako.sato@cap-net.co.jp,misaki.takahas
 OJT 五郎,トレーニ 鍛子,OJT 管理太郎,OJT 責任次郎
 OJT 五郎,トレーニ 鍛男,OJT 管理太郎,OJT 責任次郎
 OJT 五郎,トレーナ 教男,OJT 管理太郎,OJT 責任次郎`.replaceAll("\n", "\r\n");
-            filename = "bulk-register-sample.csv";
+            filename = `pair-register-sample-${nowMs}.csv`;
         } else if (format === "json") {
             content = `[
     {
@@ -205,7 +207,7 @@ OJT 五郎,トレーナ 教男,OJT 管理太郎,OJT 責任次郎`.replaceAll("\n
         "sharers": ["OJT 管理太郎", "OJT 責任次郎"]
     }
 ]`;
-            filename = "bulk-register-sample.json";
+            filename = `pair-register-sample.-${nowMs}json`;
         }
         localDownload(filename, content);
     }
@@ -238,8 +240,7 @@ OJT 五郎,トレーナ 教男,OJT 管理太郎,OJT 責任次郎`.replaceAll("\n
         const file = input.files?.[0];
         if (!file) return;
         const text = await file.text();
-        const parsed =
-            format === "csv" ? parseCsvGroups(text) : parseJsonGroups(text);
+        const parsed = format === "csv" ? parseCsvGroups(text) : parseJsonGroups(text);
         if (parsed.error) {
             fileError = parsed.error;
             rows = [];
@@ -346,10 +347,7 @@ OJT 五郎,トレーナ 教男,OJT 管理太郎,OJT 責任次郎`.replaceAll("\n
             {formatExplanation}
         </p>
         <div class="mt-2 text-sm text-base-content/60">
-            <button
-                type="button"
-                class="btn btn-ghost btn-xs px-1"
-                onclick={toggleSamplePanel}>
+            <button type="button" class="btn btn-ghost btn-xs px-1" onclick={toggleSamplePanel}>
                 {sampleExpanded ? "サンプルを隠す" : "サンプルを表示"}
             </button>
             {#if open && sampleExpanded}
@@ -359,9 +357,7 @@ OJT 五郎,トレーナ 教男,OJT 管理太郎,OJT 責任次郎`.replaceAll("\n
                     out:slide={{ duration: SAMPLE_SLIDE_MS }}
                     onintroend={onSamplePanelIntroEnd}>
                     <div class="relative">
-                        <p
-                            class="mockup-code whitespace-pre-wrap p-4 invisible"
-                            aria-hidden="true">
+                        <p class="mockup-code whitespace-pre-wrap p-4 invisible" aria-hidden="true">
                             {sampleText}
                         </p>
                         {#if sampleRevealText}
@@ -381,16 +377,13 @@ OJT 五郎,トレーナ 教男,OJT 管理太郎,OJT 責任次郎`.replaceAll("\n
                 bind:this={fileInput}
                 type="file"
                 class="file-input file-input-bordered file-input-sm w-full"
-                accept={format === "csv"
-                    ? ".csv,text/csv"
-                    : ".json,application/json"}
+                accept={format === "csv" ? ".csv,text/csv" : ".json,application/json"}
                 onchange={onFile} />
         </label>
         {#if fileError}
             <p class="mt-4 text-sm text-error">{fileError}</p>
         {:else if rows.length > 0}
-            <div
-                class="mt-4 max-h-80 overflow-auto rounded-2xl border border-base-300">
+            <div class="mt-4 max-h-80 overflow-auto rounded-2xl border border-base-300">
                 <table class="table table-sm">
                     <thead>
                         <tr>
@@ -415,22 +408,16 @@ OJT 五郎,トレーナ 教男,OJT 管理太郎,OJT 責任次郎`.replaceAll("\n
             <div class="flex flex-col">
                 <span class="label-text text-xs">ダウンロード</span>
                 <div class="flex gap-2 items-center">
-                    <button
-                        class="btn btn-sm btn-outline"
-                        onclick={downloadTemplate}>
+                    <button class="btn btn-sm btn-outline" onclick={downloadTemplate}>
                         雛形
                     </button>
-                    <button
-                        class="btn btn-sm btn-outline"
-                        onclick={downloadSample}>
+                    <button class="btn btn-sm btn-outline" onclick={downloadSample}>
                         サンプル
                     </button>
                 </div>
             </div>
             <div class="flex gap-2">
-                <button type="button" class="btn btn-ghost" onclick={close}>
-                    キャンセル
-                </button>
+                <button type="button" class="btn btn-ghost" onclick={close}> キャンセル </button>
                 <button
                     type="button"
                     class="btn btn-primary"
@@ -449,12 +436,9 @@ OJT 五郎,トレーナ 教男,OJT 管理太郎,OJT 責任次郎`.replaceAll("\n
 <dialog class="modal backdrop-blur-sm" class:modal-open={openHelpModal}>
     <div class="modal-box max-w-5xl max-h-[90vh] flex flex-col">
         <h3 class="font-bold text-lg shrink-0">ファイルの書き方</h3>
-        <div
-            class="mt-4 text-sm text-base-content/80 overflow-y-auto min-h-0 space-y-8">
+        <div class="mt-4 text-sm text-base-content/80 overflow-y-auto min-h-0 space-y-8">
             <section>
-                <h4 class="font-semibold text-base text-base-content">
-                    CSV（表のようなファイル）
-                </h4>
+                <h4 class="font-semibold text-base text-base-content">CSV（表のようなファイル）</h4>
                 <p class="mt-2">
                     CSV（シーエスブイ）は、Excel で見える表を、カンマ（<code>
                         {","}
@@ -466,9 +450,7 @@ OJT 五郎,トレーナ 教男,OJT 管理太郎,OJT 責任次郎`.replaceAll("\n
                     </strong>で指定できます。
                 </p>
                 <ul class="mt-2 list-disc list-inside space-y-1">
-                    <li>
-                        1行目は見出しです（そのまま残してください）。読み込むときは使いません。
-                    </li>
+                    <li>1行目は見出しです（そのまま残してください）。読み込むときは使いません。</li>
                     <li>2行目以降が登録する内容です。</li>
                     <li>1列目 … メンター（1人）</li>
                     <li>2列目 … メンティ（1人）</li>
@@ -480,8 +462,7 @@ OJT 五郎,トレーナ 教男,OJT 管理太郎,OJT 責任次郎`.replaceAll("\n
                         同じメンターにメンティが複数いるときは、メンターを書いた行をメンティの人数だけ用意します。
                     </li>
                 </ul>
-                <p
-                    class="mt-3 mockup-code whitespace-pre-wrap p-4 text-xs font-mono">
+                <p class="mt-3 mockup-code whitespace-pre-wrap p-4 text-xs font-mono">
                     {HELP_CSV_EXAMPLE_TEXT}
                 </p>
             </section>
@@ -494,34 +475,33 @@ OJT 五郎,トレーナ 教男,OJT 管理太郎,OJT 責任次郎`.replaceAll("\n
                         メモ帳
                     </strong>で開いてください（Excelで開くと形がくずれます）。
                 </p>
-                <p class="mt-2">
-                    今回使う形は、次のとおりです（雛形・サンプルと同じです）。
-                </p>
-                <p
-                    class="mt-2 mockup-code whitespace-pre-wrap p-4 text-xs font-mono">
+                <p class="mt-2">今回使う形は、次のとおりです（雛形・サンプルと同じです）。</p>
+                <p class="mt-2 mockup-code whitespace-pre-wrap p-4 text-xs font-mono">
                     {HELP_JSON_SHAPE_TEXT}
                 </p>
                 <h5 class="mt-4 font-semibold">記号の意味</h5>
                 <ul class="mt-2 list-disc list-inside space-y-1">
                     <li>
-                        <code>[</code> と <code>]</code> …
-                        いちばん外側。登録する組を全部、この <code>[</code>
+                        <code>[</code> と <code>]</code> … いちばん外側。登録する組を全部、この
+                        <code>[</code>
                         <code>]</code> の中に入れます。
                     </li>
                     <li>
-                        <code>&#123;</code> と <code>&#125;</code> …
-                        メンター1人分の組。<code>&#123;</code>
+                        <code>&#123;</code> と <code>&#125;</code> … メンター1人分の組。<code>
+                            &#123;
+                        </code>
                         <code>&#125;</code> は何組でも並べてよいです。
                     </li>
                     <li>
-                        <code>"mentor": "山田 太郎"</code> …
-                        「メンターは山田太郎」の意味です。<code>"mentor"</code>
+                        <code>"mentor": "山田 太郎"</code> … 「メンターは山田太郎」の意味です。<code>
+                            "mentor"
+                        </code>
                         も <code>"山田 太郎"</code> も、必ず <code>"</code>
                         で囲みます。メールアドレスでも書けます。
                     </li>
                     <li>
-                        <code>"mentees": ["佐藤 花子", "高橋 美咲"]</code> …
-                        メンティの名前を <code>[</code> <code>]</code>
+                        <code>"mentees": ["佐藤 花子", "高橋 美咲"]</code> … メンティの名前を
+                        <code>[</code> <code>]</code>
                         の中に並べます。2人以上のときは <code>"佐藤 花子"</code>
                         と <code>"高橋 美咲"</code> の間に <code>,</code>
                         を入れます。
@@ -543,10 +523,7 @@ OJT 五郎,トレーナ 教男,OJT 管理太郎,OJT 責任次郎`.replaceAll("\n
                 </ul>
                 <h5 class="mt-4 font-semibold">書き方の手順</h5>
                 <ol class="mt-2 list-decimal list-inside space-y-1">
-                    <li>
-                        一括登録画面の「雛形」で、空の JSON
-                        ファイルを保存します。
-                    </li>
+                    <li>一括登録画面の「雛形」で、空の JSON ファイルを保存します。</li>
                     <li>そのファイルをメモ帳で開きます。</li>
                     <li>
                         <code>""</code> の中（ふたつの <code>"</code>
@@ -573,23 +550,19 @@ OJT 五郎,トレーナ 教男,OJT 管理太郎,OJT 責任次郎`.replaceAll("\n
                 </ol>
                 <h5 class="mt-4 font-semibold">ファイルを開く（Windows）</h5>
                 <p class="mt-1">
-                    ファイルを右クリック → 「プログラムから開く」 →
-                    「メモ帳」を選びます。Excel では開かないでください。
+                    ファイルを右クリック → 「プログラムから開く」 → 「メモ帳」を選びます。Excel
+                    では開かないでください。
                 </p>
                 <h5 class="mt-4 font-semibold">保存するとき</h5>
                 <ol class="mt-2 list-decimal list-inside space-y-1">
-                    <li>
-                        メモ帳で「ファイル」→「名前を付けて保存」または「上書き保存」します。
-                    </li>
+                    <li>メモ帳で「ファイル」→「名前を付けて保存」または「上書き保存」します。</li>
                     <li>ファイルの種類は「すべてのファイル」にします。</li>
                     <li>
                         名前は <code>bulk-register.json</code> のように、最後が
                         <code>.json</code> になるようにします。
                     </li>
                     <li>文字コード（エンコード）は「UTF-8」を選びます。</li>
-                    <li>
-                        デスクトップなど、あとで探しやすい場所に保存します。
-                    </li>
+                    <li>デスクトップなど、あとで探しやすい場所に保存します。</li>
                 </ol>
                 <h5 class="mt-4 font-semibold">正しい例と間違った例</h5>
                 <div class="flex justify-between gap-4 mt-2">
@@ -601,9 +574,7 @@ OJT 五郎,トレーナ 教男,OJT 管理太郎,OJT 責任次郎`.replaceAll("\n
                         </p>
                     </div>
                     <div class="w-2/3 min-w-0 h-full">
-                        <p class="text-xs font-semibold mb-1 text-error">
-                            NG の例
-                        </p>
+                        <p class="text-xs font-semibold mb-1 text-error">NG の例</p>
                         <p
                             class="mockup-code whitespace-pre-wrap p-3 text-[12px] leading-snug font-mono text-error overflow-x-auto h-60">
                             {HELP_JSON_NG_TEXT}
@@ -613,10 +584,7 @@ OJT 五郎,トレーナ 教男,OJT 管理太郎,OJT 責任次郎`.replaceAll("\n
             </section>
         </div>
         <div class="modal-action shrink-0 mt-2">
-            <button
-                type="button"
-                class="btn btn-primary btn-sm"
-                onclick={closeHelpModal}>
+            <button type="button" class="btn btn-primary btn-sm" onclick={closeHelpModal}>
                 閉じる
             </button>
         </div>

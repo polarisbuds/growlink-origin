@@ -109,10 +109,7 @@
         if (!departmentName) return true;
         const mentorDept = departmentNameForUser(row.mentorUserUuid, deptMaps);
         const menteeDept = departmentNameForUser(row.menteeUserUuid, deptMaps);
-        return (
-            mentorDept.includes(departmentName) ||
-            menteeDept.includes(departmentName)
-        );
+        return mentorDept.includes(departmentName) || menteeDept.includes(departmentName);
     }
 
     function rowMatchesTeam(row: PairingDisplayRow, teamName: string) {
@@ -128,8 +125,7 @@
             const nameSet = new Set(filterNameUuids);
             list = list.filter(
                 (r) =>
-                    (r.mentorUserUuid != null &&
-                        nameSet.has(r.mentorUserUuid)) ||
+                    (r.mentorUserUuid != null && nameSet.has(r.mentorUserUuid)) ||
                     (r.menteeUserUuid != null && nameSet.has(r.menteeUserUuid)),
             );
         }
@@ -139,9 +135,7 @@
                 .filter((d) => filterDeptUuids.includes(d.uuid))
                 .map((d) => d.name)
                 .filter(Boolean);
-            list = list.filter((r) =>
-                departmentNames.some((name) => rowMatchesDept(r, name)),
-            );
+            list = list.filter((r) => departmentNames.some((name) => rowMatchesDept(r, name)));
         }
 
         if (filterTeamUuids.length > 0) {
@@ -149,9 +143,7 @@
                 .filter((t) => filterTeamUuids.includes(t.uuid))
                 .map((t) => t.name)
                 .filter(Boolean);
-            list = list.filter((r) =>
-                teamNames.some((name) => rowMatchesTeam(r, name)),
-            );
+            list = list.filter((r) => teamNames.some((name) => rowMatchesTeam(r, name)));
         }
 
         list.sort((a, b) => {
@@ -168,25 +160,18 @@
         return list;
     });
 
-    let pageCount = $derived(
-        Math.max(1, Math.ceil(filteredRows.length / PAIR_PAGE_SIZE)),
-    );
+    let pageCount = $derived(Math.max(1, Math.ceil(filteredRows.length / PAIR_PAGE_SIZE)));
 
     $effect(() => {
         if (page > pageCount) page = pageCount;
     });
 
-    let pageRows = $derived(
-        filteredRows.slice((page - 1) * PAIR_PAGE_SIZE, page * PAIR_PAGE_SIZE),
-    );
+    let pageRows = $derived(filteredRows.slice((page - 1) * PAIR_PAGE_SIZE, page * PAIR_PAGE_SIZE));
 
-    let pagePairingUuids = $derived([
-        ...new Set(pageRows.map((r) => r.pairing.uuid)),
-    ]);
+    let pagePairingUuids = $derived([...new Set(pageRows.map((r) => r.pairing.uuid))]);
 
     let allPageSelected = $derived(
-        pagePairingUuids.length > 0 &&
-            pagePairingUuids.every((id) => draftUuids.has(id)),
+        pagePairingUuids.length > 0 && pagePairingUuids.every((id) => draftUuids.has(id)),
     );
 
     function userLabelOf(u: PickerUser) {
@@ -245,8 +230,7 @@
 <svelte:window onkeydown={onWindowKeydown} />
 
 <dialog bind:this={dialogEl} class="modal backdrop-blur-sm" class:modal-open={open}>
-    <div
-        class="modal-box flex max-h-[85vh] max-w-6xl flex-col !overflow-hidden p-0 {boxClass}">
+    <div class="modal-box flex max-h-[85vh] max-w-6xl flex-col !overflow-hidden p-0 {boxClass}">
         <div
             class="flex shrink-0 items-center justify-between gap-2 border-b border-base-200 px-6 py-4">
             <h3 class="text-lg font-bold">{title}</h3>
@@ -254,7 +238,9 @@
                 type="button"
                 class="btn btn-sm btn-circle btn-ghost"
                 aria-label="閉じる"
-                onclick={discardClose}>×</button>
+                onclick={discardClose}>
+                ×
+            </button>
         </div>
 
         <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4">
@@ -304,9 +290,7 @@
                                         checked={allPageSelected}
                                         onchange={(e) =>
                                             toggleAllOnPage(
-                                                (
-                                                    e.currentTarget as HTMLInputElement
-                                                ).checked,
+                                                (e.currentTarget as HTMLInputElement).checked,
                                             )} />
                                 </th>
                                 <th>メンター</th>
@@ -330,50 +314,36 @@
                                             onchange={(e) =>
                                                 setDraft(
                                                     pid,
-                                                    (
-                                                        e.currentTarget as HTMLInputElement
-                                                    ).checked,
+                                                    (e.currentTarget as HTMLInputElement).checked,
                                                 )} />
                                     </td>
                                     <td>
                                         <span class="flex items-center gap-2">
                                             <Icon
-                                                url={avatarURL(
-                                                    row.mentorUserUuid,
-                                                )}
+                                                url={avatarURL(row.mentorUserUuid)}
                                                 text={row.mentorName}
                                                 width={28}
                                                 height={28} />
                                             {row.mentorName}
                                         </span>
                                     </td>
-                                    <td
-                                        >{departmentNameForUser(
-                                            row.mentorUserUuid,
-                                            deptMaps,
-                                        ) || "—"}</td>
+                                    <td>
+                                        {departmentNameForUser(row.mentorUserUuid, deptMaps) || "—"}
+                                    </td>
                                     <td>
                                         <span class="flex items-center gap-2">
                                             <Icon
-                                                url={avatarURL(
-                                                    row.menteeUserUuid,
-                                                )}
+                                                url={avatarURL(row.menteeUserUuid)}
                                                 text={row.menteeName}
                                                 width={28}
                                                 height={28} />
                                             {row.menteeName}
                                         </span>
                                     </td>
-                                    <td
-                                        >{departmentNameForUser(
-                                            row.menteeUserUuid,
-                                            deptMaps,
-                                        ) || "—"}</td>
-                                    <td
-                                        >{teamNameForUser(
-                                            row.menteeUserUuid,
-                                            teamMaps,
-                                        ) || "—"}</td>
+                                    <td>
+                                        {departmentNameForUser(row.menteeUserUuid, deptMaps) || "—"}
+                                    </td>
+                                    <td>{teamNameForUser(row.menteeUserUuid, teamMaps) || "—"}</td>
                                 </tr>
                             {/each}
                         </tbody>
@@ -381,8 +351,7 @@
                 {/if}
             </div>
 
-            <div
-                class="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <span class="text-base-content/60">
                     選択中: {draftUuids.size} ペア（表示 {filteredRows.length}
                     件）
@@ -393,27 +362,26 @@
                             type="button"
                             class="btn btn-sm join-item"
                             disabled={page <= 1}
-                            onclick={() => (page = Math.max(1, page - 1))}
-                            >前へ</button>
-                        <span
-                            class="btn btn-sm join-item btn-disabled pointer-events-none"
-                            >{page} / {pageCount}</span>
+                            onclick={() => (page = Math.max(1, page - 1))}>
+                            前へ
+                        </button>
+                        <span class="btn btn-sm join-item btn-disabled pointer-events-none">
+                            {page} / {pageCount}
+                        </span>
                         <button
                             type="button"
                             class="btn btn-sm join-item"
                             disabled={page >= pageCount}
-                            onclick={() =>
-                                (page = Math.min(pageCount, page + 1))}
-                            >次へ</button>
+                            onclick={() => (page = Math.min(pageCount, page + 1))}>
+                            次へ
+                        </button>
                     </div>
                 {/if}
             </div>
         </div>
 
-        <div
-            class="modal-action shrink-0 border-t border-base-200 p-4 flex justify-end">
-            <button type="button" class="btn btn-primary" onclick={apply}
-                >適用</button>
+        <div class="modal-action shrink-0 border-t border-base-200 p-4 flex justify-end">
+            <button type="button" class="btn btn-primary" onclick={apply}>適用</button>
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">

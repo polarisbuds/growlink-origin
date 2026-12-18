@@ -19,11 +19,7 @@
         type ManagementUser,
         type OrgTreeNode,
     } from "$lib/management-users";
-    import {
-        loadOptions,
-        loadOrgTree,
-        type Options,
-    } from "$lib/management-departments";
+    import { loadOptions, loadOrgTree, type Options } from "$lib/management-departments";
     import { loadRoles, type RoleItem } from "$lib/management-roles";
     import {
         loadRemind,
@@ -32,32 +28,13 @@
         type RemindSettings,
         type LineWorksMessageRow,
     } from "$lib/management-notifies";
-    import {
-        loadDirectory,
-        fetchPaged,
-        type Dept,
-        type Team,
-    } from "$lib/management-pairings";
+    import { loadDirectory, fetchPaged, type Dept, type Team } from "$lib/management-pairings";
     import type { PlanningDirectoryUser } from "$lib/planning-directory";
-    import {
-        expandUserPairings,
-        type PairingListItem,
-    } from "$lib/pairing-helpers";
+    import { expandUserPairings, type PairingListItem } from "$lib/pairing-helpers";
 
-    type ManagementTab =
-        | "users"
-        | "departments"
-        | "roles"
-        | "remind"
-        | "pairings";
+    type ManagementTab = "users" | "departments" | "roles" | "remind" | "pairings";
 
-    const TAB_VALUES: ManagementTab[] = [
-        "users",
-        "departments",
-        "roles",
-        "remind",
-        "pairings",
-    ];
+    const TAB_VALUES: ManagementTab[] = ["users", "departments", "roles", "remind", "pairings"];
 
     function tabFromSearch(search: string): ManagementTab {
         const value = new URLSearchParams(search).get("tab");
@@ -122,9 +99,7 @@
     let directoryUsers = $state<PlanningDirectoryUser[]>([]);
     let departments = $state<Dept[]>([]);
     let teams = $state<Team[]>([]);
-    let pageCache = $state<Map<number, ReturnType<typeof expandUserPairings>>>(
-        new Map(),
-    );
+    let pageCache = $state<Map<number, ReturnType<typeof expandUserPairings>>>(new Map());
     let total = $state(0);
     let currentPage = $state(1);
     let listLoading = $state(true);
@@ -167,14 +142,10 @@
 
     async function loadInitialNotifies() {
         notifiesLoading = true;
-        const [remindData, messages] = await Promise.all([
-            loadRemind(),
-            loadLineWorksMessages(),
-        ]);
+        const [remindData, messages] = await Promise.all([loadRemind(), loadLineWorksMessages()]);
         if (remindData) {
             remind = remindData;
-            remindWeekdaySelectedUuids =
-                remindWeekdayUuidsFromFlags(remindData);
+            remindWeekdaySelectedUuids = remindWeekdayUuidsFromFlags(remindData);
         }
         lineWorksMessages = messages;
         if (!messages.some((row) => row.uuid === lineWorksMessageTab)) {
@@ -198,9 +169,7 @@
         });
         if (res) {
             total = res.total;
-            pageCache = new Map([
-                [1, expandUserPairings(res.items as PairingListItem[])],
-            ]);
+            pageCache = new Map([[1, expandUserPairings(res.items as PairingListItem[])]]);
             currentPage = 1;
         }
         listLoading = false;
@@ -220,9 +189,7 @@
 <svelte:head><title>管理 - Growlink</title></svelte:head>
 
 <h1 class="font-display text-2xl font-semibold">管理</h1>
-<p class="mt-1 text-sm text-base-content/60">
-    ユーザ・組織・通知・役職名の設定を行います
-</p>
+<p class="mt-1 text-sm text-base-content/60">ユーザ・組織・通知・役職名の設定を行います</p>
 
 <div role="tablist" class="tabs tabs-bordered mt-6 max-w-4xl">
     <button

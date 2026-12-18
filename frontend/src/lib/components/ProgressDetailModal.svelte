@@ -3,10 +3,7 @@
     import { uploadUrl } from "$lib/path";
     import type { ProgressDetailPairMeeting } from "$lib/progress-types";
     import { statusBadge, statusLabel } from "$lib/status";
-    import {
-        lastPageForTotal,
-        visiblePageNumbers,
-    } from "$lib/planning-meetings-pager";
+    import { lastPageForTotal, visiblePageNumbers } from "$lib/planning-meetings-pager";
     import UserStatusBadge from "./UserStatusBadge.svelte";
 
     const PAGE_SIZE = 10;
@@ -54,17 +51,13 @@
         page = 1;
     });
 
-    let pageCount = $derived(
-        Math.max(1, lastPageForTotal(filteredRows.length, PAGE_SIZE)),
-    );
+    let pageCount = $derived(Math.max(1, lastPageForTotal(filteredRows.length, PAGE_SIZE)));
 
     $effect(() => {
         if (page > pageCount) page = pageCount;
     });
 
-    let pageRows = $derived(
-        filteredRows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
-    );
+    let pageRows = $derived(filteredRows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE));
 
     let pagerTokens = $derived(visiblePageNumbers(page, pageCount));
 
@@ -75,13 +68,11 @@
 </script>
 
 <dialog class="modal backdrop-blur-sm" class:modal-open={open}>
-    <div
-        class="modal-box flex max-h-[85vh] min-h-[50vh] max-w-4xl flex-col overflow-hidden! p-0">
+    <div class="modal-box flex max-h-[85vh] min-h-[50vh] max-w-4xl flex-col overflow-hidden! p-0">
         <div class="border-b border-base-200 px-6 py-4">
             <h2 class="text-lg font-semibold">{title || "進捗詳細"}</h2>
         </div>
-        <div
-            class="flex flex-wrap items-end gap-3 border-b border-base-200 px-6 py-3">
+        <div class="flex flex-wrap items-end gap-3 border-b border-base-200 px-6 py-3">
             <label class="form-control w-full min-w-[10rem] flex-1 sm:max-w-xs">
                 <span class="label-text text-xs">氏名</span>
                 <input
@@ -92,9 +83,7 @@
             </label>
             <label class="form-control w-full min-w-[8rem] sm:max-w-[10rem]">
                 <span class="label-text text-xs">状態</span>
-                <select
-                    class="select select-bordered select-sm"
-                    bind:value={filterStatus}>
+                <select class="select select-bordered select-sm" bind:value={filterStatus}>
                     <option value="">すべて</option>
                     <option value="pending">未着手</option>
                     <option value="draft">下書き</option>
@@ -105,9 +94,7 @@
         </div>
         <div class="min-h-0 flex-1 overflow-auto px-6 py-3">
             {#if loading}
-                <p class="py-12 text-center text-sm text-base-content/50">
-                    読み込み中…
-                </p>
+                <p class="py-12 text-center text-sm text-base-content/50">読み込み中…</p>
             {:else if filteredRows.length === 0}
                 <p class="py-12 text-center text-sm text-base-content/50">
                     表示するデータがありません
@@ -136,13 +123,11 @@
                                         {#if row.mentorIsDeleted}
                                             <UserStatusBadge
                                                 status={"deleted"}
-                                                badgeCss="shrink-0"
-                                            ></UserStatusBadge>
+                                                badgeCss="shrink-0" />
                                         {:else if row.mentorIsSuspended}
                                             <UserStatusBadge
                                                 status={"suspended"}
-                                                badgeCss="shrink-0"
-                                            ></UserStatusBadge>
+                                                badgeCss="shrink-0" />
                                         {/if}
                                     </div>
                                 </td>
@@ -157,22 +142,17 @@
                                         {#if row.menteeIsDeleted}
                                             <UserStatusBadge
                                                 status={"deleted"}
-                                                badgeCss="shrink-0"
-                                            ></UserStatusBadge>
+                                                badgeCss="shrink-0" />
                                         {:else if row.menteeIsSuspended}
                                             <UserStatusBadge
                                                 status={"suspended"}
-                                                badgeCss="shrink-0"
-                                            ></UserStatusBadge>
+                                                badgeCss="shrink-0" />
                                         {/if}
                                     </div>
                                 </td>
                                 <td>{row.implementedAt || "—"}</td>
                                 <td>
-                                    <span
-                                        class="badge badge-sm {statusBadge(
-                                            row.status,
-                                        )}">
+                                    <span class="badge badge-sm {statusBadge(row.status)}">
                                         {statusLabel(row.status)}
                                     </span>
                                 </td>
@@ -219,11 +199,8 @@
                 </div>
             </div>
         {/if}
-        <div
-            class="modal-action shrink-0 justify-end border-t border-base-200 px-6 py-4">
-            <button type="button" class="btn btn-sm" onclick={onClose}>
-                閉じる
-            </button>
+        <div class="modal-action shrink-0 justify-end border-t border-base-200 px-6 py-4">
+            <button type="button" class="btn btn-sm" onclick={onClose}> 閉じる </button>
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">

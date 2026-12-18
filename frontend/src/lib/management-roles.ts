@@ -1,5 +1,5 @@
 import { api } from "$lib/api";
-import type { Options } from "$lib/management-departments"
+import type { Options } from "$lib/management-departments";
 
 export type RoleItem = { uuid: string; name: string };
 

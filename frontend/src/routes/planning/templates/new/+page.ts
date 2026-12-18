@@ -1,1 +1,1 @@
-export const load = () => ({ breadcrumb: 'テンプレート作成' });
+export const load = () => ({ breadcrumb: "テンプレート作成" });

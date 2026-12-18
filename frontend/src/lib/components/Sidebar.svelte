@@ -39,16 +39,13 @@
 </script>
 
 {#snippet sidebarBody(expanded: boolean)}
-    <div
-        class="flex h-16 shrink-0 items-center gap-3 border-b border-base-300 px-6">
+    <div class="flex h-16 shrink-0 items-center gap-3 border-b border-base-300 px-6">
         <div class="grid h-8 w-8 place-items-center rounded-xl">
             <Logo />
         </div>
         {#if expanded}
             <div>
-                <div
-                    class="font-display text-sm font-semibold whitespace-nowrap"
-                    transition:fade>
+                <div class="font-display text-sm font-semibold whitespace-nowrap" transition:fade>
                     Growlink
                 </div>
                 <div
@@ -80,7 +77,9 @@
     </nav>
     <div class="mt-auto shrink-0 border-t border-base-300 p-3 overflow-x-hidden">
         <button
-            class="flex h-11 w-full items-center gap-3 rounded-xl px-4 text-sm font-medium transition whitespace-nowrap {navLinkClass(navSettings.active)}"
+            class="flex h-11 w-full items-center gap-3 rounded-xl px-4 text-sm font-medium transition whitespace-nowrap {navLinkClass(
+                navSettings.active,
+            )}"
             onclick={() => {
                 onNavClick();
                 goto(withBase(navSettings.href));

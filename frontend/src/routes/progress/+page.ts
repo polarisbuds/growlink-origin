@@ -1,1 +1,1 @@
-export const load = () => ({ breadcrumb: '進捗' });
+export const load = () => ({ breadcrumb: "進捗" });

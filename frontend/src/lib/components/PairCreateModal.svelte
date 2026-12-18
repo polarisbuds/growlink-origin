@@ -45,19 +45,14 @@
     let saving = $state(false);
     let loadGen = 0;
 
-    let pickableUsers = $derived(
-        mentorUuid ? users.filter((u) => u.uuid !== mentorUuid) : users,
-    );
+    let pickableUsers = $derived(mentorUuid ? users.filter((u) => u.uuid !== mentorUuid) : users);
 
     let selectedMenteeRows = $derived.by(() => {
         const rows = menteeUuids
             .map((uuid) => users.find((u) => u.uuid === uuid))
             .filter((u): u is DirectoryUser => u != null);
         rows.sort((a, b) => {
-            const c = (a.departmentNames || "").localeCompare(
-                b.departmentNames || "",
-                "ja",
-            );
+            const c = (a.departmentNames || "").localeCompare(b.departmentNames || "", "ja");
             if (c !== 0) return c;
             return a.name.localeCompare(b.name, "ja");
         });
@@ -149,10 +144,7 @@
             return;
         }
         if (menteeUuids.some((id) => id === mentorUuid)) {
-            showToast(
-                "メンターと同じユーザをメンティに指定できません",
-                "error",
-            );
+            showToast("メンターと同じユーザをメンティに指定できません", "error");
             return;
         }
         if (saving) return;
@@ -185,19 +177,13 @@
 
 <svelte:window onkeydown={onWindowKeydown} />
 
-<dialog
-    bind:this={dialogEl}
-    class="modal backdrop-blur-sm"
-    class:modal-open={open}>
-    <div
-        class="modal-box flex max-h-[85vh] max-w-5xl flex-col !overflow-hidden p-0">
+<dialog bind:this={dialogEl} class="modal backdrop-blur-sm" class:modal-open={open}>
+    <div class="modal-box flex max-h-[85vh] max-w-5xl flex-col !overflow-hidden p-0">
         <div
             class="flex shrink-0 items-center justify-between gap-2 border-b border-base-200 px-6 py-4">
             <div class="min-w-0">
                 <h3 class="text-lg font-bold">ペア新規作成</h3>
-                <p class="mt-1 text-sm text-base-content/60">
-                    メンターとメンティを登録します
-                </p>
+                <p class="mt-1 text-sm text-base-content/60">メンターとメンティを登録します</p>
             </div>
             <button
                 type="button"
@@ -210,9 +196,7 @@
 
         <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4">
             {#if loading}
-                <p class="py-8 text-center text-sm text-base-content/50">
-                    読み込み中…
-                </p>
+                <p class="py-8 text-center text-sm text-base-content/50">読み込み中…</p>
             {:else}
                 <div class="form-control space-y-3 w-full">
                     <div class="flex flex-1 w-full justify-between items-end">
@@ -227,8 +211,7 @@
                     {#if !selectedMentorUser}
                         <p class="text-sm text-base-content/50">未選択</p>
                     {:else}
-                        <div
-                            class="overflow-hidden rounded-2xl border border-base-300">
+                        <div class="overflow-hidden rounded-2xl border border-base-300">
                             <table class="table table-sm">
                                 <thead>
                                     <tr>
@@ -240,19 +223,15 @@
                                 <tbody>
                                     <tr>
                                         <td>
-                                            {selectedMentorUser.departmentNames ||
-                                                "所属無し"}
+                                            {selectedMentorUser.departmentNames || "所属無し"}
                                         </td>
                                         <td>
                                             {selectedMentorUser.teamNames || ""}
                                         </td>
                                         <td>
-                                            <span
-                                                class="flex items-center gap-2">
+                                            <span class="flex items-center gap-2">
                                                 <Icon
-                                                    url={avatarURL(
-                                                        selectedMentorUser,
-                                                    )}
+                                                    url={avatarURL(selectedMentorUser)}
                                                     text={selectedMentorUser.name}
                                                     width={28}
                                                     height={28} />
@@ -268,8 +247,7 @@
 
                 <div class="space-y-3">
                     <div class="form-control w-full">
-                        <div
-                            class="flex flex-1 w-full justify-between items-end">
+                        <div class="flex flex-1 w-full justify-between items-end">
                             <span class="label-text font-medium">メンティ</span>
                             <button
                                 type="button"
@@ -284,8 +262,7 @@
                     {#if selectedMenteeRows.length === 0}
                         <p class="text-sm text-base-content/50">未選択</p>
                     {:else}
-                        <div
-                            class="overflow-hidden rounded-2xl border border-base-300">
+                        <div class="overflow-hidden rounded-2xl border border-base-300">
                             <table class="table table-sm">
                                 <thead>
                                     <tr>
@@ -298,13 +275,11 @@
                                     {#each selectedMenteePageRows as u (u.uuid)}
                                         <tr>
                                             <td>
-                                                {u.departmentNames ||
-                                                    "所属無し"}
+                                                {u.departmentNames || "所属無し"}
                                             </td>
                                             <td>{u.teamNames || ""}</td>
                                             <td>
-                                                <span
-                                                    class="flex items-center gap-2">
+                                                <span class="flex items-center gap-2">
                                                     <Icon
                                                         url={avatarURL(u)}
                                                         text={u.name}
@@ -331,16 +306,14 @@
                                         ))}>
                                     前へ
                                 </button>
-                                <span
-                                    class="btn btn-sm join-item btn-disabled pointer-events-none">
+                                <span class="btn btn-sm join-item btn-disabled pointer-events-none">
                                     {selectedMenteeTablePage} /
                                     {selectedMenteePageCount}
                                 </span>
                                 <button
                                     type="button"
                                     class="btn btn-sm join-item"
-                                    disabled={selectedMenteeTablePage >=
-                                        selectedMenteePageCount}
+                                    disabled={selectedMenteeTablePage >= selectedMenteePageCount}
                                     onclick={() =>
                                         (selectedMenteeTablePage = Math.min(
                                             selectedMenteePageCount,

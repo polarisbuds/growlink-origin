@@ -49,9 +49,7 @@
             .attr("role", "img")
             .attr("aria-label", "月別の完了件数");
 
-        const g = svg
-            .append("g")
-            .attr("transform", `translate(${margin.left},${margin.top})`);
+        const g = svg.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
 
         const x = scaleBand()
             .domain(data.map((d) => d.label))

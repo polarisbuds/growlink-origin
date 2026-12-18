@@ -32,7 +32,12 @@ export type OrgTreeNode = {
     departmentCount?: number;
 };
 
-export type OrgMember = { userUuid: string; userName: string; title: string; suspended: boolean };
+export type OrgMember = {
+    userUuid: string;
+    userName: string;
+    title: string;
+    suspended: boolean;
+};
 
 export type OrgDetail = {
     uuid: string;
@@ -50,14 +55,14 @@ export type OrgDetail = {
     managerUserUuids?: string[];
 };
 
-export type OptionDepartment = { uuid: string; name: string; isRoot: boolean }
+export type OptionDepartment = { uuid: string; name: string; isRoot: boolean };
 export type OptionTeam = {
     uuid: string;
     name: string;
     departmentName: string;
     departmentUuid: string;
-}
-export type OptionRole = { uuid: string; name: string }
+};
+export type OptionRole = { uuid: string; name: string };
 
 export type Options = {
     departments: OptionDepartment[];
@@ -72,9 +77,7 @@ export function orgTreeDepartmentUuids(tree: OrgTreeNode[]): string[] {
 export function plainDepartmentMemberUuids(detail: OrgDetail): string[] {
     const head = detail.headUserUuid || "";
     const managers = new Set(detail.managerUserUuids || []);
-    return (detail.userUuids || []).filter(
-        (id) => id && id !== head && !managers.has(id),
-    );
+    return (detail.userUuids || []).filter((id) => id && id !== head && !managers.has(id));
 }
 
 export function plainTeamMemberUuids(detail: OrgDetail): string[] {
@@ -108,10 +111,7 @@ export async function loadOptions(): Promise<Options | null> {
 
 export async function loadOrgTree(): Promise<OrgTreeNode[] | null> {
     try {
-        return await api<OrgTreeNode[]>(
-            "GET",
-            "/api/v1/management/org/tree",
-        );
+        return await api<OrgTreeNode[]>("GET", "/api/v1/management/org/tree");
     } catch {
         return null;
     }

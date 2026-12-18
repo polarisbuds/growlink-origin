@@ -24,9 +24,7 @@ export function floating(node: HTMLElement, params: FloatingParams) {
 
         const rect = trigger.getBoundingClientRect();
         const spaceBelow = window.innerHeight - rect.bottom - GAP_PX;
-        const openUp =
-            spaceBelow < PANEL_FLIP_HEIGHT_PX &&
-            rect.top > spaceBelow;
+        const openUp = spaceBelow < PANEL_FLIP_HEIGHT_PX && rect.top > spaceBelow;
 
         node.style.left = `${rect.left}px`;
         node.style.width = `${rect.width}px`;

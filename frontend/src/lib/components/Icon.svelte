@@ -17,9 +17,7 @@
 
     let src = $derived.by(() => {
         if (base64) {
-            return base64.startsWith("data:")
-                ? base64
-                : `data:image/png;base64,${base64}`;
+            return base64.startsWith("data:") ? base64 : `data:image/png;base64,${base64}`;
         }
         if (url) {
             return url;
@@ -28,13 +26,9 @@
     });
 
     let widthCss = $derived(typeof width === "number" ? `${width}px` : width);
-    let heightCss = $derived(
-        typeof height === "number" ? `${height}px` : height,
-    );
+    let heightCss = $derived(typeof height === "number" ? `${height}px` : height);
 
-    let initial = $derived(
-        !src && text !== undefined ? (text || "?").slice(0, 1) : null,
-    );
+    let initial = $derived(!src && text !== undefined ? (text || "?").slice(0, 1) : null);
 </script>
 
 {#if src}
@@ -49,5 +43,7 @@
         class="grid place-items-center rounded-full bg-primary text-xs font-semibold text-primary-content"
         style:width={widthCss}
         style:height={heightCss}
-        aria-hidden="true">{initial}</span>
+        aria-hidden="true">
+        {initial}
+    </span>
 {/if}

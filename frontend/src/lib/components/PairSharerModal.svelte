@@ -6,10 +6,7 @@
     import SharerSelectModal, {
         type SharerPickerUser,
     } from "$lib/components/SharerSelectModal.svelte";
-    import {
-        lastPageForTotal,
-        visiblePageNumbers,
-    } from "$lib/planning-pairings-pager";
+    import { lastPageForTotal, visiblePageNumbers } from "$lib/planning-pairings-pager";
 
     const TABLE_PAGE_SIZE = 10;
 
@@ -58,9 +55,7 @@
         return set;
     });
 
-    let pickableUsers = $derived(
-        users.filter((u) => !excludedUserUuids.has(u.uuid)),
-    );
+    let pickableUsers = $derived(users.filter((u) => !excludedUserUuids.has(u.uuid)));
 
     let subtitle = $derived.by(() => {
         if (targets.length === 1) {
@@ -77,27 +72,17 @@
             .map((uuid) => users.find((u) => u.uuid === uuid))
             .filter((u): u is SharerPickerUser => u != null);
         rows.sort((a, b) => {
-            const c = (a.departmentNames || "").localeCompare(
-                b.departmentNames || "",
-                "ja",
-            );
+            const c = (a.departmentNames || "").localeCompare(b.departmentNames || "", "ja");
             if (c !== 0) return c;
             return a.name.localeCompare(b.name, "ja");
         });
         return rows;
     });
 
-    let tableLastPage = $derived(
-        lastPageForTotal(selectedRows.length, TABLE_PAGE_SIZE),
-    );
-    let tablePagerPages = $derived(
-        visiblePageNumbers(tablePage, tableLastPage),
-    );
+    let tableLastPage = $derived(lastPageForTotal(selectedRows.length, TABLE_PAGE_SIZE));
+    let tablePagerPages = $derived(visiblePageNumbers(tablePage, tableLastPage));
     let pageRows = $derived(
-        selectedRows.slice(
-            (tablePage - 1) * TABLE_PAGE_SIZE,
-            tablePage * TABLE_PAGE_SIZE,
-        ),
+        selectedRows.slice((tablePage - 1) * TABLE_PAGE_SIZE, tablePage * TABLE_PAGE_SIZE),
     );
 
     $effect(() => {
@@ -155,13 +140,9 @@
         try {
             for (let i = 0; i < targets.length; i++) {
                 const pairingUuid = targets[i].pairingUuid;
-                await api(
-                    "PUT",
-                    `/api/v1/management/pairings/${pairingUuid}/sharers`,
-                    {
-                        sharerUserUuids,
-                    },
-                );
+                await api("PUT", `/api/v1/management/pairings/${pairingUuid}/sharers`, {
+                    sharerUserUuids,
+                });
             }
             showToast(
                 targets.length === 1
@@ -191,12 +172,8 @@
 
 <svelte:window onkeydown={onWindowKeydown} />
 
-<dialog
-    bind:this={dialogEl}
-    class="modal backdrop-blur-sm"
-    class:modal-open={open}>
-    <div
-        class="modal-box flex max-h-[85vh] max-w-2xl flex-col !overflow-hidden p-0">
+<dialog bind:this={dialogEl} class="modal backdrop-blur-sm" class:modal-open={open}>
+    <div class="modal-box flex max-h-[85vh] max-w-2xl flex-col !overflow-hidden p-0">
         <div
             class="flex shrink-0 items-center justify-between gap-2 border-b border-base-200 px-6 py-4">
             <div class="min-w-0">
@@ -259,21 +236,17 @@
                     </table>
                 </div>
                 {#if selectedRows.length > TABLE_PAGE_SIZE}
-                    <div
-                        class="flex flex-wrap items-center justify-center gap-2 text-sm">
+                    <div class="flex flex-wrap items-center justify-center gap-2 text-sm">
                         <button
                             type="button"
                             class="btn btn-sm btn-ghost"
                             disabled={tablePage <= 1}
-                            onclick={() =>
-                                (tablePage = Math.max(1, tablePage - 1))}>
+                            onclick={() => (tablePage = Math.max(1, tablePage - 1))}>
                             前へ
                         </button>
                         {#each tablePagerPages.entries() as [idx, p] (typeof p === "number" ? p : `ellipsis-${idx}`)}
                             {#if p === "ellipsis"}
-                                <span class="w-8 px-1 text-base-content/50">
-                                    …
-                                </span>
+                                <span class="w-8 px-1 text-base-content/50"> … </span>
                             {:else}
                                 <button
                                     type="button"
@@ -289,11 +262,7 @@
                             type="button"
                             class="btn btn-sm btn-ghost"
                             disabled={tablePage >= tableLastPage}
-                            onclick={() =>
-                                (tablePage = Math.min(
-                                    tableLastPage,
-                                    tablePage + 1,
-                                ))}>
+                            onclick={() => (tablePage = Math.min(tableLastPage, tablePage + 1))}>
                             次へ
                         </button>
                         <span class="ml-2 text-base-content/60">
@@ -308,13 +277,8 @@
             {/if}
         </div>
 
-        <div
-            class="modal-action shrink-0 border-t border-base-200 p-4 flex justify-end gap-2">
-            <button
-                type="button"
-                class="btn btn-ghost"
-                disabled={saving}
-                onclick={discardClose}>
+        <div class="modal-action shrink-0 border-t border-base-200 p-4 flex justify-end gap-2">
+            <button type="button" class="btn btn-ghost" disabled={saving} onclick={discardClose}>
                 キャンセル
             </button>
             <button

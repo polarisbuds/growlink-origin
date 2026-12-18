@@ -66,21 +66,16 @@
         return list;
     });
 
-    let pageCount = $derived(
-        Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE)),
-    );
+    let pageCount = $derived(Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE)));
 
     $effect(() => {
         if (page > pageCount) page = pageCount;
     });
 
-    let pageRows = $derived(
-        filteredRows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
-    );
+    let pageRows = $derived(filteredRows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE));
 
     let allPageSelected = $derived(
-        pageRows.length > 0 &&
-            pageRows.every((item) => draftUuids.has(item.uuid)),
+        pageRows.length > 0 && pageRows.every((item) => draftUuids.has(item.uuid)),
     );
 
     function toggleDraft(uuid: string) {
@@ -129,12 +124,8 @@
 
 <svelte:window onkeydown={onWindowKeydown} />
 
-<dialog
-    bind:this={dialogEl}
-    class="modal z-[1100] backdrop-blur-sm"
-    class:modal-open={open}>
-    <div
-        class="modal-box flex max-h-[85vh] max-w-3xl flex-col !overflow-hidden p-0 {boxClass}">
+<dialog bind:this={dialogEl} class="modal z-[1100] backdrop-blur-sm" class:modal-open={open}>
+    <div class="modal-box flex max-h-[85vh] max-w-3xl flex-col !overflow-hidden p-0 {boxClass}">
         <div
             class="flex shrink-0 items-center justify-between gap-2 border-b border-base-200 px-6 py-4">
             <h3 class="text-lg font-bold">{title}</h3>
@@ -175,9 +166,7 @@
                                             checked={allPageSelected}
                                             onchange={(e) =>
                                                 toggleAllOnPage(
-                                                    (
-                                                        e.currentTarget as HTMLInputElement
-                                                    ).checked,
+                                                    (e.currentTarget as HTMLInputElement).checked,
                                                 )} />
                                     {/if}
                                 </th>
@@ -200,9 +189,7 @@
                                             onchange={(e) =>
                                                 setDraft(
                                                     item.uuid,
-                                                    (
-                                                        e.currentTarget as HTMLInputElement
-                                                    ).checked,
+                                                    (e.currentTarget as HTMLInputElement).checked,
                                                 )} />
                                     </td>
                                     <td>{item.name}</td>
@@ -218,8 +205,7 @@
                 {/if}
             </div>
 
-            <div
-                class="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <span class="text-base-content/60">
                     選択中: {draftUuids.size}
                     {unitLabel}（表示 {filteredRows.length}
@@ -234,16 +220,14 @@
                             onclick={() => (page = Math.max(1, page - 1))}>
                             前へ
                         </button>
-                        <span
-                            class="btn btn-sm join-item btn-disabled pointer-events-none">
+                        <span class="btn btn-sm join-item btn-disabled pointer-events-none">
                             {page} / {pageCount}
                         </span>
                         <button
                             type="button"
                             class="btn btn-sm join-item"
                             disabled={page >= pageCount}
-                            onclick={() =>
-                                (page = Math.min(pageCount, page + 1))}>
+                            onclick={() => (page = Math.min(pageCount, page + 1))}>
                             次へ
                         </button>
                     </div>
@@ -251,14 +235,9 @@
             </div>
         </div>
 
-        <div
-            class="modal-action shrink-0 border-t border-base-200 p-4 flex justify-end gap-2">
-            <button type="button" class="btn btn-ghost" onclick={discardClose}>
-                キャンセル
-            </button>
-            <button type="button" class="btn btn-primary" onclick={apply}>
-                適用
-            </button>
+        <div class="modal-action shrink-0 border-t border-base-200 p-4 flex justify-end gap-2">
+            <button type="button" class="btn btn-ghost" onclick={discardClose}> キャンセル </button>
+            <button type="button" class="btn btn-primary" onclick={apply}> 適用 </button>
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">

@@ -38,9 +38,7 @@
         }
         if (summaryLabelJoinedItems) {
             return items
-                .filter((item) =>
-                    selectedUuids.some((uuid) => item.uuid === uuid),
-                )
+                .filter((item) => selectedUuids.some((uuid) => item.uuid === uuid))
                 .map((item) => labelOf(item))
                 .join(summaryLabelSeparater);
         }
@@ -48,12 +46,10 @@
     });
 
     let allFilteredSelected = $derived(
-        filtered.length > 0 &&
-            filtered.every((item) => selectedSet.has(item.uuid)),
+        filtered.length > 0 && filtered.every((item) => selectedSet.has(item.uuid)),
     );
     let someFilteredSelected = $derived(
-        filtered.some((item) => selectedSet.has(item.uuid)) &&
-            !allFilteredSelected,
+        filtered.some((item) => selectedSet.has(item.uuid)) && !allFilteredSelected,
     );
 
     let selectAllEl = $state<HTMLInputElement | null>(null);
@@ -112,10 +108,7 @@
         aria-haspopup="listbox"
         aria-expanded={open}
         onclick={() => (open = !open)}>
-        <span
-            class="truncate {selectedUuids.length === 0
-                ? 'text-base-content/50'
-                : ''}">
+        <span class="truncate {selectedUuids.length === 0 ? 'text-base-content/50' : ''}">
             {summaryLabel}
         </span>
         <span class="text-base-content/40" aria-hidden="true">▾</span>
@@ -144,16 +137,11 @@
                         bind:this={selectAllEl}
                         checked={allFilteredSelected}
                         onchange={(e) =>
-                            toggleAllFiltered(
-                                (e.currentTarget as HTMLInputElement).checked,
-                            )} />
+                            toggleAllFiltered((e.currentTarget as HTMLInputElement).checked)} />
                     <span class="font-medium">全選択</span>
                 </label>
             {/if}
-            <ul
-                class="max-h-48 overflow-y-auto py-1"
-                role="listbox"
-                aria-multiselectable="true">
+            <ul class="max-h-48 overflow-y-auto py-1" role="listbox" aria-multiselectable="true">
                 {#each filtered as item (item.uuid)}
                     <li>
                         <label
@@ -165,17 +153,14 @@
                                 onchange={(e) =>
                                     toggleItem(
                                         item.uuid,
-                                        (e.currentTarget as HTMLInputElement)
-                                            .checked,
+                                        (e.currentTarget as HTMLInputElement).checked,
                                     )} />
                             <span class="truncate">{labelOf(item)}</span>
                         </label>
                     </li>
                 {/each}
                 {#if filtered.length === 0}
-                    <li class="px-4 py-3 text-sm text-base-content/50">
-                        該当なし
-                    </li>
+                    <li class="px-4 py-3 text-sm text-base-content/50">該当なし</li>
                 {/if}
             </ul>
         </div>

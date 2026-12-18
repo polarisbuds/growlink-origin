@@ -12,8 +12,7 @@
         allowClear = false,
         clearOnSelect = false,
         onSelect,
-        inputClass =
-            "input input-bordered input-sm w-full text-left font-normal placeholder-current",
+        inputClass = "input input-bordered input-sm w-full text-left font-normal placeholder-current",
         pickRootId = "searchable-select",
         inputSize = "",
     }: {
@@ -114,10 +113,7 @@
         aria-haspopup="listbox"
         aria-expanded={open}
         onclick={toggleOpen}>
-        <span
-            class="truncate {hasSelection
-                ? ''
-                : 'text-base-content/50'}">{summaryLabel}</span>
+        <span class="truncate {hasSelection ? '' : 'text-base-content/50'}">{summaryLabel}</span>
         <span class="text-base-content/40 shrink-0" aria-hidden="true">▾</span>
     </button>
     {#if allowClear && hasSelection}
@@ -128,7 +124,9 @@
             onclick={(e) => {
                 e.stopPropagation();
                 clear();
-            }}>×</button>
+            }}>
+            ×
+        </button>
     {/if}
     {#if open}
         <div
@@ -146,9 +144,7 @@
                     autocomplete="off"
                     bind:value={query} />
             </div>
-            <ul
-                class="max-h-48 overflow-y-auto py-1"
-                role="listbox">
+            <ul class="max-h-48 overflow-y-auto py-1" role="listbox">
                 {#each filtered as item (item.uuid)}
                     <li>
                         <button
@@ -165,9 +161,7 @@
                     </li>
                 {/each}
                 {#if filtered.length === 0}
-                    <li class="px-4 py-3 text-sm text-base-content/50">
-                        該当なし
-                    </li>
+                    <li class="px-4 py-3 text-sm text-base-content/50">該当なし</li>
                 {/if}
             </ul>
         </div>

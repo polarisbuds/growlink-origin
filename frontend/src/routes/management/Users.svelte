@@ -142,16 +142,10 @@
     let bulkConfirmKind = $state<BulkRoleAuthorityKind | null>(null);
     let bulkConfirmValue = $state("");
     let bulkConfirmMessage = $state("");
-    let displayedUsers = $derived<ManagementUser[]>(
-        userPageCache.get(currentUserPage) ?? [],
-    );
+    let displayedUsers = $derived<ManagementUser[]>(userPageCache.get(currentUserPage) ?? []);
 
-    let userLastPage = $derived(
-        lastPageForTotal(userListTotal, USER_PAGE_SIZE),
-    );
-    let userPagerPages = $derived(
-        visiblePageNumbers(currentUserPage, userLastPage),
-    );
+    let userLastPage = $derived(lastPageForTotal(userListTotal, USER_PAGE_SIZE));
+    let userPagerPages = $derived(visiblePageNumbers(currentUserPage, userLastPage));
 
     function userListQuery(page: number): ManagementUserListQuery {
         return {
@@ -200,10 +194,7 @@
     }
 
     async function goToUserPage(page: number) {
-        if (
-            page < 1 ||
-            page > lastPageForTotal(userListTotal, USER_PAGE_SIZE)
-        ) {
+        if (page < 1 || page > lastPageForTotal(userListTotal, USER_PAGE_SIZE)) {
             return;
         }
         const gen = ++userLoadGeneration;
@@ -258,12 +249,7 @@
         const fromRows = (u.departments || [])
             .map((d) => d.departmentName || "")
             .filter((name) => name !== "");
-        const names =
-            fromRows.length > 0
-                ? fromRows
-                : u.departmentName
-                  ? [u.departmentName]
-                  : [];
+        const names = fromRows.length > 0 ? fromRows : u.departmentName ? [u.departmentName] : [];
         return [...new Set(names)];
     }
 
@@ -285,9 +271,7 @@
             displayedUsers.every((u) => selectedUserUuids.includes(u.uuid)),
     );
 
-    let selectedUsers = $derived(
-        users.filter((u) => selectedUserUuids.includes(u.uuid)),
-    );
+    let selectedUsers = $derived(users.filter((u) => selectedUserUuids.includes(u.uuid)));
     let canBulkChangeDept = $derived(selectedUserUuids.length > 0);
     let canSuspendSelected = $derived(selectedUsers.some((u) => !u.suspended));
     let canUnsuspendSelected = $derived(selectedUsers.some((u) => u.suspended));
@@ -301,9 +285,7 @@
                     if (id) set.add(id);
                 }
             }
-            return options.departments.filter((d: OptionDepartment) =>
-                set.has(d.uuid),
-            );
+            return options.departments.filter((d: OptionDepartment) => set.has(d.uuid));
         })(),
     );
     let canSubmitBulkDeptTransfer = $derived(
@@ -359,34 +341,23 @@
 
     function departmentsHaveTeams(departments: DeptAssignment[]) {
         const deptIds = new Set(selectedDepartmentUuids(departments));
-        return options.teams.some((team: OptionTeam) =>
-            deptIds.has(team.departmentUuid),
-        );
+        return options.teams.some((team: OptionTeam) => deptIds.has(team.departmentUuid));
     }
 
     function departmentChoices(rows: DeptAssignment[], index: number) {
         const taken = new Set(
-            rows
-                .map((row, i) => (i === index ? "" : row.departmentUuid))
-                .filter((id) => id !== ""),
+            rows.map((row, i) => (i === index ? "" : row.departmentUuid)).filter((id) => id !== ""),
         );
         const current = rows[index]?.departmentUuid || "";
         return options.departments.filter(
-            (dept: OptionDepartment) =>
-                !taken.has(dept.uuid) || dept.uuid === current,
+            (dept: OptionDepartment) => !taken.has(dept.uuid) || dept.uuid === current,
         );
     }
 
-    function teamChoices(
-        departments: DeptAssignment[],
-        teams: TeamAssignment[],
-        index: number,
-    ) {
+    function teamChoices(departments: DeptAssignment[], teams: TeamAssignment[], index: number) {
         const deptIds = new Set(selectedDepartmentUuids(departments));
         const taken = new Set(
-            teams
-                .map((row, i) => (i === index ? "" : row.teamUuid))
-                .filter((id) => id !== ""),
+            teams.map((row, i) => (i === index ? "" : row.teamUuid)).filter((id) => id !== ""),
         );
         const current = teams[index]?.teamUuid || "";
         return options.teams.filter(
@@ -396,24 +367,17 @@
         );
     }
 
-    function pruneTeamRows(
-        departments: DeptAssignment[],
-        teams: TeamAssignment[],
-    ) {
+    function pruneTeamRows(departments: DeptAssignment[], teams: TeamAssignment[]) {
         const deptIds = new Set(selectedDepartmentUuids(departments));
         return teams.filter((row) => {
-            const team = options.teams.find(
-                (item: OptionTeam) => item.uuid === row.teamUuid,
-            );
+            const team = options.teams.find((item: OptionTeam) => item.uuid === row.teamUuid);
             return !!team && deptIds.has(team.departmentUuid);
         });
     }
 
     function nextDepartmentRow(rows: DeptAssignment[]): DeptAssignment | null {
         const taken = new Set(rows.map((row) => row.departmentUuid));
-        const dept = options.departments.find(
-            (item: OptionDepartment) => !taken.has(item.uuid),
-        );
+        const dept = options.departments.find((item: OptionDepartment) => !taken.has(item.uuid));
         if (!dept) return null;
         return {
             departmentUuid: dept.uuid,
@@ -425,11 +389,7 @@
         departments: DeptAssignment[],
         teams: TeamAssignment[],
     ): TeamAssignment | null {
-        const choices = teamChoices(
-            departments,
-            [...teams, { teamUuid: "" }],
-            teams.length,
-        );
+        const choices = teamChoices(departments, [...teams, { teamUuid: "" }], teams.length);
         const team = choices[0];
         if (!team) return null;
         return { teamUuid: team.uuid };
@@ -473,9 +433,7 @@
 
     function removeUserDepartmentRow(index: number) {
         if (!userForm || userForm.deleted) return;
-        userForm.departments = userForm.departments.filter(
-            (_, i) => i !== index,
-        );
+        userForm.departments = userForm.departments.filter((_, i) => i !== index);
         onUserDepartmentChange();
     }
 
@@ -492,10 +450,7 @@
     }
 
     function onCreateDepartmentChange() {
-        createUserForm.teams = pruneTeamRows(
-            createUserForm.departments,
-            createUserForm.teams,
-        );
+        createUserForm.teams = pruneTeamRows(createUserForm.departments, createUserForm.teams);
     }
 
     function addCreateDepartmentRow() {
@@ -505,25 +460,18 @@
     }
 
     function removeCreateDepartmentRow(index: number) {
-        createUserForm.departments = createUserForm.departments.filter(
-            (_, i) => i !== index,
-        );
+        createUserForm.departments = createUserForm.departments.filter((_, i) => i !== index);
         onCreateDepartmentChange();
     }
 
     function addCreateTeamRow() {
-        const row = nextTeamRow(
-            createUserForm.departments,
-            createUserForm.teams,
-        );
+        const row = nextTeamRow(createUserForm.departments, createUserForm.teams);
         if (!row) return;
         createUserForm.teams = [...createUserForm.teams, row];
     }
 
     function removeCreateTeamRow(index: number) {
-        createUserForm.teams = createUserForm.teams.filter(
-            (_, i) => i !== index,
-        );
+        createUserForm.teams = createUserForm.teams.filter((_, i) => i !== index);
     }
 
     function userAvatar(u: ManagementUser) {
@@ -546,10 +494,7 @@
         const tree = await loadOrgTreeApi();
         if (tree) {
             orgTree = tree;
-            expandedDeptUuids = syncExpandedAfterOrgTreeLoad(
-                orgTree,
-                expandedDeptUuids,
-            );
+            expandedDeptUuids = syncExpandedAfterOrgTreeLoad(orgTree, expandedDeptUuids);
         } else if (!silent) {
             orgTree = [];
             expandedDeptUuids = new Set();
@@ -564,9 +509,7 @@
             selectedUserUuids = [...set];
         } else {
             const pageSet = new Set(pageUuids);
-            selectedUserUuids = selectedUserUuids.filter(
-                (id) => !pageSet.has(id),
-            );
+            selectedUserUuids = selectedUserUuids.filter((id) => !pageSet.has(id));
         }
     }
 
@@ -726,10 +669,7 @@
     async function deleteUserIcon() {
         if (!userForm || userForm.deleted) return;
         try {
-            await api(
-                "DELETE",
-                `/api/v1/management/users/${userForm.uuid}/icon`,
-            );
+            await api("DELETE", `/api/v1/management/users/${userForm.uuid}/icon`);
         } catch {
             showToast("アイコンの削除に失敗しました", "error");
             return;
@@ -745,10 +685,7 @@
                 suspended,
             });
         } catch {
-            showToast(
-                suspended ? "停止に失敗しました" : "停止解除に失敗しました",
-                "error",
-            );
+            showToast(suspended ? "停止に失敗しました" : "停止解除に失敗しました", "error");
             return false;
         }
         return true;
@@ -760,11 +697,7 @@
         if (!ok) return;
         userForm.suspended = !unsuspend;
         await refreshUserData();
-        showToast(
-            unsuspend
-                ? "アカウントの停止を解除しました"
-                : "アカウントを停止しました",
-        );
+        showToast(unsuspend ? "アカウントの停止を解除しました" : "アカウントを停止しました");
     }
 
     function askDeleteUserInModal() {
@@ -784,9 +717,7 @@
             }
             userModalOpen = false;
             userForm = null;
-            selectedUserUuids = selectedUserUuids.filter(
-                (id) => id !== targetUuid,
-            );
+            selectedUserUuids = selectedUserUuids.filter((id) => id !== targetUuid);
             await Promise.all([refreshUserData(), loadOrgTree()]);
             showToast("アカウントを削除しました");
         };
@@ -864,20 +795,14 @@
             }
         } catch {
             showToast(
-                kind === "authority"
-                    ? "権限の更新に失敗しました"
-                    : "ロールの更新に失敗しました",
+                kind === "authority" ? "権限の更新に失敗しました" : "ロールの更新に失敗しました",
                 "error",
             );
             return;
         }
         selectedUserUuids = [];
         await refreshUserData();
-        showToast(
-            kind === "authority"
-                ? "権限を更新しました"
-                : "ロールを更新しました",
-        );
+        showToast(kind === "authority" ? "権限を更新しました" : "ロールを更新しました");
     }
     function userDepartmentRows(u: ManagementUser): DeptAssignment[] {
         if (u.departments && u.departments.length) {
@@ -933,9 +858,7 @@
 
         const teams = (u.teams || [])
             .filter((t) => {
-                const meta = options.teams.find(
-                    (opt: OptionTeam) => opt.uuid === t.teamUuid,
-                );
+                const meta = options.teams.find((opt: OptionTeam) => opt.uuid === t.teamUuid);
                 if (!meta) return true;
                 return meta.departmentUuid !== fromUuid;
             })
@@ -981,9 +904,7 @@
         const nextDepts = rows.filter((r) => r.departmentUuid !== deptUuid);
         const teams = (u.teams || [])
             .filter((t) => {
-                const meta = options.teams.find(
-                    (opt: OptionTeam) => opt.uuid === t.teamUuid,
-                );
+                const meta = options.teams.find((opt: OptionTeam) => opt.uuid === t.teamUuid);
                 if (!meta) return true;
                 return meta.departmentUuid !== deptUuid;
             })
@@ -1016,9 +937,7 @@
         toUuid: string,
     ): BulkDeptAffiliationPayload | null {
         if (mode === "transfer") {
-            const inFrom = userDepartmentRows(u).some(
-                (r) => r.departmentUuid === fromUuid,
-            );
+            const inFrom = userDepartmentRows(u).some((r) => r.departmentUuid === fromUuid);
             return inFrom
                 ? buildDeptTransferUpdate(u, fromUuid, toUuid)
                 : buildDeptTransferAddOnly(u, toUuid);
@@ -1039,14 +958,8 @@
                 return "異動元と異動先を選択してください";
             }
             for (const u of selectedUsers) {
-                const inFrom = userDepartmentRows(u).some(
-                    (r) => r.departmentUuid === fromUuid,
-                );
-                if (
-                    !inFrom &&
-                    bulkDeptNeedsRoleForAdd(u, toUuid) &&
-                    !firstRoleUuidFromUser(u)
-                ) {
+                const inFrom = userDepartmentRows(u).some((r) => r.departmentUuid === fromUuid);
+                if (!inFrom && bulkDeptNeedsRoleForAdd(u, toUuid) && !firstRoleUuidFromUser(u)) {
                     return "役職を取得できないユーザが含まれています";
                 }
             }
@@ -1055,10 +968,7 @@
         if (mode === "add") {
             if (!toUuid) return "追加先の部署を選択してください";
             for (const u of selectedUsers) {
-                if (
-                    bulkDeptNeedsRoleForAdd(u, toUuid) &&
-                    !firstRoleUuidFromUser(u)
-                ) {
+                if (bulkDeptNeedsRoleForAdd(u, toUuid) && !firstRoleUuidFromUser(u)) {
                     return "役職を取得できないユーザが含まれています";
                 }
             }
@@ -1067,10 +977,7 @@
         if (!fromUuid) return "除外する部署を選択してください";
         for (const u of selectedUsers) {
             const rows = userDepartmentRows(u);
-            if (
-                rows.some((r) => r.departmentUuid === fromUuid) &&
-                rows.length === 1
-            ) {
+            if (rows.some((r) => r.departmentUuid === fromUuid) && rows.length === 1) {
                 return "所属部署をすべて外せるユーザが含まれています";
             }
         }
@@ -1087,12 +994,7 @@
             payload: BulkDeptAffiliationPayload;
         }[] = [];
         for (const u of selectedUsers) {
-            const payload = buildBulkDeptPayloadForUser(
-                u,
-                mode,
-                fromUuid,
-                toUuid,
-            );
+            const payload = buildBulkDeptPayloadForUser(u, mode, fromUuid, toUuid);
             if (payload) out.push({ u, payload });
         }
         return out;
@@ -1104,9 +1006,7 @@
         return items.some(
             ({ payload }) =>
                 payload.departments.length === 0 ||
-                payload.departments.some(
-                    (d) => !d.departmentUuid || !d.roleUuid,
-                ),
+                payload.departments.some((d) => !d.departmentUuid || !d.roleUuid),
         );
     }
 
@@ -1114,11 +1014,7 @@
         const mode = bulkDeptMode;
         const fromUuid = bulkDeptFromUuid.trim();
         const toUuid = bulkDeptToUuid.trim();
-        const validationError = validateBulkDeptBeforeSubmit(
-            mode,
-            fromUuid,
-            toUuid,
-        );
+        const validationError = validateBulkDeptBeforeSubmit(mode, fromUuid, toUuid);
         if (validationError) {
             showToast(validationError, "error");
             return;
@@ -1143,10 +1039,7 @@
                     teams: payload.teams,
                 });
             } catch (e) {
-                showToast(
-                    apiErrorMessage(e, "所属部署の変更に失敗しました"),
-                    "error",
-                );
+                showToast(apiErrorMessage(e, "所属部署の変更に失敗しました"), "error");
                 await Promise.all([refreshUserData(), loadOrgTree()]);
                 return;
             }
@@ -1196,21 +1089,17 @@
 <svelte:window onkeydown={onWindowKeydown} />
 
 <div class="mt-4">
-    <div
-        class="flex flex-col sm:flex-row sm:items-end gap-3 mb-3 justify-between">
+    <div class="flex flex-col sm:flex-row sm:items-end gap-3 mb-3 justify-between">
         <div class="flex flex-1 flex-col sm:flex-row gap-3 max-w-4xl">
             <div class="form-control flex-1 min-w-0">
                 <div class="label py-0 pb-1">
-                    <span class="label-text text-xs">
-                        氏名・メールアドレス検索
-                    </span>
+                    <span class="label-text text-xs"> 氏名・メールアドレス検索 </span>
                 </div>
-                <label
-                    class="input input-bordered flex items-center gap-2 min-w-0">
+                <label class="input input-bordered flex items-center gap-2 min-w-0">
                     <Search class="h-4 w-4 opacity-50 shrink-0" />
                     <input
                         type="search"
-                        class="grow placeholder-current min-w-0"
+                        class="grow placeholder-base-content/50 min-w-0"
                         placeholder="氏名・アドレスで検索"
                         bind:value={nameOrMailSearch} />
                 </label>
@@ -1247,10 +1136,7 @@
                 </span>
             {/if}
             <div class="dropdown dropdown-end">
-                <button
-                    type="button"
-                    tabindex="0"
-                    class="btn btn-outline btn-sm gap-1 shrink-0">
+                <button type="button" tabindex="0" class="btn btn-outline btn-sm gap-1 shrink-0">
                     操作
                     <ChevronDown class="h-4 w-4 opacity-60" />
                 </button>
@@ -1268,8 +1154,7 @@
                     </li>
                     <li>
                         <details class:opacity-50={!canBulkChangeDept}>
-                            <summary
-                                class:pointer-events-none={!canBulkChangeDept}>
+                            <summary class:pointer-events-none={!canBulkChangeDept}>
                                 権限更新
                             </summary>
                             <ul>
@@ -1278,10 +1163,7 @@
                                         <button
                                             type="button"
                                             disabled={!canBulkChangeDept}
-                                            onclick={() =>
-                                                openBulkAuthorityConfirm(
-                                                    opt.value,
-                                                )}>
+                                            onclick={() => openBulkAuthorityConfirm(opt.value)}>
                                             {opt.label}
                                         </button>
                                     </li>
@@ -1291,8 +1173,7 @@
                     </li>
                     <li>
                         <details class:opacity-50={!canBulkChangeDept}>
-                            <summary
-                                class:pointer-events-none={!canBulkChangeDept}>
+                            <summary class:pointer-events-none={!canBulkChangeDept}>
                                 ロール更新
                             </summary>
                             <ul>
@@ -1301,10 +1182,7 @@
                                         <button
                                             type="button"
                                             disabled={!canBulkChangeDept}
-                                            onclick={() =>
-                                                openBulkSystemRoleConfirm(
-                                                    opt.value,
-                                                )}>
+                                            onclick={() => openBulkSystemRoleConfirm(opt.value)}>
                                             {opt.label}
                                         </button>
                                     </li>
@@ -1339,8 +1217,7 @@
             </button>
         </div>
     </div>
-    <div
-        class="overflow-hidden rounded-3xl border border-base-300 bg-base-100 shadow-sm">
+    <div class="overflow-hidden rounded-3xl border border-base-300 bg-base-100 shadow-sm">
         {#if userListLoading && displayedUsers.length === 0}
             <div class="p-6 space-y-3">
                 {#each Array(5) as _, i (i)}
@@ -1362,8 +1239,7 @@
                                 checked={allUsersSelected}
                                 onchange={(e) =>
                                     toggleAllUsers(
-                                        (e.currentTarget as HTMLInputElement)
-                                            .checked,
+                                        (e.currentTarget as HTMLInputElement).checked,
                                     )} />
                         </th>
                         <th>部署</th>
@@ -1426,8 +1302,7 @@
                                         <div class="font-medium">
                                             {u.name}
                                         </div>
-                                        <div
-                                            class="text-xs text-base-content/50">
+                                        <div class="text-xs text-base-content/50">
                                             {u.email}
                                         </div>
                                     </div>
@@ -1445,9 +1320,7 @@
                             </td>
                             <td>
                                 {#if u.deleted}
-                                    <span class="badge badge-sm badge-neutral">
-                                        削除済み
-                                    </span>
+                                    <span class="badge badge-sm badge-neutral"> 削除済み </span>
                                 {:else}
                                     <span
                                         class="badge badge-sm"
@@ -1467,8 +1340,7 @@
         {/if}
     </div>
     {#if userListTotal > 0 && !userListLoading}
-        <div
-            class="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm">
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm">
             <button
                 type="button"
                 class="btn btn-sm btn-ghost"
@@ -1482,9 +1354,7 @@
                 {:else}
                     <button
                         type="button"
-                        class="btn btn-sm {p === currentUserPage
-                            ? 'btn-primary'
-                            : 'btn-ghost'}"
+                        class="btn btn-sm {p === currentUserPage ? 'btn-primary' : 'btn-ghost'}"
                         onclick={() => goToUserPage(p)}>
                         {p}
                     </button>
@@ -1505,8 +1375,7 @@
 </div>
 
 <dialog class="modal backdrop-blur-sm" class:modal-open={userModalOpen}>
-    <div
-        class="modal-box flex min-h-[50vh] max-h-[85vh] max-w-3xl flex-col overflow-hidden! p-0">
+    <div class="modal-box flex min-h-[50vh] max-h-[85vh] max-w-3xl flex-col overflow-hidden! p-0">
         <div
             class="flex justify-between items-start gap-2 p-6 pb-2 border-b border-base-200 shrink-0">
             <div>
@@ -1526,7 +1395,7 @@
                             text={userForm.name}
                             height="200px"
                             width="200px"
-                            alt={userForm.name}></Icon>
+                            alt={userForm.name} />
                     </div>
                     {#if !userForm.deleted}
                         <div class="pt-4 flex flex-col gap-2">
@@ -1547,8 +1416,7 @@
                                     <button
                                         type="button"
                                         class="btn btn-warning btn-sm"
-                                        onclick={() =>
-                                            toggleSuspendInModal(false)}>
+                                        onclick={() => toggleSuspendInModal(false)}>
                                         アカウント停止
                                     </button>
                                 {/if}
@@ -1562,8 +1430,7 @@
                                     <button
                                         type="button"
                                         class="btn btn-success btn-sm"
-                                        onclick={() =>
-                                            toggleSuspendInModal(true)}>
+                                        onclick={() => toggleSuspendInModal(true)}>
                                         停止解除
                                     </button>
                                 {/if}
@@ -1623,9 +1490,7 @@
                                     onchange={(e) =>
                                         setUserDepartmentUuid(
                                             i,
-                                            (
-                                                e.currentTarget as HTMLSelectElement
-                                            ).value,
+                                            (e.currentTarget as HTMLSelectElement).value,
                                         )}>
                                     <option value="">部署を選択</option>
                                     {#each departmentChoices(userForm.departments, i) as d (`user-dept-opt-${i}-${d.uuid}`)}
@@ -1639,9 +1504,7 @@
                                     onchange={(e) =>
                                         setUserDepartmentRole(
                                             i,
-                                            (
-                                                e.currentTarget as HTMLSelectElement
-                                            ).value,
+                                            (e.currentTarget as HTMLSelectElement).value,
                                         )}>
                                     <option value="">役職を選択</option>
                                     {#each options.roles as r (`user-role-opt-${i}-${r.uuid}`)}
@@ -1652,8 +1515,7 @@
                                     <button
                                         type="button"
                                         class="btn btn-ghost btn-sm"
-                                        onclick={() =>
-                                            removeUserDepartmentRow(i)}>
+                                        onclick={() => removeUserDepartmentRow(i)}>
                                         削除
                                     </button>
                                 {/if}
@@ -1662,11 +1524,8 @@
                     </div>
                     {#if departmentsHaveTeams(userForm.departments)}
                         <div class="flex flex-col gap-1 mt-4">
-                            <div
-                                class="flex items-center justify-between gap-2">
-                                <span class="label-text font-medium">
-                                    所属チーム
-                                </span>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="label-text font-medium"> 所属チーム </span>
                                 {#if !userForm.deleted}
                                     <button
                                         type="button"
@@ -1682,9 +1541,7 @@
                                         class="select select-bordered select-sm flex-1"
                                         bind:value={row.teamUuid}
                                         disabled={userForm.deleted}>
-                                        <option value={0} selected>
-                                            チームを選択
-                                        </option>
+                                        <option value={0} selected> チームを選択 </option>
                                         {#each teamChoices(userForm.departments, userForm.teams, i) as t (`user-team-opt-${i}-${t.uuid}`)}
                                             <option value={t.uuid}>
                                                 {`${t.departmentName} ${t.name}`}
@@ -1695,8 +1552,7 @@
                                         <button
                                             type="button"
                                             class="btn btn-ghost btn-sm"
-                                            onclick={() =>
-                                                removeUserTeamRow(i)}>
+                                            onclick={() => removeUserTeamRow(i)}>
                                             削除
                                         </button>
                                     {/if}
@@ -1708,31 +1564,20 @@
             </div>
         {/if}
         <div class="modal-action border-t border-base-200 p-4 shrink-0">
-            <button
-                type="button"
-                class="btn btn-ghost"
-                onclick={() => (userModalOpen = false)}>
+            <button type="button" class="btn btn-ghost" onclick={() => (userModalOpen = false)}>
                 閉じる
             </button>
             {#if userForm && !userForm.deleted}
-                <button
-                    type="button"
-                    class="btn btn-primary"
-                    onclick={saveUser}>
-                    保存
-                </button>
+                <button type="button" class="btn btn-primary" onclick={saveUser}> 保存 </button>
             {/if}
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">
-        <button type="button" onclick={() => (userModalOpen = false)}>
-            close
-        </button>
+        <button type="button" onclick={() => (userModalOpen = false)}> close </button>
     </form>
 </dialog>
 <dialog class="modal backdrop-blur-sm" class:modal-open={bulkDeptTransferOpen}>
-    <div
-        class="modal-box flex min-h-[40vh] max-h-[85vh] max-w-lg flex-col overflow-hidden! p-0">
+    <div class="modal-box flex min-h-[40vh] max-h-[85vh] max-w-lg flex-col overflow-hidden! p-0">
         <div class="p-6 pb-2 border-b border-base-200 shrink-0">
             <h3 class="font-bold text-lg">部署変更</h3>
             <p class="text-sm text-base-content/60 mt-0.5">
@@ -1752,8 +1597,7 @@
             <fieldset class="form-control">
                 <span class="label-text font-medium">操作</span>
                 <div class="mt-2 flex flex-wrap gap-4">
-                    <label
-                        class="label cursor-pointer gap-2 justify-start py-0">
+                    <label class="label cursor-pointer gap-2 justify-start py-0">
                         <input
                             type="radio"
                             class="radio radio-sm"
@@ -1762,8 +1606,7 @@
                             onchange={() => setBulkDeptMode("transfer")} />
                         <span class="label-text">異動</span>
                     </label>
-                    <label
-                        class="label cursor-pointer gap-2 justify-start py-0">
+                    <label class="label cursor-pointer gap-2 justify-start py-0">
                         <input
                             type="radio"
                             class="radio radio-sm"
@@ -1772,8 +1615,7 @@
                             onchange={() => setBulkDeptMode("add")} />
                         <span class="label-text">追加</span>
                     </label>
-                    <label
-                        class="label cursor-pointer gap-2 justify-start py-0">
+                    <label class="label cursor-pointer gap-2 justify-start py-0">
                         <input
                             type="radio"
                             class="radio radio-sm"
@@ -1787,9 +1629,7 @@
             {#if bulkDeptMode === "transfer"}
                 <label class="form-control">
                     <span class="label-text font-medium">異動元</span>
-                    <select
-                        class="select select-bordered mt-1"
-                        bind:value={bulkDeptFromUuid}>
+                    <select class="select select-bordered mt-1" bind:value={bulkDeptFromUuid}>
                         <option value="">部署を選択</option>
                         {#each bulkDeptFromChoices as d (`bulk-dept-from-${d.uuid}`)}
                             <option value={d.uuid}>{d.name}</option>
@@ -1798,9 +1638,7 @@
                 </label>
                 <label class="form-control">
                     <span class="label-text font-medium">異動先</span>
-                    <select
-                        class="select select-bordered mt-1"
-                        bind:value={bulkDeptToUuid}>
+                    <select class="select select-bordered mt-1" bind:value={bulkDeptToUuid}>
                         <option value="">部署を選択</option>
                         {#each options.departments as d (`bulk-dept-to-${d.uuid}`)}
                             <option value={d.uuid}>{d.name}</option>
@@ -1810,9 +1648,7 @@
             {:else if bulkDeptMode === "add"}
                 <label class="form-control">
                     <span class="label-text font-medium">追加先</span>
-                    <select
-                        class="select select-bordered mt-1"
-                        bind:value={bulkDeptToUuid}>
+                    <select class="select select-bordered mt-1" bind:value={bulkDeptToUuid}>
                         <option value="">部署を選択</option>
                         {#each options.departments as d (`bulk-dept-add-${d.uuid}`)}
                             <option value={d.uuid}>{d.name}</option>
@@ -1822,9 +1658,7 @@
             {:else}
                 <label class="form-control">
                     <span class="label-text font-medium">除外する部署</span>
-                    <select
-                        class="select select-bordered mt-1"
-                        bind:value={bulkDeptFromUuid}>
+                    <select class="select select-bordered mt-1" bind:value={bulkDeptFromUuid}>
                         <option value="">部署を選択</option>
                         {#each bulkDeptFromChoices as d (`bulk-dept-exclude-${d.uuid}`)}
                             <option value={d.uuid}>{d.name}</option>
@@ -1850,15 +1684,12 @@
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">
-        <button type="button" onclick={() => (bulkDeptTransferOpen = false)}>
-            close
-        </button>
+        <button type="button" onclick={() => (bulkDeptTransferOpen = false)}> close </button>
     </form>
 </dialog>
 
 <dialog class="modal backdrop-blur-sm" class:modal-open={createUserOpen}>
-    <div
-        class="modal-box flex min-h-[40vh] max-h-[85vh] max-w-lg flex-col overflow-hidden! p-0">
+    <div class="modal-box flex min-h-[40vh] max-h-[85vh] max-w-lg flex-col overflow-hidden! p-0">
         <div class="p-6 pb-2 border-b border-base-200 shrink-0">
             <h3 class="font-bold text-lg">ユーザを追加</h3>
             <p class="text-sm text-base-content/60 mt-0.5">
@@ -1947,9 +1778,7 @@
                 </div>
             {/if}
             <label class="form-control">
-                <span class="label-text font-medium">
-                    パスワード（BASIC認証専用）
-                </span><input
+                <span class="label-text font-medium"> パスワード（BASIC認証専用） </span><input
                     type="password"
                     class="input input-bordered"
                     bind:value={createUserForm.password}
@@ -1957,24 +1786,14 @@
             </label>
         </div>
         <div class="modal-action border-t border-base-200 p-4 shrink-0">
-            <button
-                type="button"
-                class="btn btn-ghost"
-                onclick={() => (createUserOpen = false)}>
+            <button type="button" class="btn btn-ghost" onclick={() => (createUserOpen = false)}>
                 キャンセル
             </button>
-            <button
-                type="button"
-                class="btn btn-primary"
-                onclick={submitCreateUser}>
-                作成
-            </button>
+            <button type="button" class="btn btn-primary" onclick={submitCreateUser}> 作成 </button>
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">
-        <button type="button" onclick={() => (createUserOpen = false)}>
-            close
-        </button>
+        <button type="button" onclick={() => (createUserOpen = false)}> close </button>
     </form>
 </dialog>
 <dialog class="modal backdrop-blur-sm" class:modal-open={confirmOpen}>
@@ -1999,9 +1818,7 @@
         <button type="button" onclick={cancelConfirm}>close</button>
     </form>
 </dialog>
-<dialog
-    class="modal backdrop-blur-sm"
-    class:modal-open={bulkRoleAuthorityConfirmOpen}>
+<dialog class="modal backdrop-blur-sm" class:modal-open={bulkRoleAuthorityConfirmOpen}>
     <div class="modal-box max-w-lg">
         <h3 class="font-bold">確認</h3>
         <p class="pt-4 text-sm text-base-content/80">{bulkConfirmMessage}</p>
@@ -2012,23 +1829,15 @@
             {/each}
         </ul>
         <div class="modal-action">
-            <button
-                type="button"
-                class="btn btn-ghost"
-                onclick={closeBulkRoleAuthorityConfirm}>
+            <button type="button" class="btn btn-ghost" onclick={closeBulkRoleAuthorityConfirm}>
                 いいえ
             </button>
-            <button
-                type="button"
-                class="btn btn-primary"
-                onclick={submitBulkRoleAuthorityConfirm}>
+            <button type="button" class="btn btn-primary" onclick={submitBulkRoleAuthorityConfirm}>
                 はい
             </button>
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">
-        <button type="button" onclick={closeBulkRoleAuthorityConfirm}>
-            close
-        </button>
+        <button type="button" onclick={closeBulkRoleAuthorityConfirm}> close </button>
     </form>
 </dialog>

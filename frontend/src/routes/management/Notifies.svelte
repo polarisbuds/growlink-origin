@@ -97,16 +97,12 @@
     ] as const;
 
     let lineworksNotifyMessageIsInvalid = $derived(
-        isInvalidLineworksMessageContent(
-            lineWorksMessageContent(lineWorksMessageTab),
-        ),
+        isInvalidLineworksMessageContent(lineWorksMessageContent(lineWorksMessageTab)),
     );
     let selectedLineWorksMessage = $derived(
         lineWorksMessages.find((m) => m.uuid === lineWorksMessageTab) ?? null,
     );
-    let lineworksNotifyMessage = $derived(
-        selectedLineWorksMessage?.description ?? "",
-    );
+    let lineworksNotifyMessage = $derived(selectedLineWorksMessage?.description ?? "");
 
     function isInvalidLineworksMessageContent(text: string): boolean {
         const tagPattern = /\{#mentor\}|\{\/mentor\}|\{#mentee\}|\{\/mentee\}/g;
@@ -144,9 +140,7 @@
     function updateLineWorksMessageContent(uuid: string, content: string) {
         const idx = lineWorksMessages.findIndex((m) => m.uuid === uuid);
         if (idx < 0) return;
-        lineWorksMessages = lineWorksMessages.map((m, i) =>
-            i === idx ? { ...m, content } : m,
-        );
+        lineWorksMessages = lineWorksMessages.map((m, i) => (i === idx ? { ...m, content } : m));
     }
 
     function lineWorksMessageContent(uuid: string) {
@@ -174,10 +168,7 @@
             lineWorksPreviewCutFailed = preview.cutFailed;
         } catch (e) {
             if (request !== lineWorksPreviewRequest) return;
-            showToast(
-                apiErrorMessage(e, "プレビューの取得に失敗しました"),
-                "error",
-            );
+            showToast(apiErrorMessage(e, "プレビューの取得に失敗しました"), "error");
         }
     }
 
@@ -212,10 +203,7 @@
         el.setSelectionRange(pos, pos);
     }
 
-    async function insertLineWorksCtrlPlaceholder(
-        token: string,
-        backCnt: number,
-    ) {
+    async function insertLineWorksCtrlPlaceholder(token: string, backCnt: number) {
         const uuid = lineWorksMessageTab;
         const el = lineWorksMessageBodyEl;
         const current = lineWorksMessageContent(uuid);
@@ -249,13 +237,9 @@
             content: row.content,
         }));
         try {
-            await api(
-                "PUT",
-                "/api/v1/management/settings/line-works-messages",
-                {
-                    messages: payload,
-                },
-            );
+            await api("PUT", "/api/v1/management/settings/line-works-messages", {
+                messages: payload,
+            });
         } catch (e) {
             showToast(apiErrorMessage(e, "保存に失敗しました"), "error");
             return;
@@ -270,8 +254,7 @@
     class:max-w-4xl={remindSection === "send"}
     class:max-w-6xl={remindSection === "messages"}>
     {#if notifiesLoading}
-        <div
-            class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm space-y-3">
+        <div class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm space-y-3">
             {#each Array(4) as _, i (i)}
                 <div class="skeleton h-10 w-full rounded-xl"></div>
             {/each}
@@ -297,8 +280,7 @@
         </div>
 
         {#if remindSection === "send"}
-            <div
-                class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm space-y-5">
+            <div class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm space-y-5">
                 <div class="flex gap-4">
                     <label class="form-control w-full">
                         <span class="label-text text-xs mb-1">送信開始週</span>
@@ -333,10 +315,7 @@
                         bind:value={remind.notifyTime} />
                 </label>
                 <div class="flex justify-end pt-2">
-                    <button
-                        type="button"
-                        class="btn btn-primary"
-                        onclick={saveRemind}>
+                    <button type="button" class="btn btn-primary" onclick={saveRemind}>
                         保存
                     </button>
                 </div>
@@ -345,47 +324,36 @@
             <div class="grid items-start gap-4 lg:grid-cols-5">
                 <div
                     class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm lg:col-span-3">
-                    <div
-                        role="tablist"
-                        class="tabs tabs-boxed bg-base-200/60 mb-4">
+                    <div role="tablist" class="tabs tabs-boxed bg-base-200/60 mb-4">
                         {#each lineWorksMessages as m (m.uuid)}
                             <button
                                 type="button"
                                 role="tab"
                                 class="tab"
-                                class:tab-active={lineWorksMessageTab ===
-                                    m.uuid}
+                                class:tab-active={lineWorksMessageTab === m.uuid}
                                 disabled={lineworksNotifyMessageIsInvalid}
                                 onclick={() => (lineWorksMessageTab = m.uuid)}>
                                 {m.title}
                             </button>
                         {/each}
                     </div>
-                    <p
-                        class="text-sm text-base-content/60 whitespace-pre-wrap break-all mb-4">
+                    <p class="text-sm text-base-content/60 whitespace-pre-wrap break-all mb-4">
                         {lineworksNotifyMessage}
                     </p>
                     <div class="space-y-3">
                         <div class="flex flex-wrap items-center gap-2">
-                            <span
-                                class="text-sm font-medium text-base-content/70">
-                                挿入
-                            </span>
+                            <span class="text-sm font-medium text-base-content/70"> 挿入 </span>
                             {#each LINE_WORKS_PLACEHOLDERS as ph (ph.token)}
                                 <button
                                     type="button"
                                     class="btn btn-outline btn-xs"
-                                    onclick={() =>
-                                        insertLineWorksPlaceholder(ph.token)}>
+                                    onclick={() => insertLineWorksPlaceholder(ph.token)}>
                                     {ph.label}
                                 </button>
                             {/each}
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <span
-                                class="text-sm font-medium text-base-content/70">
-                                制御
-                            </span>
+                            <span class="text-sm font-medium text-base-content/70"> 制御 </span>
                             {#each LINE_WORKS_CTRL_PLACEHOLDERS as ph (ph.token)}
                                 <button
                                     type="button"
@@ -393,10 +361,7 @@
                                     data-tip={ph.tip}
                                     disabled={!selectedLineWorksMessage?.allowsCtrl}
                                     onclick={() =>
-                                        insertLineWorksCtrlPlaceholder(
-                                            ph.token,
-                                            ph.backCnt,
-                                        )}>
+                                        insertLineWorksCtrlPlaceholder(ph.token, ph.backCnt)}>
                                     {ph.label}
                                 </button>
                             {/each}
@@ -405,14 +370,11 @@
                             <span class="label-text font-medium">本文</span>
                             <textarea
                                 class="textarea textarea-bordered min-h-[10rem] font-mono text-sm leading-relaxed"
-                                value={lineWorksMessageContent(
-                                    lineWorksMessageTab,
-                                )}
+                                value={lineWorksMessageContent(lineWorksMessageTab)}
                                 oninput={(e) =>
                                     updateLineWorksMessageContent(
                                         lineWorksMessageTab,
-                                        (e.currentTarget as HTMLTextAreaElement)
-                                            .value,
+                                        (e.currentTarget as HTMLTextAreaElement).value,
                                     )}
                                 bind:this={lineWorksMessageBodyEl}></textarea>
                         </label>
@@ -449,20 +411,16 @@
                         <button
                             type="button"
                             class="btn btn-xs join-item"
-                            class:btn-active={lineWorksPreviewAudience ===
-                                "mentor"}
-                            onclick={() =>
-                                (lineWorksPreviewAudience = "mentor")}
+                            class:btn-active={lineWorksPreviewAudience === "mentor"}
+                            onclick={() => (lineWorksPreviewAudience = "mentor")}
                             disabled={!selectedLineWorksMessage?.allowsCtrl}>
                             メンターへの通知文
                         </button>
                         <button
                             type="button"
                             class="btn btn-xs join-item"
-                            class:btn-active={lineWorksPreviewAudience ===
-                                "mentee"}
-                            onclick={() =>
-                                (lineWorksPreviewAudience = "mentee")}
+                            class:btn-active={lineWorksPreviewAudience === "mentee"}
+                            onclick={() => (lineWorksPreviewAudience = "mentee")}
                             disabled={!selectedLineWorksMessage?.allowsCtrl}>
                             メンティへの通知文
                         </button>
@@ -487,8 +445,7 @@
                                     <Logo class="h-10 w-10 rounded-full" />
                                 </div>
                             </div>
-                            <div
-                                class="chat-bubble chat-bubble-info whitespace-pre-wrap break-all">
+                            <div class="chat-bubble chat-bubble-info whitespace-pre-wrap break-all">
                                 <span in:typewriter={{ speed: 5 }}>
                                     {lineWorksPreviewText}
                                 </span>

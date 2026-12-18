@@ -6,9 +6,9 @@
     import Icon from "./Icon.svelte";
     import PanelLeft from "lucide-svelte/icons/panel-left";
     import ChevronRight from "lucide-svelte/icons/chevron-right";
-    import ChevronDown from "lucide-svelte/icons/chevron-down";
     import User from "lucide-svelte/icons/user";
     import LogOut from "lucide-svelte/icons/log-out";
+    import { ChevronUp } from "lucide-svelte";
 
     let { me, breadcrumb }: { me: AvatarMe; breadcrumb?: string } = $props();
 
@@ -33,18 +33,12 @@
     </nav>
     <div class="ml-auto flex items-center gap-2">
         <ThemeSelect />
-        <div class="dropdown dropdown-end">
-            <button
-                type="button"
-                tabindex="0"
-                class="btn btn-ghost btn-sm gap-2">
-                <Icon
-                    url={avatarUrl}
-                    text={me.name ?? ""}
-                    width={28}
-                    height={28} />
+        <div class="dropdown dropdown-end group">
+            <button type="button" tabindex="0" class="btn btn-ghost btn-sm gap-2">
+                <Icon url={avatarUrl} text={me.name ?? ""} width={28} height={28} />
                 <span class="hidden sm:inline">{me.name}</span>
-                <ChevronDown class="h-4 w-4 opacity-60" />
+                <ChevronUp
+                    class="h-4 w-4 opacity-60 transition-transform group-focus-within:rotate-180" />
             </button>
             <ul
                 role="menu"
@@ -54,8 +48,9 @@
                     <a href={withBase("/setting")}><User class="h-4 w-4 inline" /> 設定</a>
                 </li>
                 <li>
-                    <a href={withBase("/logout")} data-sveltekit-reload
-                        ><LogOut class="h-4 w-4 inline" /> ログアウト</a>
+                    <a href={withBase("/logout")} data-sveltekit-reload>
+                        <LogOut class="h-4 w-4 inline" /> ログアウト
+                    </a>
                 </li>
             </ul>
         </div>

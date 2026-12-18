@@ -59,13 +59,10 @@
             lineWorksId: profile.lineWorksId?.split("@")[0] ?? "",
             notifyRemindEnabled: !!profile.notifyRemindEnabled,
             notifySubmitEnabled: !!profile.notifySubmitEnabled,
-            notifyCancelSubmittedEnabled:
-                !!profile.notifyCancelSubmittedEnabled,
+            notifyCancelSubmittedEnabled: !!profile.notifyCancelSubmittedEnabled,
             notifyCreateMeetingEnabled: !!profile.notifyCreateMeetingEnabled,
-            notifySetImplementDateEnabled:
-                !!profile.notifySetImplementDateEnabled,
-            notifyClearImplementDateEnabled:
-                !!profile.notifyClearImplementDateEnabled,
+            notifySetImplementDateEnabled: !!profile.notifySetImplementDateEnabled,
+            notifyClearImplementDateEnabled: !!profile.notifyClearImplementDateEnabled,
         };
         imageUri = profile.imageUri ?? null;
     });
@@ -171,17 +168,14 @@
                             <div
                                 class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/50 text-white opacity-0 backdrop-blur-[2px] transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
                                 <Camera class="h-6 w-6" />
-                                <span class="text-sm font-medium">
-                                    アイコンを変更
-                                </span>
+                                <span class="text-sm font-medium"> アイコンを変更 </span>
                             </div>
 
                             {#if iconLoading}
                                 <div
                                     class="absolute inset-0 flex items-center justify-center bg-base-100/80 backdrop-blur-sm">
-                                    <span
-                                        class="loading loading-spinner loading-md text-primary"
-                                    ></span>
+                                    <span class="loading loading-spinner loading-md text-primary">
+                                    </span>
                                 </div>
                             {/if}
                         </div>
@@ -206,13 +200,8 @@
                     <label
                         class="form-control tooltip w-full flex flex-col"
                         data-tip="登録名の変更は総務人事部へ連絡してください">
-                        <span class="text-xs text-base-content/50 self-start">
-                            氏名
-                        </span>
-                        <input
-                            class="input input-bordered mt-1"
-                            bind:value={form.name}
-                            disabled />
+                        <span class="text-xs text-base-content/50 self-start"> 氏名 </span>
+                        <input class="input input-bordered mt-1" bind:value={form.name} disabled />
                     </label>
 
                     <label class="form-control w-full">
@@ -225,9 +214,7 @@
                     </label>
 
                     <label class="form-control w-full">
-                        <span class="text-xs text-base-content/50">
-                            LINE WORKS ID
-                        </span>
+                        <span class="text-xs text-base-content/50"> LINE WORKS ID </span>
                         <div class="join w-full mt-1">
                             <input
                                 class="input input-bordered join-item w-full placeholder-current"
@@ -251,12 +238,7 @@
                 </div>
             </div>
             <div class="flex justify-end">
-                <button
-                    type="button"
-                    class="btn btn-primary"
-                    onclick={saveProfile}>
-                    保存
-                </button>
+                <button type="button" class="btn btn-primary" onclick={saveProfile}> 保存 </button>
             </div>
         </div>
 
@@ -280,9 +262,7 @@
                         type="checkbox"
                         class="toggle toggle-primary"
                         bind:checked={form.notifySubmitEnabled} />
-                    <span class="label-text">
-                        メンティが回答を提出した通知を受け取る
-                    </span>
+                    <span class="label-text"> メンティが回答を提出した通知を受け取る </span>
                 </label>
                 <label
                     class="label cursor-pointer justify-start gap-3 mt-2 rounded-2xl border border-base-300 px-4 py-3">
@@ -290,9 +270,7 @@
                         type="checkbox"
                         class="toggle toggle-primary"
                         bind:checked={form.notifyCancelSubmittedEnabled} />
-                    <span class="label-text">
-                        メンティが提出を取消した通知を受け取る
-                    </span>
+                    <span class="label-text"> メンティが提出を取消した通知を受け取る </span>
                 </label>
                 <label
                     class="label cursor-pointer justify-start gap-3 mt-2 rounded-2xl border border-base-300 px-4 py-3">
@@ -300,9 +278,7 @@
                         type="checkbox"
                         class="toggle toggle-primary"
                         bind:checked={form.notifyCreateMeetingEnabled} />
-                    <span class="label-text">
-                        面談が計画された通知を受け取る
-                    </span>
+                    <span class="label-text"> 面談が計画された通知を受け取る </span>
                 </label>
                 <label
                     class="label cursor-pointer justify-start gap-3 mt-2 rounded-2xl border border-base-300 px-4 py-3">
@@ -310,9 +286,7 @@
                         type="checkbox"
                         class="toggle toggle-primary"
                         bind:checked={form.notifySetImplementDateEnabled} />
-                    <span class="label-text">
-                        面談日の設定がされた通知を受け取る
-                    </span>
+                    <span class="label-text"> 面談日の設定がされた通知を受け取る </span>
                 </label>
                 <label
                     class="label cursor-pointer justify-start gap-3 mt-2 rounded-2xl border border-base-300 px-4 py-3">
@@ -320,16 +294,11 @@
                         type="checkbox"
                         class="toggle toggle-primary"
                         bind:checked={form.notifyClearImplementDateEnabled} />
-                    <span class="label-text">
-                        面談日が初期化された通知を受け取る
-                    </span>
+                    <span class="label-text"> 面談日が初期化された通知を受け取る </span>
                 </label>
             </div>
             <div class="flex justify-end">
-                <button
-                    type="button"
-                    class="btn btn-outline btn-sm mt-4"
-                    onclick={saveProfile}>
+                <button type="button" class="btn btn-outline btn-sm mt-4" onclick={saveProfile}>
                     通知設定を保存
                 </button>
             </div>
