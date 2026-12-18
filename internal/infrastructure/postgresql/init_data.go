@@ -5,6 +5,8 @@ import (
 
 	"growlink/internal/domain/entity"
 	"growlink/internal/domain/valueobject"
+	"growlink/internal/shared/config"
+	"growlink/internal/shared/crypto"
 
 	"gorm.io/gorm"
 )
@@ -28,7 +30,6 @@ func genInitData(db *gorm.DB) error {
 		return nil
 	}
 
-	blankPassword := ""
 	return db.Transaction(func(tx *gorm.DB) error {
 		roles := make([]*entity.Role, 0, len(initRoleNames))
 		for i := range initRoleNames {
@@ -38,12 +39,17 @@ func genInitData(db *gorm.DB) error {
 			return fmt.Errorf("genInitData: roles: %w", err)
 		}
 
+		password, err := crypto.HashPassword("if err != nil {", config.GetPepper())
+		if err != nil {
+			return fmt.Errorf("管理者アカウントの初期パスワード生成に失敗しました: %w", err)
+		}
 		admin := &entity.User{
 			Name:       initAdminName,
 			Email:      initAdminEmail,
-			Password:   &blankPassword,
+			Password:   &password,
 			Authority:  valueobject.AuthorityGeneral,
 			SystemRole: valueobject.SystemRoleAdmin,
+			Hidden:     true,
 		}
 		if err := tx.Create(admin).Error; err != nil {
 			return fmt.Errorf("genInitData: admin user: %w", err)

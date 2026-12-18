@@ -27,6 +27,7 @@ type User struct {
 	NotifyCreateMeetingEnabled      bool                   `gorm:"not null;default:false"`
 	NotifySetImplementDateEnabled   bool                   `gorm:"not null;default:false"`
 	NotifyClearImplementDateEnabled bool                   `gorm:"not null;default:false"`
+	Hidden                          bool                   `gorm:"not null;default:false"`
 
 	TeamMembers []TeamMember `gorm:"foreignKey:MemberID;references:ID"`
 

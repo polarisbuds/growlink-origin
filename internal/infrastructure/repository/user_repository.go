@@ -58,6 +58,7 @@ func (repo *UserRepository) GetByEmails(emails []string) (ret0 []entity.User, er
 	}
 	users, err := gorm.G[entity.User](repo.db).
 		Where("LOWER(email) IN ? AND deleted_at IS NULL", emails).
+		Where("hidden = ?", false).
 		Order("id ASC").
 		Find(repo.ctx)
 	if err != nil {
@@ -72,6 +73,7 @@ func (repo *UserRepository) GetByNames(names []string) (ret0 []entity.User, err 
 	}
 	users, err := gorm.G[entity.User](repo.db).
 		Where("name IN ?", names).
+		Where("hidden = ?", false).
 		Order("id ASC").
 		Find(repo.ctx)
 	if err != nil {
@@ -102,7 +104,8 @@ func (repo *UserRepository) GetByID(id uint) (ret0 *entity.User, err error) {
 }
 
 func (repo *UserRepository) GetByUUID(userUUID uuid.UUID) (ret0 *entity.User, err error) {
-	user, err := gorm.G[entity.User](repo.db).Where("uuid = ?", userUUID.String()).Order("id ASC").First(repo.ctx)
+	user, err := gorm.G[entity.User](repo.db).Where("uuid = ?", userUUID.String()).
+		Where("hidden = ?", false).Order("id ASC").First(repo.ctx)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, gorm.ErrRecordNotFound
@@ -132,7 +135,8 @@ func (repo *UserRepository) GetByUUIDs(userUUIDs []string) (ret0 []entity.User, 
 	if len(userUUIDs) == 0 {
 		return []entity.User{}, nil
 	}
-	users, err := gorm.G[entity.User](repo.db).Where("uuid IN ?", userUUIDs).Order("id ASC").Find(repo.ctx)
+	users, err := gorm.G[entity.User](repo.db).Where("uuid IN ?", userUUIDs).
+		Where("hidden = ?", false).Order("id ASC").Find(repo.ctx)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, gorm.ErrRecordNotFound
@@ -146,7 +150,8 @@ func (repo *UserRepository) GetByIDs(ids []uint) (ret0 []entity.User, err error)
 	if len(ids) == 0 {
 		return []entity.User{}, nil
 	}
-	users, err := gorm.G[entity.User](repo.db).Where("id IN ?", ids).Order("id ASC").Find(repo.ctx)
+	users, err := gorm.G[entity.User](repo.db).Where("id IN ?", ids).
+		Where("hidden = ?", false).Order("id ASC").Find(repo.ctx)
 	if err != nil {
 		return nil, fmt.Errorf("ユーザIDのバッチ取得に失敗しました: %w", err)
 	}
@@ -160,6 +165,7 @@ func (repo *UserRepository) GetActiveUsersByIDs(ids []uint) (ret0 []entity.User,
 	users, err := gorm.G[entity.User](repo.db).
 		Where("id IN ?", ids).
 		Not("suspended = ?", true).
+		Where("hidden = ?", false).
 		Order("id ASC").Find(repo.ctx)
 	if err != nil {
 		return nil, fmt.Errorf("ユーザIDのバッチ取得に失敗しました: %w", err)
@@ -194,6 +200,7 @@ func (repo *UserRepository) GetByDepartmentID(departmentID uint) (ret0 []entity.
 
 func (repo *UserRepository) GetAll() (ret0 []entity.User, err error) {
 	users, err := gorm.G[entity.User](repo.db).Order("id ASC").
+		Where("hidden = ?", false).
 		Preload("DepartmentMembers", nil).
 		Preload("DepartmentMembers.Department", nil).
 		Preload("DepartmentMembers.Role", nil).
@@ -246,7 +253,8 @@ func (repo *UserRepository) GetByFilter(textQ string, hasDepartmentFilter bool, 
 			Order("id ASC").
 			Where("deleted_at IS NOT NULL")
 	} else {
-		query = preloads(gorm.G[entity.User](repo.db).Order("id ASC"))
+		query = preloads(gorm.G[entity.User](repo.db).Order("id ASC")).
+			Where("hidden = ?", false)
 	}
 	if strings.TrimSpace(textQ) != "" {
 		nameOrEmailQuery := likeContains(strings.ToLower(textQ))
@@ -269,7 +277,8 @@ func (repo *UserRepository) SetSuspendedByIDs(ids []uint, suspended bool) (err e
 	if len(ids) == 0 {
 		return nil
 	}
-	if _, err = gorm.G[entity.User](repo.db).Where("id IN ?", ids).Update(repo.ctx, "suspended", suspended); err != nil {
+	if _, err = gorm.G[entity.User](repo.db).Where("id IN ?", ids).
+		Where("hidden = ?", false).Update(repo.ctx, "suspended", suspended); err != nil {
 		return fmt.Errorf("ユーザの停止状態の更新に失敗しました: %w", err)
 	}
 	return nil
@@ -279,7 +288,8 @@ func (repo *UserRepository) SetAuthorityByIDs(ids []uint, authority int) (err er
 	if len(ids) == 0 {
 		return nil
 	}
-	if _, err = gorm.G[entity.User](repo.db).Where("id IN ?", ids).Update(repo.ctx, "authority", authority); err != nil {
+	if _, err = gorm.G[entity.User](repo.db).Where("id IN ?", ids).
+		Where("hidden = ?", false).Update(repo.ctx, "authority", authority); err != nil {
 		return fmt.Errorf("ユーザの権限の更新に失敗しました: %w", err)
 	}
 	return nil
@@ -289,7 +299,8 @@ func (repo *UserRepository) SetSystemRoleByIDs(ids []uint, systemRole int) (err 
 	if len(ids) == 0 {
 		return nil
 	}
-	if _, err = gorm.G[entity.User](repo.db).Where("id IN ?", ids).Update(repo.ctx, "system_role", systemRole); err != nil {
+	if _, err = gorm.G[entity.User](repo.db).Where("id IN ?", ids).
+		Where("hidden = ?", false).Update(repo.ctx, "system_role", systemRole); err != nil {
 		return fmt.Errorf("ユーザのロールの更新に失敗しました: %w", err)
 	}
 	return nil
@@ -345,7 +356,8 @@ func (repo *UserRepository) SoftDeleteByID(id uint) (err error) {
 		if _, err := gorm.G[entity.Department](tx).Where("head_user_id = ?", id).Update(repo.ctx, "head_user_id", 0); err != nil {
 			return fmt.Errorf("部長フラグのクリアに失敗しました: %w", err)
 		}
-		if _, err := gorm.G[entity.User](tx).Where("id = ?", id).Delete(repo.ctx); err != nil {
+		if _, err := gorm.G[entity.User](tx).Where("id = ?", id).
+			Where("hidden = ?", false).Delete(repo.ctx); err != nil {
 			return fmt.Errorf("ユーザの削除に失敗しました: %w", err)
 		}
 		return nil
