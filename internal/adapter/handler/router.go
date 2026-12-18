@@ -128,6 +128,7 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 	apiAuth.GET("/progress/departments", ah.ProgressDepartments, ProgressAPI(), auditLogging(auditLogger, false))
 	apiAuth.GET("/progress/detail/:uuid", ah.ProgressDetail, ProgressAPI(), auditLogging(auditLogger, false))
 	apiAuth.GET("/progress/done-trend", ah.ProgressDoneTrend, ProgressAPI(), auditLogging(auditLogger, false))
+	apiAuth.GET("/progress/download", ah.ProgressDownload, ProgressAPI(), auditLogging(auditLogger, false))
 
 	apiAuth.GET("/log/dates", ah.ListLogDates, SystemAdminAPI(), auditLogging(auditLogger, false))
 	apiAuth.POST("/log/download", ah.IssueLogDownload, SystemAdminAPI(), auditLogging(auditLogger, false))

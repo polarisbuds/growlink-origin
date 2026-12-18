@@ -9,6 +9,7 @@
         ProgressDoneMonthPoint,
     } from "$lib/progress-types";
     import { Building2, Users } from "lucide-svelte";
+    import { withBase } from "$lib/path";
 
     type ProgressViewTab = "departments" | "trend";
 
@@ -30,9 +31,7 @@
 
     let trendRangeReady = $derived(Boolean(dateFrom && dateTo));
 
-    let chartPoints = $derived(
-        doneTrendPoints.map((p) => ({ label: p.label, done: p.done })),
-    );
+    let chartPoints = $derived(doneTrendPoints.map((p) => ({ label: p.label, done: p.done })));
 
     async function setTomonthRange() {
         const now = new Date();
@@ -101,6 +100,28 @@
     async function reloadAll() {
         updatePeriodLabel();
         await Promise.all([loadDepartmentTable(), loadDoneTrend()]);
+    }
+
+    async function download() {
+        try {
+            const res = await fetch(withBase(`/api/v1/progress/download${buildQuery()}`), {
+                method: "GET",
+            });
+            if (!res.ok) {
+                throw new Error("進捗のCSVダウンロードに失敗");
+            }
+            const bom = new Uint8Array([0xef, 0xbb, 0xbf]);
+            const blob = new Blob([bom, await res.blob()]);
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `growlink-progress-${dateFrom}-${dateTo}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        } catch (err) {
+            console.error(err);
+        }
     }
 
     onMount(async () => {
@@ -176,34 +197,27 @@
     <div class="flex flex-wrap items-end gap-3 justify-end">
         <label class="form-control">
             <span class="label-text text-xs">開始日</span>
-            <input
-                type="date"
-                class="input input-bordered input-sm"
-                bind:value={dateFrom} />
+            <input type="date" class="input input-bordered input-sm" bind:value={dateFrom} />
         </label>
         <label class="form-control">
             <span class="label-text text-xs">終了日</span>
-            <input
-                type="date"
-                class="input input-bordered input-sm"
-                bind:value={dateTo} />
+            <input type="date" class="input input-bordered input-sm" bind:value={dateTo} />
         </label>
-        <button type="button" class="btn btn-primary btn-sm" onclick={reloadAll}
-            >期間を適用</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick={reloadAll}>
+            期間を適用
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick={download}>
+            ダウンロード
+        </button>
     </div>
 </div>
 
 {#if viewTab === "departments"}
-    <section
-        class="mt-3 overflow-hidden rounded-3xl border border-base-300 bg-base-100 shadow-sm">
+    <section class="mt-3 overflow-hidden rounded-3xl border border-base-300 bg-base-100 shadow-sm">
         {#if departmentLoading}
-            <p class="p-12 text-center text-sm text-base-content/50">
-                読み込み中…
-            </p>
+            <p class="p-12 text-center text-sm text-base-content/50">読み込み中…</p>
         {:else if departmentRows.length === 0}
-            <p class="p-12 text-center text-sm text-base-content/50">
-                表示するデータがありません
-            </p>
+            <p class="p-12 text-center text-sm text-base-content/50">表示するデータがありません</p>
         {:else}
             <div class="overflow-x-auto">
                 <table class="table table-sm">
@@ -230,45 +244,47 @@
                                         openProgressDetail(row.uuid, "department");
                                     }
                                 }}>
-                                <td class="gap-2 flex items-center"
-                                    >{deptIndent(row.depth)}
-                                    <Building2
-                                        class="h-3 w-3 shrink-0 text-primary/80" />
-                                    {row.name}</td>
+                                <td class="gap-2 flex items-center">
+                                    {deptIndent(row.depth)}
+                                    <Building2 class="h-3 w-3 shrink-0 text-primary/80" />
+                                    {row.name}
+                                </td>
                                 <td class="text-right">{row.userCount}</td>
                                 <td class="text-right">{row.pairCount}</td>
                                 <td class="text-right">{row.notDoneCount}</td>
                                 <td class="text-right">{row.submittedCount}</td>
                                 <td class="text-right">{row.doneCount}</td>
-                                <td class="text-right"
-                                    >{row.pairDonePercent.toFixed(1)}%</td>
-                                <td class="text-right"
-                                    >{row.planDonePercent.toFixed(1)}%</td>
+                                <td class="text-right">
+                                    {row.pairDonePercent.toFixed(1)}%
+                                </td>
+                                <td class="text-right">
+                                    {row.planDonePercent.toFixed(1)}%
+                                </td>
                             </tr>
                             {#each row.teams ?? [] as team (team.uuid + team.name)}
                                 <tr
                                     class="cursor-pointer border-b border-base-200/80 hover:bg-base-300/10"
-                                    onclick={() =>
-                                        openProgressDetail(team.uuid, "team")}>
-                                    <td class="gap-2 flex items-center"
-                                        >{deptIndent(row.depth + 1)}
+                                    onclick={() => openProgressDetail(team.uuid, "team")}>
+                                    <td class="gap-2 flex items-center">
+                                        {deptIndent(row.depth + 1)}
                                         <Users
-                                            class="h-3 w-3 shrink-0 text-primary/80" />{team.name}</td>
+                                            class="h-3 w-3 shrink-0 text-primary/80" />{team.name}
+                                    </td>
                                     <td class="text-right">{team.userCount}</td>
                                     <td class="text-right">{team.pairCount}</td>
-                                    <td class="text-right"
-                                        >{team.notDoneCount}</td>
-                                    <td class="text-right"
-                                        >{team.submittedCount}</td>
+                                    <td class="text-right">
+                                        {team.notDoneCount}
+                                    </td>
+                                    <td class="text-right">
+                                        {team.submittedCount}
+                                    </td>
                                     <td class="text-right">{team.doneCount}</td>
-                                    <td class="text-right"
-                                        >{team.pairDonePercent.toFixed(
-                                            1,
-                                        )}%</td>
-                                    <td class="text-right"
-                                        >{team.planDonePercent.toFixed(
-                                            1,
-                                        )}%</td>
+                                    <td class="text-right">
+                                        {team.pairDonePercent.toFixed(1)}%
+                                    </td>
+                                    <td class="text-right">
+                                        {team.planDonePercent.toFixed(1)}%
+                                    </td>
                                 </tr>
                             {/each}
                         {/each}
@@ -278,13 +294,10 @@
         {/if}
     </section>
 {:else}
-    <section
-        class="mt-3 rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm">
+    <section class="mt-3 rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm">
         <div>
             <h2 class="text-lg font-semibold">完了件数</h2>
-            <p class="mt-1 text-sm text-base-content/60">
-                表示期間の全部署合計（月別）
-            </p>
+            <p class="mt-1 text-sm text-base-content/60">表示期間の全部署合計（月別）</p>
         </div>
         <div class="mt-6">
             {#if !trendRangeReady}
@@ -292,9 +305,7 @@
                     開始日と終了日を指定してください
                 </p>
             {:else if doneTrendLoading}
-                <p class="py-12 text-center text-sm text-base-content/50">
-                    読み込み中…
-                </p>
+                <p class="py-12 text-center text-sm text-base-content/50">読み込み中…</p>
             {:else}
                 <ProgressChart points={chartPoints} />
             {/if}

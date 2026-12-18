@@ -1,10 +1,13 @@
 package progress_mng_usecase
 
 import (
+	"bytes"
 	"context"
+	"encoding/csv"
 	"fmt"
 	"log/slog"
 	"slices"
+	"strconv"
 
 	outputmodel "growlink/internal/application/model/output_model"
 	"growlink/internal/domain/entity"
@@ -424,28 +427,41 @@ func (uc *ProgressViewer) DepartmentTable(filter ProgressFilter) (ret0 *outputmo
 		pairings    []entity.Pairing
 		meetings    []entity.Meeting
 	)
+
 	group.Go(func() error {
 		var err error
-		visible, err = uc.visibleUserIDs(filter)
-		if err != nil {
-			return fmt.Errorf("参照権限取得に失敗しました: %w", err)
-		}
 		depts, err = uc.deptRepo.GetAll()
 		if err != nil {
 			return fmt.Errorf("部署情報取得に失敗しました: %w", err)
 		}
+		return nil
+	})
+	group.Go(func() error {
+		var err error
 		hierarchies, err = uc.hierarchyRepo.GetAll()
 		if err != nil {
 			return fmt.Errorf("部署階層情報取得に失敗しました: %w", err)
 		}
+		return nil
+	})
+	group.Go(func() error {
+		var err error
 		teams, err = uc.teamRepo.GetAll()
 		if err != nil {
 			return fmt.Errorf("チーム情報取得に失敗しました: %w", err)
 		}
+		return nil
+	})
+	group.Go(func() error {
+		var err error
 		pairings, err = uc.pairingRepo.GetAll()
 		if err != nil {
 			return fmt.Errorf("ペアリング情報取得に失敗しました: %w", err)
 		}
+		return nil
+	})
+	group.Go(func() error {
+		var err error
 		meetings, err = uc.meetingRepo.GetAll()
 		if err != nil {
 			return fmt.Errorf("面談一覧の取得に失敗しました: %w", err)
@@ -481,6 +497,11 @@ func (uc *ProgressViewer) DepartmentTable(filter ProgressFilter) (ret0 *outputmo
 		}
 		return nil
 	})
+
+	visible, err = uc.visibleUserIDs(filter)
+	if err != nil {
+		return nil, fmt.Errorf("参照権限取得に失敗しました: %w", err)
+	}
 
 	if err := group.Wait(); err != nil {
 		return nil, err
@@ -527,4 +548,41 @@ func (uc *ProgressViewer) DepartmentTable(filter ProgressFilter) (ret0 *outputmo
 	}
 
 	return &outputmodel.ProgressDepartmentTableOutput{Rows: rows}, nil
+}
+
+func (uc *ProgressViewer) Download(filter ProgressFilter) ([]byte, error) {
+	progressTable, err := uc.DepartmentTable(filter)
+	if err != nil {
+		return nil, fmt.Errorf("進捗のダウンロードに失敗しました: %w", err)
+	}
+	resultBuff := bytes.NewBuffer([]byte{})
+	csvWriter := csv.NewWriter(resultBuff)
+	csvWriter.Write([]string{"部署", "ユーザ数", "ペア数", "未実施[件]", "提出済み[件]", "完了[件]", "実施率", "計画消化率"})
+	for _, row := range progressTable.Rows {
+		users := strconv.Itoa(row.UserCount)
+		pairs := strconv.Itoa(row.PairCount)
+		notDones := strconv.Itoa(row.NotDoneCount)
+		submitteds := strconv.Itoa(row.SubmittedCount)
+		dones := strconv.Itoa(row.DoneCount)
+		pairDonePercent := strconv.FormatFloat(row.PairDonePercent/100, 'f', 4, 64)
+		planDonePercent := strconv.FormatFloat(row.PlanDonePercent/100, 'f', 4, 64)
+		if err := csvWriter.Write([]string{row.Name, users, pairs, notDones, submitteds, dones, pairDonePercent, planDonePercent}); err != nil {
+			return nil, fmt.Errorf("CSVバッファへの書き込みに失敗しました: %w", err)
+		}
+
+		for _, teamRow := range row.Teams {
+			users := strconv.Itoa(teamRow.UserCount)
+			pairs := strconv.Itoa(teamRow.PairCount)
+			notDones := strconv.Itoa(teamRow.NotDoneCount)
+			submitteds := strconv.Itoa(teamRow.SubmittedCount)
+			dones := strconv.Itoa(teamRow.DoneCount)
+			pairDonePercent := strconv.FormatFloat(teamRow.PairDonePercent/100, 'f', 4, 64)
+			planDonePercent := strconv.FormatFloat(teamRow.PlanDonePercent/100, 'f', 4, 64)
+			if err := csvWriter.Write([]string{row.Name, users, pairs, notDones, submitteds, dones, pairDonePercent, planDonePercent}); err != nil {
+				return nil, fmt.Errorf("CSVバッファへの書き込みに失敗しました: %w", err)
+			}
+		}
+	}
+	csvWriter.Flush()
+	return resultBuff.Bytes(), nil
 }

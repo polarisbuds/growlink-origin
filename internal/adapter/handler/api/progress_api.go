@@ -97,6 +97,18 @@ func (h *Handler) ProgressDoneTrend(c *echo.Context) error {
 	return c.JSON(http.StatusOK, points)
 }
 
+func (h *Handler) ProgressDownload(c *echo.Context) error {
+	filter, err := progressFilterFromRequest(c)
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "from / to は YYYY-MM-DD 形式で指定してください"})
+	}
+	csvData, err := h.deps.Management.Progress.Download(filter)
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+	}
+	return c.Blob(http.StatusOK, "text/csv; charset=utf-8", csvData)
+}
+
 func (h *Handler) ProgressBreakdown(c *echo.Context) error {
 	group := c.QueryParam("group")
 	if group != "department" && group != "team" {
