@@ -73,17 +73,17 @@
             <h2 class="text-lg font-semibold">{title || "進捗詳細"}</h2>
         </div>
         <div class="flex flex-wrap items-end gap-3 border-b border-base-200 px-6 py-3">
-            <label class="form-control w-full min-w-[10rem] flex-1 sm:max-w-xs">
-                <span class="label-text text-xs">氏名</span>
+            <label class="fieldset w-full min-w-40 flex-1 sm:max-w-xs">
+                <span class="label text-xs">氏名</span>
                 <input
                     type="search"
-                    class="input input-bordered input-sm"
+                    class="input input-sm"
                     placeholder="メンター・メンティで検索"
                     bind:value={filterName} />
             </label>
-            <label class="form-control w-full min-w-[8rem] sm:max-w-[10rem]">
-                <span class="label-text text-xs">状態</span>
-                <select class="select select-bordered select-sm" bind:value={filterStatus}>
+            <label class="fieldset w-full min-w-32 sm:max-w-40">
+                <span class="label text-xs">状態</span>
+                <select class="select select-sm" bind:value={filterStatus}>
                     <option value="">すべて</option>
                     <option value="pending">未着手</option>
                     <option value="draft">下書き</option>

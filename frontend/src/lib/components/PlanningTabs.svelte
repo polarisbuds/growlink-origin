@@ -11,7 +11,7 @@
     }
 </script>
 
-<div role="tablist" class="tabs tabs-bordered mt-6 max-w-3xl">
+<div role="tablist" class="tabs tabs-border mt-6 max-w-3xl">
     <button
         type="button"
         role="tab"

@@ -506,9 +506,9 @@
         {#if error}
             <div class="alert alert-error text-sm">{error}</div>
         {/if}
-        <div class="form-control">
+        <div class="fieldset">
             <div class="flex items-end justify-between">
-                <span class="label-text font-medium">テンプレート</span>
+                <span class="label font-medium">テンプレート</span>
                 <button
                     type="button"
                     class="btn btn-outline btn-xs"
@@ -521,9 +521,9 @@
             </p>
         </div>
         {#if target === "pair"}
-            <div class="form-control space-y-3">
+            <div class="fieldset space-y-3">
                 <div class="flex flex-1 w-full justify-between">
-                    <span class="label-text font-medium">ペアを選択</span>
+                    <span class="label font-medium">ペアを選択</span>
                     <button
                         type="button"
                         class="btn btn-outline btn-xs mt-1 w-fit"
@@ -636,9 +636,9 @@
             </div>
         {:else}
             <div class="grid items-end gap-4 grid-cols-1">
-                <div class="form-control space-y-3">
+                <div class="fieldset space-y-3">
                     <div class="flex flex-1 justify-between w-full items-end">
-                        <span class="label-text font-medium">メンター</span>
+                        <span class="label font-medium">メンター</span>
                         <button
                             type="button"
                             class="btn btn-outline btn-xs mt-1 w-fit"
@@ -683,10 +683,10 @@
                     {/if}
                 </div>
                 <div class="space-y-3">
-                    <div class="form-control">
+                    <div class="fieldset">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex">
-                                <span class="label-text font-medium"> メンティ </span>
+                                <span class="label font-medium"> メンティ </span>
                             </div>
                             <div class="flex gap-2 items-end">
                                 <button
@@ -794,9 +794,9 @@
                 </div>
             </div>
         {/if}
-        <div class="form-control space-y-3">
+        <div class="fieldset space-y-3">
             <div class="flex flex-1 justify-between w-full items-end">
-                <span class="label-text font-medium">共有者（任意）</span>
+                <span class="label font-medium">共有者（任意）</span>
                 <button
                     type="button"
                     class="btn btn-outline btn-xs mt-1 w-fit"
@@ -871,7 +871,7 @@
         </div>
         <section class="rounded-2xl border border-base-300 bg-base-200/30 p-4 space-y-4">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <span class="label-text font-medium">日程</span>
+                <span class="label font-medium">日程</span>
                 <div class="join">
                     <button
                         type="button"
@@ -901,49 +901,49 @@
             </div>
 
             {#if schedule === "date"}
-                <label class="form-control w-full">
-                    <span class="label-text font-medium">実施日</span>
+                <label class="fieldset w-full">
+                    <span class="label font-medium">実施日</span>
                     <input
-                        class="input input-bordered mt-1"
+                        class="input mt-1"
                         type="date"
                         bind:value={form.implementedAt} />
                 </label>
             {:else if schedule === "month"}
                 <div class="grid gap-4 grid-cols-2 xs:grid-cols-1">
-                    <label class="form-control">
-                        <span class="label-text font-medium">年月（から）</span>
+                    <label class="fieldset">
+                        <span class="label font-medium">年月（から）</span>
                         <input
-                            class="input input-bordered mt-1"
+                            class="input mt-1"
                             type="month"
                             bind:value={form.fromMonth} />
                     </label>
-                    <label class="form-control">
-                        <span class="label-text font-medium">年月（まで）</span>
+                    <label class="fieldset">
+                        <span class="label font-medium">年月（まで）</span>
                         <input
-                            class="input input-bordered mt-1"
+                            class="input mt-1"
                             type="month"
                             bind:value={form.toMonth} />
                     </label>
                 </div>
             {:else}
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <label class="form-control">
-                        <span class="label-text font-medium">年月（から）</span>
+                    <label class="fieldset">
+                        <span class="label font-medium">年月（から）</span>
                         <input
-                            class="input input-bordered mt-1"
+                            class="input mt-1"
                             type="month"
                             bind:value={form.fromMonth} />
                     </label>
-                    <label class="form-control">
-                        <span class="label-text font-medium">年月（まで）</span>
+                    <label class="fieldset">
+                        <span class="label font-medium">年月（まで）</span>
                         <input
-                            class="input input-bordered mt-1"
+                            class="input mt-1"
                             type="month"
                             bind:value={form.toMonth} />
                     </label>
-                    <label class="form-control">
-                        <span class="label-text font-medium">実施週</span>
-                        <select class="select select-bordered mt-1" bind:value={form.week}>
+                    <label class="fieldset">
+                        <span class="label font-medium">実施週</span>
+                        <select class="select mt-1" bind:value={form.week}>
                             <option value={1}>第1週</option>
                             <option value={2}>第2週</option>
                             <option value={3}>第3週</option>
@@ -951,9 +951,9 @@
                             <option value={5}>第5週</option>
                         </select>
                     </label>
-                    <label class="form-control">
-                        <span class="label-text font-medium">曜日</span>
-                        <select class="select select-bordered mt-1" bind:value={form.weekday}>
+                    <label class="fieldset">
+                        <span class="label font-medium">曜日</span>
+                        <select class="select mt-1" bind:value={form.weekday}>
                             <option value={1}>月曜</option>
                             <option value={2}>火曜</option>
                             <option value={3}>水曜</option>
@@ -1056,7 +1056,7 @@
     }} />
 
 <dialog class="modal backdrop-blur-sm" class:modal-open={departmentModalOpen}>
-    <div class="modal-box flex min-h-80 max-h-[85vh] max-w-lg flex-col !overflow-hidden">
+    <div class="modal-box flex min-h-80 max-h-[85vh] max-w-lg flex-col overflow-hidden!">
         <h3 class="text-lg font-bold shrink-0">部署指定</h3>
         <p class="mt-1 text-sm text-base-content/60">
             部署を選ぶと、その所属ユーザがメンティに追加されます。
@@ -1084,7 +1084,7 @@
 </dialog>
 
 <dialog class="modal backdrop-blur-sm" class:modal-open={teamPickModalOpen}>
-    <div class="modal-box flex min-h-80 max-h-[85vh] max-w-lg flex-col !overflow-hidden">
+    <div class="modal-box flex min-h-80 max-h-[85vh] max-w-lg flex-col overflow-hidden!">
         <h3 class="text-lg font-bold shrink-0">チーム指定</h3>
         <p class="mt-1 text-sm text-base-content/60">
             チームを選ぶと、そのメンバーがメンティに追加されます。
@@ -1112,7 +1112,7 @@
 </dialog>
 
 <dialog class="modal backdrop-blur-sm" class:modal-open={managedTeamModalOpen}>
-    <div class="modal-box flex min-h-80 max-h-[85vh] max-w-lg flex-col !overflow-hidden">
+    <div class="modal-box flex min-h-80 max-h-[85vh] max-w-lg flex-col overflow-hidden!">
         <h3 class="text-lg font-bold shrink-0">管理チーム選択</h3>
         <p class="mt-1 text-sm text-base-content/60">
             あなたがリーダーのチームを選ぶと、そのメンバーがメンティに追加されます。

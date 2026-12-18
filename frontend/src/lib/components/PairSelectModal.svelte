@@ -230,7 +230,7 @@
 <svelte:window onkeydown={onWindowKeydown} />
 
 <dialog bind:this={dialogEl} class="modal backdrop-blur-sm" class:modal-open={open}>
-    <div class="modal-box flex max-h-[85vh] max-w-6xl flex-col !overflow-hidden p-0 {boxClass}">
+    <div class="modal-box flex max-h-[85vh] max-w-6xl flex-col overflow-hidden! p-0 {boxClass}">
         <div
             class="flex shrink-0 items-center justify-between gap-2 border-b border-base-200 px-6 py-4">
             <h3 class="text-lg font-bold">{title}</h3>
@@ -245,8 +245,8 @@
 
         <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4">
             <div class="grid gap-3 sm:grid-cols-3">
-                <label class="form-control">
-                    <span class="label-text text-xs">氏名</span>
+                <label class="fieldset">
+                    <span class="label text-xs">氏名</span>
                     <MultiCheckSelect
                         {pickRootId}
                         items={nameFilterUsers}
@@ -254,8 +254,8 @@
                         labelOf={userLabelOf}
                         placeholder="すべて" />
                 </label>
-                <label class="form-control">
-                    <span class="label-text text-xs">部署</span>
+                <label class="fieldset">
+                    <span class="label text-xs">部署</span>
                     <MultiCheckSelect
                         pickRootId={`${pickRootId}-dept`}
                         items={departments}
@@ -263,8 +263,8 @@
                         labelOf={(d: Dept) => d.name}
                         placeholder="すべて" />
                 </label>
-                <label class="form-control">
-                    <span class="label-text text-xs">チーム</span>
+                <label class="fieldset">
+                    <span class="label text-xs">チーム</span>
                     <MultiCheckSelect
                         pickRootId={`${pickRootId}-team`}
                         items={teamOptions}

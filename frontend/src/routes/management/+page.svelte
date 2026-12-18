@@ -191,7 +191,7 @@
 <h1 class="font-display text-2xl font-semibold">管理</h1>
 <p class="mt-1 text-sm text-base-content/60">ユーザ・組織・通知・役職名の設定を行います</p>
 
-<div role="tablist" class="tabs tabs-bordered mt-6 max-w-4xl">
+<div role="tablist" class="tabs tabs-border mt-6 max-w-4xl">
     <button
         type="button"
         role="tab"

@@ -251,7 +251,7 @@
 
 <PlanningTabs active="templates" />
 
-<label class="input input-bordered mt-4 flex max-w-md items-center gap-2">
+<label class="input mt-4 flex max-w-md items-center gap-2">
     <Search class="h-4 w-4 shrink-0 opacity-50" />
     <input type="search" class="grow" placeholder="タイトルで検索" bind:value={titleSearch} />
 </label>
@@ -399,7 +399,7 @@
                 {#if isSystemAdmin}
                     <label
                         class="label flex cursor-pointer justify-between gap-2 rounded-2xl border border-base-300 px-3 py-2">
-                        <span class="label-text font-medium">
+                        <span class="label font-medium">
                             ミーティング作成時のデフォルトテンプレート
                         </span>
                         <input
@@ -412,14 +412,14 @@
                                 )} />
                     </label>
                 {/if}
-                <label class="form-control">
-                    <span class="label-text font-medium">タイトル</span>
-                    <input class="input input-bordered" bind:value={editForm.title} />
+                <label class="fieldset">
+                    <span class="label font-medium">タイトル</span>
+                    <input class="input" bind:value={editForm.title} />
                 </label>
-                <label class="form-control">
-                    <span class="label-text font-medium">説明</span>
+                <label class="fieldset">
+                    <span class="label font-medium">説明</span>
                     <textarea
-                        class="textarea textarea-bordered min-h-[4rem]"
+                        class="textarea min-h-[4rem]"
                         rows="3"
                         bind:value={editForm.description}
                         placeholder="このテンプレートの目的や使い方"></textarea>
@@ -429,11 +429,11 @@
                         <span class="badge badge-ghost shrink-0">Q{i + 1}</span>
                         <div class="min-w-0 flex-1 space-y-1">
                             <input
-                                class="input input-bordered input-sm w-full placeholder-current"
+                                class="input input-sm w-full placeholder-current"
                                 bind:value={topic.question}
                                 placeholder="質問文" />
                             <textarea
-                                class="textarea textarea-bordered textarea-sm min-h-[2.5rem] w-full placeholder-current"
+                                class="textarea textarea-sm min-h-[2.5rem] w-full placeholder-current"
                                 rows="2"
                                 bind:value={topic.description}
                                 placeholder="説明（改行可能）"></textarea>
@@ -443,7 +443,7 @@
                                 type="checkbox"
                                 class="checkbox checkbox-sm"
                                 bind:checked={topic.isRequire} />
-                            <span class="label-text text-xs">必須</span>
+                            <span class="label text-xs">必須</span>
                         </label>
                         <button
                             type="button"

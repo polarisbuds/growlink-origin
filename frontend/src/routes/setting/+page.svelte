@@ -198,26 +198,26 @@
                 </div>
                 <div class="flex flex-col items-start gap-4">
                     <label
-                        class="form-control tooltip w-full flex flex-col"
+                        class="fieldset tooltip w-full flex flex-col"
                         data-tip="登録名の変更は総務人事部へ連絡してください">
                         <span class="text-xs text-base-content/50 self-start"> 氏名 </span>
-                        <input class="input input-bordered mt-1" bind:value={form.name} disabled />
+                        <input class="input mt-1" bind:value={form.name} disabled />
                     </label>
 
-                    <label class="form-control w-full">
+                    <label class="fieldset w-full">
                         <span class="text-xs text-base-content/50">メール</span>
                         <input
-                            class="input input-bordered mt-1"
+                            class="input mt-1"
                             bind:value={form.email}
                             type="email"
                             disabled />
                     </label>
 
-                    <label class="form-control w-full">
+                    <label class="fieldset w-full">
                         <span class="text-xs text-base-content/50"> LINE WORKS ID </span>
                         <div class="join w-full mt-1">
                             <input
-                                class="input input-bordered join-item w-full placeholder-current"
+                                class="input join-item w-full placeholder-current"
                                 class:input-error={!!fieldError}
                                 bind:value={form.lineWorksId}
                                 placeholder="ローカル部のみ" />
@@ -226,11 +226,11 @@
                                 @cap
                             </span>
                         </div>
-                        <span class="label-text-alt text-base-content/50 mt-1">
+                        <span class="label text-base-content/50 mt-1">
                             ※LINE WORKSのIDが誤っている場合は修正してください
                         </span>
                         {#if fieldError}
-                            <span class="label-text-alt text-error mt-1">
+                            <span class="label text-error mt-1">
                                 {fieldError}
                             </span>
                         {/if}
@@ -252,7 +252,7 @@
                         type="checkbox"
                         class="toggle toggle-primary"
                         bind:checked={form.notifyRemindEnabled} />
-                    <span class="label-text">
+                    <span class="label">
                         回答の未提出・面談の未実施のリマインドを受け取る
                     </span>
                 </label>
@@ -262,7 +262,7 @@
                         type="checkbox"
                         class="toggle toggle-primary"
                         bind:checked={form.notifySubmitEnabled} />
-                    <span class="label-text"> メンティが回答を提出した通知を受け取る </span>
+                    <span class="label"> メンティが回答を提出した通知を受け取る </span>
                 </label>
                 <label
                     class="label cursor-pointer justify-start gap-3 mt-2 rounded-2xl border border-base-300 px-4 py-3">
@@ -270,7 +270,7 @@
                         type="checkbox"
                         class="toggle toggle-primary"
                         bind:checked={form.notifyCancelSubmittedEnabled} />
-                    <span class="label-text"> メンティが提出を取消した通知を受け取る </span>
+                    <span class="label"> メンティが提出を取消した通知を受け取る </span>
                 </label>
                 <label
                     class="label cursor-pointer justify-start gap-3 mt-2 rounded-2xl border border-base-300 px-4 py-3">
@@ -278,7 +278,7 @@
                         type="checkbox"
                         class="toggle toggle-primary"
                         bind:checked={form.notifyCreateMeetingEnabled} />
-                    <span class="label-text"> 面談が計画された通知を受け取る </span>
+                    <span class="label"> 面談が計画された通知を受け取る </span>
                 </label>
                 <label
                     class="label cursor-pointer justify-start gap-3 mt-2 rounded-2xl border border-base-300 px-4 py-3">
@@ -286,7 +286,7 @@
                         type="checkbox"
                         class="toggle toggle-primary"
                         bind:checked={form.notifySetImplementDateEnabled} />
-                    <span class="label-text"> 面談日の設定がされた通知を受け取る </span>
+                    <span class="label"> 面談日の設定がされた通知を受け取る </span>
                 </label>
                 <label
                     class="label cursor-pointer justify-start gap-3 mt-2 rounded-2xl border border-base-300 px-4 py-3">
@@ -294,7 +294,7 @@
                         type="checkbox"
                         class="toggle toggle-primary"
                         bind:checked={form.notifyClearImplementDateEnabled} />
-                    <span class="label-text"> 面談日が初期化された通知を受け取る </span>
+                    <span class="label"> 面談日が初期化された通知を受け取る </span>
                 </label>
             </div>
             <div class="flex justify-end">

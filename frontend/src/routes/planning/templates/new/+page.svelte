@@ -58,14 +58,14 @@
     <h1 class="font-display text-2xl font-semibold">テンプレート新規作成</h1>
     <p class="mt-1 text-sm text-base-content/60">質問を追加して面談のひな形を作ります</p>
     <div class="mt-6 space-y-4 rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm">
-        <label class="form-control">
-            <span class="label-text font-medium">タイトル</span>
-            <input class="input input-bordered" bind:value={title} />
+        <label class="fieldset">
+            <span class="label font-medium">タイトル</span>
+            <input class="input" bind:value={title} />
         </label>
-        <label class="form-control">
-            <span class="label-text font-medium">テンプレートの説明</span>
+        <label class="fieldset">
+            <span class="label font-medium">テンプレートの説明</span>
             <textarea
-                class="textarea textarea-bordered min-h-[4rem]"
+                class="textarea min-h-[4rem]"
                 rows="3"
                 bind:value={description}
                 placeholder="このテンプレートの目的や使い方（任意）"></textarea>
@@ -75,11 +75,11 @@
                 <span class="badge badge-ghost shrink-0">Q{i + 1}</span>
                 <div class="min-w-0 flex-1 space-y-1">
                     <input
-                        class="input input-bordered input-sm w-full placeholder-current"
+                        class="input input-sm w-full placeholder-current"
                         bind:value={topic.question}
                         placeholder="質問文" />
                     <textarea
-                        class="textarea textarea-bordered textarea-sm min-h-[2.5rem] w-full placeholder-current"
+                        class="textarea textarea-sm min-h-[2.5rem] w-full placeholder-current"
                         rows="2"
                         bind:value={topic.description}
                         placeholder="質問の詳細（任意）"></textarea>
@@ -89,7 +89,7 @@
                         type="checkbox"
                         class="checkbox checkbox-sm"
                         bind:checked={topic.isRequire} />
-                    <span class="label-text text-xs">必須</span>
+                    <span class="label text-xs">必須</span>
                 </label>
                 <button
                     type="button"

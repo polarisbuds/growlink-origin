@@ -91,7 +91,7 @@
 </script>
 
 <div class="mt-6 flex flex-wrap items-end justify-between gap-3 w-full">
-    <div role="tablist" class="tabs tabs-lifted max-w-2xl w-full">
+    <div role="tablist" class="tabs tabs-lift max-w-2xl w-full">
         <button
             type="button"
             role="tab"
@@ -118,19 +118,19 @@
         {/each}
     </div>
     <div class="flex flex-wrap items-end justify-end gap-3">
-        <label class="form-control">
-            <span class="label-text text-xs">実施日（から）</span>
-            <input type="date" class="input input-bordered input-sm" bind:value={filterDateFrom} />
+        <label class="fieldset">
+            <span class="label text-xs">実施日（から）</span>
+            <input type="date" class="input input-sm" bind:value={filterDateFrom} />
         </label>
-        <label class="form-control">
-            <span class="label-text text-xs">実施日（まで）</span>
-            <input type="date" class="input input-bordered input-sm" bind:value={filterDateTo} />
+        <label class="fieldset">
+            <span class="label text-xs">実施日（まで）</span>
+            <input type="date" class="input input-sm" bind:value={filterDateTo} />
         </label>
         {#if onMeetingTargetChange}
-            <label class="form-control">
-                <span class="label-text text-xs">表示対象</span>
+            <label class="fieldset">
+                <span class="label text-xs">表示対象</span>
                 <select
-                    class="select select-bordered select-sm min-w-40"
+                    class="select select-sm min-w-40"
                     bind:value={meetingTarget}
                     onchange={() => onMeetingTargetChange?.()}>
                     <option value="all">すべて</option>
@@ -244,7 +244,7 @@
                         </div>
                         <div class="flex flex-1 w-full gap-2 mt-2">
                             <label class="cursor-pointer">
-                                <p class="label-text text-xs">メンター</p>
+                                <p class="label text-xs">メンター</p>
                                 <WorkspacePerson
                                     userUuid={mentor?.uuid}
                                     name={mentor?.name}
@@ -256,7 +256,7 @@
                             </label>
                             <ChevronRight class="h-4 w-2 mt-4 self-center" />
                             <label class="cursor-pointer">
-                                <p class="label-text text-xs">メンティー</p>
+                                <p class="label text-xs">メンティー</p>
                                 <WorkspacePerson
                                     userUuid={mentee?.uuid}
                                     name={mentee?.name}

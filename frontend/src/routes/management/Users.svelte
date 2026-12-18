@@ -1091,11 +1091,11 @@
 <div class="mt-4">
     <div class="flex flex-col sm:flex-row sm:items-end gap-3 mb-3 justify-between">
         <div class="flex flex-1 flex-col sm:flex-row gap-3 max-w-4xl">
-            <div class="form-control flex-1 min-w-0">
+            <div class="fieldset flex-1 min-w-0">
                 <div class="label py-0 pb-1">
-                    <span class="label-text text-xs"> 氏名・メールアドレス検索 </span>
+                    <span class="label text-xs"> 氏名・メールアドレス検索 </span>
                 </div>
-                <label class="input input-bordered flex items-center gap-2 min-w-0">
+                <label class="input flex items-center gap-2 min-w-0">
                     <Search class="h-4 w-4 opacity-50 shrink-0" />
                     <input
                         type="search"
@@ -1104,9 +1104,9 @@
                         bind:value={nameOrMailSearch} />
                 </label>
             </div>
-            <div class="form-control w-full sm:w-52 shrink-0">
+            <div class="fieldset w-full sm:w-52 shrink-0">
                 <div class="label py-0 pb-1">
-                    <span class="label-text text-xs">部署</span>
+                    <span class="label text-xs">部署</span>
                 </div>
                 <MultiCheckSelect
                     pickRootId="management-user-dept"
@@ -1115,12 +1115,12 @@
                     labelOf={(d: OptionDepartment) => d.name}
                     placeholder="すべての部署" />
             </div>
-            <div class="form-control w-full sm:w-40 shrink-0">
+            <div class="fieldset w-full sm:w-40 shrink-0">
                 <div class="label py-0 pb-1">
-                    <span class="label-text text-xs">アカウント状態</span>
+                    <span class="label text-xs">アカウント状態</span>
                 </div>
                 <select
-                    class="select select-bordered w-full"
+                    class="select w-full"
                     bind:value={userAccountStatus}
                     aria-label="アカウント状態">
                     {#each USER_ACCOUNT_STATUS_OPTIONS as opt (opt.value)}
@@ -1440,10 +1440,10 @@
                 </div>
                 <div class="flex flex-col w-2/3">
                     <div class="grid sm:grid-cols-2 gap-4">
-                        <label class="form-control">
-                            <span class="label-text font-medium">権限</span>
+                        <label class="fieldset">
+                            <span class="label font-medium">権限</span>
                             <select
-                                class="select select-bordered select-sm mt-1"
+                                class="select select-sm mt-1"
                                 bind:value={authoritySelect}
                                 disabled={userForm.deleted}
                                 onchange={onAuthoritySelectChange}>
@@ -1454,10 +1454,10 @@
                                 {/each}
                             </select>
                         </label>
-                        <label class="form-control">
-                            <span class="label-text font-medium">ロール</span>
+                        <label class="fieldset">
+                            <span class="label font-medium">ロール</span>
                             <select
-                                class="select select-bordered select-sm mt-1"
+                                class="select select-sm mt-1"
                                 bind:value={systemRoleSelect}
                                 disabled={userForm.deleted}
                                 onchange={onSystemRoleSelectChange}>
@@ -1471,7 +1471,7 @@
                     </div>
                     <div class="flex flex-col mt-4 gap-1">
                         <div class="flex items-center justify-between mt-1">
-                            <span class="label-text font-medium">所属部署</span>
+                            <span class="label font-medium">所属部署</span>
                             {#if !userForm.deleted}
                                 <button
                                     type="button"
@@ -1484,7 +1484,7 @@
                         {#each userForm.departments as row, i (`user-dept-${i}`)}
                             <div class="flex items-center gap-1">
                                 <select
-                                    class="select select-bordered select-sm flex-1"
+                                    class="select select-sm flex-1"
                                     value={row.departmentUuid}
                                     disabled={userForm.deleted}
                                     onchange={(e) =>
@@ -1498,7 +1498,7 @@
                                     {/each}
                                 </select>
                                 <select
-                                    class="select select-bordered select-sm flex-1"
+                                    class="select select-sm flex-1"
                                     value={row.roleUuid}
                                     disabled={userForm.deleted}
                                     onchange={(e) =>
@@ -1525,7 +1525,7 @@
                     {#if departmentsHaveTeams(userForm.departments)}
                         <div class="flex flex-col gap-1 mt-4">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="label-text font-medium"> 所属チーム </span>
+                                <span class="label font-medium"> 所属チーム </span>
                                 {#if !userForm.deleted}
                                     <button
                                         type="button"
@@ -1538,7 +1538,7 @@
                             {#each userForm.teams as row, i (`user-team-${i}`)}
                                 <div class="flex items-center gap-2">
                                     <select
-                                        class="select select-bordered select-sm flex-1"
+                                        class="select select-sm flex-1"
                                         bind:value={row.teamUuid}
                                         disabled={userForm.deleted}>
                                         <option value={0} selected> チームを選択 </option>
@@ -1594,8 +1594,8 @@
             </p>
         </div>
         <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4">
-            <fieldset class="form-control">
-                <span class="label-text font-medium">操作</span>
+            <fieldset class="fieldset">
+                <span class="label font-medium">操作</span>
                 <div class="mt-2 flex flex-wrap gap-4">
                     <label class="label cursor-pointer gap-2 justify-start py-0">
                         <input
@@ -1604,7 +1604,7 @@
                             name="bulk-dept-mode"
                             checked={bulkDeptMode === "transfer"}
                             onchange={() => setBulkDeptMode("transfer")} />
-                        <span class="label-text">異動</span>
+                        <span class="label">異動</span>
                     </label>
                     <label class="label cursor-pointer gap-2 justify-start py-0">
                         <input
@@ -1613,7 +1613,7 @@
                             name="bulk-dept-mode"
                             checked={bulkDeptMode === "add"}
                             onchange={() => setBulkDeptMode("add")} />
-                        <span class="label-text">追加</span>
+                        <span class="label">追加</span>
                     </label>
                     <label class="label cursor-pointer gap-2 justify-start py-0">
                         <input
@@ -1622,23 +1622,23 @@
                             name="bulk-dept-mode"
                             checked={bulkDeptMode === "exclude"}
                             onchange={() => setBulkDeptMode("exclude")} />
-                        <span class="label-text">除外</span>
+                        <span class="label">除外</span>
                     </label>
                 </div>
             </fieldset>
             {#if bulkDeptMode === "transfer"}
-                <label class="form-control">
-                    <span class="label-text font-medium">異動元</span>
-                    <select class="select select-bordered mt-1" bind:value={bulkDeptFromUuid}>
+                <label class="fieldset">
+                    <span class="label font-medium">異動元</span>
+                    <select class="select mt-1" bind:value={bulkDeptFromUuid}>
                         <option value="">部署を選択</option>
                         {#each bulkDeptFromChoices as d (`bulk-dept-from-${d.uuid}`)}
                             <option value={d.uuid}>{d.name}</option>
                         {/each}
                     </select>
                 </label>
-                <label class="form-control">
-                    <span class="label-text font-medium">異動先</span>
-                    <select class="select select-bordered mt-1" bind:value={bulkDeptToUuid}>
+                <label class="fieldset">
+                    <span class="label font-medium">異動先</span>
+                    <select class="select mt-1" bind:value={bulkDeptToUuid}>
                         <option value="">部署を選択</option>
                         {#each options.departments as d (`bulk-dept-to-${d.uuid}`)}
                             <option value={d.uuid}>{d.name}</option>
@@ -1646,9 +1646,9 @@
                     </select>
                 </label>
             {:else if bulkDeptMode === "add"}
-                <label class="form-control">
-                    <span class="label-text font-medium">追加先</span>
-                    <select class="select select-bordered mt-1" bind:value={bulkDeptToUuid}>
+                <label class="fieldset">
+                    <span class="label font-medium">追加先</span>
+                    <select class="select mt-1" bind:value={bulkDeptToUuid}>
                         <option value="">部署を選択</option>
                         {#each options.departments as d (`bulk-dept-add-${d.uuid}`)}
                             <option value={d.uuid}>{d.name}</option>
@@ -1656,9 +1656,9 @@
                     </select>
                 </label>
             {:else}
-                <label class="form-control">
-                    <span class="label-text font-medium">除外する部署</span>
-                    <select class="select select-bordered mt-1" bind:value={bulkDeptFromUuid}>
+                <label class="fieldset">
+                    <span class="label font-medium">除外する部署</span>
+                    <select class="select mt-1" bind:value={bulkDeptFromUuid}>
                         <option value="">部署を選択</option>
                         {#each bulkDeptFromChoices as d (`bulk-dept-exclude-${d.uuid}`)}
                             <option value={d.uuid}>{d.name}</option>
@@ -1697,20 +1697,20 @@
             </p>
         </div>
         <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4">
-            <label class="form-control">
-                <span class="label-text font-medium">氏名</span><input
-                    class="input input-bordered"
+            <label class="fieldset">
+                <span class="label font-medium">氏名</span><input
+                    class="input"
                     bind:value={createUserForm.name} />
             </label>
-            <label class="form-control">
-                <span class="label-text font-medium">メール</span><input
+            <label class="fieldset">
+                <span class="label font-medium">メール</span><input
                     type="email"
-                    class="input input-bordered"
+                    class="input"
                     bind:value={createUserForm.email} />
             </label>
             <div class="space-y-3">
                 <div class="flex items-center justify-between gap-2">
-                    <span class="label-text font-medium">部署</span>
+                    <span class="label font-medium">部署</span>
                     <button
                         type="button"
                         class="btn btn-outline btn-xs"
@@ -1721,7 +1721,7 @@
                 {#each createUserForm.departments as row, i (`new-user-dept-${i}`)}
                     <div class="flex items-center gap-2">
                         <select
-                            class="select select-bordered select-sm flex-1"
+                            class="select select-sm flex-1"
                             bind:value={row.departmentUuid}
                             onchange={onCreateDepartmentChange}>
                             <option value="">部署を選択</option>
@@ -1730,7 +1730,7 @@
                             {/each}
                         </select>
                         <select
-                            class="select select-bordered select-sm flex-1"
+                            class="select select-sm flex-1"
                             bind:value={row.roleUuid}>
                             <option value="">役職を選択</option>
                             {#each options.roles as r (`new-role-opt-${i}-${r.uuid}`)}
@@ -1749,7 +1749,7 @@
             {#if departmentsHaveTeams(createUserForm.departments)}
                 <div class="space-y-3">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="label-text font-medium">チーム</span>
+                        <span class="label font-medium">チーム</span>
                         <button
                             type="button"
                             class="btn btn-outline btn-xs"
@@ -1760,7 +1760,7 @@
                     {#each createUserForm.teams as row, i (`new-user-team-${i}`)}
                         <div class="flex items-center gap-2">
                             <select
-                                class="select select-bordered select-sm flex-1"
+                                class="select select-sm flex-1"
                                 bind:value={row.teamUuid}>
                                 <option value={0} selected>チームを選択</option>
                                 {#each teamChoices(createUserForm.departments, createUserForm.teams, i) as t (`new-team-opt-${i}-${t.uuid}`)}
@@ -1777,10 +1777,10 @@
                     {/each}
                 </div>
             {/if}
-            <label class="form-control">
-                <span class="label-text font-medium"> パスワード（BASIC認証専用） </span><input
+            <label class="fieldset">
+                <span class="label font-medium"> パスワード（BASIC認証専用） </span><input
                     type="password"
-                    class="input input-bordered"
+                    class="input"
                     bind:value={createUserForm.password}
                     autocomplete="new-password" />
             </label>

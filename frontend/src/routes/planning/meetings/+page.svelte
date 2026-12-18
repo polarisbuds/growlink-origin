@@ -409,8 +409,15 @@
 <PlanningTabs active="meetings" />
 
 <div class="mt-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
-    <label class="form-control">
-        <span class="label-text text-xs">メンター</span>
+    <!-- TODO; 公式が推奨する形（今回は未実施へと移行（デザインの確認後））
+        <fieldset class="fieldset">
+            <legend>名前</legend>
+            <label class="label" for="name">名前</label>
+            <input id="name" class="input" />
+        </fieldset>
+    -->
+    <label class="fieldset">
+        <span class="label text-xs">メンター</span>
         <MultiCheckSelect
             pickRootId="meeting-list-mentor"
             items={directoryUsers}
@@ -418,8 +425,8 @@
             labelOf={userOptionLabel}
             placeholder="すべて" />
     </label>
-    <label class="form-control">
-        <span class="label-text text-xs">メンティ</span>
+    <label class="fieldset">
+        <span class="label text-xs">メンティ</span>
         <MultiCheckSelect
             pickRootId="meeting-list-mentee"
             items={directoryUsers}
@@ -427,8 +434,8 @@
             labelOf={userOptionLabel}
             placeholder="すべて" />
     </label>
-    <label class="form-control">
-        <span class="label-text text-xs">部署</span>
+    <label class="fieldset">
+        <span class="label text-xs">部署</span>
         <MultiCheckSelect
             pickRootId="meeting-list-dept"
             items={departments}
@@ -437,9 +444,9 @@
             placeholder="すべて" />
     </label>
     <div class="grid grid-cols-7 gap-2 sm:col-span-3 items-end">
-        <label class="form-control h-full">
-            <span class="label-text text-xs">状態</span>
-            <select class="select select-bordered select-sm h-full" bind:value={filterStatus}>
+        <label class="fieldset">
+            <span class="label text-xs">状態</span>
+            <select class="select select-sm" bind:value={filterStatus}>
                 <option value="">すべて</option>
                 <option value="1">未着手</option>
                 <option value="2">下書き</option>
@@ -447,22 +454,22 @@
                 <option value="3">完了</option>
             </select>
         </label>
-        <label class="form-control col-span-2">
-            <span class="label-text text-xs">実施日（から）</span>
+        <label class="fieldset col-span-2">
+            <span class="label text-xs">実施日（から）</span>
             <input
                 type="date"
-                class="input input-bordered input-sm h-full"
+                class="input input-sm"
                 bind:value={filterDateFrom} />
         </label>
-        <label class="form-control col-span-2">
-            <span class="label-text text-xs">実施日（まで）</span>
+        <label class="fieldset col-span-2">
+            <span class="label text-xs">実施日（まで）</span>
             <input
                 type="date"
-                class="input input-bordered input-sm h-full"
+                class="input input-sm"
                 bind:value={filterDateTo} />
         </label>
-        <label class="form-control cursor-pointer flex flex-col gap-1 h-12 items-center">
-            <span class="label-text text-xs">削除済表示</span>
+        <label class="fieldset cursor-pointer flex flex-col gap-1 h-12 items-center">
+            <span class="label text-xs">削除済表示</span>
             <input
                 type="checkbox"
                 class="checkbox checkbox-sm self-center"
@@ -688,9 +695,9 @@
 <dialog class="modal backdrop-blur-sm" class:modal-open={dateModalOpen}>
     <div class="modal-box">
         <h3 class="font-bold text-lg">実施日を変更</h3>
-        <label class="form-control mt-4">
-            <span class="label-text text-xs">実施日</span>
-            <input type="date" class="input input-bordered" bind:value={bulkDateValue} />
+        <label class="fieldset mt-4">
+            <span class="label text-xs">実施日</span>
+            <input type="date" class="input" bind:value={bulkDateValue} />
         </label>
         <div class="modal-action">
             <button type="button" class="btn btn-ghost" onclick={() => (dateModalOpen = false)}>

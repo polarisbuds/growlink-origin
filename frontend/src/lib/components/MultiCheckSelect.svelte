@@ -9,7 +9,7 @@
         labelOf,
         placeholder = "すべて",
         pickRootId = "multi-check-select",
-        inputClass = "input input-bordered input-sm w-full text-left font-normal placeholder-current",
+        inputClass = "input input-sm w-full text-left font-normal placeholder-current",
         summaryLabelJoinedItems = false,
         summaryLabelSeparater = ", ",
     }: {
@@ -104,7 +104,7 @@
     <button
         bind:this={triggerEl}
         type="button"
-        class="{inputClass} flex min-h-9 items-center justify-between gap-2 h-full"
+        class="{inputClass} flex min-h-10 items-center justify-between gap-2"
         aria-haspopup="listbox"
         aria-expanded={open}
         onclick={() => (open = !open)}>
@@ -119,11 +119,11 @@
             use:floating={{ getTrigger: () => triggerEl }}
             data-pick-root={pickRootId}
             data-pick-panel=""
-            class="fixed z-[1300] overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-lg">
+            class="fixed z-1300 overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-lg">
             <div class="border-b border-base-300 p-2">
                 <input
                     type="search"
-                    class="input input-bordered input-sm w-full placeholder-current"
+                    class="input input-sm w-full placeholder-current"
                     placeholder="検索"
                     autocomplete="off"
                     bind:value={query} />

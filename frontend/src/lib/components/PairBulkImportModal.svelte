@@ -371,12 +371,12 @@ OJT 五郎,トレーナ 教男,OJT 管理太郎,OJT 責任次郎`.replaceAll("\n
                 </div>
             {/if}
         </div>
-        <label class="form-control mt-4 w-full">
-            <span class="label-text text-xs">ファイル</span>
+        <label class="fieldset mt-4 w-full">
+            <span class="label text-xs">ファイル</span>
             <input
                 bind:this={fileInput}
                 type="file"
-                class="file-input file-input-bordered file-input-sm w-full"
+                class="file-input file-input-sm w-full"
                 accept={format === "csv" ? ".csv,text/csv" : ".json,application/json"}
                 onchange={onFile} />
         </label>
@@ -406,7 +406,7 @@ OJT 五郎,トレーナ 教男,OJT 管理太郎,OJT 責任次郎`.replaceAll("\n
         {/if}
         <div class="modal-action flex justify-between">
             <div class="flex flex-col">
-                <span class="label-text text-xs">ダウンロード</span>
+                <span class="label text-xs">ダウンロード</span>
                 <div class="flex gap-2 items-center">
                     <button class="btn btn-sm btn-outline" onclick={downloadTemplate}>
                         雛形

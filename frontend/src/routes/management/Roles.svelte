@@ -218,9 +218,9 @@
 <dialog class="modal backdrop-blur-sm" class:modal-open={createRoleOpen}>
     <div class="modal-box max-w-md">
         <h3 class="font-bold text-lg">役職を追加</h3>
-        <label class="form-control mt-4">
-            <span class="label-text font-medium">役職名</span>
-            <input class="input input-bordered" bind:value={createRoleForm.name} />
+        <label class="fieldset mt-4">
+            <span class="label font-medium">役職名</span>
+            <input class="input" bind:value={createRoleForm.name} />
         </label>
         <div class="modal-action">
             <button type="button" class="btn btn-ghost" onclick={() => (createRoleOpen = false)}>
@@ -237,9 +237,9 @@
 <dialog class="modal backdrop-blur-sm" class:modal-open={editRoleOpen}>
     <div class="modal-box max-w-md">
         <h3 class="font-bold text-lg">役職名の変更</h3>
-        <label class="form-control mt-4">
-            <span class="label-text font-medium">役職名</span>
-            <input class="input input-bordered" bind:value={editRoleForm.name} />
+        <label class="fieldset mt-4">
+            <span class="label font-medium">役職名</span>
+            <input class="input" bind:value={editRoleForm.name} />
         </label>
         <div class="modal-action">
             <button type="button" class="btn btn-ghost" onclick={() => (editRoleOpen = false)}>

@@ -165,10 +165,10 @@
         </fieldset>
 
         {#if mode === "date"}
-            <label class="form-control mt-5 w-full max-w-xs">
-                <span class="label-text text-sm">対象日</span>
+            <label class="fieldset mt-5 w-full max-w-xs">
+                <span class="label text-sm">対象日</span>
                 <select
-                    class="select select-bordered"
+                    class="select"
                     bind:value={date}
                     disabled={dates.length === 0}>
                     {#each dates as item (item)}
@@ -178,13 +178,13 @@
             </label>
         {:else if mode === "range"}
             <div class="mt-5 flex flex-wrap items-end gap-3">
-                <label class="form-control">
-                    <span class="label-text text-sm">開始日</span>
-                    <input type="date" class="input input-bordered" bind:value={from} />
+                <label class="fieldset">
+                    <span class="label text-sm">開始日</span>
+                    <input type="date" class="input" bind:value={from} />
                 </label>
-                <label class="form-control">
-                    <span class="label-text text-sm">終了日</span>
-                    <input type="date" class="input input-bordered" bind:value={to} />
+                <label class="fieldset">
+                    <span class="label text-sm">終了日</span>
+                    <input type="date" class="input" bind:value={to} />
                 </label>
             </div>
             {#if rangeInvalid}
@@ -254,12 +254,12 @@
                     この画面は閉じると再表示できません。<br />
                     パスワードの取り扱いにはお気をつけてください。
                 </p>
-                <label class="form-control mt-6">
-                    <span class="label-text text-sm font-medium"> パスワード </span>
+                <label class="fieldset mt-6">
+                    <span class="label text-sm font-medium"> パスワード </span>
                     <div class="join w-full">
                         <input
                             type="text"
-                            class="input input-bordered join-item w-full font-mono text-sm"
+                            class="input join-item w-full font-mono text-sm"
                             value={password}
                             readonly />
                         <button

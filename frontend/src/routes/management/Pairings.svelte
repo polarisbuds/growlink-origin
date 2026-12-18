@@ -456,8 +456,8 @@
 
 <div class="mt-2 flex flex-wrap items-end gap-3">
     <div class="grid flex-1 min-w-0 gap-3 sm:grid-cols-4">
-        <label class="form-control">
-            <span class="label-text text-xs">メンター</span>
+        <label class="fieldset">
+            <span class="label text-xs">メンター</span>
             <MultiCheckSelect
                 pickRootId="pair-list-mentor"
                 items={directoryUsers}
@@ -465,8 +465,8 @@
                 labelOf={userOptionLabel}
                 placeholder="すべて" />
         </label>
-        <label class="form-control">
-            <span class="label-text text-xs">メンティ</span>
+        <label class="fieldset">
+            <span class="label text-xs">メンティ</span>
             <MultiCheckSelect
                 pickRootId="pair-list-mentee"
                 items={directoryUsers}
@@ -474,8 +474,8 @@
                 labelOf={userOptionLabel}
                 placeholder="すべて" />
         </label>
-        <label class="form-control">
-            <span class="label-text text-xs">部署</span>
+        <label class="fieldset">
+            <span class="label text-xs">部署</span>
             <MultiCheckSelect
                 pickRootId="pair-list-dept"
                 items={departments}
@@ -483,8 +483,8 @@
                 labelOf={(item: Dept) => `${item.name}`}
                 placeholder="すべて" />
         </label>
-        <label class="form-control">
-            <span class="label-text text-xs">チーム</span>
+        <label class="fieldset">
+            <span class="label text-xs">チーム</span>
             <MultiCheckSelect
                 pickRootId="pair-list-team"
                 items={teams}

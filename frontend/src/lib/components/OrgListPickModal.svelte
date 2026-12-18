@@ -124,8 +124,8 @@
 
 <svelte:window onkeydown={onWindowKeydown} />
 
-<dialog bind:this={dialogEl} class="modal z-[1100] backdrop-blur-sm" class:modal-open={open}>
-    <div class="modal-box flex max-h-[85vh] max-w-3xl flex-col !overflow-hidden p-0 {boxClass}">
+<dialog bind:this={dialogEl} class="modal z-1100 backdrop-blur-sm" class:modal-open={open}>
+    <div class="modal-box flex max-h-[85vh] max-w-3xl flex-col overflow-hidden! p-0 {boxClass}">
         <div
             class="flex shrink-0 items-center justify-between gap-2 border-b border-base-200 px-6 py-4">
             <h3 class="text-lg font-bold">{title}</h3>
@@ -139,11 +139,11 @@
         </div>
 
         <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4">
-            <label class="form-control">
-                <span class="label-text text-xs">名前</span>
+            <label class="fieldset">
+                <span class="label text-xs">名前</span>
                 <input
                     type="search"
-                    class="input input-bordered input-sm w-full"
+                    class="input input-sm w-full"
                     placeholder="検索"
                     bind:value={searchQuery}
                     autocomplete="off" />

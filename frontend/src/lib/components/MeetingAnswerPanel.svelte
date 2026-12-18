@@ -210,7 +210,7 @@
                                     メンター（あなた）
                                 </p>
                                 <textarea
-                                    class="textarea textarea-bordered mt-1 w-full"
+                                    class="textarea mt-1 w-full"
                                     rows="3"
                                     value={drafts[topicUuid] ?? ""}
                                     oninput={(e) => {
@@ -221,7 +221,7 @@
                     </div>
                 {:else if topicUuid && canWriteMentee}
                     <textarea
-                        class="textarea textarea-bordered mt-3 w-full"
+                        class="textarea mt-3 w-full"
                         rows="3"
                         value={drafts[topicUuid] ?? ""}
                         oninput={(e) => {

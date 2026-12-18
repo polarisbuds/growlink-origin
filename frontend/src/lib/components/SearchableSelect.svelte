@@ -12,7 +12,7 @@
         allowClear = false,
         clearOnSelect = false,
         onSelect,
-        inputClass = "input input-bordered input-sm w-full text-left font-normal placeholder-current",
+        inputClass = "input input-sm w-full text-left font-normal placeholder-current",
         pickRootId = "searchable-select",
         inputSize = "",
     }: {
@@ -106,7 +106,7 @@
     <button
         bind:this={triggerEl}
         type="button"
-        class="{inputClass} {inputSize} flex min-h-9 items-center justify-between gap-2 h-full {allowClear &&
+        class="{inputClass} {inputSize} flex min-h-10 items-center justify-between gap-2 {allowClear &&
         hasSelection
             ? 'pr-8'
             : ''}"
@@ -134,12 +134,12 @@
             use:floating={{ getTrigger: () => triggerEl }}
             data-pick-root={pickRootId}
             data-pick-panel=""
-            class="fixed z-[1300] overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-lg">
+            class="fixed z-1300 overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-lg">
             <div class="border-b border-base-300 p-2">
                 <input
                     bind:this={searchEl}
                     type="search"
-                    class="input input-bordered input-sm w-full placeholder-current"
+                    class="input input-sm w-full placeholder-current"
                     placeholder="検索"
                     autocomplete="off"
                     bind:value={query} />

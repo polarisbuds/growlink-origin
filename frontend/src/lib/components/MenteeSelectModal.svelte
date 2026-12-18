@@ -178,7 +178,7 @@
 <svelte:window onkeydown={onWindowKeydown} />
 
 <dialog bind:this={dialogEl} class="modal backdrop-blur-sm" class:modal-open={open}>
-    <div class="modal-box flex max-h-[85vh] max-w-4xl flex-col !overflow-hidden p-0 {boxClass}">
+    <div class="modal-box flex max-h-[85vh] max-w-4xl flex-col overflow-hidden! p-0 {boxClass}">
         <div
             class="flex shrink-0 items-center justify-between gap-2 border-b border-base-200 px-6 py-4">
             <h3 class="text-lg font-bold">{title}</h3>
@@ -193,8 +193,8 @@
 
         <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4">
             <div class="grid gap-3 sm:grid-cols-3">
-                <label class="form-control">
-                    <span class="label-text text-xs">名前</span>
+                <label class="fieldset">
+                    <span class="label text-xs">名前</span>
                     <SearchableSelect
                         {pickRootId}
                         items={users}
@@ -205,10 +205,10 @@
                         allowClear={true}
                         inputSize="input-sm" />
                 </label>
-                <label class="form-control">
-                    <span class="label-text text-xs">部署</span>
+                <label class="fieldset">
+                    <span class="label text-xs">部署</span>
                     <select
-                        class="select select-bordered select-sm w-full"
+                        class="select select-sm w-full"
                         bind:value={filterDeptUuid}>
                         <option value="">すべて</option>
                         {#each departments as d (d.uuid)}
@@ -216,10 +216,10 @@
                         {/each}
                     </select>
                 </label>
-                <label class="form-control">
-                    <span class="label-text text-xs">チーム</span>
+                <label class="fieldset">
+                    <span class="label text-xs">チーム</span>
                     <select
-                        class="select select-bordered select-sm w-full"
+                        class="select select-sm w-full"
                         bind:value={filterTeamUuid}>
                         <option value="">すべて</option>
                         {#each teamOptions as t (t.uuid)}

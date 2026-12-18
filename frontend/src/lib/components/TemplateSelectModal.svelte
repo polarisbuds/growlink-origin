@@ -97,10 +97,10 @@
 
         <div class="grid min-h-0 flex-1 gap-4 overflow-hidden px-6 py-4 lg:grid-cols-2">
             <div class="flex min-h-0 flex-col gap-3">
-                <label class="form-control">
-                    <span class="label-text text-xs">テンプレート名</span>
+                <label class="fieldset">
+                    <span class="label text-xs">テンプレート名</span>
                     <input
-                        class="input input-bordered input-sm"
+                        class="input input-sm"
                         placeholder="名前で検索"
                         bind:value={query} />
                 </label>

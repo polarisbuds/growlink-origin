@@ -69,7 +69,7 @@
     </div>
 </div>
 
-<div role="tablist" class="tabs tabs-bordered mt-6 w-full max-w-2xl">
+<div role="tablist" class="tabs tabs-border mt-6 w-full max-w-2xl">
     <button
         type="button"
         role="tab"

@@ -162,11 +162,11 @@
         </div>
 
         <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4">
-            <label class="form-control">
-                <span class="label-text text-xs">氏名・メールアドレス</span>
+            <label class="fieldset">
+                <span class="label text-xs">氏名・メールアドレス</span>
                 <input
                     type="search"
-                    class="input input-bordered input-sm w-full"
+                    class="input input-sm w-full"
                     placeholder="検索"
                     bind:value={searchQuery}
                     autocomplete="off" />

@@ -771,7 +771,7 @@
     {@const visibleUuids = filteredListedUuids(uuids, listSearch)}
     <div class="space-y-2">
         <div class="flex items-center justify-between gap-2">
-            <span class="label-text font-medium">
+            <span class="label font-medium">
                 {heading}
                 {#if uuids.length > 0 && searchKind !== "head"}
                     <span class="text-base-content/60 font-normal ml-1">
@@ -794,14 +794,14 @@
             {#if searchKind === "manager"}
                 <input
                     type="search"
-                    class="input input-bordered input-sm w-full placeholder-current"
+                    class="input input-sm w-full placeholder-current"
                     placeholder="氏名で検索"
                     bind:value={orgManagerSearch}
                     autocomplete="off" />
             {:else if searchKind !== "head"}
                 <input
                     type="search"
-                    class="input input-bordered input-sm w-full placeholder-current"
+                    class="input input-sm w-full placeholder-current"
                     placeholder="氏名で検索"
                     bind:value={orgMemberSearch}
                     autocomplete="off" />
@@ -845,7 +845,7 @@
     {@const visibleUuids = filteredListedOrgUuids(uuids, listSearch, searchKind)}
     <div class="space-y-2">
         <div class="flex items-center justify-between gap-2">
-            <span class="label-text font-medium">
+            <span class="label font-medium">
                 {heading}
                 {#if uuids.length > 0}
                     <span class="text-base-content/60 font-normal ml-1">
@@ -868,14 +868,14 @@
             {#if searchKind === "child"}
                 <input
                     type="search"
-                    class="input input-bordered input-sm w-full placeholder-current"
+                    class="input input-sm w-full placeholder-current"
                     placeholder="名前で検索"
                     bind:value={orgChildSearch}
                     autocomplete="off" />
             {:else}
                 <input
                     type="search"
-                    class="input input-bordered input-sm w-full placeholder-current"
+                    class="input input-sm w-full placeholder-current"
                     placeholder="名前で検索"
                     bind:value={orgTeamSearch}
                     autocomplete="off" />
@@ -985,9 +985,9 @@
         {/if}
         {#if orgEditMode}
             <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4">
-                <label class="form-control">
-                    <span class="label-text font-medium">名前</span><input
-                        class="input input-bordered"
+                <label class="fieldset">
+                    <span class="label font-medium">名前</span><input
+                        class="input"
                         bind:value={orgEdit.name} />
                 </label>
                 {#if orgDetail?.kind === "department"}
@@ -1088,15 +1088,15 @@
             <h3 class="font-bold text-lg">部署を追加</h3>
         </div>
         <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4">
-            <label class="form-control">
-                <span class="label-text font-medium">部署名</span><input
-                    class="input input-bordered"
+            <label class="fieldset">
+                <span class="label font-medium">部署名</span><input
+                    class="input"
                     bind:value={createDeptForm.name} />
             </label>
-            <label class="form-control">
-                <span class="label-text font-medium">親部署（任意）</span>
+            <label class="fieldset">
+                <span class="label font-medium">親部署（任意）</span>
                 <select
-                    class="select select-bordered"
+                    class="select"
                     bind:value={createDeptForm.parentDepartmentUuid}>
                     <option value="">なし（ルート）</option>
                     {#each options.departments as d (`parent-${d.uuid}`)}
@@ -1168,10 +1168,10 @@
             <h3 class="font-bold text-lg">チームを追加</h3>
         </div>
         <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4">
-            <label class="form-control">
-                <span class="label-text font-medium">部署</span>
+            <label class="fieldset">
+                <span class="label font-medium">部署</span>
                 <select
-                    class="select select-bordered"
+                    class="select"
                     value={createTeamForm.departmentUuid}
                     onchange={onCreateTeamDepartmentChange}>
                     <option value="" disabled>部署を選択</option>
@@ -1180,9 +1180,9 @@
                     {/each}
                 </select>
             </label>
-            <label class="form-control">
-                <span class="label-text font-medium">チーム名</span>
-                <input class="input input-bordered" bind:value={createTeamForm.name} />
+            <label class="fieldset">
+                <span class="label font-medium">チーム名</span>
+                <input class="input" bind:value={createTeamForm.name} />
             </label>
             {@render orgUserListBlock(
                 "チームリーダー",

@@ -260,7 +260,7 @@
             {/each}
         </div>
     {:else}
-        <div role="tablist" class="tabs tabs-bordered mb-4 max-w-4xl w-full">
+        <div role="tablist" class="tabs tabs-border mb-4 max-w-4xl w-full">
             <button
                 type="button"
                 role="tab"
@@ -282,10 +282,10 @@
         {#if remindSection === "send"}
             <div class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm space-y-5">
                 <div class="flex gap-4">
-                    <label class="form-control w-full">
-                        <span class="label-text text-xs mb-1">送信開始週</span>
+                    <label class="fieldset w-full">
+                        <span class="label text-xs mb-1">送信開始週</span>
                         <select
-                            class="select select-bordered w-full"
+                            class="select w-full"
                             bind:value={remind.notifyStartWeek}
                             aria-label="リマインド通知の開始週">
                             {#each [1, 2, 3, 4, 5] as n (n)}
@@ -293,8 +293,8 @@
                             {/each}
                         </select>
                     </label>
-                    <div class="form-control w-full">
-                        <span class="label-text text-xs mb-1">
+                    <div class="fieldset w-full">
+                        <span class="label text-xs mb-1">
                             送信曜日 ※祝日の場合は翌日に送信されます
                         </span>
                         <MultiCheckSelect
@@ -304,14 +304,14 @@
                             labelOf={(item) => item.label}
                             placeholder="通知を送信する曜日を選択"
                             summaryLabelJoinedItems={true}
-                            inputClass="input input-bordered w-full text-left font-normal placeholder-current" />
+                            inputClass="input w-full text-left font-normal placeholder-current" />
                     </div>
                 </div>
-                <label class="form-control">
-                    <span class="label-text font-medium">送信時刻</span>
+                <label class="fieldset">
+                    <span class="label font-medium">送信時刻</span>
                     <input
                         type="time"
-                        class="input input-bordered"
+                        class="input"
                         bind:value={remind.notifyTime} />
                 </label>
                 <div class="flex justify-end pt-2">
@@ -324,7 +324,7 @@
             <div class="grid items-start gap-4 lg:grid-cols-5">
                 <div
                     class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm lg:col-span-3">
-                    <div role="tablist" class="tabs tabs-boxed bg-base-200/60 mb-4">
+                    <div role="tablist" class="tabs tabs-box bg-base-200/60 mb-4">
                         {#each lineWorksMessages as m (m.uuid)}
                             <button
                                 type="button"
@@ -366,10 +366,10 @@
                                 </button>
                             {/each}
                         </div>
-                        <label class="form-control">
-                            <span class="label-text font-medium">本文</span>
+                        <label class="fieldset">
+                            <span class="label font-medium">本文</span>
                             <textarea
-                                class="textarea textarea-bordered min-h-[10rem] font-mono text-sm leading-relaxed"
+                                class="textarea min-h-[10rem] font-mono text-sm leading-relaxed"
                                 value={lineWorksMessageContent(lineWorksMessageTab)}
                                 oninput={(e) =>
                                     updateLineWorksMessageContent(

@@ -170,7 +170,7 @@
 <h1 class="font-display text-2xl font-semibold">進捗</h1>
 <p class="mt-1 text-sm text-base-content/60">面談の実施状況の確認</p>
 
-<div role="tablist" class="tabs tabs-bordered mt-6 max-w-3xl">
+<div role="tablist" class="tabs tabs-border mt-6 max-w-3xl">
     <button
         type="button"
         role="tab"
@@ -195,13 +195,13 @@
     </p>
 
     <div class="flex flex-wrap items-end gap-3 justify-end">
-        <label class="form-control">
-            <span class="label-text text-xs">開始日</span>
-            <input type="date" class="input input-bordered input-sm" bind:value={dateFrom} />
+        <label class="fieldset">
+            <span class="label text-xs">開始日</span>
+            <input type="date" class="input input-sm" bind:value={dateFrom} />
         </label>
-        <label class="form-control">
-            <span class="label-text text-xs">終了日</span>
-            <input type="date" class="input input-bordered input-sm" bind:value={dateTo} />
+        <label class="fieldset">
+            <span class="label text-xs">終了日</span>
+            <input type="date" class="input input-sm" bind:value={dateTo} />
         </label>
         <button type="button" class="btn btn-primary btn-sm" onclick={reloadAll}>
             期間を適用

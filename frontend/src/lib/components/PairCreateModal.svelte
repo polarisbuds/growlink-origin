@@ -198,9 +198,9 @@
             {#if loading}
                 <p class="py-8 text-center text-sm text-base-content/50">読み込み中…</p>
             {:else}
-                <div class="form-control space-y-3 w-full">
+                <div class="fieldset space-y-3 w-full">
                     <div class="flex flex-1 w-full justify-between items-end">
-                        <span class="label-text font-medium">メンター</span>
+                        <span class="label font-medium">メンター</span>
                         <button
                             type="button"
                             class="btn btn-outline btn-xs mt-1 w-fit"
@@ -246,9 +246,9 @@
                 </div>
 
                 <div class="space-y-3">
-                    <div class="form-control w-full">
+                    <div class="fieldset w-full">
                         <div class="flex flex-1 w-full justify-between items-end">
-                            <span class="label-text font-medium">メンティ</span>
+                            <span class="label font-medium">メンティ</span>
                             <button
                                 type="button"
                                 class="btn btn-outline btn-xs mt-1 w-fit"

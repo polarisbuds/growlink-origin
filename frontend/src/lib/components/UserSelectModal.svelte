@@ -212,8 +212,8 @@
 
         <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4">
             <div class="grid gap-3 sm:grid-cols-3">
-                <label class="form-control">
-                    <span class="label-text text-xs">名前</span>
+                <label class="fieldset">
+                    <span class="label text-xs">名前</span>
                     <MultiCheckSelect
                         {pickRootId}
                         items={users}
@@ -221,8 +221,8 @@
                         labelOf={userLabelOf}
                         placeholder="すべて" />
                 </label>
-                <label class="form-control">
-                    <span class="label-text text-xs">部署</span>
+                <label class="fieldset">
+                    <span class="label text-xs">部署</span>
                     <MultiCheckSelect
                         pickRootId={`${pickRootId}-dept`}
                         items={departments}
@@ -230,8 +230,8 @@
                         labelOf={(d: Dept) => d.name}
                         placeholder="すべて" />
                 </label>
-                <label class="form-control">
-                    <span class="label-text text-xs">チーム</span>
+                <label class="fieldset">
+                    <span class="label text-xs">チーム</span>
                     <MultiCheckSelect
                         pickRootId={`${pickRootId}-team`}
                         items={teamOptions}
