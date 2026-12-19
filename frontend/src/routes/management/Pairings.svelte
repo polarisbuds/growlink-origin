@@ -665,7 +665,7 @@
 
 <PairCreateModal open={$pairingCreateOpen} onClose={() => pairingCreateOpen.set(false)} />
 
-<dialog class="modal backdrop-blur-sm" class:modal-open={bulkDeleteOpen}>
+<dialog class="modal" class:modal-open={bulkDeleteOpen}>
     <div class="modal-box">
         <h3 class="font-bold text-lg">
             選択した {selectedPairings.length} 件のペアを削除しますか？
@@ -677,7 +677,7 @@
             <button type="button" class="btn btn-error" onclick={confirmBulkDelete}> 削除 </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop">
+    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={() => (bulkDeleteOpen = false)}> close </button>
     </form>
 </dialog>

@@ -326,7 +326,7 @@ OJT 五郎,トレーナ 教男,OJT 管理太郎,OJT 責任次郎`.replaceAll("\n
         if (open) close();
     }} />
 
-<dialog class="modal backdrop-blur-sm" class:modal-open={open}>
+<dialog class="modal" class:modal-open={open}>
     <div class="modal-box max-w-3xl">
         <div class="flex justify-between">
             <h3 class="font-bold text-lg">
@@ -428,12 +428,12 @@ OJT 五郎,トレーナ 教男,OJT 管理太郎,OJT 責任次郎`.replaceAll("\n
             </div>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop">
+    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={close}>close</button>
     </form>
 </dialog>
 
-<dialog class="modal backdrop-blur-sm" class:modal-open={openHelpModal}>
+<dialog class="modal" class:modal-open={openHelpModal}>
     <div class="modal-box max-w-5xl max-h-[90vh] flex flex-col">
         <h3 class="font-bold text-lg shrink-0">ファイルの書き方</h3>
         <div class="mt-4 text-sm text-base-content/80 overflow-y-auto min-h-0 space-y-8">
@@ -589,7 +589,7 @@ OJT 五郎,トレーナ 教男,OJT 管理太郎,OJT 責任次郎`.replaceAll("\n
             </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop">
+    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={closeHelpModal}>close</button>
     </form>
 </dialog>

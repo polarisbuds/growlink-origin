@@ -67,7 +67,7 @@
     }
 </script>
 
-<dialog class="modal backdrop-blur-sm" class:modal-open={open}>
+<dialog class="modal" class:modal-open={open}>
     <div class="modal-box flex max-h-[85vh] min-h-[50vh] max-w-4xl flex-col overflow-hidden! p-0">
         <div class="border-b border-base-200 px-6 py-4">
             <h2 class="text-lg font-semibold">{title || "進捗詳細"}</h2>
@@ -203,7 +203,7 @@
             <button type="button" class="btn btn-sm" onclick={onClose}> 閉じる </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop">
+    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" aria-label="閉じる" onclick={onClose}></button>
     </form>
 </dialog>

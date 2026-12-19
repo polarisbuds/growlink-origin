@@ -61,7 +61,7 @@
 </button>
 
 <div
-    class="modal backdrop-blur-sm"
+    class="modal"
     class:modal-open={open}
     role="dialog"
     aria-modal="true"
@@ -99,7 +99,7 @@
     </div>
     <button
         type="button"
-        class="modal-backdrop bg-opacity-100"
+        class="modal-backdrop bg-opacity-100 backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm"
         onclick={closeModal}
         aria-label="閉じる"></button>
 </div>

@@ -167,10 +167,7 @@
         {#if mode === "date"}
             <label class="fieldset mt-5 w-full max-w-xs">
                 <span class="label text-sm">対象日</span>
-                <select
-                    class="select"
-                    bind:value={date}
-                    disabled={dates.length === 0}>
+                <select class="select" bind:value={date} disabled={dates.length === 0}>
                     {#each dates as item (item)}
                         <option value={item}>{item}</option>
                     {/each}
@@ -227,7 +224,7 @@
 </div>
 
 {#if modal !== "closed"}
-    <div class="modal modal-open backdrop-blur-sm">
+    <dialog class="modal modal-open">
         <div class="modal-box relative max-w-lg rounded-2xl shadow-2xl">
             <button
                 type="button"
@@ -281,7 +278,10 @@
                 </div>
             {/if}
         </div>
-        <button type="button" class="modal-backdrop" aria-label="閉じる" onclick={closeModal}
-        ></button>
-    </div>
+        <button
+            type="button"
+            class="modal-backdrop backdrop-blur-sm starting:backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none"
+            aria-label="閉じる"
+            onclick={closeModal}></button>
+    </dialog>
 {/if}

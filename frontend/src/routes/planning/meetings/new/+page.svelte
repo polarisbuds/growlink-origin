@@ -1055,7 +1055,7 @@
         pairModalOpen = false;
     }} />
 
-<dialog class="modal backdrop-blur-sm" class:modal-open={departmentModalOpen}>
+<dialog class="modal" class:modal-open={departmentModalOpen}>
     <div class="modal-box flex min-h-80 max-h-[85vh] max-w-lg flex-col overflow-hidden!">
         <h3 class="text-lg font-bold shrink-0">部署指定</h3>
         <p class="mt-1 text-sm text-base-content/60">
@@ -1077,13 +1077,13 @@
             </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop">
+    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" aria-label="閉じる" onclick={() => (departmentModalOpen = false)}
         ></button>
     </form>
 </dialog>
 
-<dialog class="modal backdrop-blur-sm" class:modal-open={teamPickModalOpen}>
+<dialog class="modal" class:modal-open={teamPickModalOpen}>
     <div class="modal-box flex min-h-80 max-h-[85vh] max-w-lg flex-col overflow-hidden!">
         <h3 class="text-lg font-bold shrink-0">チーム指定</h3>
         <p class="mt-1 text-sm text-base-content/60">
@@ -1105,13 +1105,13 @@
             </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop">
+    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" aria-label="閉じる" onclick={() => (teamPickModalOpen = false)}
         ></button>
     </form>
 </dialog>
 
-<dialog class="modal backdrop-blur-sm" class:modal-open={managedTeamModalOpen}>
+<dialog class="modal" class:modal-open={managedTeamModalOpen}>
     <div class="modal-box flex min-h-80 max-h-[85vh] max-w-lg flex-col overflow-hidden!">
         <h3 class="text-lg font-bold shrink-0">管理チーム選択</h3>
         <p class="mt-1 text-sm text-base-content/60">
@@ -1133,7 +1133,7 @@
             </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop">
+    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" aria-label="閉じる" onclick={() => (managedTeamModalOpen = false)}
         ></button>
     </form>

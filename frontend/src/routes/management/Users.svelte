@@ -1374,7 +1374,7 @@
     {/if}
 </div>
 
-<dialog class="modal backdrop-blur-sm" class:modal-open={userModalOpen}>
+<dialog class="modal" class:modal-open={userModalOpen}>
     <div class="modal-box flex min-h-[50vh] max-h-[85vh] max-w-3xl flex-col overflow-hidden! p-0">
         <div
             class="flex justify-between items-start gap-2 p-6 pb-2 border-b border-base-200 shrink-0">
@@ -1572,11 +1572,11 @@
             {/if}
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop">
+    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={() => (userModalOpen = false)}> close </button>
     </form>
 </dialog>
-<dialog class="modal backdrop-blur-sm" class:modal-open={bulkDeptTransferOpen}>
+<dialog class="modal" class:modal-open={bulkDeptTransferOpen}>
     <div class="modal-box flex min-h-[40vh] max-h-[85vh] max-w-lg flex-col overflow-hidden! p-0">
         <div class="p-6 pb-2 border-b border-base-200 shrink-0">
             <h3 class="font-bold text-lg">部署変更</h3>
@@ -1683,12 +1683,12 @@
             </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop">
+    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={() => (bulkDeptTransferOpen = false)}> close </button>
     </form>
 </dialog>
 
-<dialog class="modal backdrop-blur-sm" class:modal-open={createUserOpen}>
+<dialog class="modal" class:modal-open={createUserOpen}>
     <div class="modal-box flex min-h-[40vh] max-h-[85vh] max-w-lg flex-col overflow-hidden! p-0">
         <div class="p-6 pb-2 border-b border-base-200 shrink-0">
             <h3 class="font-bold text-lg">ユーザを追加</h3>
@@ -1792,11 +1792,11 @@
             <button type="button" class="btn btn-primary" onclick={submitCreateUser}> 作成 </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop">
+    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={() => (createUserOpen = false)}> close </button>
     </form>
 </dialog>
-<dialog class="modal backdrop-blur-sm" class:modal-open={confirmOpen}>
+<dialog class="modal" class:modal-open={confirmOpen}>
     <div class="modal-box">
         <h3 class="font-bold">{confirmTitle}</h3>
         <p class="py-4 text-sm text-base-content/80">{confirmMessage}</p>
@@ -1814,11 +1814,11 @@
             </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop">
+    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={cancelConfirm}>close</button>
     </form>
 </dialog>
-<dialog class="modal backdrop-blur-sm" class:modal-open={bulkRoleAuthorityConfirmOpen}>
+<dialog class="modal" class:modal-open={bulkRoleAuthorityConfirmOpen}>
     <div class="modal-box max-w-lg">
         <h3 class="font-bold">確認</h3>
         <p class="pt-4 text-sm text-base-content/80">{bulkConfirmMessage}</p>
@@ -1837,7 +1837,7 @@
             </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop">
+    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={closeBulkRoleAuthorityConfirm}> close </button>
     </form>
 </dialog>

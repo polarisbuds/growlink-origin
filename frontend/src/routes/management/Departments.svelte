@@ -899,7 +899,7 @@
     </div>
 {/snippet}
 
-<dialog class="modal backdrop-blur-sm" class:modal-open={orgModalOpen}>
+<dialog class="modal" class:modal-open={orgModalOpen}>
     <div class="modal-box flex min-h-[50vh] max-h-[85vh] max-w-3xl flex-col overflow-hidden! p-0">
         <div
             class="flex justify-between items-start gap-2 p-6 pb-2 border-b border-base-200 shrink-0">
@@ -1078,11 +1078,11 @@
             </div>
         {/if}
     </div>
-    <form method="dialog" class="modal-backdrop">
+    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={() => (orgModalOpen = false)}> close </button>
     </form>
 </dialog>
-<dialog class="modal backdrop-blur-sm" class:modal-open={createDeptOpen}>
+<dialog class="modal" class:modal-open={createDeptOpen}>
     <div class="modal-box flex min-h-[50vh] max-h-[85vh] max-w-3xl flex-col overflow-hidden! p-0">
         <div class="p-6 pb-2 border-b border-base-200 shrink-0">
             <h3 class="font-bold text-lg">部署を追加</h3>
@@ -1136,11 +1136,11 @@
             <button type="button" class="btn btn-primary" onclick={submitCreateDept}> 作成 </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop">
+    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={() => (createDeptOpen = false)}> close </button>
     </form>
 </dialog>
-<dialog class="modal backdrop-blur-sm" class:modal-open={confirmOpen}>
+<dialog class="modal" class:modal-open={confirmOpen}>
     <div class="modal-box">
         <h3 class="font-bold">{confirmTitle}</h3>
         <p class="py-4 text-sm text-base-content/80">{confirmMessage}</p>
@@ -1158,11 +1158,11 @@
             </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop">
+    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={cancelConfirm}>close</button>
     </form>
 </dialog>
-<dialog class="modal backdrop-blur-sm" class:modal-open={createTeamOpen}>
+<dialog class="modal" class:modal-open={createTeamOpen}>
     <div class="modal-box flex min-h-[50vh] max-h-[85vh] max-w-3xl flex-col overflow-hidden! p-0">
         <div class="p-6 pb-2 border-b border-base-200 shrink-0">
             <h3 class="font-bold text-lg">チームを追加</h3>
@@ -1208,7 +1208,7 @@
             <button type="button" class="btn btn-primary" onclick={saveCreateTeam}> 作成 </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop">
+    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={() => (createTeamOpen = false)}> close </button>
     </form>
 </dialog>

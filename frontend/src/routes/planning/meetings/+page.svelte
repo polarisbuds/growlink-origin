@@ -692,7 +692,7 @@
         sharerModalOpen = false;
     }} />
 
-<dialog class="modal backdrop-blur-sm" class:modal-open={dateModalOpen}>
+<dialog class="modal" class:modal-open={dateModalOpen}>
     <div class="modal-box">
         <h3 class="font-bold text-lg">実施日を変更</h3>
         <label class="fieldset mt-4">
@@ -712,12 +712,12 @@
             </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop">
+    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={() => (dateModalOpen = false)}> close </button>
     </form>
 </dialog>
 
-<dialog class="modal backdrop-blur-sm" class:modal-open={bulkDeleteOpen}>
+<dialog class="modal" class:modal-open={bulkDeleteOpen}>
     <div class="modal-box">
         <h3 class="font-bold text-lg">
             選択した {selectedMeetings.length} 件の面談を削除しますか？
@@ -735,7 +735,7 @@
             </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop">
+    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={() => (bulkDeleteOpen = false)}> close </button>
     </form>
 </dialog>

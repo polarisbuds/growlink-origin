@@ -192,7 +192,7 @@
     </div>
 </div>
 
-<dialog class="modal backdrop-blur-sm" class:modal-open={confirmOpen}>
+<dialog class="modal" class:modal-open={confirmOpen}>
     <div class="modal-box">
         <h3 class="font-bold">{confirmTitle}</h3>
         <p class="py-4 text-sm text-base-content/80">{confirmMessage}</p>
@@ -210,12 +210,12 @@
             </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop">
+    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={cancelConfirm}>close</button>
     </form>
 </dialog>
 
-<dialog class="modal backdrop-blur-sm" class:modal-open={createRoleOpen}>
+<dialog class="modal" class:modal-open={createRoleOpen}>
     <div class="modal-box max-w-md">
         <h3 class="font-bold text-lg">役職を追加</h3>
         <label class="fieldset mt-4">
@@ -229,12 +229,12 @@
             <button type="button" class="btn btn-primary" onclick={saveCreateRole}> 追加 </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop">
+    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={() => (createRoleOpen = false)}> close </button>
     </form>
 </dialog>
 
-<dialog class="modal backdrop-blur-sm" class:modal-open={editRoleOpen}>
+<dialog class="modal" class:modal-open={editRoleOpen}>
     <div class="modal-box max-w-md">
         <h3 class="font-bold text-lg">役職名の変更</h3>
         <label class="fieldset mt-4">
@@ -248,7 +248,7 @@
             <button type="button" class="btn btn-primary" onclick={saveEditRole}> 保存 </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop">
+    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={() => (editRoleOpen = false)}> close </button>
     </form>
 </dialog>

@@ -314,7 +314,7 @@
     {/if}
 </div>
 
-<dialog class="modal backdrop-blur-sm" class:modal-open={modalOpen}>
+<dialog class="modal" class:modal-open={modalOpen}>
     <div class="modal-box flex min-h-[50vh] max-h-[85vh] max-w-2xl flex-col !overflow-hidden p-0">
         <div
             class="flex shrink-0 items-start justify-between gap-2 border-b border-base-200 p-6 pb-2">
@@ -477,12 +477,12 @@
             </div>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop">
+    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={closeModal}>close</button>
     </form>
 </dialog>
 
-<dialog class="modal backdrop-blur-sm" class:modal-open={deleteOpen}>
+<dialog class="modal" class:modal-open={deleteOpen}>
     <div class="modal-box max-h-[85vh]">
         <h3 class="font-bold">削除の確認</h3>
         <p class="py-4 text-sm text-base-content/80">このテンプレートを削除しますか？</p>
@@ -493,7 +493,7 @@
             <button type="button" class="btn btn-error" onclick={confirmDelete}> 削除確定 </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop">
+    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={() => (deleteOpen = false)}> close </button>
     </form>
 </dialog>

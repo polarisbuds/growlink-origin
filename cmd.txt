@@ -1,0 +1,6 @@
+bun install -D typescript@^6.0.2 svelte-check@latest
+bunx svelte-check --tsconfig ./tsconfig.json
+
+bun add -d prettier prettier-plugin-svelte
+bun install -D prettier
+bunx prettier --write .
