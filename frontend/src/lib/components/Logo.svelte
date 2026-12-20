@@ -7,8 +7,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class={className}>
     <defs>
         <linearGradient id="bgcolor" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" style="stop-color: oklch(var(--p));" />
-            <stop offset="100%" style="stop-color: oklch(var(--n));" />
+            <stop offset="0%" style="stop-color: var(--color-primary);" />
+            <stop offset="100%" style="stop-color: var(--color-neutral);" />
         </linearGradient>
 
         <!-- 温かみのあるインフィニティグラデーション（オレンジ -> ゴールド -> グリーン） -->

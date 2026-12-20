@@ -23,7 +23,7 @@
     let tooltip = $state<{ x: number; y: number; text: string } | null>(null);
 
     const margin = { top: 16, right: 16, bottom: 72, left: 48 };
-    const doneColor = "oklch(var(--su))";
+    const doneColor = "var(--color-success)";
 
     function draw() {
         if (!container) return;
@@ -115,7 +115,7 @@
     });
 </script>
 
-<div class="relative w-full min-h-[320px] text-base-content/80">
+<div class="relative w-full min-h-320 text-base-content/80">
     <div bind:this={container} class="w-full"></div>
     {#if tooltip}
         <div
