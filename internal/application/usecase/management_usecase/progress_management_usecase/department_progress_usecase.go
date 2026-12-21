@@ -555,34 +555,81 @@ func (uc *ProgressViewer) Download(filter ProgressFilter) ([]byte, error) {
 	if err != nil {
 		return nil, fmt.Errorf("進捗のダウンロードに失敗しました: %w", err)
 	}
+
 	resultBuff := bytes.NewBuffer([]byte{})
 	csvWriter := csv.NewWriter(resultBuff)
 	csvWriter.Write([]string{"部署", "ユーザ数", "ペア数", "未実施[件]", "提出済み[件]", "完了[件]", "実施率", "計画消化率"})
-	for _, row := range progressTable.Rows {
-		users := strconv.Itoa(row.UserCount)
-		pairs := strconv.Itoa(row.PairCount)
-		notDones := strconv.Itoa(row.NotDoneCount)
-		submitteds := strconv.Itoa(row.SubmittedCount)
-		dones := strconv.Itoa(row.DoneCount)
-		pairDonePercent := strconv.FormatFloat(row.PairDonePercent/100, 'f', 4, 64)
-		planDonePercent := strconv.FormatFloat(row.PlanDonePercent/100, 'f', 4, 64)
-		if err := csvWriter.Write([]string{row.Name, users, pairs, notDones, submitteds, dones, pairDonePercent, planDonePercent}); err != nil {
+
+	type csvRow struct {
+		name                                    string
+		users, pairs, notDones, submitts, dones int
+		pairDonePercent, planDonePercent        float64
+	}
+
+	strRow := make([]string, 8)
+	write := func(row csvRow) error {
+		strRow[0] = row.name
+		strRow[1] = strconv.Itoa(row.users)
+		strRow[2] = strconv.Itoa(row.pairs)
+		strRow[3] = strconv.Itoa(row.notDones)
+		strRow[4] = strconv.Itoa(row.submitts)
+		strRow[5] = strconv.Itoa(row.dones)
+		strRow[6] = strconv.FormatFloat(row.pairDonePercent/100, 'f', 4, 64)
+		strRow[7] = strconv.FormatFloat(row.planDonePercent/100, 'f', 4, 64)
+
+		if err := csvWriter.Write(strRow); err != nil {
+			return err
+		}
+		return nil
+	}
+
+	for _, row := range progressTable.Rows[1:] {
+		if err := write(csvRow{
+			name:            row.Name,
+			users:           row.UserCount,
+			pairs:           row.PairCount,
+			notDones:        row.NotDoneCount,
+			submitts:        row.SubmittedCount,
+			dones:           row.DoneCount,
+			pairDonePercent: row.PairDonePercent,
+			planDonePercent: row.PlanDonePercent,
+		}); err != nil {
 			return nil, fmt.Errorf("CSVバッファへの書き込みに失敗しました: %w", err)
 		}
 
 		for _, teamRow := range row.Teams {
-			users := strconv.Itoa(teamRow.UserCount)
-			pairs := strconv.Itoa(teamRow.PairCount)
-			notDones := strconv.Itoa(teamRow.NotDoneCount)
-			submitteds := strconv.Itoa(teamRow.SubmittedCount)
-			dones := strconv.Itoa(teamRow.DoneCount)
-			pairDonePercent := strconv.FormatFloat(teamRow.PairDonePercent/100, 'f', 4, 64)
-			planDonePercent := strconv.FormatFloat(teamRow.PlanDonePercent/100, 'f', 4, 64)
-			if err := csvWriter.Write([]string{row.Name, users, pairs, notDones, submitteds, dones, pairDonePercent, planDonePercent}); err != nil {
+			if err := write(csvRow{
+				name:            teamRow.Name,
+				users:           teamRow.UserCount,
+				pairs:           teamRow.PairCount,
+				notDones:        teamRow.NotDoneCount,
+				submitts:        teamRow.SubmittedCount,
+				dones:           teamRow.DoneCount,
+				pairDonePercent: teamRow.PairDonePercent,
+				planDonePercent: teamRow.PlanDonePercent,
+			}); err != nil {
 				return nil, fmt.Errorf("CSVバッファへの書き込みに失敗しました: %w", err)
 			}
 		}
 	}
+
+	totalRow := progressTable.Rows[0]
+	if err := write(csvRow{
+		name:            totalRow.Name,
+		users:           totalRow.UserCount,
+		pairs:           totalRow.PairCount,
+		notDones:        totalRow.NotDoneCount,
+		submitts:        totalRow.SubmittedCount,
+		dones:           totalRow.DoneCount,
+		pairDonePercent: totalRow.PairDonePercent,
+		planDonePercent: totalRow.PlanDonePercent,
+	}); err != nil {
+		return nil, fmt.Errorf("CSVバッファへの書き込みに失敗しました: %w", err)
+	}
+
 	csvWriter.Flush()
+	if err := csvWriter.Error(); err != nil {
+		return nil, fmt.Errorf("CSVの書き込みに失敗しました: %w", err)
+	}
 	return resultBuff.Bytes(), nil
 }

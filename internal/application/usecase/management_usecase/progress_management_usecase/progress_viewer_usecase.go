@@ -74,36 +74,6 @@ func (uc *ProgressViewer) visibleMenteeIDs(filter ProgressFilter) (map[uint]bool
 	return uc.referable.ReferableUserIDs(filter.ViewerID, filter.SystemRole)
 }
 
-func (uc *ProgressViewer) filterMeetings(meetings []entity.Meeting, filter ProgressFilter) ([]entity.Meeting, error) {
-	visibleMentees, err := uc.visibleMenteeIDs(filter)
-	if err != nil {
-		return nil, err
-	}
-	out := make([]entity.Meeting, 0, len(meetings))
-	for _, m := range meetings {
-		if filter.From != nil && m.ImplementedAt != nil && m.ImplementedAt.Before(*filter.From) {
-			continue
-		}
-		if filter.To != nil && m.ImplementedAt != nil {
-			end := filter.To
-			if m.ImplementedAt.After(*end) {
-				continue
-			}
-		}
-		if visibleMentees != nil {
-			menteeID := uint(0)
-			if m.Pairing != nil {
-				menteeID = m.Pairing.MenteeID
-			}
-			if menteeID == 0 || !visibleMentees[menteeID] {
-				continue
-			}
-		}
-		out = append(out, m)
-	}
-	return out, nil
-}
-
 func (uc *ProgressViewer) Summary(filter ProgressFilter) (ret0 *outputmodel.ProgressSummaryOutput, err error) {
 	const op = "progress_mng_usecase.Summary"
 	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
@@ -178,10 +148,6 @@ func (uc *ProgressViewer) Breakdown(group string, filter ProgressFilter) (ret0 [
 	if err != nil {
 		return nil, fmt.Errorf("面談一覧の取得に失敗しました: %w", err)
 	}
-	// meetings, err = uc.filterMeetings(meetings, filter)
-	// if err != nil {
-	// 	return nil, err
-	// }
 
 	buckets := map[uint]*progressBucket{}
 	addCount := func(id uint, rowUUID, name, deptName string, status valueobject.MeetingStatus, userName string) {
