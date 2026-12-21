@@ -15,8 +15,6 @@ import (
 	"growlink/internal/application/usecase/planning_usecase"
 	"growlink/internal/application/usecase/redis_usecase"
 	"growlink/internal/application/usecase/setting_usecase"
-	"growlink/internal/shared/config"
-
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
 )
@@ -41,7 +39,6 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 	e.File("/favicon.ico", "favicon.ico")
 	e.Static("/static", "static")
 	e.Static("/_app", "static/app/_app")
-	e.Static("/uploads", config.GetUploadDir(), JWTConfig(auditLogger), ActiveUserCheck(deps.Management.UserAdmin, auditLogger), LivingSessionCheck(deps.UserSession, auditLogger))
 
 	ah := api.New(api.Deps{
 		Auth:        deps.Auth,
@@ -85,6 +82,8 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 	apiAuth := e.Group("/api/v1", APIJWTConfig(auditLogger), ActiveUserCheckAPI(deps.Management.UserAdmin, auditLogger), LivingSessionCheckAPI(deps.UserSession, auditLogger))
 	apiAuth.POST("/logout", ah.Logout, auditLogging(auditLogger, true))
 	apiAuth.GET("/avatar/me", ah.AvatarMe, auditLogging(auditLogger, false))
+	apiAuth.POST("/avatar/icons", ah.AvatarIcons, auditLogging(auditLogger, false))
+	apiAuth.GET("/avatar/:uuid/icon", ah.AvatarIcon, auditLogging(auditLogger, false))
 	apiAuth.GET("/avatar/:uuid", ah.AvatarByUUID, auditLogging(auditLogger, false))
 	apiAuth.GET("/meetings/involved", ah.ListInvolvedMeetings, auditLogging(auditLogger, false))
 	apiAuth.GET("/meetings/shared", ah.ListSharedMeetings, auditLogging(auditLogger, false))

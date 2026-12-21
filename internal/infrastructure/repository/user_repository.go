@@ -112,7 +112,6 @@ func (repo *UserRepository) GetByUUID(userUUID uuid.UUID) (ret0 *entity.User, er
 		}
 		return nil, fmt.Errorf("指定されたユーザUUIDは存在しませんでした: %w", err)
 	}
-	repo.AttachImageBase64(&user)
 	return &user, nil
 }
 

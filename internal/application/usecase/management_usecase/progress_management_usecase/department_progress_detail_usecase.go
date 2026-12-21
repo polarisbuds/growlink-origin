@@ -42,12 +42,14 @@ func meetingDetailRow(m entity.Meeting) outputmodel.ProgressDepartmentDetailPair
 	}
 	if m.Pairing.Mentor != nil {
 		out.MentorName = m.Pairing.Mentor.Name
+		out.MentorUUID = m.Pairing.Mentor.UUID.String()
 		out.MentorIconURI = m.Pairing.Mentor.ImageURI
 		out.MentorIsSuspended = m.Pairing.Mentor.Suspended
 		out.MentorIsDeleted = m.Pairing.Mentor.DeletedAt.Valid
 	}
 	if m.Pairing.Mentee != nil {
 		out.MenteeName = m.Pairing.Mentee.Name
+		out.MenteeUUID = m.Pairing.Mentee.UUID.String()
 		out.MenteeIconURI = m.Pairing.Mentee.ImageURI
 		out.MenteeIsSuspended = m.Pairing.Mentee.Suspended
 		out.MenteeIsDeleted = m.Pairing.Mentee.DeletedAt.Valid

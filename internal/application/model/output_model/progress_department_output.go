@@ -33,10 +33,12 @@ type ProgressDepartmentDetailOutput struct {
 
 type ProgressDepartmentDetailPairMeetingOutput struct {
 	MentorName        string  `json:"mentorName"`
+	MentorUUID        string  `json:"mentorUuid,omitempty"`
 	MentorIconURI     *string `json:"mentorIconUri"`
 	MentorIsSuspended bool    `json:"mentorIsSuspended"`
 	MentorIsDeleted   bool    `json:"mentorIsDeleted"`
 	MenteeName        string  `json:"menteeName"`
+	MenteeUUID        string  `json:"menteeUuid,omitempty"`
 	MenteeIconURI     *string `json:"menteeIconUri"`
 	MenteeIsSuspended bool    `json:"menteeIsSuspended"`
 	MenteeIsDeleted   bool    `json:"menteeIsDeleted"`

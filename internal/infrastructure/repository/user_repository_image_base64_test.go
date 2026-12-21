@@ -49,7 +49,7 @@ func TestUserRepository_GetByID_DoesNotAttachImageBase64(t *testing.T) {
 	assert.Nil(t, got.ImageBase64)
 }
 
-func TestUserRepository_GetByUUID_AttachesImageBase64(t *testing.T) {
+func TestUserRepository_GetByUUID_DoesNotAttachImageBase64(t *testing.T) {
 	tx := testutils.Begin(t)
 	dir := t.TempDir()
 	repo := repository.NewUserRepository(context.Background(), tx, dir)
@@ -65,6 +65,24 @@ func TestUserRepository_GetByUUID_AttachesImageBase64(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, got.ImageURI)
 	assert.Equal(t, iconName, *got.ImageURI)
+	assert.Nil(t, got.ImageBase64)
+}
+
+func TestUserRepository_AttachImageBase64_DataURL(t *testing.T) {
+	tx := testutils.Begin(t)
+	dir := t.TempDir()
+	repo := repository.NewUserRepository(context.Background(), tx, dir)
+
+	want := fixtures.User(t, tx, "icon-attach")
+	iconName := "test-icon.png"
+	want.ImageURI = &iconName
+	require.NoError(t, repo.UpdateByID(want))
+
+	require.NoError(t, os.WriteFile(filepath.Join(dir, iconName), tinyPNG, 0o644))
+
+	got, err := repo.GetByUUID(want.UUID)
+	require.NoError(t, err)
+	repo.AttachImageBase64(got)
 	require.NotNil(t, got.ImageBase64)
 	assert.True(t, strings.HasPrefix(*got.ImageBase64, "data:image/png;base64,"))
 }

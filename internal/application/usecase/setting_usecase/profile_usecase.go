@@ -104,6 +104,10 @@ func applyBoolColumn(cols map[string]any, column string, v *bool) {
 	}
 }
 
+func (uc *ProfileUsecase) GetByIDForSession(userID uint) (*entity.User, error) {
+	return uc.userRepo.GetByID(userID)
+}
+
 func (uc *ProfileUsecase) GetUserWithAvatarByID(userID uint) (*entity.User, error) {
 	user, err := uc.userRepo.GetByID(userID)
 	if err != nil {
