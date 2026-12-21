@@ -13,19 +13,19 @@ import (
 func (h *Handler) AvatarMe(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	user, err := h.deps.Profile.GetByIDForSession(claims.UserID)
 	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
 	canAccessPairs, err := h.deps.Planning.HasPairManagementAccess(claims.UserID, claims.Authority, claims.SystemRole)
 	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
 	canSpecifyPair, err := h.deps.Planning.CanSpecifyPairMeeting(claims.UserID, claims.SystemRole, claims.Authority)
 	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
 	return c.JSON(http.StatusOK, map[string]any{
 		"uuid":           claims.UUID,
@@ -43,11 +43,11 @@ func (h *Handler) AvatarMe(c *echo.Context) error {
 func (h *Handler) AvatarInfo(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	user, err := h.deps.Profile.GetUserWithAvatarByID(claims.UserID)
 	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
 	return c.JSON(http.StatusOK, map[string]any{
 		"name":        claims.Name,
@@ -60,9 +60,9 @@ func (h *Handler) AvatarByUUID(c *echo.Context) error {
 	user, err := h.deps.Profile.GetUserWithAvatarByUUID(c.Param("uuid"))
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return c.JSON(http.StatusNotFound, map[string]string{"error": "user not found"})
+			return writeAPIError(c, http.StatusNotFound, MsgUserNotFound)
 		}
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid uuid"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidUUID)
 	}
 	return c.JSON(http.StatusOK, map[string]any{
 		"uuid":        user.UUID.String(),
@@ -76,9 +76,9 @@ func (h *Handler) AvatarIcon(c *echo.Context) error {
 	out, err := h.deps.Profile.GetAvatarIconByUUID(c.Param("uuid"))
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return c.JSON(http.StatusNotFound, map[string]string{"error": "user not found"})
+			return writeAPIError(c, http.StatusNotFound, MsgUserNotFound)
 		}
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid uuid"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidUUID)
 	}
 	return c.JSON(http.StatusOK, out)
 }
@@ -88,11 +88,11 @@ func (h *Handler) AvatarIcons(c *echo.Context) error {
 		UUIDs []string `json:"uuids"`
 	}
 	if err := c.Bind(&req); err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidInput)
 	}
 	icons, err := h.deps.Profile.GetAvatarIconsByUUIDs(req.UUIDs)
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusBadRequest, err, MsgInvalidInput)
 	}
 	return c.JSON(http.StatusOK, map[string]any{"icons": icons})
 }

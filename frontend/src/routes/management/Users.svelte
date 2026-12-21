@@ -679,7 +679,10 @@
                 suspended,
             });
         } catch {
-            showToast(suspended ? "停止に失敗しました" : "停止解除に失敗しました", "error");
+            showToast(
+                suspended ? "アカウントの停止に失敗しました" : "アカウントの停止解除に失敗しました",
+                "error",
+            );
             return false;
         }
         return true;

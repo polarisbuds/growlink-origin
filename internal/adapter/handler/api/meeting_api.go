@@ -19,7 +19,7 @@ import (
 func (h *Handler) GetMeeting(c *echo.Context) error {
 	id, err := uuid.Parse(c.Param("uuid"))
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid uuid"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidUUID)
 	}
 	claims := authctx.Claims(c)
 	var viewerID uint
@@ -38,9 +38,9 @@ func (h *Handler) GetMeeting(c *echo.Context) error {
 	)
 	if err != nil {
 		if errors.Is(err, meeting_usecase.ErrMeetingNotFound) {
-			return c.JSON(http.StatusNotFound, map[string]string{"error": "not found"})
+			return writeAPIError(c, http.StatusNotFound, MsgNotFound)
 		}
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
 	return c.JSON(http.StatusOK, map[string]any{
 		"uuid":                  detail.MeetingUUID,
@@ -62,31 +62,34 @@ func meetingAPIError(c *echo.Context, err error) error {
 		return nil
 	}
 	if errors.Is(err, meeting_usecase.ErrMeetingForbidden) || err.Error() == "forbidden" {
-		return c.JSON(http.StatusForbidden, map[string]string{"error": "forbidden"})
+		return writeAPIError(c, http.StatusForbidden, MsgForbidden)
 	}
 	if errors.Is(err, meeting_usecase.ErrRequireAnswerNotAnswered) {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusBadRequest, err, MsgInvalidInput)
 	}
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return c.JSON(http.StatusNotFound, map[string]string{"error": "not found"})
+		return writeAPIError(c, http.StatusNotFound, MsgNotFound)
 	}
-	return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+	if userFacingError(err, "") == MsgPairingNotFound {
+		return writeAPIError(c, http.StatusBadRequest, MsgPairingNotFound)
+	}
+	return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 }
 
 func (h *Handler) SaveDraft(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	meetingUUID, err := uuid.Parse(c.Param("uuid"))
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid uuid"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidUUID)
 	}
 	var req struct {
 		Answers []outputmodel.AnswerOutput `json:"answers"`
 	}
 	if err := c.Bind(&req); err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidInput)
 	}
 	if err := h.deps.Meeting.API.SaveDraftByUUID(meetingUUID, claims.UserID, req.Answers); err != nil {
 		return meetingAPIError(c, err)
@@ -97,17 +100,17 @@ func (h *Handler) SaveDraft(c *echo.Context) error {
 func (h *Handler) SubmitMeeting(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	meetingUUID, err := uuid.Parse(c.Param("uuid"))
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid uuid"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidUUID)
 	}
 	var req struct {
 		Answers []outputmodel.AnswerOutput `json:"answers"`
 	}
 	if err := c.Bind(&req); err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidInput)
 	}
 	if err := h.deps.Meeting.API.SubmitByUUID(meetingUUID, claims.UserID, req.Answers); err != nil {
 		return meetingAPIError(c, err)
@@ -120,22 +123,19 @@ func (h *Handler) SubmitMeeting(c *echo.Context) error {
 func (h *Handler) CompleteMentorMeeting(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	meetingUUID, err := uuid.Parse(c.Param("uuid"))
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid uuid"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidUUID)
 	}
 	var req struct {
 		Comments []meeting_usecase.MentorTopicCommentInput `json:"comments"`
 	}
 	if err := c.Bind(&req); err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidInput)
 	}
 	if err := h.deps.Meeting.API.CompleteMentorByUUID(meetingUUID, claims.UserID, req.Comments); err != nil {
-		if err.Error() == "pairing not found" {
-			return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
-		}
 		return meetingAPIError(c, err)
 	}
 	return c.JSON(http.StatusOK, map[string]string{"ok": "true"})
@@ -144,11 +144,11 @@ func (h *Handler) CompleteMentorMeeting(c *echo.Context) error {
 func (h *Handler) CancelSubmit(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	meetingUUID, err := uuid.Parse(c.Param("uuid"))
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid uuid"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidUUID)
 	}
 	if err := h.deps.Meeting.API.CancelSubmitByUUID(meetingUUID, claims.UserID); err != nil {
 		return meetingAPIError(c, err)
@@ -161,27 +161,27 @@ func (h *Handler) CancelSubmit(c *echo.Context) error {
 func (h *Handler) ClearMeetingImplementedAt(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	paramUUID, err := uuid.Parse(c.Param("uuid"))
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid uuid"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidUUID)
 	}
 	var req struct {
 		UUID string `json:"uuid"`
 	}
 	if err := c.Bind(&req); err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidInput)
 	}
 	if req.UUID == "" {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "uuid is required"})
+		return writeAPIError(c, http.StatusBadRequest, MsgUUIDRequired)
 	}
 	reqUUID, err := uuid.Parse(req.UUID)
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid uuid"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidUUID)
 	}
 	if reqUUID != paramUUID {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "uuid mismatch"})
+		return writeAPIError(c, http.StatusBadRequest, MsgUUIDMismatch)
 	}
 
 	if err = h.deps.Management.MeetingUpdater.ClearImplementDateByUUIDs(
@@ -198,32 +198,32 @@ func (h *Handler) ClearMeetingImplementedAt(c *echo.Context) error {
 func (h *Handler) UpdateMeetingImplementedAt(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	paramUUID, err := uuid.Parse(c.Param("uuid"))
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid uuid"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidUUID)
 	}
 	var req struct {
 		UUID          string `json:"uuid"`
 		ImplementedAt string `json:"implementedAt"`
 	}
 	if err := c.Bind(&req); err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidInput)
 	}
 	if req.UUID == "" {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "uuid is required"})
+		return writeAPIError(c, http.StatusBadRequest, MsgUUIDRequired)
 	}
 	reqUUID, err := uuid.Parse(req.UUID)
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid uuid"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidUUID)
 	}
 	if reqUUID != paramUUID {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "uuid mismatch"})
+		return writeAPIError(c, http.StatusBadRequest, MsgUUIDMismatch)
 	}
 	implementDate, ok := parseDateOnly(req.ImplementedAt)
 	if !ok {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid implementedAt"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidImplemented)
 	}
 	updated, err := h.deps.Management.MeetingUpdater.ChangeImplementDateByUUID(
 		paramUUID,
@@ -242,17 +242,17 @@ func (h *Handler) UpdateMeetingImplementedAt(c *echo.Context) error {
 func (h *Handler) UpdateMeetingSharers(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	id, err := uuid.Parse(c.Param("uuid"))
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid uuid"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidUUID)
 	}
 	var req struct {
 		SharerUserUuids []string `json:"sharerUserUuids"`
 	}
 	if err := c.Bind(&req); err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidInput)
 	}
 	sharers, err := h.deps.Management.MeetingUpdater.ReplaceSharersByMeetingUUID(
 		id,
@@ -269,11 +269,11 @@ func (h *Handler) UpdateMeetingSharers(c *echo.Context) error {
 func (h *Handler) ListMeetingSharerCandidates(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	id, err := uuid.Parse(c.Param("uuid"))
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid uuid"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidUUID)
 	}
 	query := strings.TrimSpace(c.QueryParam("q"))
 	candidates, err := h.deps.Meeting.API.ListSharerCandidates(id, claims.UserID, claims.SystemRole, query)
@@ -286,18 +286,18 @@ func (h *Handler) ListMeetingSharerCandidates(c *echo.Context) error {
 func (h *Handler) PostMeetingComment(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	id, err := uuid.Parse(c.Param("uuid"))
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid uuid"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidUUID)
 	}
 	var req struct {
 		Content   string `json:"content"`
 		IsLimited bool   `json:"isLimited"`
 	}
 	if err := c.Bind(&req); err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidInput)
 	}
 	if err := h.deps.Meeting.API.PostMeetingCommentByUUID(id, claims.UserID, req.Content, req.IsLimited); err != nil {
 		return meetingAPIError(c, err)
@@ -308,27 +308,27 @@ func (h *Handler) PostMeetingComment(c *echo.Context) error {
 func (h *Handler) PostAnswerComment(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	var req struct {
 		AnswerUuid string `json:"answerUuid"`
 		Content    string `json:"content"`
 	}
 	if err := c.Bind(&req); err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidInput)
 	}
 	if req.AnswerUuid == "" {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "answerUuid is required"})
+		return writeAPIError(c, http.StatusBadRequest, MsgAnswerUUIDRequired)
 	}
 	answerUUID, err := uuid.Parse(req.AnswerUuid)
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid uuid"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidUUID)
 	}
 	if err := h.deps.Meeting.API.PostAnswerCommentByAnswerUUID(answerUUID, claims.UserID, req.Content); err != nil {
 		if resp := apiUUIDResolveError(c, err); resp != nil {
 			return resp
 		}
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
 	return c.JSON(http.StatusOK, map[string]string{"ok": "true"})
 }
@@ -336,11 +336,11 @@ func (h *Handler) PostAnswerComment(c *echo.Context) error {
 func (h *Handler) ListMeetingsAll(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	filter, page, dirDesc, err := parsePlanningMeetingsListQuery(c)
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusBadRequest, err, MsgInvalidInput)
 	}
 
 	out, err := h.deps.Planning.ListPlanningMeetingsPaged(
@@ -352,7 +352,7 @@ func (h *Handler) ListMeetingsAll(c *echo.Context) error {
 		dirDesc,
 	)
 	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
 	return c.JSON(http.StatusOK, out)
 }

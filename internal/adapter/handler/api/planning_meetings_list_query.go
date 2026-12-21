@@ -26,7 +26,7 @@ func splitCommaUUIDs(s string) ([]uuid.UUID, error) {
 		}
 		id, err := uuid.Parse(p)
 		if err != nil {
-			return nil, fmt.Errorf("invalid uuid")
+			return nil, fmt.Errorf("指定が間違っています")
 		}
 		out[idx] = id
 	}
@@ -44,14 +44,14 @@ func parsePlanningMeetingsListQuery(c *echo.Context) (planning_usecase.PlanningM
 	case "asc":
 		dirDesc = false
 	default:
-		return filter, 0, false, fmt.Errorf("invalid dir")
+		return filter, 0, false, fmt.Errorf("並び順の指定が間違っています")
 	}
 
 	page := 1
 	if ps := strings.TrimSpace(c.QueryParam("page")); ps != "" {
 		p, err := strconv.Atoi(ps)
 		if err != nil || p < 1 {
-			return filter, 0, false, fmt.Errorf("invalid page")
+			return filter, 0, false, fmt.Errorf("ページ指定が間違っています")
 		}
 		page = p
 	}
@@ -73,7 +73,7 @@ func parsePlanningMeetingsListQuery(c *echo.Context) (planning_usecase.PlanningM
 	if st := strings.TrimSpace(c.QueryParam("status")); st != "" {
 		n, err := strconv.Atoi(st)
 		if err != nil || n < 1 || n > 4 {
-			return filter, 0, false, fmt.Errorf("invalid status")
+			return filter, 0, false, fmt.Errorf("ステータスの指定が間違っています")
 		}
 		status := valueobject.MeetingStatus(n)
 		filter.Status = &status
@@ -84,14 +84,14 @@ func parsePlanningMeetingsListQuery(c *echo.Context) (planning_usecase.PlanningM
 	if fromStr != "" {
 		from, err := planning_usecase.JSTDayStart(fromStr)
 		if err != nil {
-			return filter, 0, false, fmt.Errorf("invalid from")
+			return filter, 0, false, fmt.Errorf("開始日が間違っています")
 		}
 		filter.From = &from
 	}
 	if toStr != "" {
 		to, err := planning_usecase.JSTDayEnd(toStr)
 		if err != nil {
-			return filter, 0, false, fmt.Errorf("invalid to")
+			return filter, 0, false, fmt.Errorf("終了日が間違っています")
 		}
 		filter.To = &to
 	}
@@ -106,7 +106,7 @@ func parsePlanningMeetingsListQuery(c *echo.Context) (planning_usecase.PlanningM
 		case "0", "false":
 			filter.IncludeDeleted = false
 		default:
-			return filter, 0, false, fmt.Errorf("invalid deleted")
+			return filter, 0, false, fmt.Errorf("削除条件の指定が間違っています")
 		}
 	}
 

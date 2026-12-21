@@ -11,7 +11,7 @@ import (
 func (h *Handler) ListInvolvedMeetings(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	target := c.QueryParam("target")
 	if target == "" {
@@ -20,12 +20,12 @@ func (h *Handler) ListInvolvedMeetings(c *echo.Context) error {
 	switch target {
 	case "all", "mentor", "mentee":
 	default:
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "target は all, mentor, mentee のいずれかを指定してください"})
+		return writeAPIError(c, http.StatusBadRequest, MsgMeetingListTarget)
 	}
 
 	list, err := h.deps.Meeting.List.ListInvolvedMeetings(claims.UserID, target)
 	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
 	return c.JSON(http.StatusOK, list)
 }
@@ -33,11 +33,11 @@ func (h *Handler) ListInvolvedMeetings(c *echo.Context) error {
 func (h *Handler) ListSharedMeetings(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	list, err := h.deps.Meeting.List.ListSharedMeetings(claims.UserID)
 	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
 	return c.JSON(http.StatusOK, list)
 }

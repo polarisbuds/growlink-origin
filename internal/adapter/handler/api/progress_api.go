@@ -48,11 +48,11 @@ func progressFilterFromRequest(c *echo.Context) (progress_mng_usecase.ProgressFi
 func (h *Handler) ProgressSummary(c *echo.Context) error {
 	filter, err := progressFilterFromRequest(c)
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "from / to は YYYY-MM-DD 形式で指定してください"})
+		return writeAPIError(c, http.StatusBadRequest, MsgProgressDateFormat)
 	}
 	summary, err := h.deps.Management.Progress.Summary(filter)
 	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "進捗の取得に失敗しました")
 	}
 	return c.JSON(http.StatusOK, summary)
 }
@@ -60,15 +60,15 @@ func (h *Handler) ProgressSummary(c *echo.Context) error {
 func (h *Handler) ProgressDetail(c *echo.Context) error {
 	targetKind := c.QueryParam("targetKind")
 	if targetKind != "department" && targetKind != "team" {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "targetKind は department または team を指定してください"})
+		return writeAPIError(c, http.StatusBadRequest, MsgProgressTargetKind)
 	}
 	filter, err := progressFilterFromRequest(c)
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "from / to は YYYY-MM-DD 形式で指定してください"})
+		return writeAPIError(c, http.StatusBadRequest, MsgProgressDateFormat)
 	}
 	detail, err := h.deps.Management.Progress.Detail(targetKind, c.Param("uuid"), filter)
 	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "進捗の取得に失敗しました")
 	}
 	return c.JSON(http.StatusOK, detail)
 }
@@ -76,11 +76,11 @@ func (h *Handler) ProgressDetail(c *echo.Context) error {
 func (h *Handler) ProgressDepartments(c *echo.Context) error {
 	filter, err := progressFilterFromRequest(c)
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "from / to は YYYY-MM-DD 形式で指定してください"})
+		return writeAPIError(c, http.StatusBadRequest, MsgProgressDateFormat)
 	}
 	table, err := h.deps.Management.Progress.DepartmentTable(filter)
 	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "進捗の取得に失敗しました")
 	}
 	return c.JSON(http.StatusOK, table)
 }
@@ -88,11 +88,11 @@ func (h *Handler) ProgressDepartments(c *echo.Context) error {
 func (h *Handler) ProgressDoneTrend(c *echo.Context) error {
 	filter, err := progressFilterFromRequest(c)
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "from / to は YYYY-MM-DD 形式で指定してください"})
+		return writeAPIError(c, http.StatusBadRequest, MsgProgressDateFormat)
 	}
 	points, err := h.deps.Management.Progress.DoneTrendByMonth(filter)
 	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "進捗の取得に失敗しました")
 	}
 	return c.JSON(http.StatusOK, points)
 }
@@ -100,11 +100,11 @@ func (h *Handler) ProgressDoneTrend(c *echo.Context) error {
 func (h *Handler) ProgressDownload(c *echo.Context) error {
 	filter, err := progressFilterFromRequest(c)
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "from / to は YYYY-MM-DD 形式で指定してください"})
+		return writeAPIError(c, http.StatusBadRequest, MsgProgressDateFormat)
 	}
 	csvData, err := h.deps.Management.Progress.Download(filter)
 	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "進捗のダウンロードに失敗しました")
 	}
 	return c.Blob(http.StatusOK, "text/csv; charset=utf-8", csvData)
 }
@@ -112,15 +112,15 @@ func (h *Handler) ProgressDownload(c *echo.Context) error {
 func (h *Handler) ProgressBreakdown(c *echo.Context) error {
 	group := c.QueryParam("group")
 	if group != "department" && group != "team" {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "group は department または team を指定してください"})
+		return writeAPIError(c, http.StatusBadRequest, MsgProgressGroup)
 	}
 	filter, err := progressFilterFromRequest(c)
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "from / to は YYYY-MM-DD 形式で指定してください"})
+		return writeAPIError(c, http.StatusBadRequest, MsgProgressDateFormat)
 	}
 	rows, err := h.deps.Management.Progress.Breakdown(group, filter)
 	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "進捗の取得に失敗しました")
 	}
 	return c.JSON(http.StatusOK, rows)
 }

@@ -17,16 +17,16 @@ import (
 func (h *Handler) ListPairings(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	systemRole := authctx.SystemRole(c)
 	page, hasPage, err := parsePairingsListPage(c)
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusBadRequest, err, MsgInvalidInput)
 	}
 	filter, err := parsePlanningPairingsListFilter(c)
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusBadRequest, err, MsgInvalidInput)
 	}
 	if hasPage {
 		out, err := h.deps.Planning.ListPairingsForManagementPaged(
@@ -37,7 +37,7 @@ func (h *Handler) ListPairings(c *echo.Context) error {
 			page,
 		)
 		if err != nil {
-			return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 		}
 		return c.JSON(http.StatusOK, out)
 	}
@@ -49,13 +49,13 @@ func (h *Handler) ListPairings(c *echo.Context) error {
 			filter,
 		)
 		if err != nil {
-			return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 		}
 		return c.JSON(http.StatusOK, list)
 	}
 	list, err := h.deps.Planning.ListPairingsForManagement(claims.UserID, claims.Authority, systemRole)
 	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
 	return c.JSON(http.StatusOK, list)
 }
@@ -63,11 +63,11 @@ func (h *Handler) ListPairings(c *echo.Context) error {
 func (h *Handler) ListPairingsForMeeting(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	list, err := h.deps.Planning.ListPairingsForMeeting(claims.UserID, claims.Authority, authctx.SystemRole(c))
 	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
 	return c.JSON(http.StatusOK, list)
 }
@@ -75,11 +75,11 @@ func (h *Handler) ListPairingsForMeeting(c *echo.Context) error {
 func (h *Handler) GetPairing(c *echo.Context) error {
 	pairUUID, err := uuid.Parse(c.Param("uuid"))
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid uuid"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidUUID)
 	}
 	pair, err := h.deps.Management.Pairing.GetPairingByUUID(pairUUID)
 	if err != nil {
-		return c.JSON(http.StatusNotFound, map[string]string{"error": "not found"})
+		return writeAPIError(c, http.StatusNotFound, MsgNotFound)
 	}
 	return c.JSON(http.StatusOK, pair)
 }
@@ -87,35 +87,35 @@ func (h *Handler) GetPairing(c *echo.Context) error {
 func (h *Handler) CreatePairing(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	var req inputmodel.PairingInput
 	if err := c.Bind(&req); err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidInput)
 	}
 	if err := validatePairingInput(&req); err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusBadRequest, err, MsgInvalidInput)
 	}
 
 	scope, err := h.deps.Planning.PairCreationScopeUserUUIDs(claims.UserID, claims.Authority, authctx.SystemRole(c))
 	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
 	if scope != nil {
 		if len(scope) == 0 {
-			return c.JSON(http.StatusForbidden, map[string]string{"error": "forbidden"})
+			return writeAPIError(c, http.StatusForbidden, MsgForbidden)
 		}
 		if !scope[req.MentorUuid] {
-			return c.JSON(http.StatusForbidden, map[string]string{"error": "forbidden"})
+			return writeAPIError(c, http.StatusForbidden, MsgForbidden)
 		}
 		for _, target := range req.Targets {
 			if !scope[target.TargetUuid] {
-				return c.JSON(http.StatusForbidden, map[string]string{"error": "forbidden"})
+				return writeAPIError(c, http.StatusForbidden, MsgForbidden)
 			}
 		}
 	}
 	if err := h.deps.Management.PairingCreator.CreatePairingFromInput(req, claims.UserID); err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
 	return c.JSON(http.StatusOK, map[string]string{"ok": "true"})
 }
@@ -123,7 +123,7 @@ func (h *Handler) CreatePairing(c *echo.Context) error {
 func (h *Handler) ListPairingSharers(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	sharers, err := h.deps.Planning.ListPairingSharersByUUID(
 		claims.UserID,
@@ -133,12 +133,12 @@ func (h *Handler) ListPairingSharers(c *echo.Context) error {
 	)
 	if err != nil {
 		if errors.Is(err, planning_usecase.ErrPairingSharerForbidden) {
-			return c.JSON(http.StatusForbidden, map[string]string{"error": "forbidden"})
+			return writeAPIError(c, http.StatusForbidden, MsgForbidden)
 		}
 		if resp := apiUUIDResolveError(c, err); resp != nil {
 			return resp
 		}
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
 	return c.JSON(http.StatusOK, map[string]any{"sharers": sharers})
 }
@@ -146,13 +146,13 @@ func (h *Handler) ListPairingSharers(c *echo.Context) error {
 func (h *Handler) UpdatePairingSharers(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	var req struct {
 		SharerUserUuids []string `json:"sharerUserUuids"`
 	}
 	if err := c.Bind(&req); err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidInput)
 	}
 	sharers, err := h.deps.Planning.ReplacePairingSharersByUUID(
 		claims.UserID,
@@ -163,15 +163,15 @@ func (h *Handler) UpdatePairingSharers(c *echo.Context) error {
 	)
 	if err != nil {
 		if errors.Is(err, planning_usecase.ErrPairingSharerForbidden) {
-			return c.JSON(http.StatusForbidden, map[string]string{"error": "forbidden"})
+			return writeAPIError(c, http.StatusForbidden, MsgForbidden)
 		}
 		if errors.Is(err, planning_usecase.ErrPairingSharerInvalid) {
-			return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid sharer uuid"})
+			return writeAPIError(c, http.StatusBadRequest, MsgInvalidSharerUUID)
 		}
 		if resp := apiUUIDResolveError(c, err); resp != nil {
 			return resp
 		}
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
 	return c.JSON(http.StatusOK, map[string]any{"sharers": sharers})
 }
@@ -179,7 +179,7 @@ func (h *Handler) UpdatePairingSharers(c *echo.Context) error {
 func (h *Handler) DeletePairing(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	if err := h.deps.Planning.BreakPairingByUUID(
 		claims.UserID,
@@ -189,12 +189,12 @@ func (h *Handler) DeletePairing(c *echo.Context) error {
 		h.deps.Management.PairingDeleter,
 	); err != nil {
 		if errors.Is(err, planning_usecase.ErrBreakPairingForbidden) {
-			return c.JSON(http.StatusForbidden, map[string]string{"error": "forbidden"})
+			return writeAPIError(c, http.StatusForbidden, MsgForbidden)
 		}
 		if resp := apiUUIDResolveError(c, err); resp != nil {
 			return resp
 		}
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
 	return c.JSON(http.StatusOK, map[string]string{"ok": "true"})
 }
@@ -202,20 +202,20 @@ func (h *Handler) DeletePairing(c *echo.Context) error {
 func (h *Handler) CreatePairingsBulk(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	file, err := c.FormFile("file")
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid file"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidFile)
 	}
 	src, err := file.Open()
 	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
 	defer src.Close()
 	data, err := io.ReadAll(src)
 	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
 	format := c.FormValue("format")
 	scope, err := h.deps.Planning.PairCreationScopeUserUUIDs(
@@ -224,7 +224,7 @@ func (h *Handler) CreatePairingsBulk(c *echo.Context) error {
 		authctx.SystemRole(c),
 	)
 	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
 	err = h.deps.Management.PairingCreator.CreatePairingsFromFile(data, format, scope, claims.UserID)
 	return writePairingBulkResult(c, err)
@@ -242,19 +242,19 @@ func writePairingBulkResult(c *echo.Context, err error) error {
 	if errors.As(err, &bulkErr) {
 		return c.JSON(http.StatusBadRequest, map[string]any{"errors": bulkErr.Rows})
 	}
-	return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+	return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 }
 
 func validatePairingInput(req *inputmodel.PairingInput) error {
 	if req.MentorUuid == "" {
-		return errors.New("mentorUuid is required")
+		return errors.New(MsgMentorRequired)
 	}
 	if len(req.Targets) == 0 {
-		return errors.New("targets are required")
+		return errors.New(MsgTargetsRequired)
 	}
 	for i := range req.Targets {
 		if req.Targets[i].TargetUuid == "" {
-			return errors.New("targetUuid is required")
+			return errors.New(MsgTargetUUIDRequired)
 		}
 	}
 	return nil

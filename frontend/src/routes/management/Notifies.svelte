@@ -226,7 +226,7 @@
         try {
             await api("PUT", "/api/v1/management/settings/remind", remind);
         } catch {
-            showToast("保存に失敗しました", "error");
+            showToast("通知設定の保存に失敗しました", "error");
             return;
         }
         showToast("通知設定を保存しました");
@@ -242,7 +242,7 @@
                 messages: payload,
             });
         } catch (e) {
-            showToast(apiErrorMessage(e, "保存に失敗しました"), "error");
+            showToast(apiErrorMessage(e, "通知文の保存に失敗しました"), "error");
             return;
         }
         showToast("通知文を保存しました");

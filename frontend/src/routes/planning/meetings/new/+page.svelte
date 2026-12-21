@@ -3,7 +3,7 @@
     import { goto } from "$app/navigation";
     import { withBase } from "$lib/path";
     import { loadAvatarIcons } from "$lib/avatar-icons";
-    import { api } from "$lib/api";
+    import { api, apiErrorMessage } from "$lib/api";
     import { getAvatar } from "$lib/session";
     import { type MeetingPairingItem } from "$lib/meeting-pair-match";
     import { expandUserPairings } from "$lib/pairing-helpers";
@@ -481,7 +481,7 @@
             }
             await goto(withBase("/planning/meetings"));
         } catch (e) {
-            error = e instanceof Error ? e.message : "作成に失敗しました。";
+            error = apiErrorMessage(e, "面談の作成に失敗しました。");
         } finally {
             submitting = false;
         }

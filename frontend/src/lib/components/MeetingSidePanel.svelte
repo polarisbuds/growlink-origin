@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { api } from "$lib/api";
+    import { api, apiErrorMessage } from "$lib/api";
     import { showToast } from "$lib/toast";
     import { type MeetingUserRef, userStatus } from "$lib/meeting-helpers";
     import { buildUserDepartmentMaps, type PlanningDirectoryUser } from "$lib/planning-directory";
@@ -129,8 +129,7 @@
                 uuid,
             });
         } catch (err) {
-            const message = err instanceof Error ? err.message : "日付の初期化に失敗しました";
-            showToast(message, "error");
+            showToast(apiErrorMessage(err, "実施予定日のクリアに失敗しました"), "error");
         } finally {
             showToast("実施予定日をクリアしました");
             savingImplementedDate = false;
@@ -150,8 +149,7 @@
             savedImplementedDate = implementedDate;
             showToast("実施予定日を保存しました");
         } catch (err) {
-            const message = err instanceof Error ? err.message : "保存に失敗しました";
-            showToast(message, "error");
+            showToast(apiErrorMessage(err, "実施予定日の保存に失敗しました"), "error");
         } finally {
             savingImplementedDate = false;
         }

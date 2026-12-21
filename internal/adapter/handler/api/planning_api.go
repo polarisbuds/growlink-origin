@@ -19,7 +19,7 @@ func (h *Handler) ListPlanningDirectory(c *echo.Context) error {
 	}
 	out, err := h.deps.Planning.ListDirectory(viewerID, includeManaged)
 	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
 	if c.QueryParam("pairCreation") == "1" && claims != nil {
 		scope, scopeErr := h.deps.Planning.PairCreationScopeUserUUIDs(
@@ -28,7 +28,7 @@ func (h *Handler) ListPlanningDirectory(c *echo.Context) error {
 			authctx.SystemRole(c),
 		)
 		if scopeErr != nil {
-			return c.JSON(http.StatusInternalServerError, map[string]string{"error": scopeErr.Error()})
+			return writeAPIErrorFromErr(c, http.StatusInternalServerError, scopeErr, "一覧の取得に失敗しました")
 		}
 		if scope != nil {
 			filtered := make([]planning_usecase.PlanningDirectoryUser, 0, len(out.Users))
@@ -42,7 +42,7 @@ func (h *Handler) ListPlanningDirectory(c *echo.Context) error {
 	}
 	if c.QueryParam("orgPick") == "1" && claims != nil {
 		if err := h.deps.Planning.ApplyOrgPickToDirectory(out, viewerID, authctx.SystemRole(c)); err != nil {
-			return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 		}
 	}
 	return c.JSON(http.StatusOK, out)

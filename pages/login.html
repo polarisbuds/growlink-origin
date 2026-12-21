@@ -51,7 +51,15 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email: this.email, password: this.password, method: this.method }),
           });
-          if (!res.ok) { this.error = 'ログインに失敗しました'; return; }
+          if (!res.ok) {
+            let message = 'ログインに失敗しました';
+            try {
+              const body = await res.json();
+              if (body && body.error) message = body.error;
+            } catch (_) { /* ignore */ }
+            this.error = message;
+            return;
+          }
           location.href = base + '/';
         },
       };

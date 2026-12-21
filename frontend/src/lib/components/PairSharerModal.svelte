@@ -150,7 +150,7 @@
             );
             onClose();
         } catch {
-            showToast("保存に失敗しました", "error");
+            showToast("共有者の保存に失敗しました", "error");
         } finally {
             saving = false;
         }

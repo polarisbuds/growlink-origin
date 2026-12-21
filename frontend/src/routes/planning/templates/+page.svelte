@@ -1,7 +1,7 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { withBase } from "$lib/path";
-    import { api } from "$lib/api";
+    import { api, apiErrorMessage } from "$lib/api";
     import { showToast } from "$lib/toast";
     import PlanningTabs from "$lib/components/PlanningTabs.svelte";
     import { validateTemplateForm } from "$lib/template-validation";
@@ -172,7 +172,7 @@
             await reloadTemplates();
             closeModal();
         } catch (e) {
-            showToast(e instanceof Error ? e.message : "保存に失敗しました", "error");
+            showToast(apiErrorMessage(e, "テンプレートの保存に失敗しました"), "error");
         }
     }
     async function confirmDelete() {
@@ -182,7 +182,7 @@
             await reloadTemplates();
             closeModal();
         } catch {
-            showToast("削除に失敗しました", "error");
+            showToast("テンプレートの削除に失敗しました", "error");
         }
     }
     async function setTemplateLock(isLock: boolean) {
@@ -194,7 +194,7 @@
             showToast(isLock ? "ロックしました" : "ロックを解除しました");
             await reloadTemplates();
         } catch (e) {
-            showToast(e instanceof Error ? e.message : "ロックの更新に失敗しました", "error");
+            showToast(apiErrorMessage(e, "テンプレートのロック更新に失敗しました"), "error");
         }
     }
     async function setTemplateDefault(isDefault: boolean) {
@@ -215,7 +215,7 @@
             }
         } catch (e) {
             showToast(
-                e instanceof Error ? e.message : "デフォルトテンプレートの更新に失敗しました",
+                apiErrorMessage(e, "デフォルトテンプレートの更新に失敗しました"),
                 "error",
             );
         }
@@ -226,7 +226,7 @@
             showToast("コピーしました");
             await reloadTemplates();
         } catch {
-            showToast("コピーに失敗しました", "error");
+            showToast("テンプレートのコピーに失敗しました", "error");
         }
     }
 </script>

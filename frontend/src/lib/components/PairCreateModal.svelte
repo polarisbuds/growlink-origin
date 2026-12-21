@@ -162,7 +162,7 @@
             resetForm();
             onClose();
         } catch {
-            showToast("保存に失敗しました", "error");
+            showToast("ペアの作成に失敗しました", "error");
         } finally {
             saving = false;
         }

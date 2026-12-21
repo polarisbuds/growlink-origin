@@ -26,7 +26,7 @@ func (h *Handler) IssueLogDownload(c *echo.Context) error {
 	var req log_usecase.IssueInput
 	if err := c.Bind(&req); err != nil {
 		logHandlerWarn(requestCtx(c), op, "リクエスト不正", http.StatusBadRequest, handlerAttrs(c)...)
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidInput)
 	}
 	claims := authctx.Claims(c)
 	result, err := h.deps.Log.Issue(requestCtx(c), claims.UUID, req)
@@ -45,7 +45,7 @@ func (h *Handler) StreamLogDownload(c *echo.Context) error {
 	ticket, err := h.deps.Log.LookupTicket(ctx, key, claims.UUID)
 	if err != nil {
 		logHandlerWarn(ctx, op, "チケット照会失敗", http.StatusForbidden, append(handlerAttrs(c), slog.String("key", key))...)
-		return c.JSON(http.StatusForbidden, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusForbidden, err, MsgForbidden)
 	}
 
 	res := c.Response()
@@ -80,5 +80,12 @@ func writeLogError(c *echo.Context, op string, err error) error {
 		status = http.StatusNotFound
 	}
 	logHandlerWarn(requestCtx(c), op, "ログ取得失敗", status, append(handlerAttrs(c), slog.String("err", err.Error()))...)
-	return c.JSON(status, map[string]string{"error": err.Error()})
+	fallback := "ログの取得に失敗しました"
+	if status == http.StatusBadRequest {
+		fallback = MsgInvalidInput
+	}
+	if status == http.StatusNotFound {
+		fallback = MsgNotFound
+	}
+	return writeAPIErrorFromErr(c, status, err, fallback)
 }

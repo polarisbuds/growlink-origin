@@ -19,7 +19,7 @@ func (h *Handler) Login(c *echo.Context) error {
 	}
 	if err := c.Bind(&req); err != nil {
 		logHandlerWarn(ctx, op, "リクエスト不正", http.StatusBadRequest, handlerAttrs(c)...)
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidInput)
 	}
 	var (
 		loginResult authenticate_usecase.LoginResult
@@ -31,10 +31,10 @@ func (h *Handler) Login(c *echo.Context) error {
 	case "basic":
 		loginResult, err = h.deps.Auth.LoginBasic(ctx, req.Email, req.Password)
 	default:
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid method"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidMethod)
 	}
 	if err != nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": err.Error()})
+		return writeAPIError(c, http.StatusUnauthorized, userFacingLoginError(err))
 	}
 
 	authctx.SetTokenCookie(c, loginResult.Token)

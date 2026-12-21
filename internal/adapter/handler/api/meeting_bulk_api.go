@@ -19,40 +19,40 @@ func planningBulkError(c *echo.Context, err error) error {
 	}
 	switch {
 	case errors.Is(err, planning_usecase.ErrMeetingBulkEmpty):
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "meetingUUIDs required"})
+		return writeAPIError(c, http.StatusBadRequest, MsgMeetingsRequired)
 	case errors.Is(err, planning_usecase.ErrMeetingBulkNotFound), errors.Is(err, gorm.ErrRecordNotFound):
-		return c.JSON(http.StatusNotFound, map[string]string{"error": "not found"})
+		return writeAPIError(c, http.StatusNotFound, MsgNotFound)
 	case errors.Is(err, planning_usecase.ErrMeetingBulkForbidden):
-		return c.JSON(http.StatusForbidden, map[string]string{"error": "forbidden"})
+		return writeAPIError(c, http.StatusForbidden, MsgForbidden)
 	case errors.Is(err, planning_usecase.ErrMeetingBulkInvalidStatus):
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid status"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidStatus)
 	default:
 		if err.Error() == "forbidden" {
-			return c.JSON(http.StatusForbidden, map[string]string{"error": "forbidden"})
+			return writeAPIError(c, http.StatusForbidden, MsgForbidden)
 		}
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
 }
 
 func (h *Handler) BulkMeetingsChangeTemplate(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	var req struct {
 		MeetingUUIDs []string `json:"meetingUuids"`
 		TemplateUUID string   `json:"templateUuid"`
 	}
 	if err := c.Bind(&req); err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidInput)
 	}
 	meetingUUIDs, err := planning_usecase.ParseMeetingUUIDStrings(req.MeetingUUIDs)
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusBadRequest, err, MsgInvalidInput)
 	}
 	templateUUID, err := uuid.Parse(req.TemplateUUID)
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid templateUuid"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidTemplateID)
 	}
 	tpl, err := h.deps.Management.Template.GetTemplateByUUID(templateUUID)
 	if err != nil {
@@ -73,22 +73,22 @@ func (h *Handler) BulkMeetingsChangeTemplate(c *echo.Context) error {
 func (h *Handler) BulkMeetingsReplaceSharers(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	var req struct {
 		MeetingUUIDs    []string `json:"meetingUuids"`
 		SharerUserUUIDs []string `json:"sharerUserUuids"`
 	}
 	if err := c.Bind(&req); err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidInput)
 	}
 	meetingUUIDs, err := planning_usecase.ParseMeetingUUIDStrings(req.MeetingUUIDs)
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusBadRequest, err, MsgInvalidInput)
 	}
 	sharerIDs, err := h.deps.Planning.ResolveSharerUserIDs(req.SharerUserUUIDs)
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusBadRequest, err, MsgInvalidInput)
 	}
 	if err := h.deps.Planning.BulkReplaceSharers(
 		claims.UserID,
@@ -105,22 +105,22 @@ func (h *Handler) BulkMeetingsReplaceSharers(c *echo.Context) error {
 func (h *Handler) BulkMeetingsChangeImplementedAt(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	var req struct {
 		MeetingUUIDs  []string `json:"meetingUuids"`
 		ImplementedAt string   `json:"implementedAt"`
 	}
 	if err := c.Bind(&req); err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidInput)
 	}
 	meetingUUIDs, err := planning_usecase.ParseMeetingUUIDStrings(req.MeetingUUIDs)
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusBadRequest, err, MsgInvalidInput)
 	}
 	implementDate, ok := parseDateOnly(req.ImplementedAt)
 	if !ok {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid implementedAt"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidImplemented)
 	}
 	updatedUUIDs, err := h.deps.Planning.BulkChangeImplementDate(
 		claims.UserID,
@@ -143,17 +143,17 @@ func (h *Handler) BulkMeetingsChangeImplementedAt(c *echo.Context) error {
 func (h *Handler) BulkMeetingsDelete(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	var req struct {
 		MeetingUUIDs []string `json:"meetingUuids"`
 	}
 	if err := c.Bind(&req); err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidInput)
 	}
 	meetingUUIDs, err := planning_usecase.ParseMeetingUUIDStrings(req.MeetingUUIDs)
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusBadRequest, err, MsgInvalidInput)
 	}
 	if err := h.deps.Planning.BulkDeleteMeetings(
 		claims.UserID,

@@ -1,7 +1,7 @@
 <script lang="ts">
     import { goto } from "$app/navigation";
     import { withBase } from "$lib/path";
-    import { api } from "$lib/api";
+    import { api, apiErrorMessage } from "$lib/api";
     import { showToast } from "$lib/toast";
     import { validateTemplateForm } from "$lib/template-validation";
 
@@ -47,7 +47,7 @@
             showToast("テンプレートを作成しました");
             await goto(withBase("/planning/templates"));
         } catch (e) {
-            showToast(e instanceof Error ? e.message : "保存に失敗しました", "error");
+            showToast(apiErrorMessage(e, "テンプレートの作成に失敗しました"), "error");
         }
     }
 </script>

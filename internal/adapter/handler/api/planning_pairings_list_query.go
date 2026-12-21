@@ -48,7 +48,7 @@ func parsePairingsListPage(c *echo.Context) (int, bool, error) {
 	}
 	page, err := strconv.Atoi(pageStr)
 	if err != nil || page < 1 {
-		return 0, true, fmt.Errorf("invalid page")
+		return 0, true, fmt.Errorf("ページ指定が間違っています")
 	}
 	return page, true, nil
 }

@@ -23,7 +23,7 @@ func parseManagementUsersListQuery(c *echo.Context) (managementUsersListQuery, e
 	q.Text = strings.TrimSpace(c.QueryParam("text"))
 	q.AccountStatus = strings.TrimSpace(c.QueryParam("accountStatus"))
 	if q.AccountStatus != "" && q.AccountStatus != "all" && q.AccountStatus != "active" && q.AccountStatus != "suspended" && q.AccountStatus != "deleted" {
-		return q, fmt.Errorf("invalid account status")
+		return q, fmt.Errorf("アカウント状態の指定が間違っています")
 	}
 	q.All = strings.TrimSpace(c.QueryParam("all")) == "1"
 
@@ -36,7 +36,7 @@ func parseManagementUsersListQuery(c *echo.Context) (managementUsersListQuery, e
 	if ps := strings.TrimSpace(c.QueryParam("page")); ps != "" {
 		p, err := strconv.Atoi(ps)
 		if err != nil || p < 1 {
-			return q, fmt.Errorf("invalid page")
+			return q, fmt.Errorf("ページ指定が間違っています")
 		}
 		q.Page = p
 	}
@@ -44,7 +44,7 @@ func parseManagementUsersListQuery(c *echo.Context) (managementUsersListQuery, e
 	if size := strings.TrimSpace(c.QueryParam("pageSize")); size != "" {
 		s, err := strconv.Atoi(size)
 		if err != nil || s < 1 {
-			return q, fmt.Errorf("invalid page size")
+			return q, fmt.Errorf("表示件数の指定が間違っています")
 		}
 		q.Size = s
 	}

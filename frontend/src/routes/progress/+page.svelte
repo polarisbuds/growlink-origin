@@ -10,6 +10,7 @@
     } from "$lib/progress-types";
     import { Building2, Users } from "@lucide/svelte";
     import { withBase } from "$lib/path";
+    import { showToast } from "$lib/toast";
 
     type ProgressViewTab = "departments" | "trend";
 
@@ -108,7 +109,16 @@
                 method: "GET",
             });
             if (!res.ok) {
-                throw new Error("進捗のCSVダウンロードに失敗");
+                let message = "進捗のCSVダウンロードに失敗しました";
+                const text = await res.text();
+                try {
+                    const j = JSON.parse(text) as { error?: string };
+                    if (j?.error) message = j.error;
+                } catch {
+                    /* not json */
+                }
+                showToast(message, "error");
+                return;
             }
             const bom = new Uint8Array([0xef, 0xbb, 0xbf]);
             const blob = new Blob([bom, await res.blob()]);

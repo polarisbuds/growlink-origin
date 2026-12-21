@@ -238,7 +238,7 @@
             const n = selectedUuids.length;
             await afterBulkSuccess(n === 1 ? "面談を削除しました" : `${n} 件の面談を削除しました`);
         } catch {
-            showToast("削除に失敗しました", "error");
+            showToast("面談の削除に失敗しました", "error");
         } finally {
             bulkApplying = false;
         }

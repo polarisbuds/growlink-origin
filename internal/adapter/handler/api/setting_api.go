@@ -12,19 +12,19 @@ import (
 func (h *Handler) UploadIcon(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	file, err := c.FormFile("icon")
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid file"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidFile)
 	}
 	src, err := file.Open()
 	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
 	defer src.Close()
 	if err := h.deps.Setting.RegistIcon(claims.UserID, file.Filename, src); err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
 	return c.JSON(http.StatusOK, map[string]string{"ok": "true"})
 }
@@ -32,10 +32,10 @@ func (h *Handler) UploadIcon(c *echo.Context) error {
 func (h *Handler) DeleteIcon(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	if err := h.deps.SettingRm.RemoveIconByUserID(claims.UserID); err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
 	return c.JSON(http.StatusOK, map[string]string{"ok": "true"})
 }
@@ -43,7 +43,7 @@ func (h *Handler) DeleteIcon(c *echo.Context) error {
 func (h *Handler) UpdateSetting(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	var req struct {
 		LineWorksID                     string `json:"lineWorksId"`
@@ -55,7 +55,7 @@ func (h *Handler) UpdateSetting(c *echo.Context) error {
 		NotifyClearImplementDateEnabled *bool  `json:"notifyClearImplementDateEnabled"`
 	}
 	if err := c.Bind(&req); err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidInput)
 	}
 	in := setting_usecase.ProfileUpdateInput{
 		LineWorksID:                     req.LineWorksID,
@@ -67,7 +67,7 @@ func (h *Handler) UpdateSetting(c *echo.Context) error {
 		NotifyClearImplementDateEnabled: req.NotifyClearImplementDateEnabled,
 	}
 	if err := h.deps.Profile.UpdateProfile(claims.UserID, in); err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusBadRequest, err, MsgInvalidInput)
 	}
 	return c.JSON(http.StatusOK, map[string]string{"ok": "true"})
 }
@@ -75,11 +75,11 @@ func (h *Handler) UpdateSetting(c *echo.Context) error {
 func (h *Handler) GetProfile(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	profile, err := h.deps.Profile.GetProfile(claims.UserID)
 	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
 	return c.JSON(http.StatusOK, profile)
 }

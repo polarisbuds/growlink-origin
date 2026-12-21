@@ -4,6 +4,7 @@ import (
 	"log/slog"
 	"net/http"
 
+	"growlink/internal/adapter/handler/api"
 	"growlink/internal/adapter/handler/authctx"
 	"growlink/internal/application/usecase/management_usecase/user_admin_usecase"
 	"growlink/internal/application/usecase/redis_usecase"
@@ -36,7 +37,7 @@ func APIJWTConfig(auditLogger *slog.Logger) echo.MiddlewareFunc {
 		TokenLookup:   "cookie:" + authctx.CookieNameToken,
 		ErrorHandler: func(c *echo.Context, err error) error {
 			auditLogger.Error("jwt-api-error", slog.String("error", err.Error()))
-			return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+			return api.WriteAPIError(c, http.StatusUnauthorized, api.MsgUnauthorized)
 		},
 	})
 }
@@ -68,7 +69,7 @@ func SystemAdminAPI() echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c *echo.Context) error {
 			if !authctx.IsSystemAdmin(c) {
-				return c.JSON(http.StatusForbidden, map[string]string{"error": "forbidden"})
+				return api.WriteAPIError(c, http.StatusForbidden, api.MsgForbidden)
 			}
 			return next(c)
 		}
@@ -90,7 +91,7 @@ func ProgressAPI() echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c *echo.Context) error {
 			if !authctx.CanViewProgress(c) && !authctx.IsSystemAdmin(c) && !authctx.IsAnalyst(c) {
-				return c.JSON(http.StatusForbidden, map[string]string{"error": "forbidden"})
+				return api.WriteAPIError(c, http.StatusForbidden, api.MsgForbidden)
 			}
 			return next(c)
 		}
@@ -112,7 +113,7 @@ func PairingPlanningAPI() echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c *echo.Context) error {
 			if !authctx.CanAccessPairingPlanning(c) {
-				return c.JSON(http.StatusForbidden, map[string]string{"error": "forbidden"})
+				return api.WriteAPIError(c, http.StatusForbidden, api.MsgForbidden)
 			}
 			return next(c)
 		}
@@ -124,7 +125,7 @@ func AuthorityAtLeastAPI(min valueobject.Authority) echo.MiddlewareFunc {
 		return func(c *echo.Context) error {
 			claims := authctx.Claims(c)
 			if claims == nil || int(claims.Authority) < int(min) {
-				return c.JSON(http.StatusForbidden, map[string]string{"error": "forbidden"})
+				return api.WriteAPIError(c, http.StatusForbidden, api.MsgForbidden)
 			}
 			return next(c)
 		}
@@ -162,7 +163,7 @@ func ActiveUserCheckAPI(userAdminUC *user_admin_usecase.UserAdmin, auditLogger *
 			}
 
 			authctx.ClearTokenCookie(c)
-			return c.JSON(http.StatusForbidden, map[string]string{"error": "account suspended"})
+			return api.WriteAPIError(c, http.StatusForbidden, api.MsgAccountSuspended)
 		}
 	}
 }
@@ -197,7 +198,7 @@ func LivingSessionCheckAPI(sessionUC *redis_usecase.UserSessionUsecase, auditLog
 				return next(c)
 			}
 
-			return c.JSON(http.StatusForbidden, map[string]string{"error": "session timeout"})
+			return api.WriteAPIError(c, http.StatusForbidden, api.MsgSessionTimeout)
 		}
 	}
 }

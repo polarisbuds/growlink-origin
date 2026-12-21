@@ -112,7 +112,7 @@
             if (selfUuid) invalidateAvatarIcon(selfUuid);
             showToast("アイコンをアップロードしました");
         } catch {
-            showToast("アップロードに失敗しました", "error");
+            showToast("アイコンのアップロードに失敗しました", "error");
         } finally {
             iconLoading = false;
             input.value = "";
@@ -129,7 +129,7 @@
             if (selfUuid) invalidateAvatarIcon(selfUuid);
             showToast("アイコンを削除しました");
         } catch {
-            showToast("削除に失敗しました", "error");
+            showToast("アイコンの削除に失敗しました", "error");
         } finally {
             iconLoading = false;
         }
