@@ -238,7 +238,7 @@ func (uc *LineWorksUsecase) embededdingMessageTemplate(msg string, claims *auth.
 	if strings.Contains(result, URL) {
 		origin := strings.TrimRight(uc.base, "/") + config.GetBasePath()
 		if isEmbeddedDirectLink {
-			result = strings.ReplaceAll(result, URL, fmt.Sprintf("%s/meeting/%s ", origin, meeting.UUID.String()))
+			result = strings.ReplaceAll(result, URL, fmt.Sprintf("%s/meetings/%s ", origin, meeting.UUID.String()))
 		} else {
 			result = strings.ReplaceAll(result, URL, origin)
 		}
