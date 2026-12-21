@@ -118,26 +118,35 @@
         {/each}
     </div>
     <div class="flex flex-wrap items-end justify-end gap-3">
-        <label class="fieldset">
-            <span class="label text-xs">実施日（から）</span>
-            <input type="date" class="input input-sm" bind:value={filterDateFrom} />
-        </label>
-        <label class="fieldset">
-            <span class="label text-xs">実施日（まで）</span>
-            <input type="date" class="input input-sm" bind:value={filterDateTo} />
-        </label>
+        <fieldset class="fieldset">
+            <legend class="fieldset-legend">実施日（から）</legend>
+            <input
+                type="date"
+                class="input input-sm"
+                bind:value={filterDateFrom}
+                aria-label="実施日（から）" />
+        </fieldset>
+        <fieldset class="fieldset">
+            <legend class="fieldset-legend">実施日（まで）</legend>
+            <input
+                type="date"
+                class="input input-sm"
+                bind:value={filterDateTo}
+                aria-label="実施日（まで）" />
+        </fieldset>
         {#if onMeetingTargetChange}
-            <label class="fieldset">
-                <span class="label text-xs">表示対象</span>
+            <fieldset class="fieldset">
+                <legend class="fieldset-legend">表示対象</legend>
                 <select
                     class="select select-sm min-w-40"
                     bind:value={meetingTarget}
-                    onchange={() => onMeetingTargetChange?.()}>
+                    onchange={() => onMeetingTargetChange?.()}
+                    aria-label="表示対象">
                     <option value="all">すべて</option>
                     <option value="mentor">自分がメンター</option>
                     <option value="mentee">自分がメンティー</option>
                 </select>
-            </label>
+            </fieldset>
         {/if}
     </div>
 </div>

@@ -17,16 +17,23 @@
     <h1 class="font-display text-2xl font-semibold text-center">Growlink</h1>
     <p class="mt-2 text-center text-sm text-base-content/60">1on1 ミーティング</p>
     <form class="mt-8 space-y-4" @submit.prevent="submit">
-      <label class="fieldset"><span class="label font-medium">メール</span><input type="email"
-          class="input  w-full placeholder-current" x-model="email" required /></label>
-      <label class="fieldset"><span class="label font-medium">パスワード</span><input type="password"
-          class="input  w-full placeholder-current" x-model="password" required /></label>
-      <label class="fieldset"><span class="label font-medium">認証方式</span>
-        <select class="select w-full" x-model="method">
+      <fieldset class="fieldset">
+        <legend class="fieldset-legend">メール</legend>
+        <input type="email" class="input w-full placeholder-current" x-model="email" required
+          aria-label="メール" />
+      </fieldset>
+      <fieldset class="fieldset">
+        <legend class="fieldset-legend">パスワード</legend>
+        <input type="password" class="input w-full placeholder-current" x-model="password" required
+          aria-label="パスワード" />
+      </fieldset>
+      <fieldset class="fieldset">
+        <legend class="fieldset-legend">認証方式</legend>
+        <select class="select w-full" x-model="method" aria-label="認証方式">
           <option value="ldap">LDAP</option>
           <option value="basic">BASIC</option>
         </select>
-      </label>
+      </fieldset>
       <p class="text-sm text-error" x-show="error" x-text="error"></p>
       <button type="submit" class="btn btn-primary w-full">ログイン</button>
     </form>

@@ -1088,37 +1088,32 @@
 
 <svelte:window onkeydown={onWindowKeydown} />
 
-<div class="mt-4">
+<div class="mt-6">
     <div class="flex flex-col sm:flex-row sm:items-end gap-3 mb-3 justify-between">
         <div class="flex flex-1 flex-col sm:flex-row gap-3 max-w-4xl">
-            <div class="fieldset flex-1 min-w-0">
-                <div class="label py-0 pb-1">
-                    <span class="label text-xs"> 氏名・メールアドレス検索 </span>
-                </div>
-                <label class="input flex items-center gap-2 min-w-0">
+            <fieldset class="fieldset flex-1 min-w-0">
+                <legend class="fieldset-legend">氏名・メールアドレス検索</legend>
+                <label class="input flex items-center gap-2 min-w-0 w-full">
                     <Search class="h-4 w-4 opacity-50 shrink-0" />
                     <input
                         type="search"
                         class="grow placeholder-base-content/50 min-w-0"
                         placeholder="氏名・アドレスで検索"
+                        aria-label="氏名・メールアドレス検索"
                         bind:value={nameOrMailSearch} />
                 </label>
-            </div>
-            <div class="fieldset w-full sm:w-52 shrink-0">
-                <div class="label py-0 pb-1">
-                    <span class="label text-xs">部署</span>
-                </div>
+            </fieldset>
+            <fieldset class="fieldset w-full sm:w-52 shrink-0">
+                <legend class="fieldset-legend">部署</legend>
                 <MultiCheckSelect
                     pickRootId="management-user-dept"
                     items={options.departments}
                     bind:selectedUuids={userDeptFilter}
                     labelOf={(d: OptionDepartment) => d.name}
                     placeholder="すべての部署" />
-            </div>
-            <div class="fieldset w-full sm:w-40 shrink-0">
-                <div class="label py-0 pb-1">
-                    <span class="label text-xs">アカウント状態</span>
-                </div>
+            </fieldset>
+            <fieldset class="fieldset w-full sm:w-40 shrink-0">
+                <legend class="fieldset-legend">アカウント状態</legend>
                 <select
                     class="select w-full"
                     bind:value={userAccountStatus}
@@ -1127,7 +1122,7 @@
                         <option value={opt.value}>{opt.label}</option>
                     {/each}
                 </select>
-            </div>
+            </fieldset>
         </div>
         <div class="flex justify-end gap-3 items-center">
             {#if selectedUserUuids.length > 0}
@@ -1135,7 +1130,7 @@
                     {selectedUserUuids.length} 件選択中
                 </span>
             {/if}
-            <div class="dropdown dropdown-end">
+            <div class="dropdown dropdown-end py-1">
                 <button type="button" tabindex="0" class="btn btn-outline btn-sm gap-1 shrink-0">
                     操作
                     <ChevronDown class="h-4 w-4 opacity-60" />
@@ -1209,12 +1204,14 @@
                     </li>
                 </ul>
             </div>
-            <button
-                type="button"
-                class="btn btn-primary btn-sm shrink-0"
-                onclick={openCreateUserModal}>
-                ユーザを追加
-            </button>
+            <div class="py-1">
+                <button
+                    type="button"
+                    class="btn btn-primary btn-sm shrink-0"
+                    onclick={openCreateUserModal}>
+                    ユーザを追加
+                </button>
+            </div>
         </div>
     </div>
     <div class="overflow-hidden rounded-3xl border border-base-300 bg-base-100 shadow-sm">
@@ -1440,12 +1437,13 @@
                 </div>
                 <div class="flex flex-col w-2/3">
                     <div class="grid sm:grid-cols-2 gap-4">
-                        <label class="fieldset">
-                            <span class="label font-medium">権限</span>
+                        <fieldset class="fieldset">
+                            <legend class="fieldset-legend">権限</legend>
                             <select
                                 class="select select-sm mt-1"
                                 bind:value={authoritySelect}
                                 disabled={userForm.deleted}
+                                aria-label="権限"
                                 onchange={onAuthoritySelectChange}>
                                 {#each AUTHORITY_OPTIONS as opt (opt.value)}
                                     <option value={opt.value}>
@@ -1453,13 +1451,14 @@
                                     </option>
                                 {/each}
                             </select>
-                        </label>
-                        <label class="fieldset">
-                            <span class="label font-medium">ロール</span>
+                        </fieldset>
+                        <fieldset class="fieldset">
+                            <legend class="fieldset-legend">ロール</legend>
                             <select
                                 class="select select-sm mt-1"
                                 bind:value={systemRoleSelect}
                                 disabled={userForm.deleted}
+                                aria-label="ロール"
                                 onchange={onSystemRoleSelectChange}>
                                 {#each SYSTEM_ROLE_OPTIONS as opt (opt.value)}
                                     <option value={opt.value}>
@@ -1467,7 +1466,7 @@
                                     </option>
                                 {/each}
                             </select>
-                        </label>
+                        </fieldset>
                     </div>
                     <div class="flex flex-col mt-4 gap-1">
                         <div class="flex items-center justify-between mt-1">
@@ -1572,7 +1571,9 @@
             {/if}
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
+    <form
+        method="dialog"
+        class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={() => (userModalOpen = false)}> close </button>
     </form>
 </dialog>
@@ -1595,7 +1596,7 @@
         </div>
         <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4">
             <fieldset class="fieldset">
-                <span class="label font-medium">操作</span>
+                <legend class="fieldset-legend">操作</legend>
                 <div class="mt-2 flex flex-wrap gap-4">
                     <label class="label cursor-pointer gap-2 justify-start py-0">
                         <input
@@ -1627,44 +1628,47 @@
                 </div>
             </fieldset>
             {#if bulkDeptMode === "transfer"}
-                <label class="fieldset">
-                    <span class="label font-medium">異動元</span>
-                    <select class="select mt-1" bind:value={bulkDeptFromUuid}>
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend">異動元</legend>
+                    <select class="select mt-1" bind:value={bulkDeptFromUuid} aria-label="異動元">
                         <option value="">部署を選択</option>
                         {#each bulkDeptFromChoices as d (`bulk-dept-from-${d.uuid}`)}
                             <option value={d.uuid}>{d.name}</option>
                         {/each}
                     </select>
-                </label>
-                <label class="fieldset">
-                    <span class="label font-medium">異動先</span>
-                    <select class="select mt-1" bind:value={bulkDeptToUuid}>
+                </fieldset>
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend">異動先</legend>
+                    <select class="select mt-1" bind:value={bulkDeptToUuid} aria-label="異動先">
                         <option value="">部署を選択</option>
                         {#each options.departments as d (`bulk-dept-to-${d.uuid}`)}
                             <option value={d.uuid}>{d.name}</option>
                         {/each}
                     </select>
-                </label>
+                </fieldset>
             {:else if bulkDeptMode === "add"}
-                <label class="fieldset">
-                    <span class="label font-medium">追加先</span>
-                    <select class="select mt-1" bind:value={bulkDeptToUuid}>
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend">追加先</legend>
+                    <select class="select mt-1" bind:value={bulkDeptToUuid} aria-label="追加先">
                         <option value="">部署を選択</option>
                         {#each options.departments as d (`bulk-dept-add-${d.uuid}`)}
                             <option value={d.uuid}>{d.name}</option>
                         {/each}
                     </select>
-                </label>
+                </fieldset>
             {:else}
-                <label class="fieldset">
-                    <span class="label font-medium">除外する部署</span>
-                    <select class="select mt-1" bind:value={bulkDeptFromUuid}>
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend">除外する部署</legend>
+                    <select
+                        class="select mt-1"
+                        bind:value={bulkDeptFromUuid}
+                        aria-label="除外する部署">
                         <option value="">部署を選択</option>
                         {#each bulkDeptFromChoices as d (`bulk-dept-exclude-${d.uuid}`)}
                             <option value={d.uuid}>{d.name}</option>
                         {/each}
                     </select>
-                </label>
+                </fieldset>
             {/if}
         </div>
         <div class="modal-action border-t border-base-200 p-4 shrink-0">
@@ -1683,7 +1687,9 @@
             </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
+    <form
+        method="dialog"
+        class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={() => (bulkDeptTransferOpen = false)}> close </button>
     </form>
 </dialog>
@@ -1697,17 +1703,18 @@
             </p>
         </div>
         <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4">
-            <label class="fieldset">
-                <span class="label font-medium">氏名</span><input
-                    class="input"
-                    bind:value={createUserForm.name} />
-            </label>
-            <label class="fieldset">
-                <span class="label font-medium">メール</span><input
+            <fieldset class="fieldset">
+                <legend class="fieldset-legend">氏名</legend>
+                <input class="input" bind:value={createUserForm.name} aria-label="氏名" />
+            </fieldset>
+            <fieldset class="fieldset">
+                <legend class="fieldset-legend">メール</legend>
+                <input
                     type="email"
                     class="input"
-                    bind:value={createUserForm.email} />
-            </label>
+                    bind:value={createUserForm.email}
+                    aria-label="メール" />
+            </fieldset>
             <div class="space-y-3">
                 <div class="flex items-center justify-between gap-2">
                     <span class="label font-medium">部署</span>
@@ -1729,9 +1736,7 @@
                                 <option value={d.uuid}>{d.name}</option>
                             {/each}
                         </select>
-                        <select
-                            class="select select-sm flex-1"
-                            bind:value={row.roleUuid}>
+                        <select class="select select-sm flex-1" bind:value={row.roleUuid}>
                             <option value="">役職を選択</option>
                             {#each options.roles as r (`new-role-opt-${i}-${r.uuid}`)}
                                 <option value={r.uuid}>{r.name}</option>
@@ -1759,9 +1764,7 @@
                     </div>
                     {#each createUserForm.teams as row, i (`new-user-team-${i}`)}
                         <div class="flex items-center gap-2">
-                            <select
-                                class="select select-sm flex-1"
-                                bind:value={row.teamUuid}>
+                            <select class="select select-sm flex-1" bind:value={row.teamUuid}>
                                 <option value={0} selected>チームを選択</option>
                                 {#each teamChoices(createUserForm.departments, createUserForm.teams, i) as t (`new-team-opt-${i}-${t.uuid}`)}
                                     <option value={t.uuid}>{t.name}</option>
@@ -1777,13 +1780,15 @@
                     {/each}
                 </div>
             {/if}
-            <label class="fieldset">
-                <span class="label font-medium"> パスワード（BASIC認証専用） </span><input
+            <fieldset class="fieldset">
+                <legend class="fieldset-legend">パスワード（BASIC認証専用）</legend>
+                <input
                     type="password"
                     class="input"
                     bind:value={createUserForm.password}
-                    autocomplete="new-password" />
-            </label>
+                    autocomplete="new-password"
+                    aria-label="パスワード（BASIC認証専用）" />
+            </fieldset>
         </div>
         <div class="modal-action border-t border-base-200 p-4 shrink-0">
             <button type="button" class="btn btn-ghost" onclick={() => (createUserOpen = false)}>
@@ -1792,7 +1797,9 @@
             <button type="button" class="btn btn-primary" onclick={submitCreateUser}> 作成 </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
+    <form
+        method="dialog"
+        class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={() => (createUserOpen = false)}> close </button>
     </form>
 </dialog>
@@ -1814,7 +1821,9 @@
             </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
+    <form
+        method="dialog"
+        class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={cancelConfirm}>close</button>
     </form>
 </dialog>
@@ -1837,7 +1846,9 @@
             </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
+    <form
+        method="dialog"
+        class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={closeBulkRoleAuthorityConfirm}> close </button>
     </form>
 </dialog>

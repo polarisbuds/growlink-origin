@@ -195,20 +195,32 @@
     </p>
 
     <div class="flex flex-wrap items-end gap-3 justify-end">
-        <label class="fieldset">
-            <span class="label text-xs">開始日</span>
-            <input type="date" class="input input-sm" bind:value={dateFrom} />
-        </label>
-        <label class="fieldset">
-            <span class="label text-xs">終了日</span>
-            <input type="date" class="input input-sm" bind:value={dateTo} />
-        </label>
-        <button type="button" class="btn btn-primary btn-sm" onclick={reloadAll}>
-            期間を適用
-        </button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick={download}>
-            ダウンロード
-        </button>
+        <fieldset class="fieldset">
+            <legend class="fieldset-legend">開始日</legend>
+            <input
+                type="date"
+                class="input input-sm"
+                bind:value={dateFrom}
+                aria-label="開始日" />
+        </fieldset>
+        <fieldset class="fieldset">
+            <legend class="fieldset-legend">終了日</legend>
+            <input
+                type="date"
+                class="input input-sm"
+                bind:value={dateTo}
+                aria-label="終了日" />
+        </fieldset>
+        <div class="py-1">
+            <button type="button" class="btn btn-primary btn-sm" onclick={reloadAll}>
+                期間を適用
+            </button>
+        </div>
+        <div class="py-1">
+            <button type="button" class="btn btn-secondary btn-sm" onclick={download}>
+                ダウンロード
+            </button>
+        </div>
     </div>
 </div>
 

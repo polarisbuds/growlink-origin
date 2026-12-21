@@ -252,7 +252,7 @@
 <div
     class="mt-6"
     class:max-w-4xl={remindSection === "send"}
-    class:max-w-6xl={remindSection === "messages"}>
+    class:max-w-7xl={remindSection === "messages"}>
     {#if notifiesLoading}
         <div class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm space-y-3">
             {#each Array(4) as _, i (i)}
@@ -260,11 +260,11 @@
             {/each}
         </div>
     {:else}
-        <div role="tablist" class="tabs tabs-border mb-4 max-w-4xl w-full">
+        <div role="tablist" class="tabs tabs-border mb-4 max-w-6xl w-full">
             <button
                 type="button"
                 role="tab"
-                class="tab"
+                class="tab w-1/2"
                 class:tab-active={remindSection === "send"}
                 onclick={() => (remindSection = "send")}>
                 送信設定
@@ -272,7 +272,7 @@
             <button
                 type="button"
                 role="tab"
-                class="tab"
+                class="tab w-1/2"
                 class:tab-active={remindSection === "messages"}
                 onclick={() => (remindSection = "messages")}>
                 通知文
@@ -282,21 +282,21 @@
         {#if remindSection === "send"}
             <div class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm space-y-5">
                 <div class="flex gap-4">
-                    <label class="fieldset w-full">
-                        <span class="label text-xs mb-1">送信開始週</span>
+                    <fieldset class="fieldset w-full">
+                        <legend class="fieldset-legend">送信開始週</legend>
                         <select
                             class="select w-full"
                             bind:value={remind.notifyStartWeek}
-                            aria-label="リマインド通知の開始週">
+                            aria-label="送信開始週">
                             {#each [1, 2, 3, 4, 5] as n (n)}
                                 <option value={n}>第{n}週から</option>
                             {/each}
                         </select>
-                    </label>
-                    <div class="fieldset w-full">
-                        <span class="label text-xs mb-1">
+                    </fieldset>
+                    <fieldset class="fieldset w-full">
+                        <legend class="fieldset-legend">
                             送信曜日 ※祝日の場合は翌日に送信されます
-                        </span>
+                        </legend>
                         <MultiCheckSelect
                             pickRootId="management-remind-weekday"
                             items={REMIND_WEEKDAY_ITEMS}
@@ -305,15 +305,16 @@
                             placeholder="通知を送信する曜日を選択"
                             summaryLabelJoinedItems={true}
                             inputClass="input w-full text-left font-normal placeholder-current" />
-                    </div>
+                    </fieldset>
                 </div>
-                <label class="fieldset">
-                    <span class="label font-medium">送信時刻</span>
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend">送信時刻</legend>
                     <input
                         type="time"
                         class="input"
-                        bind:value={remind.notifyTime} />
-                </label>
+                        bind:value={remind.notifyTime}
+                        aria-label="送信時刻" />
+                </fieldset>
                 <div class="flex justify-end pt-2">
                     <button type="button" class="btn btn-primary" onclick={saveRemind}>
                         保存
@@ -366,18 +367,19 @@
                                 </button>
                             {/each}
                         </div>
-                        <label class="fieldset">
-                            <span class="label font-medium">本文</span>
+                        <fieldset class="fieldset">
+                            <legend class="fieldset-legend">本文</legend>
                             <textarea
-                                class="textarea min-h-[10rem] font-mono text-sm leading-relaxed"
+                                class="textarea min-h-40 font-mono text-sm leading-relaxed w-full"
                                 value={lineWorksMessageContent(lineWorksMessageTab)}
                                 oninput={(e) =>
                                     updateLineWorksMessageContent(
                                         lineWorksMessageTab,
                                         (e.currentTarget as HTMLTextAreaElement).value,
                                     )}
-                                bind:this={lineWorksMessageBodyEl}></textarea>
-                        </label>
+                                bind:this={lineWorksMessageBodyEl}
+                                aria-label="本文"></textarea>
+                        </fieldset>
                     </div>
                     <div class="flex justify-between gap-3 pt-4">
                         <div class="items-center">

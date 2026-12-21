@@ -58,18 +58,22 @@
     <h1 class="font-display text-2xl font-semibold">テンプレート新規作成</h1>
     <p class="mt-1 text-sm text-base-content/60">質問を追加して面談のひな形を作ります</p>
     <div class="mt-6 space-y-4 rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm">
-        <label class="fieldset">
-            <span class="label font-medium">タイトル</span>
-            <input class="input" bind:value={title} />
-        </label>
-        <label class="fieldset">
-            <span class="label font-medium">テンプレートの説明</span>
+        <fieldset class="fieldset">
+            <legend class="fieldset-legend">タイトル</legend>
+            <input
+                class="input"
+                bind:value={title}
+                aria-label="タイトル" />
+        </fieldset>
+        <fieldset class="fieldset">
+            <legend class="fieldset-legend">テンプレートの説明</legend>
             <textarea
                 class="textarea min-h-[4rem]"
                 rows="3"
                 bind:value={description}
-                placeholder="このテンプレートの目的や使い方（任意）"></textarea>
-        </label>
+                placeholder="このテンプレートの目的や使い方（任意）"
+                aria-label="テンプレートの説明"></textarea>
+        </fieldset>
         {#each topics as topic, i (i)}
             <div class="flex items-center gap-2 rounded-2xl border border-base-300 p-2">
                 <span class="badge badge-ghost shrink-0">Q{i + 1}</span>

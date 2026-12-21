@@ -193,8 +193,8 @@
 
         <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4">
             <div class="grid gap-3 sm:grid-cols-3">
-                <label class="fieldset">
-                    <span class="label text-xs">名前</span>
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend">名前</legend>
                     <SearchableSelect
                         {pickRootId}
                         items={users}
@@ -204,29 +204,31 @@
                         placeholder="名前で検索"
                         allowClear={true}
                         inputSize="input-sm" />
-                </label>
-                <label class="fieldset">
-                    <span class="label text-xs">部署</span>
+                </fieldset>
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend">部署</legend>
                     <select
                         class="select select-sm w-full"
-                        bind:value={filterDeptUuid}>
+                        bind:value={filterDeptUuid}
+                        aria-label="部署">
                         <option value="">すべて</option>
                         {#each departments as d (d.uuid)}
                             <option value={d.uuid}>{d.name}</option>
                         {/each}
                     </select>
-                </label>
-                <label class="fieldset">
-                    <span class="label text-xs">チーム</span>
+                </fieldset>
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend">チーム</legend>
                     <select
                         class="select select-sm w-full"
-                        bind:value={filterTeamUuid}>
+                        bind:value={filterTeamUuid}
+                        aria-label="チーム">
                         <option value="">すべて</option>
                         {#each teamOptions as t (t.uuid)}
                             <option value={t.uuid}>{t.name}</option>
                         {/each}
                     </select>
-                </label>
+                </fieldset>
             </div>
 
             <div class="overflow-x-auto rounded-2xl border border-base-300">

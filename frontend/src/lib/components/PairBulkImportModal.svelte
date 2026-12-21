@@ -371,15 +371,16 @@ OJT 五郎,トレーナ 教男,OJT 管理太郎,OJT 責任次郎`.replaceAll("\n
                 </div>
             {/if}
         </div>
-        <label class="fieldset mt-4 w-full">
-            <span class="label text-xs">ファイル</span>
+        <fieldset class="fieldset mt-4 w-full">
+            <legend class="fieldset-legend">ファイル</legend>
             <input
                 bind:this={fileInput}
                 type="file"
                 class="file-input file-input-sm w-full"
                 accept={format === "csv" ? ".csv,text/csv" : ".json,application/json"}
-                onchange={onFile} />
-        </label>
+                onchange={onFile}
+                aria-label="ファイル" />
+        </fieldset>
         {#if fileError}
             <p class="mt-4 text-sm text-error">{fileError}</p>
         {:else if rows.length > 0}

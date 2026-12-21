@@ -506,24 +506,24 @@
         {#if error}
             <div class="alert alert-error text-sm">{error}</div>
         {/if}
-        <div class="fieldset">
-            <div class="flex items-end justify-between">
-                <span class="label font-medium">テンプレート</span>
+        <fieldset class="fieldset">
+            <legend class="fieldset-legend w-full">
+                テンプレート
                 <button
                     type="button"
                     class="btn btn-outline btn-xs"
                     onclick={() => (templateModalOpen = true)}>
                     テンプレートを選択
                 </button>
-            </div>
+            </legend>
             <p class="mt-2 text-sm">
                 {selectedTemplate?.title || "未選択"}
             </p>
-        </div>
+        </fieldset>
         {#if target === "pair"}
-            <div class="fieldset space-y-3">
-                <div class="flex flex-1 w-full justify-between">
-                    <span class="label font-medium">ペアを選択</span>
+            <fieldset class="fieldset space-y-3">
+                <legend class="fieldset-legend w-full">
+                    ペアを選択
                     <button
                         type="button"
                         class="btn btn-outline btn-xs mt-1 w-fit"
@@ -531,7 +531,7 @@
                         onclick={openPairModal}>
                         {#if pairingsLoading}読み込み中…{:else}ペアを選択{/if}
                     </button>
-                </div>
+                </legend>
                 {#if pairingsLoading && !pairingsLoaded}
                     <div class="space-y-3">
                         {#each Array(3) as _, i (i)}
@@ -633,19 +633,19 @@
                         選択済み: {selectedPairRows.length} ペア
                     </p>
                 {/if}
-            </div>
+            </fieldset>
         {:else}
             <div class="grid items-end gap-4 grid-cols-1">
-                <div class="fieldset space-y-3">
-                    <div class="flex flex-1 justify-between w-full items-end">
-                        <span class="label font-medium">メンター</span>
+                <fieldset class="fieldset space-y-3">
+                    <legend class="fieldset-legend w-full">
+                        メンター
                         <button
                             type="button"
                             class="btn btn-outline btn-xs mt-1 w-fit"
                             onclick={() => (mentorModalOpen = true)}>
                             メンターを選択
                         </button>
-                    </div>
+                    </legend>
                     {#if !selectedMentorUser}
                         <p class="text-sm text-base-content/50">未選択</p>
                     {:else}
@@ -681,14 +681,12 @@
                             </table>
                         </div>
                     {/if}
-                </div>
+                </fieldset>
                 <div class="space-y-3">
-                    <div class="fieldset">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex">
-                                <span class="label font-medium"> メンティ </span>
-                            </div>
-                            <div class="flex gap-2 items-end">
+                    <fieldset class="fieldset">
+                        <legend class="fieldset-legend w-full gap-2 flex-wrap">
+                            <span>メンティ</span>
+                            <span class="flex gap-2 items-end flex-wrap justify-end">
                                 <button
                                     type="button"
                                     class="btn btn-outline btn-xs mt-1 w-fit"
@@ -719,9 +717,9 @@
                                         管理チーム選択
                                     </button>
                                 {/if}
-                            </div>
-                        </div>
-                    </div>
+                            </span>
+                        </legend>
+                    </fieldset>
                 </div>
                 <div class="flex flex-col gap-3 w-full">
                     {#if selectedMenteeRows.length === 0}
@@ -794,16 +792,16 @@
                 </div>
             </div>
         {/if}
-        <div class="fieldset space-y-3">
-            <div class="flex flex-1 justify-between w-full items-end">
-                <span class="label font-medium">共有者（任意）</span>
+        <fieldset class="fieldset space-y-3">
+            <legend class="fieldset-legend w-full">
+                共有者（任意）
                 <button
                     type="button"
                     class="btn btn-outline btn-xs mt-1 w-fit"
                     onclick={() => (sharerModalOpen = true)}>
                     共有者を選択
                 </button>
-            </div>
+            </legend>
             {#if selectedSharerRows.length === 0}
                 <p class="text-sm text-base-content/50">未選択</p>
             {:else}
@@ -868,7 +866,7 @@
                     選択済み: {selectedSharerRows.length} 人
                 </p>
             {/if}
-        </div>
+        </fieldset>
         <section class="rounded-2xl border border-base-300 bg-base-200/30 p-4 space-y-4">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <span class="label font-medium">日程</span>
@@ -901,66 +899,77 @@
             </div>
 
             {#if schedule === "date"}
-                <label class="fieldset w-full">
-                    <span class="label font-medium">実施日</span>
+                <fieldset class="fieldset w-full">
+                    <legend class="fieldset-legend">実施日</legend>
                     <input
-                        class="input mt-1"
+                        class="input mt-1 w-full"
                         type="date"
-                        bind:value={form.implementedAt} />
-                </label>
+                        bind:value={form.implementedAt}
+                        aria-label="実施日" />
+                </fieldset>
             {:else if schedule === "month"}
                 <div class="grid gap-4 grid-cols-2 xs:grid-cols-1">
-                    <label class="fieldset">
-                        <span class="label font-medium">年月（から）</span>
+                    <fieldset class="fieldset">
+                        <legend class="fieldset-legend">年月（から）</legend>
                         <input
-                            class="input mt-1"
+                            class="input mt-1 w-full"
                             type="month"
-                            bind:value={form.fromMonth} />
-                    </label>
-                    <label class="fieldset">
-                        <span class="label font-medium">年月（まで）</span>
+                            bind:value={form.fromMonth}
+                            aria-label="年月（から）" />
+                    </fieldset>
+                    <fieldset class="fieldset">
+                        <legend class="fieldset-legend">年月（まで）</legend>
                         <input
-                            class="input mt-1"
+                            class="input mt-1 w-full"
                             type="month"
-                            bind:value={form.toMonth} />
-                    </label>
+                            bind:value={form.toMonth}
+                            aria-label="年月（まで）" />
+                    </fieldset>
                 </div>
             {:else}
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <label class="fieldset">
-                        <span class="label font-medium">年月（から）</span>
+                    <fieldset class="fieldset">
+                        <legend class="fieldset-legend">年月（から）</legend>
                         <input
                             class="input mt-1"
                             type="month"
-                            bind:value={form.fromMonth} />
-                    </label>
-                    <label class="fieldset">
-                        <span class="label font-medium">年月（まで）</span>
+                            bind:value={form.fromMonth}
+                            aria-label="年月（から）" />
+                    </fieldset>
+                    <fieldset class="fieldset">
+                        <legend class="fieldset-legend">年月（まで）</legend>
                         <input
                             class="input mt-1"
                             type="month"
-                            bind:value={form.toMonth} />
-                    </label>
-                    <label class="fieldset">
-                        <span class="label font-medium">実施週</span>
-                        <select class="select mt-1" bind:value={form.week}>
+                            bind:value={form.toMonth}
+                            aria-label="年月（まで）" />
+                    </fieldset>
+                    <fieldset class="fieldset">
+                        <legend class="fieldset-legend">実施週</legend>
+                        <select
+                            class="select mt-1"
+                            bind:value={form.week}
+                            aria-label="実施週">
                             <option value={1}>第1週</option>
                             <option value={2}>第2週</option>
                             <option value={3}>第3週</option>
                             <option value={4}>第4週</option>
                             <option value={5}>第5週</option>
                         </select>
-                    </label>
-                    <label class="fieldset">
-                        <span class="label font-medium">曜日</span>
-                        <select class="select mt-1" bind:value={form.weekday}>
+                    </fieldset>
+                    <fieldset class="fieldset">
+                        <legend class="fieldset-legend">曜日</legend>
+                        <select
+                            class="select mt-1"
+                            bind:value={form.weekday}
+                            aria-label="曜日">
                             <option value={1}>月曜</option>
                             <option value={2}>火曜</option>
                             <option value={3}>水曜</option>
                             <option value={4}>木曜</option>
                             <option value={5}>金曜</option>
                         </select>
-                    </label>
+                    </fieldset>
                 </div>
             {/if}
         </section>

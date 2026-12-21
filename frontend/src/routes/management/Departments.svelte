@@ -985,11 +985,10 @@
         {/if}
         {#if orgEditMode}
             <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4">
-                <label class="fieldset">
-                    <span class="label font-medium">名前</span><input
-                        class="input"
-                        bind:value={orgEdit.name} />
-                </label>
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend">名前</legend>
+                    <input class="input w-full" bind:value={orgEdit.name} aria-label="名前" />
+                </fieldset>
                 {#if orgDetail?.kind === "department"}
                     <div class="space-y-4">
                         {@render orgUserListBlock(
@@ -1078,7 +1077,9 @@
             </div>
         {/if}
     </div>
-    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
+    <form
+        method="dialog"
+        class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={() => (orgModalOpen = false)}> close </button>
     </form>
 </dialog>
@@ -1088,22 +1089,22 @@
             <h3 class="font-bold text-lg">部署を追加</h3>
         </div>
         <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4">
-            <label class="fieldset">
-                <span class="label font-medium">部署名</span><input
-                    class="input"
-                    bind:value={createDeptForm.name} />
-            </label>
-            <label class="fieldset">
-                <span class="label font-medium">親部署（任意）</span>
+            <fieldset class="fieldset">
+                <legend class="fieldset-legend">部署名</legend>
+                <input class="input w-full" bind:value={createDeptForm.name} aria-label="部署名" />
+            </fieldset>
+            <fieldset class="fieldset">
+                <legend class="fieldset-legend">親部署（任意）</legend>
                 <select
-                    class="select"
-                    bind:value={createDeptForm.parentDepartmentUuid}>
+                    class="select w-full"
+                    bind:value={createDeptForm.parentDepartmentUuid}
+                    aria-label="親部署（任意）">
                     <option value="">なし（ルート）</option>
                     {#each options.departments as d (`parent-${d.uuid}`)}
                         <option value={d.uuid}>{d.name}</option>
                     {/each}
                 </select>
-            </label>
+            </fieldset>
             {@render orgUserListBlock(
                 "責任者",
                 "責任者を選択",
@@ -1136,7 +1137,9 @@
             <button type="button" class="btn btn-primary" onclick={submitCreateDept}> 作成 </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
+    <form
+        method="dialog"
+        class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={() => (createDeptOpen = false)}> close </button>
     </form>
 </dialog>
@@ -1158,7 +1161,9 @@
             </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
+    <form
+        method="dialog"
+        class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={cancelConfirm}>close</button>
     </form>
 </dialog>
@@ -1168,22 +1173,26 @@
             <h3 class="font-bold text-lg">チームを追加</h3>
         </div>
         <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4">
-            <label class="fieldset">
-                <span class="label font-medium">部署</span>
+            <fieldset class="fieldset">
+                <legend class="fieldset-legend">部署</legend>
                 <select
-                    class="select"
+                    class="select w-full"
                     value={createTeamForm.departmentUuid}
-                    onchange={onCreateTeamDepartmentChange}>
+                    onchange={onCreateTeamDepartmentChange}
+                    aria-label="部署">
                     <option value="" disabled>部署を選択</option>
                     {#each options.departments as d (`create-team-dept-${d.uuid}`)}
                         <option value={d.uuid}>{d.name}</option>
                     {/each}
                 </select>
-            </label>
-            <label class="fieldset">
-                <span class="label font-medium">チーム名</span>
-                <input class="input" bind:value={createTeamForm.name} />
-            </label>
+            </fieldset>
+            <fieldset class="fieldset">
+                <legend class="fieldset-legend">チーム名</legend>
+                <input
+                    class="input w-full"
+                    bind:value={createTeamForm.name}
+                    aria-label="チーム名" />
+            </fieldset>
             {@render orgUserListBlock(
                 "チームリーダー",
                 "チームリーダーを選択",
@@ -1208,7 +1217,9 @@
             <button type="button" class="btn btn-primary" onclick={saveCreateTeam}> 作成 </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
+    <form
+        method="dialog"
+        class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={() => (createTeamOpen = false)}> close </button>
     </form>
 </dialog>

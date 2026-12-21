@@ -162,15 +162,16 @@
         </div>
 
         <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4">
-            <label class="fieldset">
-                <span class="label text-xs">氏名・メールアドレス</span>
+            <fieldset class="fieldset">
+                <legend class="fieldset-legend">氏名・メールアドレス</legend>
                 <input
                     type="search"
                     class="input input-sm w-full"
                     placeholder="検索"
                     bind:value={searchQuery}
-                    autocomplete="off" />
-            </label>
+                    autocomplete="off"
+                    aria-label="氏名・メールアドレス" />
+            </fieldset>
 
             <div class="overflow-x-auto rounded-2xl border border-base-300">
                 {#if filteredRows.length === 0}

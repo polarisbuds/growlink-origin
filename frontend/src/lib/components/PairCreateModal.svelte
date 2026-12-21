@@ -198,16 +198,16 @@
             {#if loading}
                 <p class="py-8 text-center text-sm text-base-content/50">読み込み中…</p>
             {:else}
-                <div class="fieldset space-y-3 w-full">
-                    <div class="flex flex-1 w-full justify-between items-end">
-                        <span class="label font-medium">メンター</span>
+                <fieldset class="fieldset space-y-3 w-full">
+                    <legend class="fieldset-legend w-full">
+                        メンター
                         <button
                             type="button"
                             class="btn btn-outline btn-xs mt-1 w-fit"
                             onclick={() => (mentorModalOpen = true)}>
                             メンターを選択
                         </button>
-                    </div>
+                    </legend>
                     {#if !selectedMentorUser}
                         <p class="text-sm text-base-content/50">未選択</p>
                     {:else}
@@ -243,20 +243,20 @@
                             </table>
                         </div>
                     {/if}
-                </div>
+                </fieldset>
 
                 <div class="space-y-3">
-                    <div class="fieldset w-full">
-                        <div class="flex flex-1 w-full justify-between items-end">
-                            <span class="label font-medium">メンティ</span>
+                    <fieldset class="fieldset w-full">
+                        <legend class="fieldset-legend w-full">
+                            メンティ
                             <button
                                 type="button"
                                 class="btn btn-outline btn-xs mt-1 w-fit"
                                 onclick={() => (menteeModalOpen = true)}>
                                 メンティを選択
                             </button>
-                        </div>
-                    </div>
+                        </legend>
+                    </fieldset>
                 </div>
                 <div class="flex flex-col gap-3 w-full">
                     {#if selectedMenteeRows.length === 0}
@@ -346,7 +346,9 @@
             </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
+    <form
+        method="dialog"
+        class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={discardClose}>close</button>
     </form>
 </dialog>

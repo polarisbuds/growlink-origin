@@ -412,18 +412,22 @@
                                 )} />
                     </label>
                 {/if}
-                <label class="fieldset">
-                    <span class="label font-medium">タイトル</span>
-                    <input class="input" bind:value={editForm.title} />
-                </label>
-                <label class="fieldset">
-                    <span class="label font-medium">説明</span>
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend">タイトル</legend>
+                    <input
+                        class="input"
+                        bind:value={editForm.title}
+                        aria-label="タイトル" />
+                </fieldset>
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend">説明</legend>
                     <textarea
                         class="textarea min-h-[4rem]"
                         rows="3"
                         bind:value={editForm.description}
-                        placeholder="このテンプレートの目的や使い方"></textarea>
-                </label>
+                        placeholder="このテンプレートの目的や使い方"
+                        aria-label="説明"></textarea>
+                </fieldset>
                 {#each editForm.topics as topic, i (i)}
                     <div class="flex items-center gap-2 rounded-2xl border border-base-300 p-2">
                         <span class="badge badge-ghost shrink-0">Q{i + 1}</span>

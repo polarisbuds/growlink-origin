@@ -210,7 +210,9 @@
             </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
+    <form
+        method="dialog"
+        class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={cancelConfirm}>close</button>
     </form>
 </dialog>
@@ -218,10 +220,10 @@
 <dialog class="modal" class:modal-open={createRoleOpen}>
     <div class="modal-box max-w-md">
         <h3 class="font-bold text-lg">役職を追加</h3>
-        <label class="fieldset mt-4">
-            <span class="label font-medium">役職名</span>
-            <input class="input" bind:value={createRoleForm.name} />
-        </label>
+        <fieldset class="fieldset mt-4">
+            <legend class="fieldset-legend">役職名</legend>
+            <input class="input w-full" bind:value={createRoleForm.name} aria-label="役職名" />
+        </fieldset>
         <div class="modal-action">
             <button type="button" class="btn btn-ghost" onclick={() => (createRoleOpen = false)}>
                 キャンセル
@@ -229,7 +231,9 @@
             <button type="button" class="btn btn-primary" onclick={saveCreateRole}> 追加 </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
+    <form
+        method="dialog"
+        class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={() => (createRoleOpen = false)}> close </button>
     </form>
 </dialog>
@@ -237,10 +241,10 @@
 <dialog class="modal" class:modal-open={editRoleOpen}>
     <div class="modal-box max-w-md">
         <h3 class="font-bold text-lg">役職名の変更</h3>
-        <label class="fieldset mt-4">
-            <span class="label font-medium">役職名</span>
-            <input class="input" bind:value={editRoleForm.name} />
-        </label>
+        <fieldset class="fieldset mt-4">
+            <legend class="fieldset-legend">役職名</legend>
+            <input class="input" bind:value={editRoleForm.name} aria-label="役職名" />
+        </fieldset>
         <div class="modal-action">
             <button type="button" class="btn btn-ghost" onclick={() => (editRoleOpen = false)}>
                 キャンセル
@@ -248,7 +252,9 @@
             <button type="button" class="btn btn-primary" onclick={saveEditRole}> 保存 </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
+    <form
+        method="dialog"
+        class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={() => (editRoleOpen = false)}> close </button>
     </form>
 </dialog>

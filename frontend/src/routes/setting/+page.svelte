@@ -204,23 +204,25 @@
                         <input class="input mt-1" bind:value={form.name} disabled />
                     </label>
 
-                    <label class="fieldset w-full">
-                        <span class="text-xs text-base-content/50">メール</span>
+                    <fieldset class="fieldset w-full">
+                        <legend class="fieldset-legend">メール</legend>
                         <input
                             class="input mt-1"
                             bind:value={form.email}
                             type="email"
-                            disabled />
-                    </label>
+                            disabled
+                            aria-label="メール" />
+                    </fieldset>
 
-                    <label class="fieldset w-full">
-                        <span class="text-xs text-base-content/50"> LINE WORKS ID </span>
+                    <fieldset class="fieldset w-full">
+                        <legend class="fieldset-legend">LINE WORKS ID</legend>
                         <div class="join w-full mt-1">
                             <input
                                 class="input join-item w-full placeholder-current"
                                 class:input-error={!!fieldError}
                                 bind:value={form.lineWorksId}
-                                placeholder="ローカル部のみ" />
+                                placeholder="ローカル部のみ"
+                                aria-label="LINE WORKS ID" />
                             <span
                                 class="btn join-item no-animation pointer-events-none bg-base-200">
                                 @cap
@@ -234,7 +236,7 @@
                                 {fieldError}
                             </span>
                         {/if}
-                    </label>
+                    </fieldset>
                 </div>
             </div>
             <div class="flex justify-end">

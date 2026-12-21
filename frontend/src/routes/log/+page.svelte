@@ -134,8 +134,8 @@
     </p>
 
     <section class="mt-6 rounded-2xl border border-base-300 bg-base-100 p-6 shadow-sm">
-        <fieldset>
-            <legend class="text-sm font-medium">取得方法</legend>
+        <fieldset class="fieldset">
+            <legend class="fieldset-legend">取得方法</legend>
             <div class="mt-3 flex flex-wrap gap-4 text-sm">
                 <label class="flex items-center gap-2">
                     <input
@@ -165,24 +165,36 @@
         </fieldset>
 
         {#if mode === "date"}
-            <label class="fieldset mt-5 w-full max-w-xs">
-                <span class="label text-sm">対象日</span>
-                <select class="select" bind:value={date} disabled={dates.length === 0}>
+            <fieldset class="fieldset mt-5 w-full max-w-xs">
+                <legend class="fieldset-legend">対象日</legend>
+                <select
+                    class="select"
+                    bind:value={date}
+                    disabled={dates.length === 0}
+                    aria-label="対象日">
                     {#each dates as item (item)}
                         <option value={item}>{item}</option>
                     {/each}
                 </select>
-            </label>
+            </fieldset>
         {:else if mode === "range"}
             <div class="mt-5 flex flex-wrap items-end gap-3">
-                <label class="fieldset">
-                    <span class="label text-sm">開始日</span>
-                    <input type="date" class="input" bind:value={from} />
-                </label>
-                <label class="fieldset">
-                    <span class="label text-sm">終了日</span>
-                    <input type="date" class="input" bind:value={to} />
-                </label>
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend">開始日</legend>
+                    <input
+                        type="date"
+                        class="input"
+                        bind:value={from}
+                        aria-label="開始日" />
+                </fieldset>
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend">終了日</legend>
+                    <input
+                        type="date"
+                        class="input"
+                        bind:value={to}
+                        aria-label="終了日" />
+                </fieldset>
             </div>
             {#if rangeInvalid}
                 <p class="mt-2 text-sm text-error">開始日は終了日以前にしてください</p>
@@ -191,8 +203,8 @@
             <!-- svelte-ignore block_empty -->
         {/if}
 
-        <fieldset class="mt-6">
-            <legend class="text-sm font-medium">取得単位</legend>
+        <fieldset class="fieldset mt-6">
+            <legend class="fieldset-legend">取得単位</legend>
             <div class="mt-3 grid gap-2 text-sm">
                 {#each typeOptions as item (item.id)}
                     <label class="flex items-center gap-2">
@@ -251,14 +263,15 @@
                     この画面は閉じると再表示できません。<br />
                     パスワードの取り扱いにはお気をつけてください。
                 </p>
-                <label class="fieldset mt-6">
-                    <span class="label text-sm font-medium"> パスワード </span>
+                <fieldset class="fieldset mt-6">
+                    <legend class="fieldset-legend">パスワード</legend>
                     <div class="join w-full">
                         <input
                             type="text"
                             class="input join-item w-full font-mono text-sm"
                             value={password}
-                            readonly />
+                            readonly
+                            aria-label="パスワード" />
                         <button
                             type="button"
                             class="btn join-item border-base-300"
@@ -266,7 +279,7 @@
                             コピー
                         </button>
                     </div>
-                </label>
+                </fieldset>
                 <div class="modal-action mt-2">
                     <button
                         type="button"

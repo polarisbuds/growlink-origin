@@ -97,13 +97,14 @@
 
         <div class="grid min-h-0 flex-1 gap-4 overflow-hidden px-6 py-4 lg:grid-cols-2">
             <div class="flex min-h-0 flex-col gap-3">
-                <label class="fieldset">
-                    <span class="label text-xs">テンプレート名</span>
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend">テンプレート名</legend>
                     <input
                         class="input input-sm"
                         placeholder="名前で検索"
-                        bind:value={query} />
-                </label>
+                        bind:value={query}
+                        aria-label="テンプレート名" />
+                </fieldset>
                 <div class="min-h-0 flex-1 overflow-y-auto rounded-2xl border border-base-300">
                     {#if filtered.length === 0}
                         <div class="p-8 text-center text-sm text-base-content/50">

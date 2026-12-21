@@ -412,25 +412,7 @@
     </div>
 {/snippet}
 
-<div class="mt-4 flex flex-wrap items-center justify-between gap-2">
-    <div class="join">
-        <button
-            type="button"
-            class="btn btn-sm join-item"
-            class:btn-primary={viewMode === "individual"}
-            class:btn-outline={viewMode !== "individual"}
-            onclick={() => setViewMode("individual")}>
-            個人
-        </button>
-        <button
-            type="button"
-            class="btn btn-sm join-item"
-            class:btn-primary={viewMode === "department"}
-            class:btn-outline={viewMode !== "department"}
-            onclick={() => setViewMode("department")}>
-            部署
-        </button>
-    </div>
+<div class="mt-4 max-w-7xl flex flex-wrap items-center justify-between gap-2">
     <div class="flex items-center gap-4">
         <div class="dropdown dropdown-end">
             <button type="button" tabindex="0" class="btn btn-outline btn-sm gap-1">
@@ -456,44 +438,44 @@
 
 <div class="mt-2 flex flex-wrap items-end gap-3">
     <div class="grid flex-1 min-w-0 gap-3 sm:grid-cols-4">
-        <label class="fieldset">
-            <span class="label text-xs">メンター</span>
+        <fieldset class="fieldset">
+            <legend class="fieldset-legend">メンター</legend>
             <MultiCheckSelect
                 pickRootId="pair-list-mentor"
                 items={directoryUsers}
                 bind:selectedUuids={filterMentorUuids}
                 labelOf={userOptionLabel}
                 placeholder="すべて" />
-        </label>
-        <label class="fieldset">
-            <span class="label text-xs">メンティ</span>
+        </fieldset>
+        <fieldset class="fieldset">
+            <legend class="fieldset-legend">メンティ</legend>
             <MultiCheckSelect
                 pickRootId="pair-list-mentee"
                 items={directoryUsers}
                 bind:selectedUuids={filterMenteeUuids}
                 labelOf={userOptionLabel}
                 placeholder="すべて" />
-        </label>
-        <label class="fieldset">
-            <span class="label text-xs">部署</span>
+        </fieldset>
+        <fieldset class="fieldset">
+            <legend class="fieldset-legend">部署</legend>
             <MultiCheckSelect
                 pickRootId="pair-list-dept"
                 items={departments}
                 bind:selectedUuids={selectDepartmentUuids}
                 labelOf={(item: Dept) => `${item.name}`}
                 placeholder="すべて" />
-        </label>
-        <label class="fieldset">
-            <span class="label text-xs">チーム</span>
+        </fieldset>
+        <fieldset class="fieldset">
+            <legend class="fieldset-legend">チーム</legend>
             <MultiCheckSelect
                 pickRootId="pair-list-team"
                 items={teams}
                 bind:selectedUuids={selectTeamUuids}
                 labelOf={(item: Team) => item.name}
                 placeholder="すべて" />
-        </label>
+        </fieldset>
     </div>
-    <div class="flex items-center gap-3 shrink-0 pb-0.5">
+    <div class="flex items-center gap-3 shrink-0 py-1">
         {@render pairBulkActions()}
     </div>
 </div>
@@ -677,7 +659,9 @@
             <button type="button" class="btn btn-error" onclick={confirmBulkDelete}> 削除 </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
+    <form
+        method="dialog"
+        class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={() => (bulkDeleteOpen = false)}> close </button>
     </form>
 </dialog>

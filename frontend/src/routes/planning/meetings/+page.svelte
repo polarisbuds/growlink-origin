@@ -416,58 +416,63 @@
             <input id="name" class="input" />
         </fieldset>
     -->
-    <label class="fieldset">
-        <span class="label text-xs">メンター</span>
+    <fieldset class="fieldset">
+        <legend class="fieldset-legend">メンター</legend>
         <MultiCheckSelect
             pickRootId="meeting-list-mentor"
             items={directoryUsers}
             bind:selectedUuids={filterMentorUuids}
             labelOf={userOptionLabel}
             placeholder="すべて" />
-    </label>
-    <label class="fieldset">
-        <span class="label text-xs">メンティ</span>
+    </fieldset>
+    <fieldset class="fieldset">
+        <legend class="fieldset-legend">メンティ</legend>
         <MultiCheckSelect
             pickRootId="meeting-list-mentee"
             items={directoryUsers}
             bind:selectedUuids={filterMenteeUuids}
             labelOf={userOptionLabel}
             placeholder="すべて" />
-    </label>
-    <label class="fieldset">
-        <span class="label text-xs">部署</span>
+    </fieldset>
+    <fieldset class="fieldset">
+        <legend class="fieldset-legend">部署</legend>
         <MultiCheckSelect
             pickRootId="meeting-list-dept"
             items={departments}
             bind:selectedUuids={filterDeptUuids}
             labelOf={departmentOptionLabel}
             placeholder="すべて" />
-    </label>
+    </fieldset>
     <div class="grid grid-cols-7 gap-2 sm:col-span-3 items-end">
-        <label class="fieldset">
-            <span class="label text-xs">状態</span>
-            <select class="select select-sm" bind:value={filterStatus}>
+        <fieldset class="fieldset">
+            <legend class="fieldset-legend">状態</legend>
+            <select
+                class="select select-sm"
+                bind:value={filterStatus}
+                aria-label="状態">
                 <option value="">すべて</option>
                 <option value="1">未着手</option>
                 <option value="2">下書き</option>
                 <option value="4">提出済み</option>
                 <option value="3">完了</option>
             </select>
-        </label>
-        <label class="fieldset col-span-2">
-            <span class="label text-xs">実施日（から）</span>
+        </fieldset>
+        <fieldset class="fieldset col-span-2">
+            <legend class="fieldset-legend">実施日（から）</legend>
             <input
                 type="date"
                 class="input input-sm"
-                bind:value={filterDateFrom} />
-        </label>
-        <label class="fieldset col-span-2">
-            <span class="label text-xs">実施日（まで）</span>
+                bind:value={filterDateFrom}
+                aria-label="実施日（から）" />
+        </fieldset>
+        <fieldset class="fieldset col-span-2">
+            <legend class="fieldset-legend">実施日（まで）</legend>
             <input
                 type="date"
                 class="input input-sm"
-                bind:value={filterDateTo} />
-        </label>
+                bind:value={filterDateTo}
+                aria-label="実施日（まで）" />
+        </fieldset>
         <label class="fieldset cursor-pointer flex flex-col gap-1 h-12 items-center">
             <span class="label text-xs">削除済表示</span>
             <input
@@ -695,10 +700,14 @@
 <dialog class="modal" class:modal-open={dateModalOpen}>
     <div class="modal-box">
         <h3 class="font-bold text-lg">実施日を変更</h3>
-        <label class="fieldset mt-4">
-            <span class="label text-xs">実施日</span>
-            <input type="date" class="input" bind:value={bulkDateValue} />
-        </label>
+        <fieldset class="fieldset mt-4">
+            <legend class="fieldset-legend">実施日</legend>
+            <input
+                type="date"
+                class="input"
+                bind:value={bulkDateValue}
+                aria-label="実施日" />
+        </fieldset>
         <div class="modal-action">
             <button type="button" class="btn btn-ghost" onclick={() => (dateModalOpen = false)}>
                 キャンセル

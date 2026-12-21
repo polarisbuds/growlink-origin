@@ -210,33 +210,33 @@
 
         <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4">
             <div class="grid gap-3 sm:grid-cols-3">
-                <label class="fieldset">
-                    <span class="label text-xs">名前</span>
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend">名前</legend>
                     <MultiCheckSelect
                         {pickRootId}
                         items={users}
                         bind:selectedUuids={filterNameUuids}
                         labelOf={userLabelOf}
                         placeholder="すべて" />
-                </label>
-                <label class="fieldset">
-                    <span class="label text-xs">部署</span>
+                </fieldset>
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend">部署</legend>
                     <MultiCheckSelect
                         pickRootId={`${pickRootId}-dept`}
                         items={departments}
                         bind:selectedUuids={filterDeptUuids}
                         labelOf={(d: Dept) => d.name}
                         placeholder="すべて" />
-                </label>
-                <label class="fieldset">
-                    <span class="label text-xs">チーム</span>
+                </fieldset>
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend">チーム</legend>
                     <MultiCheckSelect
                         pickRootId={`${pickRootId}-team`}
                         items={teamOptions}
                         bind:selectedUuids={filterTeamUuids}
                         labelOf={(t: Team) => t.name}
                         placeholder="すべて" />
-                </label>
+                </fieldset>
             </div>
 
             <div class="overflow-x-auto rounded-2xl border border-base-300">
