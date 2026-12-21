@@ -6,6 +6,7 @@ export const DEFAULT_THEME = "growlink";
 export const themeOptions: ThemeOption[] = [
     { value: "growlink", label: "Growlink" },
     { value: "wine", label: "Wine" },
+    { value: "sea", label: "Sea" },
     { value: "light", label: "Light" },
     { value: "dark", label: "Dark" },
     { value: "cupcake", label: "Cupcake" },
@@ -38,6 +39,9 @@ export const themeOptions: ThemeOption[] = [
     { value: "dim", label: "Dim" },
     { value: "nord", label: "Nord" },
     { value: "sunset", label: "Sunset" },
+    { value: "caramellatte", label: "Caramellatte" },
+    { value: "abyss", label: "Abyss" },
+    { value: "silk", label: "Silk" },
 ];
 
 export function applyTheme(theme: string) {

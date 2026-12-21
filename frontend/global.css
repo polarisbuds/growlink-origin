@@ -43,6 +43,41 @@
     --color-error: #f87272;
 }
 
+@plugin "daisyui/theme" {
+    name: "sea";
+    default: false;
+    prefersdark: false;
+    color-scheme: "light";
+    --color-base-100: oklch(96% 0.018 272.314);
+    --color-base-200: oklch(93% 0.034 272.788);
+    --color-base-300: oklch(87% 0.065 274.039);
+    --color-base-content: oklch(35% 0.144 278.697);
+    --color-primary: oklch(70% 0.213 47.604);
+    --color-primary-content: oklch(98% 0.016 73.684);
+    --color-secondary: oklch(63% 0.237 25.331);
+    --color-secondary-content: oklch(97% 0.013 17.38);
+    --color-accent: oklch(58% 0.233 277.117);
+    --color-accent-content: oklch(96% 0.018 272.314);
+    --color-neutral: oklch(45% 0.24 277.023);
+    --color-neutral-content: oklch(96% 0.018 272.314);
+    --color-info: oklch(78% 0.154 211.53);
+    --color-info-content: oklch(30% 0.056 229.695);
+    --color-success: oklch(76% 0.177 163.223);
+    --color-success-content: oklch(26% 0.051 172.552);
+    --color-warning: oklch(75% 0.183 55.934);
+    --color-warning-content: oklch(26% 0.079 36.259);
+    --color-error: oklch(71% 0.194 13.428);
+    --color-error-content: oklch(27% 0.105 12.094);
+    --radius-selector: 0rem;
+    --radius-field: 0.25rem;
+    --radius-box: 2rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 1;
+    --noise: 1;
+}
+
 @theme {
     --font-display: "Space Grotesk", "Noto Sans JP", sans-serif;
     --font-sans: Inter, "Noto Sans JP", sans-serif;
