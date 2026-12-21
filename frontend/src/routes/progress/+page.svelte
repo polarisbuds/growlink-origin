@@ -8,7 +8,7 @@
         ProgressDepartmentRow,
         ProgressDoneMonthPoint,
     } from "$lib/progress-types";
-    import { Building2, Users } from "lucide-svelte";
+    import { Building2, Users } from "@lucide/svelte";
     import { withBase } from "$lib/path";
 
     type ProgressViewTab = "departments" | "trend";

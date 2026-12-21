@@ -4,11 +4,7 @@
     import { ui } from "$lib/stores/ui.svelte";
     import ThemeSelect from "./ThemeSelect.svelte";
     import Icon from "./Icon.svelte";
-    import PanelLeft from "lucide-svelte/icons/panel-left";
-    import ChevronRight from "lucide-svelte/icons/chevron-right";
-    import User from "lucide-svelte/icons/user";
-    import LogOut from "lucide-svelte/icons/log-out";
-    import { ChevronUp } from "lucide-svelte";
+    import { PanelLeft, ChevronRight, User, LogOut, ChevronUp } from "@lucide/svelte";
 
     let { me, breadcrumb }: { me: AvatarMe; breadcrumb?: string } = $props();
 

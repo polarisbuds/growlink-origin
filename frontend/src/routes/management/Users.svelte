@@ -3,13 +3,11 @@
     import { api } from "$lib/api";
     import { uploadUrl } from "$lib/path";
     import { showToast } from "$lib/toast";
-    import Search from "lucide-svelte/icons/search";
-    import ChevronRight from "lucide-svelte/icons/chevron-right";
-    import ChevronDown from "lucide-svelte/icons/chevron-down";
+    import { Search, ChevronRight, ChevronDown } from "@lucide/svelte";
     import MultiCheckSelect from "$lib/components/MultiCheckSelect.svelte";
     import { fade } from "svelte/transition";
     import Icon from "$lib/components/Icon.svelte";
-    import Trash2 from "lucide-svelte/icons/trash-2";
+    import { Trash2 } from "@lucide/svelte";
     import {
         lastPageForTotal,
         visiblePageNumbers,

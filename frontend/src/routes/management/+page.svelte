@@ -3,11 +3,7 @@
     import { goto } from "$app/navigation";
     import { page } from "$app/state";
     import { withBase } from "$lib/path";
-    import Users from "lucide-svelte/icons/users";
-    import Building2 from "lucide-svelte/icons/building-2";
-    import Bell from "lucide-svelte/icons/bell";
-    import Briefcase from "lucide-svelte/icons/briefcase";
-    import UserRound from "lucide-svelte/icons/user-round";
+    import { Users, Building2, Bell, Briefcase, UserRound } from "@lucide/svelte";
     import UsersPanel from "./Users.svelte";
     import Departments from "./Departments.svelte";
     import Roles from "./Roles.svelte";

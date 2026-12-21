@@ -3,9 +3,7 @@
     import { api } from "$lib/api";
     import PlanningTabs from "$lib/components/PlanningTabs.svelte";
     import MultiCheckSelect from "$lib/components/MultiCheckSelect.svelte";
-    import ChevronRight from "lucide-svelte/icons/chevron-right";
-    import ChevronDown from "lucide-svelte/icons/chevron-down";
-    import Plus from "lucide-svelte/icons/plus";
+    import { ChevronRight, ChevronDown, Plus } from "@lucide/svelte";
     import { showToast } from "$lib/toast";
     import { statusBadge, statusLabel } from "$lib/status";
     import TemplateSelectModal, {

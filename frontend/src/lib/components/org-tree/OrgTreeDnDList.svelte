@@ -2,10 +2,7 @@
     import { DragDropProvider } from "@dnd-kit-svelte/svelte";
     import type { DragEndEvent, DragOverEvent } from "@dnd-kit-svelte/svelte";
     import { move } from "@dnd-kit/helpers";
-    import Building2 from "lucide-svelte/icons/building-2";
-    import Users from "lucide-svelte/icons/users";
-    import ChevronRight from "lucide-svelte/icons/chevron-right";
-    import Grip from "lucide-svelte/icons/grip";
+    import { Building2, Users, ChevronRight, Grip } from "@lucide/svelte";
     import OrgTreeSortableRow from "./OrgTreeSortableRow.svelte";
     import {
         buildOrgSiblingOrders,

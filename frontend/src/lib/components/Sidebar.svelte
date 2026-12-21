@@ -3,12 +3,7 @@
     import { buildNavigation, settingsNav } from "$lib/navigation";
     import { ui } from "$lib/stores/ui.svelte";
     import Logo from "./Logo.svelte";
-    import Home from "lucide-svelte/icons/home";
-    import CalendarDays from "lucide-svelte/icons/calendar-days";
-    import Shield from "lucide-svelte/icons/shield";
-    import BarChart2 from "lucide-svelte/icons/bar-chart-2";
-    import ScrollText from "lucide-svelte/icons/scroll-text";
-    import Settings from "lucide-svelte/icons/settings";
+    import { Home, CalendarDays, Shield, BarChart2, ScrollText, Settings } from "@lucide/svelte";
     import { goto } from "$app/navigation";
     import { withBase } from "$lib/path";
     import { fade } from "svelte/transition";

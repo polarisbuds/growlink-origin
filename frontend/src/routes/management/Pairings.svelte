@@ -8,7 +8,7 @@
     import MultiCheckSelect from "$lib/components/MultiCheckSelect.svelte";
     import Icon from "$lib/components/Icon.svelte";
     import PairSharerModal, { type PairShareTarget } from "$lib/components/PairSharerModal.svelte";
-    import { ChevronDown, Plus } from "lucide-svelte";
+    import { ChevronDown, Plus } from "@lucide/svelte";
     import PairBulkImportModal from "$lib/components/PairBulkImportModal.svelte";
     import type { PairingDisplayRow } from "$lib/pairing-helpers";
     import { type PairingListItem, expandUserPairings } from "$lib/pairing-helpers";

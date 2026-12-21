@@ -2,8 +2,7 @@
     import { api } from "$lib/api";
     import { uploadUrl } from "$lib/path";
     import { showToast } from "$lib/toast";
-    import ChevronsUpDown from "lucide-svelte/icons/chevrons-up-down";
-    import ChevronsDownUp from "lucide-svelte/icons/chevrons-down-up";
+    import { ChevronsUpDown, ChevronsDownUp } from "@lucide/svelte";
     import Icon from "$lib/components/Icon.svelte";
     import OrgTreeDnDList from "$lib/components/org-tree/OrgTreeDnDList.svelte";
     import MemberPickModal from "$lib/components/MemberPickModal.svelte";

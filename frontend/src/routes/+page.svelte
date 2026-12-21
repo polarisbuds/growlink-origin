@@ -5,8 +5,7 @@
     import type { PlanningDirectoryUser } from "$lib/planning-directory";
     import WorkspaceMeetingPeriodViews from "$lib/components/WorkspaceMeetingPeriodViews.svelte";
     import { workspace } from "$lib/stores/workspaceTab.svelte";
-    import LayoutGrid from "lucide-svelte/icons/layout-grid";
-    import Table from "lucide-svelte/icons/table";
+    import { LayoutGrid, Table } from "@lucide/svelte";
 
     let tab = $state<"own" | "shared">("own");
     let viewMode = $derived(workspace.viewMode);

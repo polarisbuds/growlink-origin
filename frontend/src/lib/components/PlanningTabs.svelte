@@ -1,8 +1,7 @@
 <script lang="ts">
     import { goto } from "$app/navigation";
     import { withBase } from "$lib/path";
-    import CalendarDays from "lucide-svelte/icons/calendar-days";
-    import FileText from "lucide-svelte/icons/file-text";
+    import { CalendarDays, FileText } from "@lucide/svelte";
 
     let { active }: { active: "meetings" | "templates" } = $props();
 

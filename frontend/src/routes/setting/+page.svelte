@@ -3,8 +3,7 @@
     import { api } from "$lib/api";
     import { uploadUrl } from "$lib/path";
     import { showToast } from "$lib/toast";
-    import Camera from "lucide-svelte/icons/camera";
-    import Trash2 from "lucide-svelte/icons/trash-2";
+    import { Camera, Trash2 } from "@lucide/svelte";
 
     type Profile = {
         name?: string;

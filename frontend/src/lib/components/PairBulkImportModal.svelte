@@ -10,7 +10,7 @@
     } from "$lib/pairing-bulk-import";
     import { slide } from "svelte/transition";
     import { typewriter } from "$lib/transition/typewriter";
-    import { HelpCircle } from "lucide-svelte";
+    import { HelpCircle } from "@lucide/svelte";
 
     const SAMPLE_SLIDE_MS = 200;
 

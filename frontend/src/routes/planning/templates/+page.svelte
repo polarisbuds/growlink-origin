@@ -6,8 +6,7 @@
     import PlanningTabs from "$lib/components/PlanningTabs.svelte";
     import { validateTemplateForm } from "$lib/template-validation";
     import { ensureSession } from "$lib/session";
-    import Search from "lucide-svelte/icons/search";
-    import { Plus } from "lucide-svelte";
+    import { Search, Plus } from "@lucide/svelte";
 
     type Topic = {
         uuid?: string;

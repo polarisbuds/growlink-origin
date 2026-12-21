@@ -15,7 +15,7 @@
         type PlanningDirectoryUser,
     } from "$lib/planning-directory";
     import WorkspacePerson from "$lib/components/WorkspacePerson.svelte";
-    import ChevronRight from "lucide-svelte/icons/chevron-right";
+    import { ChevronRight } from "@lucide/svelte";
     import { goto } from "$app/navigation";
 
     type PeriodKey = Exclude<WorkspaceTab, "all">;

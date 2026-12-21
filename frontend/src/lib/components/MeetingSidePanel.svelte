@@ -6,8 +6,7 @@
     import SharerSelectModal from "$lib/components/SharerSelectModal.svelte";
     import WorkspacePerson from "$lib/components/WorkspacePerson.svelte";
     import UserStatusBadge from "$lib/components/UserStatusBadge.svelte";
-    import PanelRightClose from "lucide-svelte/icons/panel-right-close";
-    import PanelRightOpen from "lucide-svelte/icons/panel-right-open";
+    import { PanelRightClose, PanelRightOpen } from "@lucide/svelte";
     import { untrack } from "svelte";
 
     type DirectoryTeam = {

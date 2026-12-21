@@ -1,6 +1,6 @@
 <script lang="ts">
     import { themeOptions, applyTheme, THEME_KEY, DEFAULT_THEME } from "$lib/themes";
-    import ChevronDown from "lucide-svelte/icons/chevron-down";
+    import { ChevronDown } from "@lucide/svelte";
 
     let open = $state(false);
     let theme = $state(

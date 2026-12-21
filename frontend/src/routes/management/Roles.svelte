@@ -1,7 +1,7 @@
 <script lang="ts">
     import { api } from "$lib/api";
     import { showToast } from "$lib/toast";
-    import Trash2 from "lucide-svelte/icons/trash-2";
+    import { Trash2 } from "@lucide/svelte";
     import {
         loadOptions as loadOptionsApi,
         loadRoles as loadRolesApi,
