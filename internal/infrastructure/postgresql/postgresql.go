@@ -146,14 +146,14 @@ func backfillLineWorksMessageKind(db *gorm.DB) error {
 		return nil
 	}
 	for title, kind := range map[string]valueobject.LineWorksMessageKind{
-		"未提出":    valueobject.LineWorksMessageKindUnsubmitted,
-		"提出":     valueobject.LineWorksMessageKindSubmit,
-		"未実施":    valueobject.LineWorksMessageKindNotConducted,
-		"提出取消":   valueobject.LineWorksMessageKindCancelSubmitted,
-		"面談作成":   valueobject.LineWorksMessageKindCreateMeeting,
-		"面談日変更":  valueobject.LineWorksMessageKindSetImplementDate,
-		"面談日設定":  valueobject.LineWorksMessageKindSetImplementDate,
-		"面談日初期化": valueobject.LineWorksMessageKindClearImplementDate,
+		"未提出":   valueobject.LineWorksMessageKindUnsubmitted,
+		"提出":    valueobject.LineWorksMessageKindSubmit,
+		"未実施":   valueobject.LineWorksMessageKindNotConducted,
+		"提出取消":  valueobject.LineWorksMessageKindCancelSubmitted,
+		"面談作成":  valueobject.LineWorksMessageKindCreateMeeting,
+		"面談日変更": valueobject.LineWorksMessageKindSetImplementDate,
+		"面談日設定": valueobject.LineWorksMessageKindSetImplementDate,
+		"面談日削除": valueobject.LineWorksMessageKindClearImplementDate,
 	} {
 		if err := db.Model(&entity.LineWorksMessageSetting{}).
 			Where("title = ? AND (kind = 0 OR kind IS NULL)", title).

@@ -65,7 +65,7 @@ export const LINE_WORKS_MESSAGE_META = [
         allowsCtrl: true,
     },
     {
-        title: "面談日初期化",
+        title: "面談日削除",
         description: `面談の実施日を手動で削除したことを通知する通知文です。
 ・「メンター」が削除した場合は「メンティーにのみ」通知が送信されます。
 ・「メンティー」が削除した場合は「メンターにのみ」通知が送信されます。`,

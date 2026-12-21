@@ -52,7 +52,7 @@ func TestPreviewMessageCutsRoleBlock(t *testing.T) {
 func TestPreviewMessageMentorOnlyBlock(t *testing.T) {
 	uc := New(nil, nil, nil, nil)
 	got, err := uc.PreviewMessage(LineWorksMessagePreviewInput{
-		Title: "面談日初期化", Content: "{#mentor}メンターのみ表示部{/mentor}", Audience: "mentor",
+		Title: "面談日削除", Content: "{#mentor}メンターのみ表示部{/mentor}", Audience: "mentor",
 	})
 	if err != nil {
 		t.Fatal(err)

@@ -41,7 +41,7 @@ func LineWorksMessageKindFromTitle(title string) (LineWorksMessageKind, bool) {
 		return LineWorksMessageKindCreateMeeting, true
 	case "面談日設定":
 		return LineWorksMessageKindSetImplementDate, true
-	case "面談日初期化":
+	case "面談日削除":
 		return LineWorksMessageKindClearImplementDate, true
 	default:
 		return 0, false
@@ -63,7 +63,7 @@ func (k LineWorksMessageKind) DefaultTitle() string {
 	case LineWorksMessageKindSetImplementDate:
 		return "面談日設定"
 	case LineWorksMessageKindClearImplementDate:
-		return "面談日初期化"
+		return "面談日削除"
 	default:
 		return ""
 	}
