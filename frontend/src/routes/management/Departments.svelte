@@ -1095,7 +1095,7 @@
             <fieldset class="fieldset">
                 <legend class="fieldset-legend">親部署（任意）</legend>
                 <select
-                    class="select w-full"
+                    class="select w-full cursor-pointer"
                     bind:value={createDeptForm.parentDepartmentUuid}
                     aria-label="親部署（任意）">
                     <option value="">なし（ルート）</option>
@@ -1175,7 +1175,7 @@
             <fieldset class="fieldset">
                 <legend class="fieldset-legend">部署</legend>
                 <select
-                    class="select w-full"
+                    class="select w-full cursor-pointer"
                     value={createTeamForm.departmentUuid}
                     onchange={onCreateTeamDepartmentChange}
                     aria-label="部署">

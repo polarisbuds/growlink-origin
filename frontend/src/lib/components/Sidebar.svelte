@@ -40,11 +40,13 @@
         </div>
         {#if expanded}
             <div>
-                <div class="font-display text-sm font-semibold whitespace-nowrap" transition:fade>
+                <div
+                    class="font-display cursor-default text-sm font-semibold whitespace-nowrap"
+                    transition:fade>
                     Growlink
                 </div>
                 <div
-                    class="mt-0.5 text-[10px] text-base-content/50 whitespace-nowrap"
+                    class="cursor-default mt-0.5 text-[10px] text-base-content/50 whitespace-nowrap"
                     transition:fade>
                     1on1 ミーティング
                 </div>
@@ -55,7 +57,7 @@
         {#each navigation as item}
             {@const Icon = icons[item.icon] ?? Home}
             <button
-                class="flex h-11 w-full items-center gap-3 rounded-xl px-4 text-sm font-medium transition whitespace-nowrap {navLinkClass(
+                class="flex h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-4 text-sm font-medium transition whitespace-nowrap {navLinkClass(
                     item.active,
                 )}"
                 onclick={() => {
@@ -72,7 +74,7 @@
     </nav>
     <div class="mt-auto shrink-0 border-t border-base-300 p-3 overflow-x-hidden">
         <button
-            class="flex h-11 w-full items-center gap-3 rounded-xl px-4 text-sm font-medium transition whitespace-nowrap {navLinkClass(
+            class="flex h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-4 text-sm font-medium transition whitespace-nowrap {navLinkClass(
                 navSettings.active,
             )}"
             onclick={() => {

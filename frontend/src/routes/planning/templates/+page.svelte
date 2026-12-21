@@ -252,7 +252,11 @@
 
 <label class="input mt-4 flex max-w-md items-center gap-2">
     <Search class="h-4 w-4 shrink-0 opacity-50" />
-    <input type="search" class="grow" placeholder="タイトルで検索" bind:value={titleSearch} />
+    <input
+        type="search"
+        class="grow max-w-3xl"
+        placeholder="タイトルで検索"
+        bind:value={titleSearch} />
 </label>
 
 <div class="mt-4 space-y-2">
@@ -314,7 +318,7 @@
 </div>
 
 <dialog class="modal" class:modal-open={modalOpen}>
-    <div class="modal-box flex min-h-[50vh] max-h-[85vh] max-w-2xl flex-col !overflow-hidden p-0">
+    <div class="modal-box flex min-h-[50vh] max-h-[85vh] max-w-2xl flex-col overflow-hidden! p-0">
         <div
             class="flex shrink-0 items-start justify-between gap-2 border-b border-base-200 p-6 pb-2">
             <div class="min-w-0">
@@ -413,15 +417,12 @@
                 {/if}
                 <fieldset class="fieldset">
                     <legend class="fieldset-legend">タイトル</legend>
-                    <input
-                        class="input"
-                        bind:value={editForm.title}
-                        aria-label="タイトル" />
+                    <input class="input w-full" bind:value={editForm.title} aria-label="タイトル" />
                 </fieldset>
                 <fieldset class="fieldset">
                     <legend class="fieldset-legend">説明</legend>
                     <textarea
-                        class="textarea min-h-[4rem]"
+                        class="textarea min-h-16 w-full"
                         rows="3"
                         bind:value={editForm.description}
                         placeholder="このテンプレートの目的や使い方"
@@ -436,7 +437,7 @@
                                 bind:value={topic.question}
                                 placeholder="質問文" />
                             <textarea
-                                class="textarea textarea-sm min-h-[2.5rem] w-full placeholder-current"
+                                class="textarea textarea-sm min-h-10 w-full placeholder-current"
                                 rows="2"
                                 bind:value={topic.description}
                                 placeholder="説明（改行可能）"></textarea>
@@ -466,8 +467,12 @@
         <div
             class="modal-action shrink-0 border-t border-base-200 p-4 flex w-full justify-between items-center">
             <div>
-                {#if canEditDelete(active)}
-                    <button type="button" class="btn btn-error btn-outline" onclick={askDelete}>
+                {#if editMode && canEditDelete(active)}
+                    <button
+                        type="button"
+                        class="btn btn-error btn-outline"
+                        onclick={askDelete}
+                        disabled={!active?.isLock}>
                         削除
                     </button>
                 {/if}
@@ -480,7 +485,9 @@
             </div>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
+    <form
+        method="dialog"
+        class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={closeModal}>close</button>
     </form>
 </dialog>
@@ -496,7 +503,9 @@
             <button type="button" class="btn btn-error" onclick={confirmDelete}> 削除確定 </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
+    <form
+        method="dialog"
+        class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={() => (deleteOpen = false)}> close </button>
     </form>
 </dialog>

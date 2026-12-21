@@ -253,9 +253,7 @@
                         type="checkbox"
                         class="toggle toggle-primary"
                         bind:checked={form.notifyRemindEnabled} />
-                    <span class="label">
-                        回答の未提出・面談の未実施のリマインドを受け取る
-                    </span>
+                    <span class="label"> 回答の未提出・面談の未実施のリマインドを受け取る </span>
                 </label>
                 <label
                     class="label cursor-pointer justify-start gap-3 mt-2 rounded-2xl border border-base-300 px-4 py-3">

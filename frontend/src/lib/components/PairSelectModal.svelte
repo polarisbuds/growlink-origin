@@ -250,6 +250,8 @@
                     <MultiCheckSelect
                         {pickRootId}
                         items={nameFilterUsers}
+                        enableLabelTip={true}
+                        minWidth={300}
                         bind:selectedUuids={filterNameUuids}
                         labelOf={userLabelOf}
                         placeholder="すべて" />
@@ -259,6 +261,8 @@
                     <MultiCheckSelect
                         pickRootId={`${pickRootId}-dept`}
                         items={departments}
+                        enableLabelTip={true}
+                        minWidth={300}
                         bind:selectedUuids={filterDeptUuids}
                         labelOf={(d: Dept) => d.name}
                         placeholder="すべて" />
@@ -268,6 +272,8 @@
                     <MultiCheckSelect
                         pickRootId={`${pickRootId}-team`}
                         items={teamOptions}
+                        enableLabelTip={true}
+                        minWidth={300}
                         bind:selectedUuids={filterTeamUuids}
                         labelOf={(t: Team) => t.name}
                         placeholder="すべて" />
@@ -384,7 +390,9 @@
             <button type="button" class="btn btn-primary" onclick={apply}>適用</button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
+    <form
+        method="dialog"
+        class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={discardClose}>close</button>
     </form>
 </dialog>

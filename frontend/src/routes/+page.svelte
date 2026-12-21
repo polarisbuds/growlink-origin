@@ -5,7 +5,7 @@
     import type { PlanningDirectoryUser } from "$lib/planning-directory";
     import WorkspaceMeetingPeriodViews from "$lib/components/WorkspaceMeetingPeriodViews.svelte";
     import { workspace } from "$lib/stores/workspaceTab.svelte";
-    import { LayoutGrid, Table } from "@lucide/svelte";
+    import { LayoutGrid, Share2, Table, UserRound } from "@lucide/svelte";
 
     let tab = $state<"own" | "shared">("own");
     let viewMode = $derived(workspace.viewMode);
@@ -50,6 +50,29 @@
         <h1 class="font-display text-2xl font-semibold">ワークスペース</h1>
         <p class="mt-1 text-sm text-base-content/60">あなたの1on1と共有された1on1</p>
     </div>
+</div>
+
+<div class="flex justify-between mt-6 w-full">
+    <div role="tablist" class="tabs tabs-border max-w-3xl w-full">
+        <button
+            type="button"
+            role="tab"
+            class="tab flex-1 w-1/2 gap-2"
+            class:tab-active={tab === "own"}
+            onclick={() => (tab = "own")}>
+            <UserRound class="size-4 shrink-0" aria-hidden="true" />
+            あなたの1on1
+        </button>
+        <button
+            type="button"
+            role="tab"
+            class="tab flex-1 w-1/2 gap-2"
+            class:tab-active={tab === "shared"}
+            onclick={() => (tab = "shared")}>
+            <Share2 class="size-4 shrink-0" aria-hidden="true" />
+            共有された1on1
+        </button>
+    </div>
     <div class="join">
         <button
             type="button"
@@ -66,25 +89,6 @@
             <LayoutGrid class="h-4 w-4" />
         </button>
     </div>
-</div>
-
-<div role="tablist" class="tabs tabs-border mt-6 w-full max-w-2xl">
-    <button
-        type="button"
-        role="tab"
-        class="tab"
-        class:tab-active={tab === "own"}
-        onclick={() => (tab = "own")}>
-        あなたの1on1
-    </button>
-    <button
-        type="button"
-        role="tab"
-        class="tab"
-        class:tab-active={tab === "shared"}
-        onclick={() => (tab = "shared")}>
-        共有された1on1
-    </button>
 </div>
 
 {#if tab === "own"}

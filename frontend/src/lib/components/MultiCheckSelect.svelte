@@ -10,6 +10,10 @@
         placeholder = "すべて",
         pickRootId = "multi-check-select",
         inputClass = "input input-sm w-full text-left font-normal placeholder-current",
+        labelClass = "",
+        minWidth = 0,
+        maxWidth = undefined,
+        enableLabelTip = false,
         summaryLabelJoinedItems = false,
         summaryLabelSeparater = ", ",
     }: {
@@ -19,6 +23,10 @@
         placeholder?: string;
         pickRootId?: string;
         inputClass?: string;
+        labelClass?: string;
+        minWidth?: number;
+        maxWidth?: number;
+        enableLabelTip?: boolean;
         summaryLabelJoinedItems?: boolean;
         summaryLabelSeparater?: string;
     } = $props();
@@ -104,7 +112,7 @@
     <button
         bind:this={triggerEl}
         type="button"
-        class="{inputClass} flex min-h-10 items-center justify-between gap-2"
+        class="{inputClass} flex min-h-10 items-center justify-between gap-2 cursor-pointer"
         aria-haspopup="listbox"
         aria-expanded={open}
         onclick={() => (open = !open)}>
@@ -116,7 +124,7 @@
     {#if open}
         <div
             use:portal
-            use:floating={{ getTrigger: () => triggerEl }}
+            use:floating={{ getTrigger: () => triggerEl, minWidth: minWidth, maxWidth: maxWidth }}
             data-pick-root={pickRootId}
             data-pick-panel=""
             class="fixed z-1300 overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-lg">
@@ -143,6 +151,7 @@
             {/if}
             <ul class="max-h-48 overflow-y-auto py-1" role="listbox" aria-multiselectable="true">
                 {#each filtered as item (item.uuid)}
+                    {@const label = labelOf(item)}
                     <li>
                         <label
                             class="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm hover:bg-base-200/50">
@@ -155,7 +164,11 @@
                                         item.uuid,
                                         (e.currentTarget as HTMLInputElement).checked,
                                     )} />
-                            <span class="truncate">{labelOf(item)}</span>
+                            <span
+                                title={enableLabelTip ? label : undefined}
+                                class="truncate {labelClass}">
+                                {label}
+                            </span>
                         </label>
                     </li>
                 {/each}

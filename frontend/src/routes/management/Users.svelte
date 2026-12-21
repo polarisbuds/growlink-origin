@@ -3,11 +3,10 @@
     import { api } from "$lib/api";
     import { uploadUrl } from "$lib/path";
     import { showToast } from "$lib/toast";
-    import { Search, ChevronRight, ChevronDown } from "@lucide/svelte";
+    import { Search, ChevronRight, ChevronDown, Trash2 } from "@lucide/svelte";
     import MultiCheckSelect from "$lib/components/MultiCheckSelect.svelte";
     import { fade } from "svelte/transition";
     import Icon from "$lib/components/Icon.svelte";
-    import { Trash2 } from "@lucide/svelte";
     import {
         lastPageForTotal,
         visiblePageNumbers,
@@ -1106,6 +1105,8 @@
                 <MultiCheckSelect
                     pickRootId="management-user-dept"
                     items={options.departments}
+                    enableLabelTip={true}
+                    minWidth={300}
                     bind:selectedUuids={userDeptFilter}
                     labelOf={(d: OptionDepartment) => d.name}
                     placeholder="すべての部署" />
@@ -1113,7 +1114,7 @@
             <fieldset class="fieldset w-full sm:w-40 shrink-0">
                 <legend class="fieldset-legend">アカウント状態</legend>
                 <select
-                    class="select w-full"
+                    class="select w-full cursor-pointer"
                     bind:value={userAccountStatus}
                     aria-label="アカウント状態">
                     {#each USER_ACCOUNT_STATUS_OPTIONS as opt (opt.value)}
@@ -1438,7 +1439,7 @@
                         <fieldset class="fieldset">
                             <legend class="fieldset-legend">権限</legend>
                             <select
-                                class="select select-sm mt-1"
+                                class="select select-sm mt-1 cursor-pointer"
                                 bind:value={authoritySelect}
                                 disabled={userForm.deleted}
                                 aria-label="権限"
@@ -1453,7 +1454,7 @@
                         <fieldset class="fieldset">
                             <legend class="fieldset-legend">ロール</legend>
                             <select
-                                class="select select-sm mt-1"
+                                class="select select-sm mt-1 cursor-pointer"
                                 bind:value={systemRoleSelect}
                                 disabled={userForm.deleted}
                                 aria-label="ロール"
@@ -1481,7 +1482,7 @@
                         {#each userForm.departments as row, i (`user-dept-${i}`)}
                             <div class="flex items-center gap-1">
                                 <select
-                                    class="select select-sm flex-1"
+                                    class="select select-sm flex-1 cursor-pointer"
                                     value={row.departmentUuid}
                                     disabled={userForm.deleted}
                                     onchange={(e) =>
@@ -1495,7 +1496,7 @@
                                     {/each}
                                 </select>
                                 <select
-                                    class="select select-sm flex-1"
+                                    class="select select-sm flex-1 cursor-pointer"
                                     value={row.roleUuid}
                                     disabled={userForm.deleted}
                                     onchange={(e) =>
@@ -1535,7 +1536,7 @@
                             {#each userForm.teams as row, i (`user-team-${i}`)}
                                 <div class="flex items-center gap-2">
                                     <select
-                                        class="select select-sm flex-1"
+                                        class="select select-sm flex-1 cursor-pointer"
                                         bind:value={row.teamUuid}
                                         disabled={userForm.deleted}>
                                         <option value={0} selected> チームを選択 </option>
@@ -1628,7 +1629,10 @@
             {#if bulkDeptMode === "transfer"}
                 <fieldset class="fieldset">
                     <legend class="fieldset-legend">異動元</legend>
-                    <select class="select mt-1" bind:value={bulkDeptFromUuid} aria-label="異動元">
+                    <select
+                        class="select mt-1 cursor-pointer"
+                        bind:value={bulkDeptFromUuid}
+                        aria-label="異動元">
                         <option value="">部署を選択</option>
                         {#each bulkDeptFromChoices as d (`bulk-dept-from-${d.uuid}`)}
                             <option value={d.uuid}>{d.name}</option>
@@ -1637,7 +1641,10 @@
                 </fieldset>
                 <fieldset class="fieldset">
                     <legend class="fieldset-legend">異動先</legend>
-                    <select class="select mt-1" bind:value={bulkDeptToUuid} aria-label="異動先">
+                    <select
+                        class="select mt-1 cursor-pointer"
+                        bind:value={bulkDeptToUuid}
+                        aria-label="異動先">
                         <option value="">部署を選択</option>
                         {#each options.departments as d (`bulk-dept-to-${d.uuid}`)}
                             <option value={d.uuid}>{d.name}</option>
@@ -1647,7 +1654,10 @@
             {:else if bulkDeptMode === "add"}
                 <fieldset class="fieldset">
                     <legend class="fieldset-legend">追加先</legend>
-                    <select class="select mt-1" bind:value={bulkDeptToUuid} aria-label="追加先">
+                    <select
+                        class="select mt-1 cursor-pointer"
+                        bind:value={bulkDeptToUuid}
+                        aria-label="追加先">
                         <option value="">部署を選択</option>
                         {#each options.departments as d (`bulk-dept-add-${d.uuid}`)}
                             <option value={d.uuid}>{d.name}</option>
@@ -1658,7 +1668,7 @@
                 <fieldset class="fieldset">
                     <legend class="fieldset-legend">除外する部署</legend>
                     <select
-                        class="select mt-1"
+                        class="select mt-1 cursor-pointer"
                         bind:value={bulkDeptFromUuid}
                         aria-label="除外する部署">
                         <option value="">部署を選択</option>
@@ -1726,7 +1736,7 @@
                 {#each createUserForm.departments as row, i (`new-user-dept-${i}`)}
                     <div class="flex items-center gap-2">
                         <select
-                            class="select select-sm flex-1"
+                            class="select select-sm flex-1 cursor-pointer"
                             bind:value={row.departmentUuid}
                             onchange={onCreateDepartmentChange}>
                             <option value="">部署を選択</option>
@@ -1734,7 +1744,9 @@
                                 <option value={d.uuid}>{d.name}</option>
                             {/each}
                         </select>
-                        <select class="select select-sm flex-1" bind:value={row.roleUuid}>
+                        <select
+                            class="select select-sm flex-1 cursor-pointer"
+                            bind:value={row.roleUuid}>
                             <option value="">役職を選択</option>
                             {#each options.roles as r (`new-role-opt-${i}-${r.uuid}`)}
                                 <option value={r.uuid}>{r.name}</option>
@@ -1762,7 +1774,9 @@
                     </div>
                     {#each createUserForm.teams as row, i (`new-user-team-${i}`)}
                         <div class="flex items-center gap-2">
-                            <select class="select select-sm flex-1" bind:value={row.teamUuid}>
+                            <select
+                                class="select select-sm flex-1 cursor-pointer"
+                                bind:value={row.teamUuid}>
                                 <option value={0} selected>チームを選択</option>
                                 {#each teamChoices(createUserForm.departments, createUserForm.teams, i) as t (`new-team-opt-${i}-${t.uuid}`)}
                                     <option value={t.uuid}>{t.name}</option>

@@ -11,6 +11,7 @@
         type RemindSettings,
         type LineWorksMessageRow,
     } from "$lib/management-notifies";
+    import { MessageSquareText, Send } from "@lucide/svelte";
 
     let {
         remind = $bindable<RemindSettings>({
@@ -249,215 +250,217 @@
     }
 </script>
 
-<div
-    class="mt-6"
-    class:max-w-4xl={remindSection === "send"}
-    class:max-w-7xl={remindSection === "messages"}>
-    {#if notifiesLoading}
-        <div class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm space-y-3">
-            {#each Array(4) as _, i (i)}
-                <div class="skeleton h-10 w-full rounded-xl"></div>
-            {/each}
-        </div>
-    {:else}
-        <div role="tablist" class="tabs tabs-border mb-4 max-w-6xl w-full">
-            <button
-                type="button"
-                role="tab"
-                class="tab w-1/2"
-                class:tab-active={remindSection === "send"}
-                onclick={() => (remindSection = "send")}>
-                送信設定
-            </button>
-            <button
-                type="button"
-                role="tab"
-                class="tab w-1/2"
-                class:tab-active={remindSection === "messages"}
-                onclick={() => (remindSection = "messages")}>
-                通知文
-            </button>
-        </div>
+<div class="mt-6">
+    <div role="tablist" class="tabs tabs-border mb-4 max-w-5xl w-full">
+        <button
+            type="button"
+            role="tab"
+            class="tab w-1/2 flex-1 gap-2"
+            class:tab-active={remindSection === "send"}
+            onclick={() => (remindSection = "send")}>
+            <Send class="size-4 shrink-0" aria-hidden="true" />
+            送信設定
+        </button>
+        <button
+            type="button"
+            role="tab"
+            class="tab w-1/2 flex-1 gap-2"
+            class:tab-active={remindSection === "messages"}
+            onclick={() => (remindSection = "messages")}>
+            <MessageSquareText class="size-4 shrink-0" aria-hidden="true" />
+            通知文
+        </button>
+    </div>
 
-        {#if remindSection === "send"}
-            <div class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm space-y-5">
-                <div class="flex gap-4">
-                    <fieldset class="fieldset w-full">
-                        <legend class="fieldset-legend">送信開始週</legend>
-                        <select
-                            class="select w-full"
-                            bind:value={remind.notifyStartWeek}
-                            aria-label="送信開始週">
-                            {#each [1, 2, 3, 4, 5] as n (n)}
-                                <option value={n}>第{n}週から</option>
-                            {/each}
-                        </select>
-                    </fieldset>
-                    <fieldset class="fieldset w-full">
-                        <legend class="fieldset-legend">
-                            送信曜日 ※祝日の場合は翌日に送信されます
-                        </legend>
-                        <MultiCheckSelect
-                            pickRootId="management-remind-weekday"
-                            items={REMIND_WEEKDAY_ITEMS}
-                            bind:selectedUuids={remindWeekdaySelectedUuids}
-                            labelOf={(item) => item.label}
-                            placeholder="通知を送信する曜日を選択"
-                            summaryLabelJoinedItems={true}
-                            inputClass="input w-full text-left font-normal placeholder-current" />
-                    </fieldset>
-                </div>
-                <fieldset class="fieldset">
-                    <legend class="fieldset-legend">送信時刻</legend>
-                    <input
-                        type="time"
-                        class="input"
-                        bind:value={remind.notifyTime}
-                        aria-label="送信時刻" />
-                </fieldset>
-                <div class="flex justify-end pt-2">
-                    <button type="button" class="btn btn-primary" onclick={saveRemind}>
-                        保存
-                    </button>
-                </div>
+    <div class:max-w-5xl={remindSection === "send"} class:max-w-7xl={remindSection === "messages"}>
+        {#if notifiesLoading}
+            <div class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm space-y-3">
+                {#each Array(4) as _, i (i)}
+                    <div class="skeleton h-10 w-full rounded-xl"></div>
+                {/each}
             </div>
         {:else}
-            <div class="grid items-start gap-4 lg:grid-cols-5">
-                <div
-                    class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm lg:col-span-3">
-                    <div role="tablist" class="tabs tabs-box bg-base-200/60 mb-4">
-                        {#each lineWorksMessages as m (m.uuid)}
-                            <button
-                                type="button"
-                                role="tab"
-                                class="tab"
-                                class:tab-active={lineWorksMessageTab === m.uuid}
-                                disabled={lineworksNotifyMessageIsInvalid}
-                                onclick={() => (lineWorksMessageTab = m.uuid)}>
-                                {m.title}
-                            </button>
-                        {/each}
-                    </div>
-                    <p class="text-sm text-base-content/60 whitespace-pre-wrap break-all mb-4">
-                        {lineworksNotifyMessage}
-                    </p>
-                    <div class="space-y-3">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-sm font-medium text-base-content/70"> 挿入 </span>
-                            {#each LINE_WORKS_PLACEHOLDERS as ph (ph.token)}
-                                <button
-                                    type="button"
-                                    class="btn btn-outline btn-xs"
-                                    onclick={() => insertLineWorksPlaceholder(ph.token)}>
-                                    {ph.label}
-                                </button>
-                            {/each}
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-sm font-medium text-base-content/70"> 制御 </span>
-                            {#each LINE_WORKS_CTRL_PLACEHOLDERS as ph (ph.token)}
-                                <button
-                                    type="button"
-                                    class="btn btn-outline btn-xs tooltip"
-                                    data-tip={ph.tip}
-                                    disabled={!selectedLineWorksMessage?.allowsCtrl}
-                                    onclick={() =>
-                                        insertLineWorksCtrlPlaceholder(ph.token, ph.backCnt)}>
-                                    {ph.label}
-                                </button>
-                            {/each}
-                        </div>
-                        <fieldset class="fieldset">
-                            <legend class="fieldset-legend">本文</legend>
-                            <textarea
-                                class="textarea min-h-40 font-mono text-sm leading-relaxed w-full"
-                                value={lineWorksMessageContent(lineWorksMessageTab)}
-                                oninput={(e) =>
-                                    updateLineWorksMessageContent(
-                                        lineWorksMessageTab,
-                                        (e.currentTarget as HTMLTextAreaElement).value,
-                                    )}
-                                bind:this={lineWorksMessageBodyEl}
-                                aria-label="本文"></textarea>
+            {#if remindSection === "send"}
+                <div class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm space-y-5">
+                    <div class="flex gap-4">
+                        <fieldset class="fieldset w-full">
+                            <legend class="fieldset-legend">送信開始週</legend>
+                            <select
+                                class="select w-full cursor-pointer"
+                                bind:value={remind.notifyStartWeek}
+                                aria-label="送信開始週">
+                                {#each [1, 2, 3, 4, 5] as n (n)}
+                                    <option value={n}>第{n}週から</option>
+                                {/each}
+                            </select>
+                        </fieldset>
+                        <fieldset class="fieldset w-full">
+                            <legend class="fieldset-legend">
+                                送信曜日 ※祝日の場合は翌日に送信されます
+                            </legend>
+                            <MultiCheckSelect
+                                pickRootId="management-remind-weekday"
+                                items={REMIND_WEEKDAY_ITEMS}
+                                bind:selectedUuids={remindWeekdaySelectedUuids}
+                                labelOf={(item) => item.label}
+                                placeholder="通知を送信する曜日を選択"
+                                summaryLabelJoinedItems={true}
+                                inputClass="input w-full text-left font-normal placeholder-current" />
                         </fieldset>
                     </div>
-                    <div class="flex justify-between gap-3 pt-4">
-                        <div class="items-center">
-                            {#if lineworksNotifyMessageIsInvalid}
-                                <p class="text-sm text-error" transition:fade>
-                                    制御タグが閉じられていないか、入れ子になっています。修正するまでタブの移動と保存はできません。
-                                </p>
-                            {/if}
-                        </div>
-                        <div class="flex shrink-0 gap-2">
-                            <button
-                                type="button"
-                                class="btn"
-                                disabled={lineworksNotifyMessageIsInvalid}
-                                onclick={refreshLineWorksPreview}>
-                                プレビュー
-                            </button>
-                            <button
-                                type="button"
-                                class="btn btn-primary"
-                                disabled={lineworksNotifyMessageIsInvalid}
-                                onclick={saveLineWorksMessages}>
-                                保存
-                            </button>
-                        </div>
+                    <fieldset class="fieldset">
+                        <legend class="fieldset-legend">送信時刻</legend>
+                        <input
+                            type="time"
+                            class="input w-full"
+                            bind:value={remind.notifyTime}
+                            aria-label="送信時刻" />
+                    </fieldset>
+                    <div class="flex justify-end pt-2">
+                        <button type="button" class="btn btn-primary" onclick={saveRemind}>
+                            保存
+                        </button>
                     </div>
                 </div>
-                <div
-                    class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm h-full lg:col-span-2">
-                    <div class="join">
-                        <button
-                            type="button"
-                            class="btn btn-xs join-item"
-                            class:btn-active={lineWorksPreviewAudience === "mentor"}
-                            onclick={() => (lineWorksPreviewAudience = "mentor")}
-                            disabled={!selectedLineWorksMessage?.allowsCtrl}>
-                            メンターへの通知文
-                        </button>
-                        <button
-                            type="button"
-                            class="btn btn-xs join-item"
-                            class:btn-active={lineWorksPreviewAudience === "mentee"}
-                            onclick={() => (lineWorksPreviewAudience = "mentee")}
-                            disabled={!selectedLineWorksMessage?.allowsCtrl}>
-                            メンティへの通知文
-                        </button>
-                    </div>
-                    {#key lineWorksPreviewText}
-                        <div class="chat chat-start mt-2">
-                            <div class="chat-header flex gap-4 items-baseline">
-                                growlink
-                                <time class="text-xs opacity-50">
-                                    {new Intl.DateTimeFormat("sv-SE", {
-                                        timeZone: "Asia/Tokyo",
-                                        year: "numeric",
-                                        month: "2-digit",
-                                        day: "2-digit",
-                                        hour: "2-digit",
-                                        minute: "2-digit",
-                                    }).format(new Date())}
-                                </time>
+            {:else}
+                <div class="grid items-start gap-4 lg:grid-cols-5">
+                    <div
+                        class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm lg:col-span-3">
+                        <div role="tablist" class="tabs tabs-box bg-base-200/60 mb-4">
+                            {#each lineWorksMessages as m (m.uuid)}
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    class="tab flex-1"
+                                    class:tab-active={lineWorksMessageTab === m.uuid}
+                                    disabled={lineworksNotifyMessageIsInvalid}
+                                    onclick={() => (lineWorksMessageTab = m.uuid)}>
+                                    {m.title}
+                                </button>
+                            {/each}
+                        </div>
+                        <p class="text-sm text-base-content/60 whitespace-pre-wrap break-all mb-4">
+                            {lineworksNotifyMessage}
+                        </p>
+                        <div class="space-y-3">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-sm font-medium text-base-content/70"> 挿入 </span>
+                                {#each LINE_WORKS_PLACEHOLDERS as ph (ph.token)}
+                                    <button
+                                        type="button"
+                                        class="btn btn-outline btn-xs"
+                                        onclick={() => insertLineWorksPlaceholder(ph.token)}>
+                                        {ph.label}
+                                    </button>
+                                {/each}
                             </div>
-                            <div class="chat-image avatar self-start mt-5">
-                                <div class="w-10 rounded-full">
-                                    <Logo class="h-10 w-10 rounded-full" />
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-sm font-medium text-base-content/70"> 制御 </span>
+                                {#each LINE_WORKS_CTRL_PLACEHOLDERS as ph (ph.token)}
+                                    <button
+                                        type="button"
+                                        class="btn btn-outline btn-xs tooltip"
+                                        data-tip={ph.tip}
+                                        disabled={!selectedLineWorksMessage?.allowsCtrl}
+                                        onclick={() =>
+                                            insertLineWorksCtrlPlaceholder(ph.token, ph.backCnt)}>
+                                        {ph.label}
+                                    </button>
+                                {/each}
+                            </div>
+                            <fieldset class="fieldset">
+                                <legend class="fieldset-legend">本文</legend>
+                                <textarea
+                                    class="textarea min-h-40 font-mono text-sm leading-relaxed w-full"
+                                    value={lineWorksMessageContent(lineWorksMessageTab)}
+                                    oninput={(e) =>
+                                        updateLineWorksMessageContent(
+                                            lineWorksMessageTab,
+                                            (e.currentTarget as HTMLTextAreaElement).value,
+                                        )}
+                                    bind:this={lineWorksMessageBodyEl}
+                                    aria-label="本文"></textarea>
+                            </fieldset>
+                        </div>
+                        <div class="flex justify-between gap-3 pt-4">
+                            <div class="items-center">
+                                {#if lineworksNotifyMessageIsInvalid}
+                                    <p class="text-sm text-error" transition:fade>
+                                        制御タグが閉じられていないか、入れ子になっています。修正するまでタブの移動と保存はできません。
+                                    </p>
+                                {/if}
+                            </div>
+                            <div class="flex shrink-0 gap-2">
+                                <button
+                                    type="button"
+                                    class="btn"
+                                    disabled={lineworksNotifyMessageIsInvalid}
+                                    onclick={refreshLineWorksPreview}>
+                                    プレビュー
+                                </button>
+                                <button
+                                    type="button"
+                                    class="btn btn-primary"
+                                    disabled={lineworksNotifyMessageIsInvalid}
+                                    onclick={saveLineWorksMessages}>
+                                    保存
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div
+                        class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm h-full lg:col-span-2">
+                        <div class="join">
+                            <button
+                                type="button"
+                                class="btn btn-xs join-item"
+                                class:btn-active={lineWorksPreviewAudience === "mentor"}
+                                onclick={() => (lineWorksPreviewAudience = "mentor")}
+                                disabled={!selectedLineWorksMessage?.allowsCtrl}>
+                                メンターへの通知文
+                            </button>
+                            <button
+                                type="button"
+                                class="btn btn-xs join-item"
+                                class:btn-active={lineWorksPreviewAudience === "mentee"}
+                                onclick={() => (lineWorksPreviewAudience = "mentee")}
+                                disabled={!selectedLineWorksMessage?.allowsCtrl}>
+                                メンティへの通知文
+                            </button>
+                        </div>
+                        {#key lineWorksPreviewText}
+                            <div class="chat chat-start mt-2">
+                                <div class="chat-header flex gap-4 items-baseline">
+                                    growlink
+                                    <time class="text-xs opacity-50">
+                                        {new Intl.DateTimeFormat("sv-SE", {
+                                            timeZone: "Asia/Tokyo",
+                                            year: "numeric",
+                                            month: "2-digit",
+                                            day: "2-digit",
+                                            hour: "2-digit",
+                                            minute: "2-digit",
+                                        }).format(new Date())}
+                                    </time>
+                                </div>
+                                <div class="chat-image avatar self-start mt-5">
+                                    <div class="w-10 rounded-full">
+                                        <Logo class="h-10 w-10 rounded-full" />
+                                    </div>
+                                </div>
+                                <div
+                                    class="chat-bubble chat-bubble-info whitespace-pre-wrap break-all">
+                                    <span in:typewriter={{ speed: 5 }}>
+                                        {lineWorksPreviewText}
+                                    </span>
                                 </div>
                             </div>
-                            <div class="chat-bubble chat-bubble-info whitespace-pre-wrap break-all">
-                                <span in:typewriter={{ speed: 5 }}>
-                                    {lineWorksPreviewText}
-                                </span>
-                            </div>
-                        </div>
-                    {/key}
+                        {/key}
+                    </div>
                 </div>
-            </div>
+            {/if}
         {/if}
-    {/if}
+    </div>
 </div>
 
 <style>
@@ -467,6 +470,6 @@
         width: 1rem;
     }
     .chat-start .chat-bubble {
-        border-end-start-radius: 1rem;
+        border-end-start-radius: 0.25rem;
     }
 </style>

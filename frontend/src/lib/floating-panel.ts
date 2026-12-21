@@ -13,6 +13,8 @@ export function portal(node: HTMLElement) {
 
 export type FloatingParams = {
     getTrigger: () => HTMLElement | null;
+    maxWidth?: number;
+    minWidth?: number;
 };
 
 export function floating(node: HTMLElement, params: FloatingParams) {
@@ -26,9 +28,17 @@ export function floating(node: HTMLElement, params: FloatingParams) {
         const spaceBelow = window.innerHeight - rect.bottom - GAP_PX;
         const openUp = spaceBelow < PANEL_FLIP_HEIGHT_PX && rect.top > spaceBelow;
 
-        node.style.left = `${rect.left}px`;
-        node.style.width = `${rect.width}px`;
-        node.style.maxWidth = `${rect.width}px`;
+        const viewportMax = window.innerWidth - GAP_PX * 2;
+        const width = Math.min(
+            Math.max(rect.width, current.minWidth ?? 0),
+            current.maxWidth ?? viewportMax,
+            viewportMax,
+        );
+        const left = Math.max(GAP_PX, Math.min(rect.left, window.innerWidth - width - GAP_PX));
+
+        node.style.left = `${left}px`;
+        node.style.width = `${width}px`;
+        node.style.maxWidth = `${width}px`;
 
         if (openUp) {
             node.style.top = "auto";

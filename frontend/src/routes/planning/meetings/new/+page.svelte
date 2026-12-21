@@ -947,7 +947,7 @@
                     <fieldset class="fieldset">
                         <legend class="fieldset-legend">実施週</legend>
                         <select
-                            class="select mt-1"
+                            class="select mt-1 cursor-pointer"
                             bind:value={form.week}
                             aria-label="実施週">
                             <option value={1}>第1週</option>
@@ -960,7 +960,7 @@
                     <fieldset class="fieldset">
                         <legend class="fieldset-legend">曜日</legend>
                         <select
-                            class="select mt-1"
+                            class="select mt-1 cursor-pointer"
                             bind:value={form.weekday}
                             aria-label="曜日">
                             <option value={1}>月曜</option>
@@ -1086,7 +1086,9 @@
             </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
+    <form
+        method="dialog"
+        class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" aria-label="閉じる" onclick={() => (departmentModalOpen = false)}
         ></button>
     </form>
@@ -1114,7 +1116,9 @@
             </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
+    <form
+        method="dialog"
+        class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" aria-label="閉じる" onclick={() => (teamPickModalOpen = false)}
         ></button>
     </form>
@@ -1142,7 +1146,9 @@
             </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
+    <form
+        method="dialog"
+        class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" aria-label="閉じる" onclick={() => (managedTeamModalOpen = false)}
         ></button>
     </form>

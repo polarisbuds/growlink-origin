@@ -15,8 +15,16 @@
         type PlanningDirectoryUser,
     } from "$lib/planning-directory";
     import WorkspacePerson from "$lib/components/WorkspacePerson.svelte";
-    import { ChevronRight } from "@lucide/svelte";
+    import {
+        ChevronRight,
+        CalendarDays,
+        CalendarClock,
+        RotateCcwClock,
+        LayoutList,
+    } from "@lucide/svelte";
     import { goto } from "$app/navigation";
+    import type { Component } from "svelte";
+    import type { LucideProps } from "@lucide/svelte";
 
     type PeriodKey = Exclude<WorkspaceTab, "all">;
     type MeetingTarget = "all" | "mentor" | "mentee";
@@ -54,24 +62,28 @@
         tabLabel: string;
         sectionTitle: string;
         empty: string;
+        icon: Component<LucideProps>;
     }[] = [
         {
             key: "thisMonth",
             tabLabel: "今月",
             sectionTitle: "今月の面談",
             empty: "今月の面談はありません",
+            icon: CalendarDays,
         },
         {
             key: "planned",
             tabLabel: "これから",
             sectionTitle: "予定済みの面談",
             empty: "予定されている面談はありません",
+            icon: CalendarClock,
         },
         {
             key: "past",
             tabLabel: "これまで",
             sectionTitle: "過去の面談",
             empty: "面談の履歴はありません",
+            icon: RotateCcwClock,
         },
     ];
 
@@ -91,13 +103,14 @@
 </script>
 
 <div class="mt-6 flex flex-wrap items-end justify-between gap-3 w-full">
-    <div role="tablist" class="tabs tabs-lift max-w-2xl w-full">
+    <div role="tablist" class="tabs tabs-lift max-w-3xl w-full">
         <button
             type="button"
             role="tab"
-            class="tab"
+            class="tab flex-1 gap-2"
             class:tab-active={periodTab === "all"}
             onclick={() => workspace.changeTab("all")}>
+            <LayoutList class="size-4 shrink-0" aria-hidden="true" />
             すべて
             <div class="badge badge-sm">
                 {rangedMeetings.length}
@@ -107,9 +120,10 @@
             <button
                 type="button"
                 role="tab"
-                class="tab"
+                class="tab flex-1 gap-2"
                 class:tab-active={periodTab === section.key}
                 onclick={() => workspace.changeTab(section.key)}>
+                <section.icon class="size-4 shrink-0" aria-hidden="true" />
                 {section.tabLabel}
                 <div class="badge badge-sm">
                     {periods[section.key].length}
@@ -138,7 +152,7 @@
             <fieldset class="fieldset">
                 <legend class="fieldset-legend">表示対象</legend>
                 <select
-                    class="select select-sm min-w-40"
+                    class="select select-sm min-w-40 cursor-pointer"
                     bind:value={meetingTarget}
                     onchange={() => onMeetingTargetChange?.()}
                     aria-label="表示対象">
@@ -152,80 +166,82 @@
 </div>
 
 {#snippet meetingTable(items: MeetingListItem[], empty: string)}
-    <div class="overflow-x-auto rounded-3xl border border-base-300 bg-base-100 shadow-sm">
-        <table class="table">
-            <thead>
-                <tr class="text-base-content/70">
-                    <th>部署</th>
-                    <th>メンター</th>
-                    <th>部署</th>
-                    <th>メンティー</th>
-                    <th>テンプレート</th>
-                    <th>状態</th>
-                    <th>実施予定日</th>
-                    <th class="text-right">操作</th>
-                </tr>
-            </thead>
-            <tbody>
-                {#each items as item (item.uuid)}
-                    {@const mentor = item.pairing?.mentor ?? {}}
-                    {@const mentee = item.pairing?.mentee ?? {}}
-                    <tr
-                        class="hover:bg-base-200/40 cursor-pointer"
-                        onclick={() => gotoWithBase(`/meetings/${item.uuid}`)}
-                        onkeydown={(e) =>
-                            e.key === "Enter" && gotoWithBase(`/meetings/${item.uuid}`)}>
-                        <td class="text-sm whitespace-nowrap">
-                            {departmentNameForUser(item.pairing?.mentor?.uuid, deptMaps) || "—"}
-                        </td>
-                        <td>
-                            <WorkspacePerson
-                                userUuid={item.pairing?.mentor?.uuid}
-                                name={item.pairing?.mentor?.name}
-                                status={userStatus(mentor)}
-                                {directoryUsers}
-                                {deptMaps}
-                                showDepartment={false} />
-                        </td>
-                        <td class="text-sm whitespace-nowrap">
-                            {departmentNameForUser(item.pairing?.mentee?.uuid, deptMaps) || "—"}
-                        </td>
-                        <td>
-                            <WorkspacePerson
-                                userUuid={item.pairing?.mentee?.uuid}
-                                name={item.pairing?.mentee?.name}
-                                status={userStatus(mentee)}
-                                {directoryUsers}
-                                {deptMaps}
-                                showDepartment={false} />
-                        </td>
-                        <td>{item.template?.title || "1on1"}</td>
-                        <td>
-                            <span class="badge badge-sm {statusBadge(item.status ?? 0)}">
-                                {statusLabel(item.status ?? 0)}
-                            </span>
-                        </td>
-                        <td class="whitespace-nowrap">
-                            {item.implementedAtString ?? "-"}
-                        </td>
-                        <td class="text-right">
-                            <div class="flex flex-wrap justify-end gap-1">
-                                {#if canUserAnswerMeeting(item, currentUserUuid)}
-                                    <button class="btn btn-xs btn-primary"> 記入 </button>
-                                {:else}
-                                    <button class="btn btn-xs btn-ghost"> 閲覧 </button>
-                                {/if}
-                            </div>
-                        </td>
+    <div class="mt-4">
+        <div class="overflow-x-auto rounded-3xl border border-base-300 bg-base-100 shadow-sm">
+            <table class="table">
+                <thead>
+                    <tr class="text-base-content/70">
+                        <th>部署</th>
+                        <th>メンター</th>
+                        <th>部署</th>
+                        <th>メンティー</th>
+                        <th>テンプレート</th>
+                        <th>状態</th>
+                        <th>実施予定日</th>
+                        <th class="text-right">操作</th>
                     </tr>
-                {/each}
-            </tbody>
-        </table>
-        {#if items.length === 0}
-            <p class="p-8 text-center text-sm text-base-content/50">
-                {empty}
-            </p>
-        {/if}
+                </thead>
+                <tbody>
+                    {#each items as item (item.uuid)}
+                        {@const mentor = item.pairing?.mentor ?? {}}
+                        {@const mentee = item.pairing?.mentee ?? {}}
+                        <tr
+                            class="hover:bg-base-200/40 cursor-pointer"
+                            onclick={() => gotoWithBase(`/meetings/${item.uuid}`)}
+                            onkeydown={(e) =>
+                                e.key === "Enter" && gotoWithBase(`/meetings/${item.uuid}`)}>
+                            <td class="text-sm whitespace-nowrap">
+                                {departmentNameForUser(item.pairing?.mentor?.uuid, deptMaps) || "—"}
+                            </td>
+                            <td>
+                                <WorkspacePerson
+                                    userUuid={item.pairing?.mentor?.uuid}
+                                    name={item.pairing?.mentor?.name}
+                                    status={userStatus(mentor)}
+                                    {directoryUsers}
+                                    {deptMaps}
+                                    showDepartment={false} />
+                            </td>
+                            <td class="text-sm whitespace-nowrap">
+                                {departmentNameForUser(item.pairing?.mentee?.uuid, deptMaps) || "—"}
+                            </td>
+                            <td>
+                                <WorkspacePerson
+                                    userUuid={item.pairing?.mentee?.uuid}
+                                    name={item.pairing?.mentee?.name}
+                                    status={userStatus(mentee)}
+                                    {directoryUsers}
+                                    {deptMaps}
+                                    showDepartment={false} />
+                            </td>
+                            <td>{item.template?.title || "1on1"}</td>
+                            <td>
+                                <span class="badge badge-sm {statusBadge(item.status ?? 0)}">
+                                    {statusLabel(item.status ?? 0)}
+                                </span>
+                            </td>
+                            <td class="whitespace-nowrap">
+                                {item.implementedAtString ?? "-"}
+                            </td>
+                            <td class="text-right">
+                                <div class="flex flex-wrap justify-end gap-1">
+                                    {#if canUserAnswerMeeting(item, currentUserUuid)}
+                                        <button class="btn btn-xs btn-primary"> 記入 </button>
+                                    {:else}
+                                        <button class="btn btn-xs btn-ghost"> 閲覧 </button>
+                                    {/if}
+                                </div>
+                            </td>
+                        </tr>
+                    {/each}
+                </tbody>
+            </table>
+            {#if items.length === 0}
+                <p class="p-8 text-center text-sm text-base-content/50">
+                    {empty}
+                </p>
+            {/if}
+        </div>
     </div>
 {/snippet}
 
@@ -304,18 +320,14 @@
                 {section.sectionTitle}
             </h2>
             {#if viewMode === "table"}
-                <div class="mt-4">
-                    {@render meetingTable(items, section.empty)}
-                </div>
+                {@render meetingTable(items, section.empty)}
             {:else}
                 {@render meetingCards(items, section.empty)}
             {/if}
         </section>
     {/each}
 {:else if viewMode === "table"}
-    <div class="mt-4">
-        {@render meetingTable(singleItems, activeSection?.empty ?? "面談はありません")}
-    </div>
+    {@render meetingTable(singleItems, activeSection?.empty ?? "面談はありません")}
 {:else}
     {@render meetingCards(singleItems, activeSection?.empty ?? "面談はありません")}
 {/if}

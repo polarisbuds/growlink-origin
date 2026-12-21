@@ -407,18 +407,13 @@
 <PlanningTabs active="meetings" />
 
 <div class="mt-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
-    <!-- TODO; 公式が推奨する形（今回は未実施へと移行（デザインの確認後））
-        <fieldset class="fieldset">
-            <legend>名前</legend>
-            <label class="label" for="name">名前</label>
-            <input id="name" class="input" />
-        </fieldset>
-    -->
     <fieldset class="fieldset">
         <legend class="fieldset-legend">メンター</legend>
         <MultiCheckSelect
             pickRootId="meeting-list-mentor"
             items={directoryUsers}
+            enableLabelTip={true}
+            minWidth={300}
             bind:selectedUuids={filterMentorUuids}
             labelOf={userOptionLabel}
             placeholder="すべて" />
@@ -428,6 +423,8 @@
         <MultiCheckSelect
             pickRootId="meeting-list-mentee"
             items={directoryUsers}
+            enableLabelTip={true}
+            minWidth={300}
             bind:selectedUuids={filterMenteeUuids}
             labelOf={userOptionLabel}
             placeholder="すべて" />
@@ -437,6 +434,8 @@
         <MultiCheckSelect
             pickRootId="meeting-list-dept"
             items={departments}
+            enableLabelTip={true}
+            minWidth={300}
             bind:selectedUuids={filterDeptUuids}
             labelOf={departmentOptionLabel}
             placeholder="すべて" />
@@ -445,7 +444,7 @@
         <fieldset class="fieldset">
             <legend class="fieldset-legend">状態</legend>
             <select
-                class="select select-sm"
+                class="select select-sm cursor-pointer"
                 bind:value={filterStatus}
                 aria-label="状態">
                 <option value="">すべて</option>
@@ -557,7 +556,7 @@
                     <th>
                         <button
                             type="button"
-                            class="font-semibold hover:text-primary"
+                            class="font-semibold hover:text-primary cursor-pointer"
                             onclick={toggleDateDir}>
                             実施日{sortIndicator("date", "date", dateDir)}
                         </button>
@@ -700,11 +699,7 @@
         <h3 class="font-bold text-lg">実施日を変更</h3>
         <fieldset class="fieldset mt-4">
             <legend class="fieldset-legend">実施日</legend>
-            <input
-                type="date"
-                class="input"
-                bind:value={bulkDateValue}
-                aria-label="実施日" />
+            <input type="date" class="input" bind:value={bulkDateValue} aria-label="実施日" />
         </fieldset>
         <div class="modal-action">
             <button type="button" class="btn btn-ghost" onclick={() => (dateModalOpen = false)}>
@@ -719,7 +714,9 @@
             </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
+    <form
+        method="dialog"
+        class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={() => (dateModalOpen = false)}> close </button>
     </form>
 </dialog>
@@ -742,7 +739,9 @@
             </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
+    <form
+        method="dialog"
+        class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={() => (bulkDeleteOpen = false)}> close </button>
     </form>
 </dialog>

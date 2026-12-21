@@ -60,15 +60,12 @@
     <div class="mt-6 space-y-4 rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm">
         <fieldset class="fieldset">
             <legend class="fieldset-legend">タイトル</legend>
-            <input
-                class="input"
-                bind:value={title}
-                aria-label="タイトル" />
+            <input class="input w-full" bind:value={title} aria-label="タイトル" />
         </fieldset>
         <fieldset class="fieldset">
             <legend class="fieldset-legend">テンプレートの説明</legend>
             <textarea
-                class="textarea min-h-[4rem]"
+                class="textarea min-h-16 w-full"
                 rows="3"
                 bind:value={description}
                 placeholder="このテンプレートの目的や使い方（任意）"
@@ -83,7 +80,7 @@
                         bind:value={topic.question}
                         placeholder="質問文" />
                     <textarea
-                        class="textarea textarea-sm min-h-[2.5rem] w-full placeholder-current"
+                        class="textarea textarea-sm min-h-10 w-full placeholder-current"
                         rows="2"
                         bind:value={topic.description}
                         placeholder="質問の詳細（任意）"></textarea>

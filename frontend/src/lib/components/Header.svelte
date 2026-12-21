@@ -4,7 +4,7 @@
     import { ui } from "$lib/stores/ui.svelte";
     import ThemeSelect from "./ThemeSelect.svelte";
     import Icon from "./Icon.svelte";
-    import { PanelLeft, ChevronRight, User, LogOut, ChevronUp } from "@lucide/svelte";
+    import { PanelLeft, ChevronRight, User, LogOut, ChevronDown } from "@lucide/svelte";
 
     let { me, breadcrumb }: { me: AvatarMe; breadcrumb?: string } = $props();
 
@@ -33,7 +33,7 @@
             <button type="button" tabindex="0" class="btn btn-ghost btn-sm gap-2">
                 <Icon url={avatarUrl} text={me.name ?? ""} width={28} height={28} />
                 <span class="hidden sm:inline">{me.name}</span>
-                <ChevronUp
+                <ChevronDown
                     class="h-4 w-4 opacity-60 transition-transform group-focus-within:rotate-180" />
             </button>
             <ul

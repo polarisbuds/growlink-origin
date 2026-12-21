@@ -106,7 +106,7 @@
     <button
         bind:this={triggerEl}
         type="button"
-        class="{inputClass} {inputSize} flex min-h-10 items-center justify-between gap-2 {allowClear &&
+        class="{inputClass} {inputSize} flex min-h-10 items-center justify-between gap-2 cursor-pointer {allowClear &&
         hasSelection
             ? 'pr-8'
             : ''}"

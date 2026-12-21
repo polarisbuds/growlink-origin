@@ -3,7 +3,7 @@
     import { goto } from "$app/navigation";
     import { page } from "$app/state";
     import { withBase } from "$lib/path";
-    import { Users, Building2, Bell, Briefcase, UserRound } from "@lucide/svelte";
+    import { Users, Bell, Briefcase, UserGroup, BuildingComplex } from "@lucide/svelte";
     import UsersPanel from "./Users.svelte";
     import Departments from "./Departments.svelte";
     import Roles from "./Roles.svelte";
@@ -191,7 +191,7 @@
     <button
         type="button"
         role="tab"
-        class="tab gap-2"
+        class="tab gap-2 flex-1"
         class:tab-active={tab === "users"}
         onclick={() => switchTab("users")}>
         <Users class="h-4 w-4" />ユーザ一覧
@@ -199,23 +199,23 @@
     <button
         type="button"
         role="tab"
-        class="tab gap-2"
+        class="tab gap-2 flex-1"
         class:tab-active={tab === "pairings"}
         onclick={() => switchTab("pairings")}>
-        <UserRound class="h-4 w-4" />ペア
+        <UserGroup class="h-4 w-4" />ペア
     </button>
     <button
         type="button"
         role="tab"
-        class="tab gap-2"
+        class="tab gap-2 flex-1"
         class:tab-active={tab === "departments"}
         onclick={() => switchTab("departments")}>
-        <Building2 class="h-4 w-4" />組織一覧
+        <BuildingComplex class="h-4 w-4" />組織一覧
     </button>
     <button
         type="button"
         role="tab"
-        class="tab gap-2"
+        class="tab gap-2 flex-1"
         class:tab-active={tab === "roles"}
         onclick={() => switchTab("roles")}>
         <Briefcase class="h-4 w-4" />役職
@@ -223,7 +223,7 @@
     <button
         type="button"
         role="tab"
-        class="tab gap-2"
+        class="tab gap-2 flex-1"
         class:tab-active={tab === "remind"}
         onclick={() => switchTab("remind")}>
         <Bell class="h-4 w-4" />通知

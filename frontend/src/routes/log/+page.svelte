@@ -2,7 +2,6 @@
     import { api, apiErrorMessage } from "$lib/api";
     import { withBase } from "$lib/path";
     import { showToast } from "$lib/toast";
-    import { CrossIcon } from "@lucide/svelte";
 
     type LogMode = "date" | "range" | "all";
     type LogType = "application" | "access" | "audit" | "panic";
@@ -181,19 +180,11 @@
             <div class="mt-5 flex flex-wrap items-end gap-3">
                 <fieldset class="fieldset">
                     <legend class="fieldset-legend">開始日</legend>
-                    <input
-                        type="date"
-                        class="input"
-                        bind:value={from}
-                        aria-label="開始日" />
+                    <input type="date" class="input" bind:value={from} aria-label="開始日" />
                 </fieldset>
                 <fieldset class="fieldset">
                     <legend class="fieldset-legend">終了日</legend>
-                    <input
-                        type="date"
-                        class="input"
-                        bind:value={to}
-                        aria-label="終了日" />
+                    <input type="date" class="input" bind:value={to} aria-label="終了日" />
                 </fieldset>
             </div>
             {#if rangeInvalid}

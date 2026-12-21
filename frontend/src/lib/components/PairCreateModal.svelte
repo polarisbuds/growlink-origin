@@ -178,7 +178,7 @@
 <svelte:window onkeydown={onWindowKeydown} />
 
 <dialog bind:this={dialogEl} class="modal" class:modal-open={open}>
-    <div class="modal-box flex max-h-[85vh] max-w-5xl flex-col !overflow-hidden p-0">
+    <div class="modal-box flex max-h-[85vh] max-w-5xl flex-col overflow-hidden! p-0">
         <div
             class="flex shrink-0 items-center justify-between gap-2 border-b border-base-200 px-6 py-4">
             <div class="min-w-0">

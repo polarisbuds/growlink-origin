@@ -82,7 +82,7 @@
 <svelte:window onkeydown={onWindowKeydown} />
 
 <dialog bind:this={dialogEl} class="modal" class:modal-open={open}>
-    <div class="modal-box flex max-h-[85vh] max-w-5xl flex-col !overflow-hidden p-0 {boxClass}">
+    <div class="modal-box flex max-h-[85vh] max-w-5xl flex-col overflow-hidden! p-0 {boxClass}">
         <div
             class="flex shrink-0 items-center justify-between gap-2 border-b border-base-200 px-6 py-4">
             <h3 class="text-lg font-bold">{title}</h3>
@@ -213,7 +213,9 @@
             </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
+    <form
+        method="dialog"
+        class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" onclick={onClose}>close</button>
     </form>
 </dialog>

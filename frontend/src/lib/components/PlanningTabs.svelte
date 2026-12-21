@@ -14,7 +14,7 @@
     <button
         type="button"
         role="tab"
-        class="tab gap-2"
+        class="tab gap-2 flex-1"
         class:tab-active={active === "meetings"}
         onclick={() => go("/planning/meetings")}>
         <CalendarDays class="h-4 w-4" />面談
@@ -22,7 +22,7 @@
     <button
         type="button"
         role="tab"
-        class="tab gap-2"
+        class="tab gap-2 flex-1"
         class:tab-active={active === "templates"}
         onclick={() => go("/planning/templates")}>
         <FileText class="h-4 w-4" />テンプレート

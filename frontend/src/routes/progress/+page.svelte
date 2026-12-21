@@ -174,7 +174,7 @@
     <button
         type="button"
         role="tab"
-        class="tab"
+        class="tab flex-1"
         class:tab-active={viewTab === "departments"}
         onclick={() => switchViewTab("departments")}>
         部署ごとの実施状況
@@ -182,7 +182,7 @@
     <button
         type="button"
         role="tab"
-        class="tab"
+        class="tab flex-1"
         class:tab-active={viewTab === "trend"}
         onclick={() => switchViewTab("trend")}>
         実施数の遷移
@@ -197,19 +197,11 @@
     <div class="flex flex-wrap items-end gap-3 justify-end">
         <fieldset class="fieldset">
             <legend class="fieldset-legend">開始日</legend>
-            <input
-                type="date"
-                class="input input-sm"
-                bind:value={dateFrom}
-                aria-label="開始日" />
+            <input type="date" class="input input-sm" bind:value={dateFrom} aria-label="開始日" />
         </fieldset>
         <fieldset class="fieldset">
             <legend class="fieldset-legend">終了日</legend>
-            <input
-                type="date"
-                class="input input-sm"
-                bind:value={dateTo}
-                aria-label="終了日" />
+            <input type="date" class="input input-sm" bind:value={dateTo} aria-label="終了日" />
         </fieldset>
         <div class="py-1">
             <button type="button" class="btn btn-primary btn-sm" onclick={reloadAll}>

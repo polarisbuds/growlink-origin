@@ -260,9 +260,7 @@
                     {:else if canEditImplementedDate && implementedDate !== ""}
                         <input
                             type="date"
-                            class="input input-sm w-full {statusIsDone
-                                ? 'disabled'
-                                : ''}"
+                            class="input input-sm w-full {statusIsDone ? 'disabled' : ''}"
                             disabled={statusIsDone}
                             bind:value={implementedDate} />
                         {#if !statusIsDone}

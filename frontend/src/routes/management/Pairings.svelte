@@ -379,41 +379,80 @@
         if (shareOpen && openModals.length <= 1) closeShare();
     }} />
 
-{#snippet pairBulkActions()}
-    {#if selectedPairings.length > 0}
-        <span class="text-sm text-base-content/60" transition:fade>
-            {selectedPairings.length} 件選択中
-        </span>
-    {/if}
-    <div class="dropdown dropdown-end">
-        <button type="button" tabindex="0" class="btn btn-outline btn-sm gap-1 shrink-0">
-            操作
-            <ChevronDown class="h-4 w-4 opacity-60" />
-        </button>
-        <ul
-            role="menu"
-            tabindex="0"
-            class="menu dropdown-content z-50 mt-2 w-44 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
-            <li>
-                <button type="button" disabled={!canBulkPairAction} onclick={openBulkShare}>
-                    共有者設定
-                </button>
-            </li>
-            <li>
-                <button
-                    type="button"
-                    class="text-error"
-                    disabled={!canBulkPairAction}
-                    onclick={askBulkDelete}>
-                    削除
-                </button>
-            </li>
-        </ul>
+<div class="mt-2 flex flex-wrap items-end gap-3">
+    <div class="grid w-full sm:w-4/6 flex-1 min-w-0 gap-2 sm:grid-cols-4">
+        <fieldset class="fieldset">
+            <legend class="fieldset-legend">メンター</legend>
+            <MultiCheckSelect
+                pickRootId="pair-list-mentor"
+                minWidth={300}
+                enableLabelTip={true}
+                items={directoryUsers}
+                bind:selectedUuids={filterMentorUuids}
+                labelOf={userOptionLabel}
+                placeholder="すべて" />
+        </fieldset>
+        <fieldset class="fieldset">
+            <legend class="fieldset-legend">メンティ</legend>
+            <MultiCheckSelect
+                pickRootId="pair-list-mentee"
+                minWidth={300}
+                enableLabelTip={true}
+                items={directoryUsers}
+                bind:selectedUuids={filterMenteeUuids}
+                labelOf={userOptionLabel}
+                placeholder="すべて" />
+        </fieldset>
+        <fieldset class="fieldset">
+            <legend class="fieldset-legend">部署</legend>
+            <MultiCheckSelect
+                pickRootId="pair-list-dept"
+                labelClass=""
+                enableLabelTip={true}
+                items={departments}
+                minWidth={300}
+                bind:selectedUuids={selectDepartmentUuids}
+                labelOf={(item: Dept) => `${item.name}`}
+                placeholder="すべて" />
+        </fieldset>
+        <fieldset class="fieldset">
+            <legend class="fieldset-legend">チーム</legend>
+            <MultiCheckSelect
+                pickRootId="pair-list-team"
+                enableLabelTip={true}
+                minWidth={300}
+                items={teams}
+                bind:selectedUuids={selectTeamUuids}
+                labelOf={(item: Team) => item.name}
+                placeholder="すべて" />
+        </fieldset>
     </div>
-{/snippet}
-
-<div class="mt-4 max-w-7xl flex flex-wrap items-center justify-between gap-2">
-    <div class="flex items-center gap-4">
+    <div class="flex w-full sm:w-2/6 justify-end items-center gap-2 shrink-0 py-1">
+        <div class="dropdown dropdown-end">
+            <button type="button" tabindex="0" class="btn btn-outline btn-sm gap-1 shrink-0">
+                操作
+                <ChevronDown class="h-4 w-4 opacity-60" />
+            </button>
+            <ul
+                role="menu"
+                tabindex="0"
+                class="menu dropdown-content z-50 mt-2 w-44 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
+                <li>
+                    <button type="button" disabled={!canBulkPairAction} onclick={openBulkShare}>
+                        共有者設定
+                    </button>
+                </li>
+                <li>
+                    <button
+                        type="button"
+                        class="text-error"
+                        disabled={!canBulkPairAction}
+                        onclick={askBulkDelete}>
+                        削除
+                    </button>
+                </li>
+            </ul>
+        </div>
         <div class="dropdown dropdown-end">
             <button type="button" tabindex="0" class="btn btn-outline btn-sm gap-1">
                 一括登録
@@ -433,50 +472,6 @@
             <Plus />
             新規作成
         </button>
-    </div>
-</div>
-
-<div class="mt-2 flex flex-wrap items-end gap-3">
-    <div class="grid flex-1 min-w-0 gap-3 sm:grid-cols-4">
-        <fieldset class="fieldset">
-            <legend class="fieldset-legend">メンター</legend>
-            <MultiCheckSelect
-                pickRootId="pair-list-mentor"
-                items={directoryUsers}
-                bind:selectedUuids={filterMentorUuids}
-                labelOf={userOptionLabel}
-                placeholder="すべて" />
-        </fieldset>
-        <fieldset class="fieldset">
-            <legend class="fieldset-legend">メンティ</legend>
-            <MultiCheckSelect
-                pickRootId="pair-list-mentee"
-                items={directoryUsers}
-                bind:selectedUuids={filterMenteeUuids}
-                labelOf={userOptionLabel}
-                placeholder="すべて" />
-        </fieldset>
-        <fieldset class="fieldset">
-            <legend class="fieldset-legend">部署</legend>
-            <MultiCheckSelect
-                pickRootId="pair-list-dept"
-                items={departments}
-                bind:selectedUuids={selectDepartmentUuids}
-                labelOf={(item: Dept) => `${item.name}`}
-                placeholder="すべて" />
-        </fieldset>
-        <fieldset class="fieldset">
-            <legend class="fieldset-legend">チーム</legend>
-            <MultiCheckSelect
-                pickRootId="pair-list-team"
-                items={teams}
-                bind:selectedUuids={selectTeamUuids}
-                labelOf={(item: Team) => item.name}
-                placeholder="すべて" />
-        </fieldset>
-    </div>
-    <div class="flex items-center gap-3 shrink-0 py-1">
-        {@render pairBulkActions()}
     </div>
 </div>
 

@@ -34,7 +34,7 @@
 
 <div
     {@attach ref}
-    class="flex items-center gap-2 px-4 transition-colors
+    class="flex items-center cursor-pointer gap-2 px-4 transition-colors
     {collapsed
         ? 'h-0 py-0 overflow-hidden opacity-0 pointer-events-none border-0'
         : 'py-3 hover:bg-base-200/40'}"

@@ -16,17 +16,18 @@
   <div class="w-full max-w-3xl mx-auto rounded-3xl border border-base-300 bg-base-100 p-8 shadow-sm">
     <h1 class="font-display text-2xl font-semibold text-center">Growlink</h1>
     <p class="mt-2 text-center text-sm text-base-content/60">1on1 ミーティング</p>
-    <form class="mt-8 space-y-4" @submit.prevent="submit">
-      <fieldset class="fieldset">
-        <legend class="fieldset-legend">メール</legend>
-        <input type="email" class="input w-full placeholder-current" x-model="email" required
-          aria-label="メール" />
-      </fieldset>
-      <fieldset class="fieldset">
-        <legend class="fieldset-legend">パスワード</legend>
-        <input type="password" class="input w-full placeholder-current" x-model="password" required
-          aria-label="パスワード" />
-      </fieldset>
+    <form class="flex flex-col gap-2 mt-8 space-y-4" @submit.prevent="submit">
+      <div class="flex flex-col gap2">
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">メール</legend>
+          <input type="email" class="input w-full placeholder-current" x-model="email" required aria-label="メール" />
+        </fieldset>
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">パスワード</legend>
+          <input type="password" class="input w-full placeholder-current" x-model="password" required
+            aria-label="パスワード" />
+        </fieldset>
+      </div>
       <fieldset class="fieldset">
         <legend class="fieldset-legend">認証方式</legend>
         <select class="select w-full" x-model="method" aria-label="認証方式">

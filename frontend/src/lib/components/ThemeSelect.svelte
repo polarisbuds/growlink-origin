@@ -52,12 +52,13 @@
 
 <button
     type="button"
-    class="btn btn-ghost btn-sm gap-1 border border-base-300"
+    class="btn btn-ghost btn-sm gap-2 border border-base-300 group"
     onclick={openModal}
     aria-label="テーマを選択"
     aria-expanded={open}>
     {@render themeSwatch()}
-    <ChevronDown class="h-4 w-4 opacity-60" />
+
+    <ChevronDown class="h-4 w-4 opacity-60 transition-transform group-focus-within:rotate-180" />
 </button>
 
 <div
@@ -67,7 +68,7 @@
     aria-modal="true"
     aria-labelledby="theme-modal-title">
     <div
-        class="modal-box relative flex min-h-[40vh] max-h-[85vh] max-w-5xl flex-col !overflow-hidden rounded-2xl bg-base-100 shadow-2xl">
+        class="modal-box relative flex min-h-[40vh] max-h-[85vh] max-w-5xl flex-col overflow-hidden! rounded-2xl bg-base-100 shadow-2xl">
         <button
             type="button"
             class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3"
@@ -84,7 +85,7 @@
                     data-theme={opt.value}
                     class="flex flex-col gap-2 rounded-box border border-base-300 bg-base-100 p-3 text-left text-base-content transition hover:border-base-content/20 {theme ===
                     opt.value
-                        ? 'outline outline-2 outline-offset-2 outline-base-content'
+                        ? 'outline outline-offset-2 outline-base-content'
                         : ''}"
                     onclick={() => pick(opt.value)}
                     aria-label={opt.label}>

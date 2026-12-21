@@ -84,10 +84,7 @@
             </fieldset>
             <fieldset class="fieldset w-full min-w-32 sm:max-w-40">
                 <legend class="fieldset-legend">状態</legend>
-                <select
-                    class="select select-sm"
-                    bind:value={filterStatus}
-                    aria-label="状態">
+                <select class="select select-sm" bind:value={filterStatus} aria-label="状態">
                     <option value="">すべて</option>
                     <option value="pending">未着手</option>
                     <option value="draft">下書き</option>
@@ -207,7 +204,9 @@
             <button type="button" class="btn btn-sm" onclick={onClose}> 閉じる </button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
+    <form
+        method="dialog"
+        class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
         <button type="button" aria-label="閉じる" onclick={onClose}></button>
     </form>
 </dialog>
