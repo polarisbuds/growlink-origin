@@ -1,9 +1,11 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { api } from "$lib/api";
-    import { uploadUrl } from "$lib/path";
     import { showToast } from "$lib/toast";
     import { Camera, Trash2 } from "@lucide/svelte";
+    import UserIcon from "$lib/components/UserIcon.svelte";
+    import { ensureSession } from "$lib/session";
+    import { invalidateAvatarIcon, loadAvatarIcons } from "$lib/avatar-icons";
 
     type Profile = {
         name?: string;
@@ -43,14 +45,17 @@
         notifyClearImplementDateEnabled: false,
     });
     let imageUri = $state<string | null>(null);
+    let selfUuid = $state("");
     let fieldError = $state("");
     let iconLoading = $state(false);
 
-    let avatarUrl = $derived(imageUri ? uploadUrl(imageUri) : null);
     let initial = $derived((form.name || "?").slice(0, 1));
-    let hasIcon = $derived(!!avatarUrl);
+    let hasIcon = $derived(!!imageUri);
 
     onMount(async () => {
+        const me = await ensureSession();
+        selfUuid = me?.uuid ?? "";
+        if (selfUuid) void loadAvatarIcons([selfUuid]);
         const profile = await api<Profile>("GET", "/api/v1/setting/profile");
         form = {
             name: profile.name || "",
@@ -104,6 +109,7 @@
             await api("POST", "/api/v1/setting/icon", fd);
             const data = await api<Profile>("GET", "/api/v1/setting/profile");
             imageUri = data.imageUri ?? null;
+            if (selfUuid) invalidateAvatarIcon(selfUuid);
             showToast("アイコンをアップロードしました");
         } catch {
             showToast("アップロードに失敗しました", "error");
@@ -120,6 +126,7 @@
         try {
             await api("DELETE", "/api/v1/setting/icon");
             imageUri = null;
+            if (selfUuid) invalidateAvatarIcon(selfUuid);
             showToast("アイコンを削除しました");
         } catch {
             showToast("削除に失敗しました", "error");
@@ -152,11 +159,13 @@
                             onchange={uploadIcon} />
                         <div
                             class="mask mask-squircle relative aspect-square w-full overflow-hidden bg-base-200 border-2 border-base-300 shadow-sm">
-                            {#if avatarUrl}
-                                <img
-                                    src={avatarUrl}
-                                    alt=""
-                                    class="h-full max-w-44 w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                            {#if selfUuid}
+                                <UserIcon
+                                    uuid={selfUuid}
+                                    text={form.name}
+                                    width="100%"
+                                    height="100%"
+                                    alt="" />
                             {:else}
                                 <div
                                     class="absolute inset-0 grid place-items-center bg-primary text-4xl font-semibold text-primary-content">

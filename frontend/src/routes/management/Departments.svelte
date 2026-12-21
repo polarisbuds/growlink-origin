@@ -1,9 +1,9 @@
 <script lang="ts">
     import { api } from "$lib/api";
-    import { uploadUrl } from "$lib/path";
+    import { loadAvatarIcons } from "$lib/avatar-icons";
     import { showToast } from "$lib/toast";
     import { ChevronsUpDown, ChevronsDownUp } from "@lucide/svelte";
-    import Icon from "$lib/components/Icon.svelte";
+    import UserIcon from "$lib/components/UserIcon.svelte";
     import OrgTreeDnDList from "$lib/components/org-tree/OrgTreeDnDList.svelte";
     import MemberPickModal from "$lib/components/MemberPickModal.svelte";
     import OrgListPickModal from "$lib/components/OrgListPickModal.svelte";
@@ -421,8 +421,8 @@
         const u = users.find((x) => x.uuid === uuid);
         return u ? u.name : "";
     }
-    function userAvatar(u: ManagementUser) {
-        return u.imageUri ? uploadUrl(u.imageUri) : null;
+    function loadAvatarsForUuids(uuids: string[]) {
+        void loadAvatarIcons(uuids);
     }
 
     function collapseDeptToRootLevel() {
@@ -806,11 +806,12 @@
                     autocomplete="off" />
             {/if}
             <div class="border border-base-300 rounded-2xl max-h-44 overflow-y-auto p-2">
+                {loadAvatarsForUuids(visibleUuids)}
                 {#each visibleUuids as uid (`org-${searchKind}-${uid}`)}
                     {@const u = userByUuid(uid)}
                     <div class="flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm">
-                        <Icon
-                            url={u ? userAvatar(u) : null}
+                        <UserIcon
+                            uuid={uid}
                             text={u?.name ?? userName(uid)}
                             width={28}
                             height={28}

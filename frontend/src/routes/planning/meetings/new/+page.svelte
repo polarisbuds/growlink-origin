@@ -1,7 +1,8 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { goto } from "$app/navigation";
-    import { uploadUrl, withBase } from "$lib/path";
+    import { withBase } from "$lib/path";
+    import { loadAvatarIcons } from "$lib/avatar-icons";
     import { api } from "$lib/api";
     import { getAvatar } from "$lib/session";
     import { type MeetingPairingItem } from "$lib/meeting-pair-match";
@@ -15,7 +16,7 @@
     import SearchableSelect from "$lib/components/SearchableSelect.svelte";
     import UserSelectModal from "$lib/components/UserSelectModal.svelte";
     import PairSelectModal from "$lib/components/PairSelectModal.svelte";
-    import Icon from "$lib/components/Icon.svelte";
+    import UserIcon from "$lib/components/UserIcon.svelte";
     import TemplateSelectModal, {
         type TemplatePickerTemplate,
     } from "$lib/components/TemplateSelectModal.svelte";
@@ -200,10 +201,22 @@
         selectedPairTablePage = 1;
     });
 
-    function avatarURL(user: User | undefined) {
-        if (!user?.imageUri) return "";
-        return uploadUrl(user.imageUri);
-    }
+    $effect(() => {
+        const uuids: string[] = [];
+        if (mentorUuid) uuids.push(mentorUuid);
+        for (let idx = 0; idx < selectedMenteePageRows.length; idx++) {
+            uuids.push(selectedMenteePageRows[idx].uuid);
+        }
+        for (let idx = 0; idx < selectedSharerPageRows.length; idx++) {
+            uuids.push(selectedSharerPageRows[idx].uuid);
+        }
+        for (let idx = 0; idx < selectedPairPageRows.length; idx++) {
+            const row = selectedPairPageRows[idx];
+            if (row.mentorUserUuid) uuids.push(row.mentorUserUuid);
+            if (row.menteeUserUuid) uuids.push(row.menteeUserUuid);
+        }
+        void loadAvatarIcons(uuids);
+    });
 
     let selectedMentorUser = $derived(
         mentorUuid ? users.find((u) => u.uuid === mentorUuid) : undefined,
@@ -565,8 +578,8 @@
                                     <tr>
                                         <td>
                                             <span class="flex items-center gap-2">
-                                                <Icon
-                                                    url={avatarURL(mentorUser)}
+                                                <UserIcon
+                                                    uuid={row.mentorUserUuid}
                                                     text={row.mentorName}
                                                     width={28}
                                                     height={28} />
@@ -579,8 +592,8 @@
                                         </td>
                                         <td>
                                             <span class="flex items-center gap-2">
-                                                <Icon
-                                                    url={avatarURL(menteeUser)}
+                                                <UserIcon
+                                                    uuid={row.menteeUserUuid}
                                                     text={row.menteeName}
                                                     width={28}
                                                     height={28} />
@@ -668,8 +681,8 @@
                                         </td>
                                         <td>
                                             <span class="flex items-center gap-2">
-                                                <Icon
-                                                    url={avatarURL(selectedMentorUser)}
+                                                <UserIcon
+                                                    uuid={mentorUuid}
                                                     text={selectedMentorUser.name}
                                                     width={28}
                                                     height={28} />
@@ -745,8 +758,8 @@
                                             </td>
                                             <td>
                                                 <span class="flex items-center gap-2">
-                                                    <Icon
-                                                        url={avatarURL(u)}
+                                                    <UserIcon
+                                                        uuid={u.uuid}
                                                         text={u.name}
                                                         width={28}
                                                         height={28} />
@@ -819,8 +832,8 @@
                                     <td>{u.departmentNames || "所属無し"}</td>
                                     <td>
                                         <span class="flex items-center gap-2">
-                                            <Icon
-                                                url={avatarURL(u)}
+                                            <UserIcon
+                                                uuid={u.uuid}
                                                 text={u.name}
                                                 width={28}
                                                 height={28} />

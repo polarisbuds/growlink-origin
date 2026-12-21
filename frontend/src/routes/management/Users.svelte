@@ -1,12 +1,12 @@
 <script lang="ts">
     import { onMount, tick } from "svelte";
     import { api } from "$lib/api";
-    import { uploadUrl } from "$lib/path";
+    import { loadAvatarIcons, invalidateAvatarIcon } from "$lib/avatar-icons";
     import { showToast } from "$lib/toast";
     import { Search, ChevronRight, ChevronDown, Trash2 } from "@lucide/svelte";
     import MultiCheckSelect from "$lib/components/MultiCheckSelect.svelte";
     import { fade } from "svelte/transition";
-    import Icon from "$lib/components/Icon.svelte";
+    import UserIcon from "$lib/components/UserIcon.svelte";
     import {
         lastPageForTotal,
         visiblePageNumbers,
@@ -140,6 +140,10 @@
     let bulkConfirmValue = $state("");
     let bulkConfirmMessage = $state("");
     let displayedUsers = $derived<ManagementUser[]>(userPageCache.get(currentUserPage) ?? []);
+
+    $effect(() => {
+        void loadAvatarIcons(displayedUsers.map((u) => u.uuid));
+    });
 
     let userLastPage = $derived(lastPageForTotal(userListTotal, USER_PAGE_SIZE));
     let userPagerPages = $derived(visiblePageNumbers(currentUserPage, userLastPage));
@@ -471,14 +475,6 @@
         createUserForm.teams = createUserForm.teams.filter((_, i) => i !== index);
     }
 
-    function userAvatar(u: ManagementUser) {
-        return u.imageUri ? uploadUrl(u.imageUri) : null;
-    }
-
-    function userAvatarByUri(uri: string | undefined) {
-        return uri ? uploadUrl(uri) : undefined;
-    }
-
     function userInitial(u: ManagementUser) {
         return (u.name || "?").slice(0, 1);
     }
@@ -667,6 +663,7 @@
         if (!userForm || userForm.deleted) return;
         try {
             await api("DELETE", `/api/v1/management/users/${userForm.uuid}/icon`);
+            invalidateAvatarIcon(userForm.uuid);
         } catch {
             showToast("アイコンの削除に失敗しました", "error");
             return;
@@ -1283,17 +1280,12 @@
                             </td>
                             <td>
                                 <div class="flex items-center gap-3">
-                                    {#if userAvatar(u)}
-                                        <img
-                                            src={userAvatar(u)!}
-                                            alt=""
-                                            class="h-9 w-9 rounded-full object-cover border border-base-300" />
-                                    {:else}
-                                        <span
-                                            class="grid h-9 w-9 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-content">
-                                            {userInitial(u)}
-                                        </span>
-                                    {/if}
+                                    <UserIcon
+                                        uuid={u.uuid}
+                                        text={u.name}
+                                        width={36}
+                                        height={36}
+                                        alt="" />
                                     <div>
                                         <div class="font-medium">
                                             {u.name}
@@ -1386,8 +1378,8 @@
                 class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-5 flex justify-around gap-2">
                 <div class="flex flex-col w-1/3 items-around gap-2 h-full">
                     <div class="flex justify-center w-full">
-                        <Icon
-                            url={userAvatarByUri(userForm.imageUri)}
+                        <UserIcon
+                            uuid={userForm.uuid}
                             text={userForm.name}
                             height="200px"
                             width="200px"

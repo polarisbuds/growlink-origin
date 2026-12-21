@@ -1,10 +1,10 @@
 <script lang="ts">
-    import { uploadUrl } from "$lib/path";
+    import { loadAvatarIcons } from "$lib/avatar-icons";
     import { api } from "$lib/api";
     import { showToast } from "$lib/toast";
     import { bumpPairingListRefresh } from "$lib/pairing-list-refresh";
     import UserSelectModal from "$lib/components/UserSelectModal.svelte";
-    import Icon from "$lib/components/Icon.svelte";
+    import UserIcon from "$lib/components/UserIcon.svelte";
 
     const MENTEE_PAGE_SIZE = 10;
 
@@ -126,10 +126,12 @@
         })();
     });
 
-    function avatarURL(user: DirectoryUser | undefined) {
-        if (!user?.imageUri) return "";
-        return uploadUrl(user.imageUri);
-    }
+    $effect(() => {
+        const uuids = selectedMenteePageRows.map((u) => u.uuid);
+        if (mentorUuid) uuids.push(mentorUuid);
+        void loadAvatarIcons(uuids);
+    });
+
     let selectedMentorUser = $derived(
         mentorUuid ? users.find((u) => u.uuid === mentorUuid) : undefined,
     );
@@ -230,8 +232,8 @@
                                         </td>
                                         <td>
                                             <span class="flex items-center gap-2">
-                                                <Icon
-                                                    url={avatarURL(selectedMentorUser)}
+                                                <UserIcon
+                                                    uuid={mentorUuid}
                                                     text={selectedMentorUser.name}
                                                     width={28}
                                                     height={28} />
@@ -280,8 +282,8 @@
                                             <td>{u.teamNames || ""}</td>
                                             <td>
                                                 <span class="flex items-center gap-2">
-                                                    <Icon
-                                                        url={avatarURL(u)}
+                                                    <UserIcon
+                                                        uuid={u.uuid}
                                                         text={u.name}
                                                         width={28}
                                                         height={28} />

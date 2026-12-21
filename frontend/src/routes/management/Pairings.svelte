@@ -2,11 +2,11 @@
     import { fade } from "svelte/transition";
     import { onMount } from "svelte";
     import { api } from "$lib/api";
-    import { uploadUrl } from "$lib/path";
     import { showToast } from "$lib/toast";
     import { getAvatar } from "$lib/session";
     import MultiCheckSelect from "$lib/components/MultiCheckSelect.svelte";
-    import Icon from "$lib/components/Icon.svelte";
+    import UserIcon from "$lib/components/UserIcon.svelte";
+    import { loadAvatarIcons } from "$lib/avatar-icons";
     import PairSharerModal, { type PairShareTarget } from "$lib/components/PairSharerModal.svelte";
     import { ChevronDown, Plus } from "@lucide/svelte";
     import PairBulkImportModal from "$lib/components/PairBulkImportModal.svelte";
@@ -75,6 +75,17 @@
     let deptMaps = $derived(buildUserDepartmentMaps(directoryUsers));
 
     let displayedRows = $derived(pageCache.get(currentPage) ?? []);
+
+    $effect(() => {
+        const rows = viewMode === "individual" ? displayedRows : departmentRows;
+        const uuids: string[] = [];
+        for (let idx = 0; idx < rows.length; idx++) {
+            const row = rows[idx];
+            if (row.mentorUserUuid) uuids.push(row.mentorUserUuid);
+            if (row.menteeUserUuid) uuids.push(row.menteeUserUuid);
+        }
+        void loadAvatarIcons(uuids);
+    });
     let lastPage = $derived(lastPageForTotal(total, PAGE_SIZE));
     let pagerPages = $derived(visiblePageNumbers(currentPage, lastPage));
 
@@ -276,10 +287,6 @@
         }
     });
 
-    function avatarURL(user: PlanningDirectoryUser | undefined) {
-        if (!user?.imageUri) return "";
-        return uploadUrl(user.imageUri);
-    }
 
     function userOptionLabel(u: PlanningDirectoryUser) {
         return `${u.name} (${u.email})`;
@@ -501,7 +508,6 @@
 {#snippet tableBody(rows: ReturnType<typeof expandUserPairings>)}
     <tbody>
         {#each rows as row (row.rowKey)}
-            {@const mentorUser = directoryUsers.find((u) => u.uuid === row.mentorUserUuid)}
             {@const menteeUser = directoryUsers.find((u) => u.uuid === row.menteeUserUuid)}
             <tr class="cursor-pointer hover:bg-base-200/40" onclick={() => openShare(row)}>
                 <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -518,8 +524,8 @@
                 </td>
                 <td>
                     <span class="flex gap-2 items-center">
-                        <Icon
-                            url={avatarURL(mentorUser)}
+                        <UserIcon
+                            uuid={row.mentorUserUuid}
                             text={row.mentorName}
                             width={28}
                             height={28} />
@@ -531,8 +537,8 @@
                 </td>
                 <td>
                     <span class="flex gap-2 items-center">
-                        <Icon
-                            url={avatarURL(menteeUser)}
+                        <UserIcon
+                            uuid={row.menteeUserUuid}
                             text={row.menteeName}
                             width={28}
                             height={28} />

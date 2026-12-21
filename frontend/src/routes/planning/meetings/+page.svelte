@@ -24,8 +24,9 @@
     } from "$lib/planning-meetings-pager";
     import { sortIndicator, type SortDir } from "$lib/list-sort";
     import { goto } from "$app/navigation";
-    import { uploadUrl, withBase } from "$lib/path";
-    import Icon from "$lib/components/Icon.svelte";
+    import { withBase } from "$lib/path";
+    import UserIcon from "$lib/components/UserIcon.svelte";
+    import { loadAvatarIcons } from "$lib/avatar-icons";
     import UserStatusBadge from "$lib/components/UserStatusBadge.svelte";
 
     type Meeting = {
@@ -351,10 +352,15 @@
         void reloadFromPageOne();
     });
 
-    function avatarURL(user: PlanningDirectoryUser | undefined) {
-        if (!user?.imageUri) return "";
-        return uploadUrl(user.imageUri);
-    }
+    $effect(() => {
+        const uuids: string[] = [];
+        for (let idx = 0; idx < displayedMeetings.length; idx++) {
+            const m = displayedMeetings[idx];
+            if (m.pairing?.mentor?.uuid) uuids.push(m.pairing.mentor.uuid);
+            if (m.pairing?.mentee?.uuid) uuids.push(m.pairing.mentee.uuid);
+        }
+        void loadAvatarIcons(uuids);
+    });
 
     function userOptionLabel(u: PlanningDirectoryUser) {
         return `${u.name} (${u.email})`;
@@ -566,12 +572,6 @@
             </thead>
             <tbody>
                 {#each displayedMeetings as m (m.uuid)}
-                    {@const mentorUser = directoryUsers.find(
-                        (u) => u.uuid === m.pairing?.mentor?.uuid,
-                    )}
-                    {@const menteeUser = directoryUsers.find(
-                        (u) => u.uuid === m.pairing?.mentee?.uuid,
-                    )}
                     <tr
                         class="hover:bg-base-200/40 cursor-pointer"
                         onclick={() => goto(withBase("/meetings/" + m.uuid))}>
@@ -594,8 +594,8 @@
                         </td>
                         <td>
                             <span class="flex gap-2 items-center">
-                                <Icon
-                                    url={avatarURL(mentorUser)}
+                                <UserIcon
+                                    uuid={m.pairing?.mentor?.uuid}
                                     text={m.pairing?.mentor?.name}
                                     width={28}
                                     height={28} />
@@ -612,8 +612,8 @@
                         </td>
                         <td>
                             <span class="flex gap-2 items-center">
-                                <Icon
-                                    url={avatarURL(menteeUser)}
+                                <UserIcon
+                                    uuid={m.pairing?.mentee?.uuid}
                                     text={m.pairing?.mentee?.name}
                                     width={28}
                                     height={28} />

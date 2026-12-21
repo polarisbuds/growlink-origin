@@ -1,7 +1,7 @@
 <script lang="ts">
     import MultiCheckSelect from "$lib/components/MultiCheckSelect.svelte";
-    import { uploadUrl } from "$lib/path";
-    import Icon from "$lib/components/Icon.svelte";
+    import UserIcon from "$lib/components/UserIcon.svelte";
+    import { loadAvatarIcons } from "$lib/avatar-icons";
 
     const USER_PAGE_SIZE = 10;
 
@@ -127,17 +127,16 @@
 
     let pageRows = $derived(filteredRows.slice((page - 1) * USER_PAGE_SIZE, page * USER_PAGE_SIZE));
 
+    $effect(() => {
+        void loadAvatarIcons(pageRows.map((u) => u.uuid));
+    });
+
     let allPageSelected = $derived(
         pageRows.length > 0 && pageRows.every((u) => draftUuids.has(u.uuid)),
     );
 
     function userLabelOf(u: UserPickerUser) {
         return `${u.name} (${u.email})`;
-    }
-
-    function avatarURL(u: UserPickerUser | undefined) {
-        if (!u?.imageUri) return "";
-        return uploadUrl(u.imageUri);
     }
 
     function toggleDraft(uuid: string) {
@@ -292,11 +291,7 @@
                                     <td>{u.departmentNames || "所属無し"}</td>
                                     <td>
                                         <span class="flex items-center gap-2">
-                                            <Icon
-                                                url={avatarURL(u)}
-                                                text={u.name}
-                                                width={28}
-                                                height={28} />
+                                            <UserIcon uuid={u.uuid} text={u.name} width={28} height={28} />
                                             {u.name}
                                         </span>
                                     </td>

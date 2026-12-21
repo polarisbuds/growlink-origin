@@ -1,12 +1,12 @@
 <script lang="ts">
-    import Icon from "$lib/components/Icon.svelte";
+    import UserIcon from "$lib/components/UserIcon.svelte";
     import UserStatusBadge from "$lib/components/UserStatusBadge.svelte";
     import {
         departmentNameForUser,
         type PlanningDirectoryUser,
         type UserDepartmentMaps,
     } from "$lib/planning-directory";
-    import { avatarURL, findDirectoryUser } from "$lib/workspace-person";
+    import { findDirectoryUser } from "$lib/workspace-person";
 
     let {
         userUuid,
@@ -37,12 +37,7 @@
 
 <div class="min-w-0 gap-2 flex flex-1 w-full">
     <span class="flex items-center">
-        <Icon
-            url={avatarURL(directoryUser)}
-            text={displayName}
-            width={28}
-            height={28}
-            alt={displayName} />
+        <UserIcon uuid={userUuid} text={displayName} width={28} height={28} alt={displayName} />
     </span>
     <div class="flex flex-1 flex-col">
         <span class="flex min-w-0 items-center gap-1 text-sm {displayNameCss}">

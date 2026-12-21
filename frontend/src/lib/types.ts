@@ -1,4 +1,5 @@
 export type AvatarMe = {
+    uuid: string;
     name: string;
     email: string;
     imageUri?: string | null;

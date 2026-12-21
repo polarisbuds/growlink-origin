@@ -15,6 +15,7 @@
         type PlanningDirectoryUser,
     } from "$lib/planning-directory";
     import WorkspacePerson from "$lib/components/WorkspacePerson.svelte";
+    import { loadAvatarIcons } from "$lib/avatar-icons";
     import {
         ChevronRight,
         CalendarDays,
@@ -56,6 +57,16 @@
         filterMeetingsByImplementedRange(meetings, filterDateFrom, filterDateTo),
     );
     let periods = $derived(splitByMeetingPeriod(rangedMeetings));
+
+    $effect(() => {
+        const uuids: string[] = [];
+        for (let idx = 0; idx < rangedMeetings.length; idx++) {
+            const m = rangedMeetings[idx];
+            if (m.pairing?.mentor?.uuid) uuids.push(m.pairing.mentor.uuid);
+            if (m.pairing?.mentee?.uuid) uuids.push(m.pairing.mentee.uuid);
+        }
+        void loadAvatarIcons(uuids);
+    });
 
     const sections: {
         key: PeriodKey;

@@ -1,8 +1,8 @@
 <script lang="ts">
     import { api } from "$lib/api";
-    import { uploadUrl } from "$lib/path";
+    import { loadAvatarIcons } from "$lib/avatar-icons";
     import { showToast } from "$lib/toast";
-    import Icon from "$lib/components/Icon.svelte";
+    import UserIcon from "$lib/components/UserIcon.svelte";
     import SharerSelectModal, {
         type SharerPickerUser,
     } from "$lib/components/SharerSelectModal.svelte";
@@ -86,6 +86,10 @@
     );
 
     $effect(() => {
+        void loadAvatarIcons(pageRows.map((u) => u.uuid));
+    });
+
+    $effect(() => {
         if (tablePage > tableLastPage) tablePage = tableLastPage;
     });
 
@@ -128,11 +132,6 @@
             }
         })();
     });
-
-    function avatarURL(u: SharerPickerUser | undefined) {
-        if (!u?.imageUri) return "";
-        return uploadUrl(u.imageUri);
-    }
 
     async function save() {
         if (targets.length === 0 || saving) return;
@@ -222,11 +221,7 @@
                                     <td>{u.departmentNames || "所属無し"}</td>
                                     <td>
                                         <span class="flex items-center gap-2">
-                                            <Icon
-                                                url={avatarURL(u)}
-                                                text={u.name}
-                                                width={28}
-                                                height={28} />
+                                            <UserIcon uuid={u.uuid} text={u.name} width={28} height={28} />
                                             {u.name}
                                         </span>
                                     </td>

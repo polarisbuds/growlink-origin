@@ -1,6 +1,6 @@
 <script lang="ts">
-    import Icon from "$lib/components/Icon.svelte";
-    import { uploadUrl } from "$lib/path";
+    import UserIcon from "$lib/components/UserIcon.svelte";
+    import { loadAvatarIcons } from "$lib/avatar-icons";
     import type { ProgressDetailPairMeeting } from "$lib/progress-types";
     import { statusBadge, statusLabel } from "$lib/status";
     import { lastPageForTotal, visiblePageNumbers } from "$lib/planning-meetings-pager";
@@ -59,12 +59,17 @@
 
     let pageRows = $derived(filteredRows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE));
 
-    let pagerTokens = $derived(visiblePageNumbers(page, pageCount));
+    $effect(() => {
+        const uuids: string[] = [];
+        for (let idx = 0; idx < pageRows.length; idx++) {
+            const row = pageRows[idx];
+            if (row.mentorUuid) uuids.push(row.mentorUuid);
+            if (row.menteeUuid) uuids.push(row.menteeUuid);
+        }
+        void loadAvatarIcons(uuids);
+    });
 
-    function avatarURL(uri: string | null | undefined) {
-        if (!uri) return "";
-        return uploadUrl(uri);
-    }
+    let pagerTokens = $derived(visiblePageNumbers(page, pageCount));
 </script>
 
 <dialog class="modal" class:modal-open={open}>
@@ -115,10 +120,10 @@
                             <tr class="border-b border-base-200/80">
                                 <td>
                                     <div class="flex items-center gap-2">
-                                        <Icon
+                                        <UserIcon
                                             width={28}
                                             height={28}
-                                            url={avatarURL(row.mentorIconUri)}
+                                            uuid={row.mentorUuid}
                                             text={row.mentorName.slice(0, 1)} />
                                         <span>{row.mentorName}</span>
                                         {#if row.mentorIsDeleted}
@@ -134,10 +139,10 @@
                                 </td>
                                 <td>
                                     <div class="flex items-center gap-2">
-                                        <Icon
+                                        <UserIcon
                                             width={28}
                                             height={28}
-                                            url={avatarURL(row.menteeIconUri)}
+                                            uuid={row.menteeUuid}
                                             text={row.menteeName.slice(0, 1)} />
                                         <span>{row.menteeName}</span>
                                         {#if row.menteeIsDeleted}

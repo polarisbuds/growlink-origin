@@ -1,7 +1,7 @@
 <script lang="ts">
     import MultiCheckSelect from "$lib/components/MultiCheckSelect.svelte";
-    import { uploadUrl } from "$lib/path";
-    import Icon from "$lib/components/Icon.svelte";
+    import UserIcon from "$lib/components/UserIcon.svelte";
+    import { loadAvatarIcons } from "$lib/avatar-icons";
     import { type PairingDisplayRow } from "$lib/pairing-helpers";
     import {
         buildUserDepartmentMaps,
@@ -170,18 +170,22 @@
 
     let pagePairingUuids = $derived([...new Set(pageRows.map((r) => r.pairing.uuid))]);
 
+    $effect(() => {
+        const uuids: string[] = [];
+        for (let idx = 0; idx < pageRows.length; idx++) {
+            const row = pageRows[idx];
+            if (row.mentorUserUuid) uuids.push(row.mentorUserUuid);
+            if (row.menteeUserUuid) uuids.push(row.menteeUserUuid);
+        }
+        void loadAvatarIcons(uuids);
+    });
+
     let allPageSelected = $derived(
         pagePairingUuids.length > 0 && pagePairingUuids.every((id) => draftUuids.has(id)),
     );
 
     function userLabelOf(u: PickerUser) {
         return `${u.name} (${u.email})`;
-    }
-
-    function avatarURL(uuid: string) {
-        const u = users.find((x) => x.uuid === uuid);
-        if (!u?.imageUri) return "";
-        return uploadUrl(u.imageUri);
     }
 
     function pairingUuid(row: PairingDisplayRow) {
@@ -325,8 +329,8 @@
                                     </td>
                                     <td>
                                         <span class="flex items-center gap-2">
-                                            <Icon
-                                                url={avatarURL(row.mentorUserUuid)}
+                                            <UserIcon
+                                                uuid={row.mentorUserUuid}
                                                 text={row.mentorName}
                                                 width={28}
                                                 height={28} />
@@ -338,8 +342,8 @@
                                     </td>
                                     <td>
                                         <span class="flex items-center gap-2">
-                                            <Icon
-                                                url={avatarURL(row.menteeUserUuid)}
+                                            <UserIcon
+                                                uuid={row.menteeUserUuid}
                                                 text={row.menteeName}
                                                 width={28}
                                                 height={28} />

@@ -1,14 +1,17 @@
 <script lang="ts">
-    import { uploadUrl, withBase } from "$lib/path";
+    import { withBase } from "$lib/path";
     import type { AvatarMe } from "$lib/types";
     import { ui } from "$lib/stores/ui.svelte";
     import ThemeSelect from "./ThemeSelect.svelte";
-    import Icon from "./Icon.svelte";
+    import UserIcon from "./UserIcon.svelte";
     import { PanelLeft, ChevronRight, User, LogOut, ChevronDown } from "@lucide/svelte";
+    import { loadAvatarIcons } from "$lib/avatar-icons";
 
     let { me, breadcrumb }: { me: AvatarMe; breadcrumb?: string } = $props();
 
-    let avatarUrl = $derived(me.imageUri ? uploadUrl(me.imageUri) : null);
+    $effect(() => {
+        if (me.uuid) void loadAvatarIcons([me.uuid]);
+    });
 </script>
 
 <header
@@ -31,7 +34,7 @@
         <ThemeSelect />
         <div class="dropdown dropdown-end group">
             <button type="button" tabindex="0" class="btn btn-ghost btn-sm gap-2">
-                <Icon url={avatarUrl} text={me.name ?? ""} width={28} height={28} />
+                <UserIcon uuid={me.uuid} text={me.name ?? ""} width={28} height={28} />
                 <span class="hidden sm:inline">{me.name}</span>
                 <ChevronDown
                     class="h-4 w-4 opacity-60 transition-transform group-focus-within:rotate-180" />
