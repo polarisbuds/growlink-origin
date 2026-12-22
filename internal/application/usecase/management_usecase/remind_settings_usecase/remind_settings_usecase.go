@@ -67,7 +67,7 @@ func (uc *RemindSettings) Update(input UpdateRemindInput) (err error) {
 		return fmt.Errorf("時刻の形式が不正です")
 	}
 	if input.NotifyStartWeek < 1 || input.NotifyStartWeek > 5 {
-		return fmt.Errorf("送信開始週は 1〜5 で指定してください")
+		return fmt.Errorf("送信回（第何週目）は 1〜5 で指定してください")
 	}
 	s, err := uc.settingsRepo.GetSingleton()
 	if err != nil {

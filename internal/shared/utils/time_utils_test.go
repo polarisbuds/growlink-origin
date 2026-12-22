@@ -207,55 +207,82 @@ func TestListSpecificMonth(t *testing.T) {
 
 func TestMatchesRemind(t *testing.T) {
 	loc := time.FixedZone("JST", 9*60*60)
-	// 2026年11月: 第2月曜は 11/9（日曜は11/1）
-	beforeStart := time.Date(2026, time.November, 8, 10, 0, 0, 0, loc)
-	startDay := time.Date(2026, time.November, 9, 10, 0, 0, 0, loc)
-	tuesday := time.Date(2026, time.November, 10, 10, 0, 0, 0, loc)
-	nextMonday := time.Date(2026, time.November, 16, 10, 0, 0, 0, loc)
+	// 2026年12月: 第2水曜は 12/9、第1水曜は 12/2、第3水曜は 12/16
+	secondWed := time.Date(2026, time.December, 9, 9, 0, 0, 0, loc)
+	firstWed := time.Date(2026, time.December, 2, 9, 0, 0, 0, loc)
+	thirdWed := time.Date(2026, time.December, 16, 9, 0, 0, 0, loc)
+	secondMon := time.Date(2026, time.December, 14, 9, 0, 0, 0, loc)
+	secondTue := time.Date(2026, time.December, 8, 9, 0, 0, 0, loc)
 
-	weekdaysAll := map[time.Weekday]bool{
-		time.Monday: true, time.Tuesday: true, time.Wednesday: true,
-		time.Thursday: true, time.Friday: true,
+	weekdaysWedOnly := map[time.Weekday]bool{
+		time.Wednesday: true,
+	}
+	weekdaysMonWed := map[time.Weekday]bool{
+		time.Monday: true, time.Wednesday: true,
 	}
 	weekdaysMonOnly := map[time.Weekday]bool{
-		time.Monday: true, time.Tuesday: false, time.Wednesday: false,
-		time.Thursday: false, time.Friday: false,
+		time.Monday: true,
 	}
 
-	t.Run("開始週前は不一致", func(t *testing.T) {
-		if MatchesRemind(beforeStart, 2, weekdaysAll) {
-			t.Fatal("expected false before notify start")
+	t.Run("第2週＋水のみは第2水曜だけ一致", func(t *testing.T) {
+		if !MatchesRemind(secondWed, 2, weekdaysWedOnly) {
+			t.Fatal("2nd Wednesday should match")
+		}
+		if MatchesRemind(firstWed, 2, weekdaysWedOnly) {
+			t.Fatal("1st Wednesday should not match")
+		}
+		if MatchesRemind(thirdWed, 2, weekdaysWedOnly) {
+			t.Fatal("3rd Wednesday should not match")
 		}
 	})
-	t.Run("平日すべて有効なら開始日以降は一致", func(t *testing.T) {
-		for _, d := range []time.Time{startDay, tuesday} {
-			if !MatchesRemind(d, 2, weekdaysAll) {
-				t.Fatalf("expected true for enabled weekday on %v", d)
-			}
+	t.Run("第2週＋月水は第2月曜と第2水曜のみ", func(t *testing.T) {
+		if !MatchesRemind(secondMon, 2, weekdaysMonWed) {
+			t.Fatal("2nd Monday should match")
+		}
+		if !MatchesRemind(secondWed, 2, weekdaysMonWed) {
+			t.Fatal("2nd Wednesday should match")
+		}
+		if MatchesRemind(secondTue, 2, weekdaysMonWed) {
+			t.Fatal("Tuesday should not match")
 		}
 	})
-	t.Run("月曜のみ有効なら火は不一致", func(t *testing.T) {
-		if !MatchesRemind(startDay, 2, weekdaysMonOnly) {
-			t.Fatal("Monday should match")
-		}
-		if MatchesRemind(tuesday, 2, weekdaysMonOnly) {
-			t.Fatal("Tuesday should not match when only Monday is enabled")
-		}
-		if !MatchesRemind(nextMonday, 2, weekdaysMonOnly) {
-			t.Fatal("following Monday should match")
+	t.Run("選択していない曜日は不一致", func(t *testing.T) {
+		if MatchesRemind(secondWed, 2, weekdaysMonOnly) {
+			t.Fatal("Wednesday should not match when only Monday is enabled")
 		}
 	})
-	t.Run("最終週は当月最終月曜から", func(t *testing.T) {
-		lastMon := LastMondayOfMonth(time.Date(2026, time.November, 15, 0, 0, 0, 0, loc))
-		if lastMon.Day() != 30 {
-			t.Fatalf("last Monday = %v, want Nov 30", lastMon)
+	t.Run("第5週で第5回目が無い月は最終曜日", func(t *testing.T) {
+		month := time.Date(2026, time.December, 1, 0, 0, 0, 0, loc)
+		if _, ok := GetSpecificWeekday(month, 5, time.Monday); ok {
+			t.Fatal("fixture must have no 5th Monday in December 2026")
 		}
-		start := NotifyStartDate(lastMon, 5)
-		if !start.Equal(lastMon) {
-			t.Fatalf("notify start = %v, want %v", start, lastMon)
+		lastMon := LastWeekdayOfMonth(month, time.Monday)
+		if lastMon.Day() != 28 {
+			t.Fatalf("last Monday = %v, want Dec 28", lastMon)
 		}
-		if !MatchesRemind(lastMon, 5, weekdaysAll) {
-			t.Fatal("last Monday should match with start week 5")
+		if !MatchesRemind(lastMon, 5, weekdaysMonOnly) {
+			t.Fatal("last Monday should match when week 5 has no 5th Monday")
+		}
+		if MatchesRemind(time.Date(2026, time.December, 21, 9, 0, 0, 0, loc), 5, weekdaysMonOnly) {
+			t.Fatal("3rd Monday should not match under week 5 without a 5th Monday")
+		}
+	})
+	t.Run("第5週で第5回目がある月は第5木曜のみ", func(t *testing.T) {
+		month := time.Date(2026, time.October, 1, 0, 0, 0, 0, loc)
+		fifthThu, ok := GetSpecificWeekday(month, 5, time.Thursday)
+		if !ok {
+			t.Fatal("October 2026 should have a 5th Thursday")
+		}
+		fourthThu, ok := GetSpecificWeekday(month, 4, time.Thursday)
+		if !ok {
+			t.Fatal("October 2026 should have a 4th Thursday")
+		}
+		enabled := map[time.Weekday]bool{time.Thursday: true}
+		if !MatchesRemind(fifthThu, 5, enabled) {
+			t.Fatal("5th Thursday should match")
+		}
+		if MatchesRemind(fourthThu, 5, enabled) {
+			t.Fatal("4th Thursday should not match under week 5 when 5th exists")
 		}
 	})
 }

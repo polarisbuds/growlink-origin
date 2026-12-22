@@ -59,39 +59,38 @@ func ListSpecificMonth(from, to time.Time) []time.Time {
 	return out
 }
 
-// LastMondayOfMonth は base と同じ月の最後の月曜日（00:00）を返す。
-func LastMondayOfMonth(base time.Time) time.Time {
+// LastWeekdayOfMonth は base と同じ月の、指定曜日の最終日（00:00）を返す。
+func LastWeekdayOfMonth(base time.Time, weekday time.Weekday) time.Time {
 	loc := base.Location()
 	y, m := base.Year(), base.Month()
 	last := time.Date(y, m+1, 0, 0, 0, 0, 0, loc)
-	for last.Weekday() != time.Monday {
+	for last.Weekday() != weekday {
 		last = last.AddDate(0, 0, -1)
 	}
 	return last
 }
 
-// NotifyStartDate は当月のリマインド送信開始日（第 startWeek 月曜、5 は最終週）を
-// 土日祝を除いた翌営業日に調整して返す。
-func NotifyStartDate(day time.Time, startWeek int) time.Time {
-	var monday time.Time
-	if startWeek >= 5 {
-		monday = LastMondayOfMonth(day)
-	} else if d, ok := GetSpecificWeekday(day, startWeek, day.Weekday()); ok {
-		monday = d
-	} else {
-		monday = LastMondayOfMonth(day)
+// remindTargetDate は当月における、第 nthOccurrence 回目の weekday の送信日を返す。
+// nthOccurrence が 5 のときは当該曜日の最終日（第5回目が無い月の代替を含む）。
+func remindTargetDate(month time.Time, nthOccurrence int, weekday time.Weekday) (time.Time, bool) {
+	if nthOccurrence >= 5 {
+		return LastWeekdayOfMonth(month, weekday), true
 	}
-	return GetStartOfDay(GetNextWeekdays(monday))
+	return GetSpecificWeekday(month, nthOccurrence, weekday)
 }
 
-// MatchesRemind は送信開始週以降かつ、当日の曜日が通知対象かを返す。
-func MatchesRemind(day time.Time, startWeek int, notifyEnabledWeekday map[time.Weekday]bool) bool {
+// MatchesRemind は、当日が選択曜日の第 nthOccurrence 回目かどうかを返す。
+func MatchesRemind(day time.Time, nthOccurrence int, notifyEnabledWeekday map[time.Weekday]bool) bool {
 	today := GetStartOfDay(day)
-	start := NotifyStartDate(day, startWeek)
-	if today.Before(start) {
+	weekday := today.Weekday()
+	if !notifyEnabledWeekday[weekday] {
 		return false
 	}
-	return notifyEnabledWeekday[today.Weekday()]
+	target, ok := remindTargetDate(today, nthOccurrence, weekday)
+	if !ok {
+		return false
+	}
+	return today.Equal(GetStartOfDay(target))
 }
 
 // ParseNotifyClock は "HH:MM" 形式の時刻をパースする。
