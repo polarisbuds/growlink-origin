@@ -455,9 +455,10 @@
     }
 
     function addCreateDepartmentRow() {
-        const row = nextDepartmentRow(createUserForm.departments);
-        if (!row) return;
-        createUserForm.departments = [...createUserForm.departments, row];
+        createUserForm.departments = [
+            ...createUserForm.departments,
+            { departmentUuid: "", roleUuid: "" },
+        ];
     }
 
     function removeCreateDepartmentRow(index: number) {
@@ -575,12 +576,11 @@
     }
 
     function openCreateUserModal() {
-        const row = nextDepartmentRow([]);
         createUserForm = {
             name: "",
             email: "",
             password: "",
-            departments: row ? [row] : [],
+            departments: [{ departmentUuid: "", roleUuid: "" }],
             teams: [],
         };
         createUserOpen = true;
@@ -1708,13 +1708,13 @@
         <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4">
             <fieldset class="fieldset">
                 <legend class="fieldset-legend">氏名</legend>
-                <input class="input" bind:value={createUserForm.name} aria-label="氏名" />
+                <input class="input w-full" bind:value={createUserForm.name} aria-label="氏名" />
             </fieldset>
             <fieldset class="fieldset">
                 <legend class="fieldset-legend">メール</legend>
                 <input
                     type="email"
-                    class="input"
+                    class="input w-full"
                     bind:value={createUserForm.email}
                     aria-label="メール" />
             </fieldset>
@@ -1750,6 +1750,7 @@
                         <button
                             type="button"
                             class="btn btn-ghost btn-sm"
+                            disabled={createUserForm.departments.length <= 1}
                             onclick={() => removeCreateDepartmentRow(i)}>
                             削除
                         </button>
@@ -1788,10 +1789,10 @@
                 </div>
             {/if}
             <fieldset class="fieldset">
-                <legend class="fieldset-legend">パスワード（BASIC認証専用）</legend>
+                <legend class="fieldset-legend">パスワード（BASIC認証）</legend>
                 <input
                     type="password"
-                    class="input"
+                    class="input w-full"
                     bind:value={createUserForm.password}
                     autocomplete="new-password"
                     aria-label="パスワード（BASIC認証専用）" />

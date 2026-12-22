@@ -3,7 +3,7 @@ export function statusLabel(status: number | string): string {
         1: "未着手",
         2: "下書き",
         3: "完了",
-        4: "提出済み",
+        4: "提出済",
         pending: "未着手",
         draft: "下書き",
         done: "完了",

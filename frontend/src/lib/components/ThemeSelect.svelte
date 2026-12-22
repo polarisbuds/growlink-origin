@@ -1,5 +1,11 @@
 <script lang="ts">
-    import { themeOptions, applyTheme, THEME_KEY, DEFAULT_THEME } from "$lib/themes";
+    import {
+        themeOptions,
+        applyTheme,
+        THEME_KEY,
+        DEFAULT_THEME,
+        type ThemeOption,
+    } from "$lib/themes";
     import { ChevronDown } from "@lucide/svelte";
 
     let open = $state(false);
@@ -24,6 +30,10 @@
 
     function onKeydown(e: KeyboardEvent) {
         if (e.key === "Escape" && open) closeModal();
+    }
+
+    function currentTheme(opt: ThemeOption): boolean {
+        return opt.value === theme;
     }
 </script>
 
@@ -83,10 +93,10 @@
                 <button
                     type="button"
                     data-theme={opt.value}
-                    class="flex flex-col gap-2 rounded-box border border-base-300 bg-base-100 p-3 text-left text-base-content transition hover:border-base-content/20 {theme ===
-                    opt.value
-                        ? 'outline outline-offset-2 outline-base-content'
-                        : ''}"
+                    class="flex flex-col gap-2 rounded-box border border-base-300 bg-base-100 p-3 text-left text-base-content transition hover:border-base-content/20 cursor-pointer"
+                    class:outline={currentTheme(opt)}
+                    class:outline-offset-2={currentTheme(opt)}
+                    class:outline-base-content={currentTheme(opt)}
                     onclick={() => pick(opt.value)}
                     aria-label={opt.label}>
                     <span class="text-sm font-medium capitalize">{opt.label}</span>

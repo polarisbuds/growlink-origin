@@ -331,7 +331,7 @@
                                 <button
                                     type="button"
                                     role="tab"
-                                    class="tab flex-1"
+                                    class="tab flex-1 whitespace-nowrap"
                                     class:tab-active={lineWorksMessageTab === m.uuid}
                                     disabled={lineworksNotifyMessageIsInvalid}
                                     onclick={() => (lineWorksMessageTab = m.uuid)}>

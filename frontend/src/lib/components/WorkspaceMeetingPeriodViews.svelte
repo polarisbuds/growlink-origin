@@ -114,7 +114,7 @@
 </script>
 
 <div class="mt-6 flex flex-wrap items-end justify-between gap-3 w-full">
-    <div role="tablist" class="tabs tabs-lift max-w-3xl w-full">
+    <div role="tablist" class="tabs tabs-lift max-w-3xl sm:max-w-2xl w-full">
         <button
             type="button"
             role="tab"
@@ -227,7 +227,10 @@
                             </td>
                             <td>{item.template?.title || "1on1"}</td>
                             <td>
-                                <span class="badge badge-sm {statusBadge(item.status ?? 0)}">
+                                <span
+                                    class="badge badge-sm whitespace-nowrap {statusBadge(
+                                        item.status ?? 0,
+                                    )}">
                                     {statusLabel(item.status ?? 0)}
                                 </span>
                             </td>
