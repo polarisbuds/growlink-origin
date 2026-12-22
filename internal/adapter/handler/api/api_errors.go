@@ -6,8 +6,8 @@ import (
 	"strings"
 	"unicode"
 
-	meeting_usecase "growlink/internal/application/usecase/meeting_usecase"
 	template_mng_usecase "growlink/internal/application/usecase/management_usecase/template_management_usecase"
+	meeting_usecase "growlink/internal/application/usecase/meeting_usecase"
 
 	"github.com/labstack/echo/v5"
 	"gorm.io/gorm"

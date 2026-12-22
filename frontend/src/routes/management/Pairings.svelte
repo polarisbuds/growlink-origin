@@ -287,7 +287,6 @@
         }
     });
 
-
     function userOptionLabel(u: PlanningDirectoryUser) {
         return `${u.name} (${u.email})`;
     }

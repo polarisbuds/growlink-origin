@@ -291,7 +291,11 @@
                                     <td>{u.departmentNames || "所属無し"}</td>
                                     <td>
                                         <span class="flex items-center gap-2">
-                                            <UserIcon uuid={u.uuid} text={u.name} width={28} height={28} />
+                                            <UserIcon
+                                                uuid={u.uuid}
+                                                text={u.name}
+                                                width={28}
+                                                height={28} />
                                             {u.name}
                                         </span>
                                     </td>

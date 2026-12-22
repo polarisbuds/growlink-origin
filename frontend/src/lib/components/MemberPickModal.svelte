@@ -137,7 +137,6 @@
         onClose();
     }
 
-
     function onWindowKeydown(e: KeyboardEvent) {
         if (!open || e.key !== "Escape") return;
         if (!dialogEl) return;
@@ -216,7 +215,11 @@
                                     </td>
                                     <td>
                                         <span class="flex items-center gap-2">
-                                            <UserIcon uuid={u.uuid} text={u.name} width={28} height={28} />
+                                            <UserIcon
+                                                uuid={u.uuid}
+                                                text={u.name}
+                                                width={28}
+                                                height={28} />
                                             {u.name}
                                             {#if u.suspended}
                                                 <UserStatusBadge
