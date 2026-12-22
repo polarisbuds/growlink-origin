@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { createKitBuilder } from "./kit-build.mjs";
 
 const POLL_MS = 1000;
-const FILES = ["svelte.config.js", "vite.config.ts"];
+const FILES = ["vite.config.ts"];
 
 export async function collectMtimes(root) {
     const mtimes = new Map();

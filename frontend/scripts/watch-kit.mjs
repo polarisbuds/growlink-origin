@@ -8,7 +8,7 @@ const { runBuild, schedule } = createKitBuilder(root);
 
 runBuild();
 
-for (const rel of ["src", "svelte.config.js", "vite.config.ts"]) {
+for (const rel of ["src", "vite.config.ts"]) {
     watch(path.join(root, rel), { recursive: rel === "src" }, schedule);
 }
 
