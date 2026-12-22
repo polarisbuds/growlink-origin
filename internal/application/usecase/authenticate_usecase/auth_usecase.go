@@ -2,6 +2,7 @@ package authenticate_usecase
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -134,6 +135,9 @@ func (uc *AuthUsecase) LoginLDAP(ctx context.Context, email, password string) (l
 	if err := uc.setLoginSession(ctx, user.UUID.String(), jti); err != nil {
 		return LoginResult{}, fmt.Errorf("セッション情報の書き込みに失敗しました: %w", err)
 	}
+
+	uc.writeIconCache(ctx, op, user)
+
 	loginResult = LoginResult{
 		Token: token,
 		User:  converter.UserEntityToOutput(*user),
@@ -175,11 +179,54 @@ func (uc *AuthUsecase) LoginBasic(ctx context.Context, email, password string) (
 	if err := uc.setLoginSession(ctx, user.UUID.String(), jti); err != nil {
 		return LoginResult{}, fmt.Errorf("セッション情報の書き込みに失敗しました: %w", err)
 	}
+	uc.writeIconCache(ctx, op, user)
 	loginResult = LoginResult{
 		Token: token,
 		User:  converter.UserEntityToOutput(*user),
 	}
 	return loginResult, nil
+}
+
+func (uc *AuthUsecase) writeIconCache(ctx context.Context, op string, user *entity.User) {
+	exists, err := uc.redisRepo.IsExists(ctx, user.UUID.String())
+	var iconCache redis_entity.IconCache
+	if err != nil {
+		logutils.Info(ctx, logutils.LayerUsecase, op, "ユーザアイコンのキャッシュが見つかりませんでした", slog.String("method", "ldap"),
+			slog.Uint64("user_id", uint64(user.ID)),
+			slog.String("operator_uuid", user.UUID.String()))
+	} else if exists {
+		value, err := uc.redisRepo.Get(ctx, user.UUID.String())
+		if err != nil {
+			logutils.Warn(ctx, logutils.LayerUsecase, op, "アイコンデータのキャッシュ取得に失敗しました。新しいキャッシュを作成します。",
+				slog.String("method", "ldap"),
+				slog.Uint64("user_id", uint64(user.ID)),
+				slog.String("operator_uuid", user.UUID.String()))
+		}
+		if err := json.Unmarshal(value, &iconCache); err != nil {
+			logutils.Warn(ctx, logutils.LayerUsecase, op, "アイコンキャッシュのJSONアンマーシャルに失敗しました。新しいキャッシュを作成します。",
+				slog.String("method", "ldap"),
+				slog.Uint64("user_id", uint64(user.ID)),
+				slog.String("operator_uuid", user.UUID.String()))
+		}
+	}
+	var writeIconCache bool
+	if !exists || err != nil || (user.ImageURI != nil && iconCache.ImageName != *user.ImageURI) {
+		writeIconCache = true
+		uc.userRepo.AttachImageBase64(user)
+	}
+
+	if writeIconCache {
+		iconCache := redis_entity.IconCache{ImageName: *user.ImageURI, ImageBase64: *user.ImageBase64}
+		if err := uc.redisRepo.Set(ctx, fmt.Sprintf("img:%s", user.UUID.String()), iconCache, &redis.SetArgs{
+			KeepTTL: false,
+			TTL:     1 * time.Hour,
+		}); err != nil {
+			logutils.Warn(ctx, logutils.LayerUsecase, op, "Base64エンコード済みのアイコンをCacheに保存できませんでした",
+				slog.String("method", "ldap"),
+				slog.Uint64("user_id", uint64(user.ID)),
+				slog.String("operator_uuid", user.UUID.String()))
+		}
+	}
 }
 
 func (uc *AuthUsecase) setLoginSession(ctx context.Context, uuid, jti string) error {

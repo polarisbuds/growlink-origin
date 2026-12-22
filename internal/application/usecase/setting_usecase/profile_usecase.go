@@ -38,11 +38,15 @@ type ProfileUpdateInput struct {
 }
 
 type ProfileUsecase struct {
-	userRepo repository_interface.UserRepository
+	userRepo  repository_interface.UserRepository
+	redisRepo repository_interface.RedisRepository
 }
 
-func NewProfileUsecase(userRepo repository_interface.UserRepository) *ProfileUsecase {
-	return &ProfileUsecase{userRepo: userRepo}
+func NewProfileUsecase(userRepo repository_interface.UserRepository, redisRepo repository_interface.RedisRepository) *ProfileUsecase {
+	return &ProfileUsecase{
+		userRepo:  userRepo,
+		redisRepo: redisRepo,
+	}
 }
 
 func (uc *ProfileUsecase) GetProfile(userID uint) (ret0 *ProfileOutput, err error) {

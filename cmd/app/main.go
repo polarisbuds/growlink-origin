@@ -258,7 +258,7 @@ func main() {
 		PairingBrk:  pairing_usecase.NewPairingBreakerUsecase(pairingRepo, userRepo),
 		Setting:     setting_usecase.NewIconRegisterUsecase(uploadRepo, userRepo),
 		SettingRm:   setting_usecase.NewIconRemoverUsecase(uploadRepo, userRepo),
-		Profile:     setting_usecase.NewProfileUsecase(userRepo),
+		Profile:     setting_usecase.NewProfileUsecase(userRepo, sessionRepo),
 		Planning:    planningAccess,
 		LineWorks:   lineworks_usecase.New(client, lineWorksMessageSettingRepo, meetingRepo, pairingRepo),
 		Log:         log_usecase.NewLogUsecase(logRepo),
