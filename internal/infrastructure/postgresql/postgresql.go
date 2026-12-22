@@ -32,6 +32,10 @@ func NewPostgresqlDB(dsn string) (*gorm.DB, error) {
 		return nil, err
 	}
 
+	if err := migrateMeetingScheduledAt(db); err != nil {
+		return nil, err
+	}
+
 	if err := AutoMigrate(db); err != nil {
 		return nil, err
 	}
@@ -92,6 +96,64 @@ func AutoMigrate(db *gorm.DB) error {
 		return fmt.Errorf("スキーマのマイグレーションに失敗しました: %w", err)
 	}
 	return nil
+}
+
+func migrateMeetingScheduledAt(db *gorm.DB) error {
+	if !db.Migrator().HasTable("meetings") {
+		return nil
+	}
+	if !db.Migrator().HasColumn(&entity.Meeting{}, "ScheduledAt") {
+		if err := db.Exec(`ALTER TABLE meetings ADD COLUMN IF NOT EXISTS scheduled_at timestamptz`).Error; err != nil {
+			return fmt.Errorf("scheduled_at の追加に失敗しました: %w", err)
+		}
+	}
+	if meetingScheduledAtNotNull(db) {
+		return nil
+	}
+	return db.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Exec(`
+UPDATE meetings
+SET scheduled_at = implemented_at
+WHERE scheduled_at IS NULL AND implemented_at IS NOT NULL
+`).Error; err != nil {
+			return fmt.Errorf("scheduled_at の実施日からの移行に失敗しました: %w", err)
+		}
+		if err := tx.Exec(`
+UPDATE meetings
+SET scheduled_at = (
+	date_trunc('month', created_at AT TIME ZONE 'Asia/Tokyo') AT TIME ZONE 'Asia/Tokyo'
+)
+WHERE scheduled_at IS NULL
+`).Error; err != nil {
+			return fmt.Errorf("scheduled_at の年月補完に失敗しました: %w", err)
+		}
+		if err := tx.Exec(`
+UPDATE meetings
+SET implemented_at = NULL
+WHERE status <> ? AND implemented_at IS NOT NULL
+`, valueobject.MeetingStatusDone).Error; err != nil {
+			return fmt.Errorf("未完了面談の implemented_at クリアに失敗しました: %w", err)
+		}
+		if err := tx.Exec(`ALTER TABLE meetings ALTER COLUMN scheduled_at SET NOT NULL`).Error; err != nil {
+			return fmt.Errorf("scheduled_at の NOT NULL 化に失敗しました: %w", err)
+		}
+		return nil
+	})
+}
+
+func meetingScheduledAtNotNull(db *gorm.DB) bool {
+	cols, err := db.Migrator().ColumnTypes("meetings")
+	if err != nil {
+		return false
+	}
+	for idx := range cols {
+		if cols[idx].Name() != "scheduled_at" {
+			continue
+		}
+		nullable, ok := cols[idx].Nullable()
+		return ok && !nullable
+	}
+	return false
 }
 
 func migrateSystemSettingsNotifyColumns(db *gorm.DB) error {

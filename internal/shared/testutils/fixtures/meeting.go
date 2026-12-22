@@ -19,6 +19,7 @@ func ptrTime(t time.Time) *time.Time {
 type MeetingBuilder struct {
 	t             *testing.T
 	tx            *gorm.DB
+	scheduledAt   *time.Time
 	implementedAt *time.Time
 	status        *valueobject.MeetingStatus
 	template      *entity.Template
@@ -33,8 +34,16 @@ func Meeting(t *testing.T, tx *gorm.DB) *MeetingBuilder {
 	return &MeetingBuilder{t: t, tx: tx}
 }
 
+func (b *MeetingBuilder) WithScheduledAt(at time.Time) *MeetingBuilder {
+	b.scheduledAt = &at
+	return b
+}
+
 func (b *MeetingBuilder) WithImplementedAt(at time.Time) *MeetingBuilder {
 	b.implementedAt = &at
+	if b.scheduledAt == nil {
+		b.scheduledAt = &at
+	}
 	return b
 }
 
@@ -83,13 +92,16 @@ func (b *MeetingBuilder) Create() *entity.Meeting {
 		template = createTemplate(b.t, b.tx)
 	}
 
-	implementedAt := time.Now()
-	if b.implementedAt != nil {
-		implementedAt = *b.implementedAt
+	scheduledAt := time.Now()
+	if b.scheduledAt != nil {
+		scheduledAt = *b.scheduledAt
+	} else if b.implementedAt != nil {
+		scheduledAt = *b.implementedAt
 	}
 
 	meeting := &entity.Meeting{
-		ImplementedAt: &implementedAt,
+		ScheduledAt:   scheduledAt,
+		ImplementedAt: b.implementedAt,
 		Status:        status,
 		TemplateID:    template.ID,
 		PairingID:     pairing.ID,
@@ -125,6 +137,7 @@ func MeetingWithoutFK(t *testing.T, tx *gorm.DB) *entity.Meeting {
 	t.Helper()
 
 	meeting := &entity.Meeting{
+		ScheduledAt:   time.Now(),
 		ImplementedAt: ptrTime(time.Now()),
 		Status:        valueobject.MeetingStatusPending,
 		TemplateID:    999999999,

@@ -13,6 +13,7 @@ type Meeting struct {
 	gorm.Model
 
 	UUID          uuid.UUID  `gorm:"type:uuid;not null;uniqueIndex;default:gen_random_uuid()"`
+	ScheduledAt   time.Time  `gorm:"not null;index"`
 	ImplementedAt *time.Time `gorm:"index"`
 
 	Status          valueobject.MeetingStatus `gorm:"type:smallint;not null;index"`

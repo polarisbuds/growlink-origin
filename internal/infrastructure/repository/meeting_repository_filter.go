@@ -61,12 +61,11 @@ func applyMeetingListFilter(
 	}
 	hasDate := f.From != nil || f.To != nil
 	if hasDate {
-		chain = chain.Where("implemented_at IS NOT NULL")
 		if f.From != nil {
-			chain = chain.Where("implemented_at >= ?", *f.From)
+			chain = chain.Where("scheduled_at >= ?", *f.From)
 		}
 		if f.To != nil {
-			chain = chain.Where("implemented_at <= ?", *f.To)
+			chain = chain.Where("scheduled_at <= ?", *f.To)
 		}
 	}
 	return chain

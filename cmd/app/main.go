@@ -28,7 +28,6 @@ import (
 	"growlink/internal/application/usecase/planning_usecase"
 	"growlink/internal/application/usecase/redis_usecase"
 	"growlink/internal/application/usecase/setting_usecase"
-	"growlink/internal/domain/valueobject"
 	"growlink/internal/infrastructure/external/ldap"
 	"growlink/internal/infrastructure/external/lineworks"
 	applogger "growlink/internal/infrastructure/logger"
@@ -146,20 +145,21 @@ func main() {
 		ldapClient = ldap.NewClient(ldapSetting)
 	}
 
-	setting, ok, err := lineworks.Load()
-	if err != nil {
-		slog.Error("Line WorksのAPIの設定の読込に失敗しました: %w", slog.String("err", err.Error()))
-		os.Exit(2)
-	}
-	if !ok {
-		slog.Error("Line WorksのAPIの設定取得に失敗しました")
-		os.Exit(2)
-	}
-	client, err := lineworks.NewClient(setting)
-	if err != nil {
-		slog.Error("Line Worksのクライアント作成に失敗しました: %w", slog.String("err", err.Error()))
-		os.Exit(2)
-	}
+	// setting, ok, err := lineworks.Load()
+	// if err != nil {
+	// 	slog.Error("Line WorksのAPIの設定の読込に失敗しました: %w", slog.String("err", err.Error()))
+	// 	os.Exit(2)
+	// }
+	// if !ok {
+	// 	slog.Error("Line WorksのAPIの設定取得に失敗しました")
+	// 	os.Exit(2)
+	// }
+	// client, err := lineworks.NewClient(setting)
+	// if err != nil {
+	// 	slog.Error("Line Worksのクライアント作成に失敗しました: %w", slog.String("err", err.Error()))
+	// 	os.Exit(2)
+	// }
+	client, _ := lineworks.NewClient(lineworks.Setting{})
 
 	authUC := authenticate_usecase.NewAuthUsecase(ldapClient, userRepo, deptRepo, deptMemberRepo, sessionRepo)
 	answerCommenter := meeting_usecase.NewAnswerCommenterUsecase(answerCommentRepo)
@@ -271,7 +271,7 @@ func main() {
 		go runLDAPDirectorySync(authUC)
 	}
 	go runPeriodicReminder(managementBundle.RemindSettings, deps.LineWorks)
-	go runPeriodicMeetingCreator(managementBundle.MeetingCreator, managementBundle.MeetingUpdater, managementBundle.Pairing, managementBundle.Template, deps.LineWorks)
+	go runPeriodicMeetingCreator(managementBundle.MeetingCreator, managementBundle.Pairing, managementBundle.Template, deps.LineWorks)
 
 	if err := ec.Start(":" + config.GetEchoPort()); err != nil {
 		slog.Error("server stopped", "err", err)
@@ -342,7 +342,7 @@ func runPeriodicReminder(remindSettingUC *remind_settings_usecase.RemindSettings
 	}
 }
 
-func runPeriodicMeetingCreator(meetingCreator *meeting_mng_usecase.MeetingCreator, meetingUpdater *meeting_mng_usecase.MeetingUpdater, pairingViewer *pairing_mng_usecase.PairingViewer, templateViwer *template_mng_usecase.TemplateViewer, notifyUC *lineworks_usecase.LineWorksUsecase) {
+func runPeriodicMeetingCreator(meetingCreator *meeting_mng_usecase.MeetingCreator, pairingViewer *pairing_mng_usecase.PairingViewer, templateViwer *template_mng_usecase.TemplateViewer, notifyUC *lineworks_usecase.LineWorksUsecase) {
 	var mux sync.Mutex
 	run := func() {
 		mux.Lock()
@@ -380,11 +380,6 @@ func runPeriodicMeetingCreator(meetingCreator *meeting_mng_usecase.MeetingCreato
 
 		if err := notifyUC.SendCreateMeetingMsgsBySystem(context.Background(), meetingUUIDs); err != nil {
 			slog.Error("failed create meeting", "err", err, slog.Any("meeting_uuids", meetingUUIDs))
-			return
-		}
-
-		if err := meetingUpdater.ClearImplementDateByUUIDs(meetingUUIDs, 1, valueobject.SystemRoleAdmin); err != nil {
-			slog.Error("自動登録済みの面談の実施日クリア処理に失敗", "err", err.Error(), slog.Any("meeting_uuids", meetingUUIDs))
 			return
 		}
 	}

@@ -74,8 +74,8 @@ func previewSample(audience string) (*auth.CustomClaims, *entity.Meeting, *entit
 	claims := &auth.CustomClaims{UserID: 3, Name: "更新 次郎", Email: "jiro.boss@example.com"}
 	now := time.Now()
 	meeting := &entity.Meeting{
-		UUID:          uuid.MustParse("00000000-0000-4000-8000-000000000001"),
-		ImplementedAt: &now,
+		UUID:        uuid.MustParse("00000000-0000-4000-8000-000000000001"),
+		ScheduledAt: now,
 	}
 	switch audience {
 	case previewAudienceMentor:

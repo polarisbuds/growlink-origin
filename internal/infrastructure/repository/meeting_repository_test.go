@@ -91,11 +91,11 @@ func TestMeetingRepository_UniqueConstraint_UUID(t *testing.T) {
 
 	now := time.Now()
 	err := gorm.G[entity.Meeting](tx).Create(ctx, &entity.Meeting{
-		UUID:          existing.UUID,
-		ImplementedAt: &now,
-		Status:        existing.Status,
-		TemplateID:    existing.TemplateID,
-		PairingID:     existing.PairingID,
+		UUID:        existing.UUID,
+		ScheduledAt: now,
+		Status:      existing.Status,
+		TemplateID:  existing.TemplateID,
+		PairingID:   existing.PairingID,
 	})
 	assertions.UniqueViolation(t, err)
 }
@@ -222,8 +222,8 @@ func TestMeetingRepository_UpdateImplementDate(t *testing.T) {
 	got, err := repo.GetByID(want.ID)
 	assertions.NoError(t, err)
 	require.NotNil(t, got)
-	require.NotNil(t, got.ImplementedAt)
-	assert.True(t, got.ImplementedAt.Equal(newDate))
+	assert.True(t, got.ScheduledAt.Equal(newDate))
+	assert.Nil(t, got.ImplementedAt)
 }
 
 func TestMeetingRepository_TransactionRollbackIsolation(t *testing.T) {

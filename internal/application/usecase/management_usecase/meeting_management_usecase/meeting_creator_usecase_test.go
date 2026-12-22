@@ -39,8 +39,8 @@ func newMeetingCreator(t *testing.T) (
 
 func TestMeetingCreator_CreateMeeting(t *testing.T) {
 	weekday := time.Date(2026, time.January, 2, 9, 0, 0, 0, time.UTC)
-	holiday := time.Date(2026, time.January, 1, 9, 0, 0, 0, time.UTC)
-	expectedAfterHoliday := time.Date(2026, time.January, 2, 9, 0, 0, 0, time.UTC)
+	holiday := time.Date(2026, time.January, 12, 9, 0, 0, 0, time.UTC)
+	expectedAfterHoliday := utils.NormalizeScheduledAt(time.Date(2026, time.January, 13, 9, 0, 0, 0, time.UTC))
 
 	tests := []struct {
 		name          string
@@ -76,8 +76,8 @@ func TestMeetingCreator_CreateMeeting(t *testing.T) {
 				assert.Equal(t, pairingID1, cap.createdMeetings[0].PairingID)
 				assert.Equal(t, validTemplateID, cap.createdMeetings[0].TemplateID)
 				assert.Equal(t, valueobject.MeetingStatusPending, cap.createdMeetings[0].Status)
-				require.NotNil(t, cap.createdMeetings[0].ImplementedAt)
-				assert.True(t, cap.createdMeetings[0].ImplementedAt.Equal(weekday))
+				assert.Nil(t, cap.createdMeetings[0].ImplementedAt)
+				assert.True(t, cap.createdMeetings[0].ScheduledAt.Equal(utils.NormalizeScheduledAt(weekday)))
 				assert.Equal(t, meetingID1, got.ID)
 			},
 		},
@@ -101,8 +101,8 @@ func TestMeetingCreator_CreateMeeting(t *testing.T) {
 			assertFn: func(t *testing.T, got *outputmodel.MeetingOutput, cap *meetingCreatorCaptures) {
 				t.Helper()
 				require.Len(t, cap.createdMeetings, 1)
-				require.NotNil(t, cap.createdMeetings[0].ImplementedAt)
-				assert.True(t, cap.createdMeetings[0].ImplementedAt.Equal(expectedAfterHoliday))
+				assert.Nil(t, cap.createdMeetings[0].ImplementedAt)
+				assert.True(t, cap.createdMeetings[0].ScheduledAt.Equal(expectedAfterHoliday))
 			},
 		},
 		{
@@ -193,11 +193,7 @@ func TestMeetingCreator_CreateMeetingEveryMonthKeepsFirstOfMonth(t *testing.T) {
 	}
 	want := make([]time.Time, len(monthBases))
 	for idx, base := range monthBases {
-		wantAt := base
-		for utils.IsHoliday(wantAt) {
-			wantAt = wantAt.AddDate(0, 0, 1)
-		}
-		want[idx] = wantAt
+		want[idx] = utils.MonthStart(utils.NormalizeScheduledAt(base))
 	}
 
 	uc, meetingRepo, pairingRepo := newMeetingCreator(t)
@@ -207,11 +203,11 @@ func TestMeetingCreator_CreateMeetingEveryMonthKeepsFirstOfMonth(t *testing.T) {
 	)
 	pairingRepo.EXPECT().CreateTemporaryPairing(validMenteeID, validMentorID, uint(1)).Return(newTestPairing(pairingID1, validMenteeID, validMentorID), nil)
 	meetingRepo.EXPECT().Create(gomock.Any()).DoAndReturn(func(m *entity.Meeting) (*entity.Meeting, error) {
-		if m.ImplementedAt == nil {
+		if m.ScheduledAt.IsZero() {
 			return nil, errCreateMeetingFailed
 		}
 		mux.Lock()
-		captured = append(captured, *m.ImplementedAt)
+		captured = append(captured, m.ScheduledAt)
 		mux.Unlock()
 		created := *m
 		created.ID = meetingID1
@@ -283,8 +279,8 @@ func TestMeetingCreator_CreateMeetingEveryMonth(t *testing.T) {
 				for _, m := range cap.createdMeetings {
 					assert.Equal(t, validTemplateID, m.TemplateID)
 					assert.Equal(t, valueobject.MeetingStatusPending, m.Status)
-					require.NotNil(t, m.ImplementedAt)
-					assert.True(t, m.ImplementedAt.Equal(expectedImplementDate))
+					assert.Nil(t, m.ImplementedAt)
+					assert.True(t, m.ScheduledAt.Equal(utils.NormalizeScheduledAt(expectedImplementDate)))
 				}
 				pairingIDs := map[uint]struct{}{cap.createdMeetings[0].PairingID: {}, cap.createdMeetings[1].PairingID: {}}
 				_, ok1 := pairingIDs[pairingID1]
@@ -316,8 +312,8 @@ func TestMeetingCreator_CreateMeetingEveryMonth(t *testing.T) {
 			},
 			assertFn: func(t *testing.T, got []outputmodel.MeetingOutput, cap *meetingCreatorCaptures) {
 				require.Len(t, cap.createdMeetings, 1)
-				require.NotNil(t, cap.createdMeetings[0].ImplementedAt)
-				assert.True(t, cap.createdMeetings[0].ImplementedAt.Equal(cap.expectedImplementDate))
+				assert.Nil(t, cap.createdMeetings[0].ImplementedAt)
+				assert.True(t, cap.createdMeetings[0].ScheduledAt.Equal(utils.NormalizeScheduledAt(cap.expectedImplementDate)))
 			},
 		},
 		{
@@ -585,8 +581,8 @@ func TestMeetingCreator_CreateMeetingEveryMonthByPairings(t *testing.T) {
 				assertMeetingOutputIDSet(t, []uint{meetingID1, meetingID2}, got)
 				require.Len(t, cap.createdMeetings, 2)
 				for _, m := range cap.createdMeetings {
-					require.NotNil(t, m.ImplementedAt)
-					assert.Equal(t, expectedImplementDate.Format("2006-01-02"), m.ImplementedAt.Format("2006-01-02"))
+					assert.Nil(t, m.ImplementedAt)
+					assert.Equal(t, expectedImplementDate.Format("2006-01-02"), m.ScheduledAt.Format("2006-01-02"))
 				}
 			},
 		},

@@ -7,6 +7,7 @@
         filterMeetingsByImplementedRange,
         canUserAnswerMeeting,
         userStatus,
+        meetingListDateLabel,
         type MeetingListItem,
     } from "#lib/meeting-helpers";
     import {
@@ -235,7 +236,7 @@
                                 </span>
                             </td>
                             <td class="whitespace-nowrap">
-                                {item.implementedAtString ?? "-"}
+                                {meetingListDateLabel(item)}
                             </td>
                             <td class="text-right">
                                 <div class="flex flex-wrap justify-end gap-1">
@@ -274,8 +275,9 @@
                     <div class="min-w-0 flex-1">
                         <div class="flex w-full justify-between items-center">
                             <p class="text-sm text-base-content/70">
-                                {implementedAtTitle(item.status)}: {item.implementedAtString ??
-                                    "未指定"}
+                                {implementedAtTitle(item.status)}: {item.status === 3
+                                    ? (item.implementedAtString ?? item.scheduledAtString ?? "未指定")
+                                    : (item.scheduledAtString ?? "未指定")}
                             </p>
                             <span class="badge shrink-0 {statusBadge(item.status ?? 0)}">
                                 {statusLabel(item.status ?? 0)}

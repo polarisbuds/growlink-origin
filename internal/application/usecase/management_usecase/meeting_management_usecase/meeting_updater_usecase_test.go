@@ -9,6 +9,7 @@ import (
 	"growlink/internal/domain/entity"
 	repomock "growlink/internal/domain/interface/repository/mock"
 	"growlink/internal/domain/valueobject"
+	"growlink/internal/shared/utils"
 
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
@@ -101,7 +102,7 @@ func TestMeetingUpdater_Update(t *testing.T) {
 }
 
 func TestMeetingUpdater_ChangeImplementDate(t *testing.T) {
-	newDate := time.Date(2026, time.March, 15, 10, 0, 0, 0, time.UTC)
+	newDate := utils.NormalizeScheduledAt(time.Date(2026, time.March, 15, 10, 0, 0, 0, time.UTC))
 
 	tests := []struct {
 		name          string
@@ -163,7 +164,7 @@ func TestMeetingUpdater_ChangeImplementDate(t *testing.T) {
 
 func TestMeetingUpdater_ChangeImplementDateByUUID(t *testing.T) {
 	meetingUUID := uuid.MustParse("11111111-1111-1111-1111-111111111111")
-	newDate := time.Date(2026, time.March, 15, 0, 0, 0, 0, time.UTC)
+	newDate := utils.NormalizeScheduledAt(time.Date(2026, time.March, 15, 0, 0, 0, 0, time.UTC))
 	pairing := newTestPairing(pairingID1, validMenteeID, validMentorID)
 
 	newTestMeetingWithPairing := func(id uint) *entity.Meeting {

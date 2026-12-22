@@ -3,7 +3,7 @@
     import { withBase } from "#lib/path";
     import { api } from "#lib/api";
     import { statusBadge, statusLabel } from "#lib/status";
-    import { type MeetingListItem } from "#lib/meeting-helpers";
+    import { meetingListDateLabel, type MeetingListItem } from "#lib/meeting-helpers";
 
     let meetings = $state<MeetingListItem[]>([]);
     let search = $state("");
@@ -61,7 +61,7 @@
                         {m.pairing?.mentor?.name || "-"} /
                         {m.pairing?.mentee?.name || "-"}
                     </td>
-                    <td>{m.implementedAtString ?? "-"}</td>
+                    <td>{meetingListDateLabel(m)}</td>
                     <td>
                         <span class="badge {statusBadge(m.status ?? 0)}">
                             {statusLabel(m.status ?? 0)}

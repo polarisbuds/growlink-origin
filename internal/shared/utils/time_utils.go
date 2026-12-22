@@ -14,6 +14,43 @@ func GetEndOfDay(day time.Time) time.Time {
 	return time.Date(day.Year(), day.Month(), day.Day(), 23, 59, 59, 999999999, day.Location()) // 指定日の23:59:59.99....
 }
 
+// MonthStart は指定時刻の年月の1日 00:00 を返す。
+func MonthStart(day time.Time) time.Time {
+	loc := day.Location()
+	if loc == nil {
+		loc = time.Local
+	}
+	in := day.In(loc)
+	return time.Date(in.Year(), in.Month(), 1, 0, 0, 0, 0, loc)
+}
+
+// NormalizeScheduledAt は予定日を Asia/Tokyo の日付 00:00 に揃える。
+func NormalizeScheduledAt(day time.Time) time.Time {
+	in := day.In(time.Local)
+	return time.Date(in.Year(), in.Month(), in.Day(), 0, 0, 0, 0, time.Local)
+}
+
+// IsMonthOnlySchedule は YYYY/MM/01 00:00:00 の年月のみ予定かを返す。
+func IsMonthOnlySchedule(day time.Time) bool {
+	if day.IsZero() {
+		return false
+	}
+	n := NormalizeScheduledAt(day)
+	return n.Day() == 1
+}
+
+// FormatScheduledAt は予定日の表示文字列を返す。年月のみなら YYYY年MM月。
+func FormatScheduledAt(day time.Time) string {
+	if day.IsZero() {
+		return ""
+	}
+	n := NormalizeScheduledAt(day)
+	if IsMonthOnlySchedule(n) {
+		return n.Format("2006年01月")
+	}
+	return n.Format(time.DateOnly)
+}
+
 // 指定した基準日のある年月の、週目と曜日を指定して日付を返す。
 // その週が月内に存在しない場合は ok が false になる。
 func GetSpecificWeekday(base time.Time, weekNum int, weekday time.Weekday) (time.Time, bool) {

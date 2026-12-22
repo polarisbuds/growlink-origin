@@ -16,12 +16,72 @@ export type MeetingPairingRef = {
 
 export type MeetingListItem = {
     uuid: string;
+    scheduledAt?: string;
+    scheduledAtString?: string;
     implementedAt?: string;
     implementedAtString?: string;
     status?: number;
     template?: { title?: string; description?: string };
     pairing?: MeetingPairingRef;
 };
+
+export function scheduledDateInputValue(scheduledAt?: string): string {
+    if (!scheduledAt) return "";
+    const d = new Date(scheduledAt);
+    if (Number.isNaN(d.getTime())) return "";
+    return new Intl.DateTimeFormat("sv-SE", {
+        timeZone: "Asia/Tokyo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+    }).format(d);
+}
+
+export function scheduledDayKey(meeting: {
+    scheduledAt?: string;
+    scheduledAtString?: string;
+}): string {
+    const fromIso = scheduledDateInputValue(meeting.scheduledAt);
+    if (fromIso) return fromIso;
+    const raw = meeting.scheduledAtString?.trim() ?? "";
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+    const monthOnly = raw.match(/^(\d{4})年(\d{2})月$/);
+    if (monthOnly) return `${monthOnly[1]}-${monthOnly[2]}-01`;
+    return "";
+}
+
+export function isMonthOnlyScheduledDisplay(scheduledAtString?: string): boolean {
+    return /^\d{4}年\d{2}月$/.test(scheduledAtString?.trim() ?? "");
+}
+
+export function meetingDateInputValue(meeting?: {
+    status?: number;
+    scheduledAt?: string;
+    scheduledAtString?: string;
+    implementedAtString?: string;
+}): string {
+    if (!meeting) return "";
+    if (isMeetingDone(meeting.status)) {
+        return meeting.implementedAtString?.trim() || scheduledDateInputValue(meeting.scheduledAt);
+    }
+    if (isMonthOnlyScheduledDisplay(meeting.scheduledAtString)) return "";
+    return scheduledDateInputValue(meeting.scheduledAt);
+}
+
+export function meetingListDateLabel(meeting: {
+    status?: number;
+    scheduledAtString?: string;
+    implementedAtString?: string;
+}): string {
+    if (isMeetingDone(meeting.status) && meeting.implementedAtString?.trim()) {
+        return meeting.implementedAtString;
+    }
+    return meeting.scheduledAtString?.trim() || "-";
+}
+
+function tokyoDayKey(now = new Date()): string {
+    return scheduledDateInputValue(now.toISOString());
+}
 
 export type MeetingTopicRef = {
     uuid?: string;
@@ -159,14 +219,15 @@ export function pairLabel(item: { pairing?: MeetingPairingRef }): string {
     return `${p.mentor?.name || ""} / ${menteeLabel}`;
 }
 
-export function splitByToday<T extends { implementedAt?: string }>(meetings: T[]) {
-    const today = new Date();
-    today.setHours(23, 59, 59, 999);
+export function splitByToday<T extends { scheduledAt?: string; scheduledAtString?: string }>(
+    meetings: T[],
+) {
+    const today = tokyoDayKey();
     const untilToday: T[] = [];
     const fromTomorrow: T[] = [];
     for (const m of meetings) {
-        const d = new Date(m.implementedAt || "");
-        if (d <= today) untilToday.push(m);
+        const day = scheduledDayKey(m);
+        if (!day || day <= today) untilToday.push(m);
         else fromTomorrow.push(m);
     }
     return { untilToday, fromTomorrow };
@@ -179,14 +240,18 @@ export type MeetingPeriodSplit<T> = {
 };
 
 function monthBounds(now = new Date()) {
-    const y = now.getFullYear();
-    const m = now.getMonth();
-    const thisMonthStart = new Date(y, m, 1, 0, 0, 0, 0);
-    const nextMonthStart = new Date(y, m + 1, 1, 0, 0, 0, 0);
+    const today = tokyoDayKey(now);
+    const year = Number(today.slice(0, 4));
+    const month = Number(today.slice(5, 7));
+    const thisMonthStart = `${today.slice(0, 7)}-01`;
+    const nextMonthStart =
+        month === 12
+            ? `${year + 1}-01-01`
+            : `${year}-${String(month + 1).padStart(2, "0")}-01`;
     return { thisMonthStart, nextMonthStart };
 }
 
-export function splitByMeetingPeriod<T extends { implementedAt?: string }>(
+export function splitByMeetingPeriod<T extends { scheduledAt?: string; scheduledAtString?: string }>(
     meetings: T[],
     now = new Date(),
 ): MeetingPeriodSplit<T> {
@@ -195,19 +260,14 @@ export function splitByMeetingPeriod<T extends { implementedAt?: string }>(
     const past: T[] = [];
     const planned: T[] = [];
     for (const meeting of meetings) {
-        const raw = meeting.implementedAt;
-        if (!raw) {
+        const day = scheduledDayKey(meeting);
+        if (!day) {
             thisMonth.push(meeting);
             continue;
         }
-        const d = new Date(raw);
-        if (Number.isNaN(d.getTime())) {
-            thisMonth.push(meeting);
-            continue;
-        }
-        if (d < thisMonthStart) {
+        if (day < thisMonthStart) {
             past.push(meeting);
-        } else if (d >= nextMonthStart) {
+        } else if (day >= nextMonthStart) {
             planned.push(meeting);
         } else {
             thisMonth.push(meeting);
@@ -216,11 +276,9 @@ export function splitByMeetingPeriod<T extends { implementedAt?: string }>(
     return { thisMonth, past, planned };
 }
 
-export function filterMeetingsByImplementedRange<T extends { implementedAtString?: string }>(
-    meetings: T[],
-    from: string,
-    to: string,
-): T[] {
+export function filterMeetingsByImplementedRange<
+    T extends { scheduledAt?: string; scheduledAtString?: string },
+>(meetings: T[], from: string, to: string): T[] {
     const start = from.trim();
     const end = to.trim();
     if (!start && !end) return meetings;
@@ -228,7 +286,7 @@ export function filterMeetingsByImplementedRange<T extends { implementedAtString
 
     const matched: T[] = [];
     for (const meeting of meetings) {
-        const day = meeting.implementedAtString?.trim() ?? "";
+        const day = scheduledDayKey(meeting);
         if (!day) continue;
         if (start && day < start) continue;
         if (end && day > end) continue;
@@ -253,13 +311,11 @@ export function isUserMenteeOfMeeting(
     return item.pairing.mentee?.uuid === userUuid;
 }
 
-export function canShowMeetingSetting(implementedAt?: string): boolean {
-    if (!implementedAt) return true;
-    const d = new Date(implementedAt);
-    if (Number.isNaN(d.getTime())) return true;
-    const today = new Date();
-    today.setHours(23, 59, 59, 999);
-    return d <= today;
+export function canShowMeetingSetting(scheduledAt?: string): boolean {
+    if (!scheduledAt) return true;
+    const day = scheduledDateInputValue(scheduledAt);
+    if (!day) return true;
+    return day <= tokyoDayKey();
 }
 
 export function splitInvolvedMeetingsForWorkspace(

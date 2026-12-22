@@ -4,6 +4,7 @@ import (
 	inputmodel "growlink/internal/application/model/input_model"
 	outputmodel "growlink/internal/application/model/output_model"
 	"growlink/internal/domain/entity"
+	"growlink/internal/shared/utils"
 	"time"
 )
 
@@ -14,8 +15,7 @@ func MeetingInputToEntity(in inputmodel.MeetingInput) *entity.Meeting {
 		PairingID:  in.PairingID,
 	}
 	if !in.ImplementedAt.IsZero() {
-		implementedAt := in.ImplementedAt
-		meeting.ImplementedAt = &implementedAt
+		meeting.ScheduledAt = utils.NormalizeScheduledAt(in.ImplementedAt)
 	}
 	return meeting
 }
@@ -26,9 +26,13 @@ func MeetingEntityToOutput(e entity.Meeting) outputmodel.MeetingOutput {
 		UUID:   e.UUID.String(),
 		Status: e.Status,
 	}
+	if !e.ScheduledAt.IsZero() {
+		out.ScheduledAt = e.ScheduledAt
+		out.ScheduledAtString = utils.FormatScheduledAt(e.ScheduledAt)
+	}
 	if e.ImplementedAt != nil {
 		out.ImplementedAt = *e.ImplementedAt
-		out.ImplementedAtString = e.ImplementedAt.Format(time.DateOnly)
+		out.ImplementedAtString = e.ImplementedAt.In(time.Local).Format(time.DateOnly)
 	}
 	if e.Template != nil {
 		out.Template = TemplateEntityToOutput(*e.Template)

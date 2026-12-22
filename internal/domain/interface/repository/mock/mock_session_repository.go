@@ -123,12 +123,11 @@ func (c *MockSessionRepositoryGetCall) DoAndReturn(f func(context.Context, strin
 }
 
 // IsExists mocks base method.
-func (m *MockSessionRepository) IsExists(ctx context.Context, uuid string) (bool, error) {
+func (m *MockSessionRepository) IsExists(ctx context.Context, uuid string) bool {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "IsExists", ctx, uuid)
 	ret0, _ := ret[0].(bool)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
+	return ret0
 }
 
 // IsExists indicates an expected call of IsExists.
@@ -144,19 +143,19 @@ type MockSessionRepositoryIsExistsCall struct {
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockSessionRepositoryIsExistsCall) Return(arg0 bool, arg1 error) *MockSessionRepositoryIsExistsCall {
-	c.Call = c.Call.Return(arg0, arg1)
+func (c *MockSessionRepositoryIsExistsCall) Return(arg0 bool) *MockSessionRepositoryIsExistsCall {
+	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockSessionRepositoryIsExistsCall) Do(f func(context.Context, string) (bool, error)) *MockSessionRepositoryIsExistsCall {
+func (c *MockSessionRepositoryIsExistsCall) Do(f func(context.Context, string) bool) *MockSessionRepositoryIsExistsCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockSessionRepositoryIsExistsCall) DoAndReturn(f func(context.Context, string) (bool, error)) *MockSessionRepositoryIsExistsCall {
+func (c *MockSessionRepositoryIsExistsCall) DoAndReturn(f func(context.Context, string) bool) *MockSessionRepositoryIsExistsCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

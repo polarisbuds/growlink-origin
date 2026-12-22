@@ -25,13 +25,16 @@ func pairingForSort(id, mentorID, menteeID uint, mentorName, menteeName string) 
 }
 
 func meetingForSort(id uint, at *time.Time, pairing *entity.Pairing) entity.Meeting {
-	return entity.Meeting{
-		Model:         gorm.Model{ID: id},
-		UUID:          uuid.New(),
-		ImplementedAt: at,
-		PairingID:     pairing.ID,
-		Pairing:       pairing,
+	m := entity.Meeting{
+		Model:     gorm.Model{ID: id},
+		UUID:      uuid.New(),
+		PairingID: pairing.ID,
+		Pairing:   pairing,
 	}
+	if at != nil {
+		m.ScheduledAt = *at
+	}
+	return m
 }
 
 func TestSortInvolvedMeetings_DateDescAndZeroLast(t *testing.T) {

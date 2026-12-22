@@ -54,9 +54,9 @@ func meetingMentee(menteeID uint, status valueobject.MeetingStatus, at time.Time
 
 func meetingForPair(pairingID, menteeID uint, status valueobject.MeetingStatus, at time.Time) entity.Meeting {
 	m := entity.Meeting{
-		PairingID:     pairingID,
-		Status:        status,
-		ImplementedAt: &at,
+		PairingID:   pairingID,
+		Status:      status,
+		ScheduledAt: at,
 		Pairing: &entity.Pairing{
 			Model:    gorm.Model{ID: pairingID},
 			MenteeID: menteeID,

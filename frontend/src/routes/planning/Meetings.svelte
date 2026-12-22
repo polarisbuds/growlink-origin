@@ -27,10 +27,13 @@
     import UserIcon from "#lib/components/UserIcon.svelte";
     import { loadAvatarIcons } from "#lib/avatar-icons";
     import UserStatusBadge from "#lib/components/UserStatusBadge.svelte";
+    import { meetingListDateLabel } from "#lib/meeting-helpers";
 
     type Meeting = {
         uuid: string;
         status: number;
+        scheduledAt?: string;
+        scheduledAtString?: string;
         implementedAt?: string;
         implementedAtString?: string;
         template?: { title?: string };
@@ -613,7 +616,7 @@
                                 {statusLabel(m.status)}
                             </span>
                         </td>
-                        <td class="whitespace-nowrap">{m.implementedAtString ?? "-"}</td>
+                        <td class="whitespace-nowrap">{meetingListDateLabel(m)}</td>
                         <td>
                             <ChevronRight />
                         </td>

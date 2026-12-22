@@ -21,10 +21,10 @@ func meetingForPairDetail(
 	mentorName, menteeName string,
 ) entity.Meeting {
 	return entity.Meeting{
-		ID:            meetingID,
-		PairingID:     pairingID,
-		Status:        status,
-		ImplementedAt: &at,
+		ID:          meetingID,
+		PairingID:   pairingID,
+		Status:      status,
+		ScheduledAt: at,
 		Pairing: &entity.Pairing{
 			ID:       pairingID,
 			MenteeID: menteeID,

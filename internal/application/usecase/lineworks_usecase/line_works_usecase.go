@@ -214,7 +214,7 @@ func (uc *LineWorksUsecase) embededdingMessageTemplate(msg string, claims *auth.
 	if strings.Contains(result, MENTOR_NAME) {
 		result = strings.ReplaceAll(result, MENTOR_NAME, pairing.Mentor.Name)
 	}
-	if meeting.ImplementedAt == nil {
+	if meeting.ScheduledAt.IsZero() {
 		if strings.Contains(result, IMP_YEAR) {
 			result = strings.ReplaceAll(result, IMP_YEAR, "")
 		}
@@ -225,14 +225,19 @@ func (uc *LineWorksUsecase) embededdingMessageTemplate(msg string, claims *auth.
 			result = strings.ReplaceAll(result, IMP_DAY, "")
 		}
 	} else {
+		scheduledAt := utils.NormalizeScheduledAt(meeting.ScheduledAt)
 		if strings.Contains(result, IMP_YEAR) {
-			result = strings.ReplaceAll(result, IMP_YEAR, meeting.ImplementedAt.Format("2006"))
+			result = strings.ReplaceAll(result, IMP_YEAR, scheduledAt.Format("2006"))
 		}
 		if strings.Contains(result, IMP_MONTH) {
-			result = strings.ReplaceAll(result, IMP_MONTH, meeting.ImplementedAt.Format("01"))
+			result = strings.ReplaceAll(result, IMP_MONTH, scheduledAt.Format("01"))
 		}
 		if strings.Contains(result, IMP_DAY) {
-			result = strings.ReplaceAll(result, IMP_DAY, meeting.ImplementedAt.Format("02"))
+			day := scheduledAt.Format("02")
+			if utils.IsMonthOnlySchedule(scheduledAt) {
+				day = ""
+			}
+			result = strings.ReplaceAll(result, IMP_DAY, day)
 		}
 	}
 	if strings.Contains(result, URL) {
@@ -988,14 +993,14 @@ func (uc *LineWorksUsecase) SendOverdueMeetingReminders(ctx context.Context) (er
 	}
 
 	for _, meeting := range meetings {
-		if meeting.ImplementedAt == nil {
-			continue
-		}
-		implDay := utils.GetStartOfDay(meeting.ImplementedAt.In(today.Location()))
-		if !implDay.Before(today) {
-			continue
-		}
 		if meeting.Status == valueobject.MeetingStatusDone {
+			continue
+		}
+		if meeting.ImplementedAt != nil {
+			continue
+		}
+		sched := meeting.ScheduledAt.In(today.Location())
+		if sched.Year() != today.Year() || sched.Month() != today.Month() {
 			continue
 		}
 

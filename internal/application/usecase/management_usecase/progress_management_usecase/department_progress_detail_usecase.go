@@ -10,6 +10,7 @@ import (
 	outputmodel "growlink/internal/application/model/output_model"
 	"growlink/internal/domain/entity"
 	logutils "growlink/internal/shared/logUtils"
+	"growlink/internal/shared/utils"
 
 	"github.com/google/uuid"
 )
@@ -34,8 +35,13 @@ func meetingDetailRow(m entity.Meeting) outputmodel.ProgressDepartmentDetailPair
 	out := outputmodel.ProgressDepartmentDetailPairMeetingOutput{
 		Status: m.Status.String(),
 	}
-	if m.ImplementedAt != nil {
-		out.ImplementedAt = m.ImplementedAt.Format("2006年01月02日")
+	if !m.ScheduledAt.IsZero() {
+		n := utils.NormalizeScheduledAt(m.ScheduledAt)
+		if utils.IsMonthOnlySchedule(n) {
+			out.ImplementedAt = n.Format("2006年01月")
+		} else {
+			out.ImplementedAt = n.Format("2006年01月02日")
+		}
 	}
 	if m.Pairing == nil {
 		return out
@@ -69,9 +75,7 @@ func sortDetailMeetings(rows []outputmodel.ProgressDepartmentDetailPairMeetingOu
 			row: rows[i],
 			id:  meetings[i].ID,
 		}
-		if meetings[i].ImplementedAt != nil {
-			keyedRows[i].at = *meetings[i].ImplementedAt
-		}
+		keyedRows[i].at = meetings[i].ScheduledAt
 	}
 	slices.SortFunc(keyedRows, func(a, b keyed) int {
 		if a.at.Before(b.at) {

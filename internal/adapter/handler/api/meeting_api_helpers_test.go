@@ -16,7 +16,7 @@ func TestCanWriteMeetingAnswers(t *testing.T) {
 			MentorID: 1,
 			MenteeID: 2,
 		},
-		ImplementedAt: &impl,
+		ScheduledAt: impl,
 	}
 	if !canWriteMeetingAnswers(meeting, 2) {
 		t.Fatal("mentee should write while pending")

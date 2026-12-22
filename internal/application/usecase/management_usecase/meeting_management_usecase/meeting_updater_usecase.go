@@ -7,6 +7,7 @@ import (
 	inputmodel "growlink/internal/application/model/input_model"
 	repository_interface "growlink/internal/domain/interface/repository"
 	logutils "growlink/internal/shared/logUtils"
+	"growlink/internal/shared/utils"
 	"log/slog"
 	"time"
 )
@@ -46,7 +47,7 @@ func (uc *MeetingUpdater) ChangeImplementDate(meetingID uint, implementDate time
 	defer func() {
 		done(err)
 	}()
-	if err = uc.meetingRepo.UpdateImplementDate(meetingID, implementDate); err != nil {
+	if err = uc.meetingRepo.UpdateImplementDate(meetingID, utils.NormalizeScheduledAt(implementDate)); err != nil {
 		return fmt.Errorf("ミーティングの実施予定日の変更に失敗しました: %w", err)
 	}
 	return nil

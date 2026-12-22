@@ -107,10 +107,10 @@ func newNotifyFixture(mentorLW, menteeLW string) (*entity.Meeting, *entity.Pairi
 	pairing := &entity.Pairing{Mentor: mentor, Mentee: mentee, MentorID: mentor.ID, MenteeID: mentee.ID}
 	pairing.ID = 7
 	meeting := &entity.Meeting{
-		UUID:          meetingUUID,
-		PairingID:     pairing.ID,
-		ImplementedAt: &implementedAt,
-		Pairing:       pairing,
+		UUID:        meetingUUID,
+		PairingID:   pairing.ID,
+		ScheduledAt: implementedAt,
+		Pairing:     pairing,
 	}
 	claims := &auth.CustomClaims{
 		UserID: mentor.ID,
@@ -592,7 +592,7 @@ func TestSendCreateMeetingMsgsRoutesWithoutPerItemFetch(t *testing.T) {
 
 func TestSendClearImplementedAtMsgRoutesToCounterpart(t *testing.T) {
 	meeting, pairing, mentorClaims := newNotifyFixture(mentorLineWorksID, menteeLineWorksID)
-	meeting.ImplementedAt = nil
+	meeting.ScheduledAt = time.Time{}
 	content := roleBlockTemplate
 	cases := []struct {
 		name    string
@@ -646,7 +646,7 @@ func TestSendClearImplementedAtMsgRoutesToCounterpart(t *testing.T) {
 
 func TestSendClearImplementedAtCutsRoleBlocks(t *testing.T) {
 	meeting, pairing, mentorClaims := newNotifyFixture(mentorLineWorksID, menteeLineWorksID)
-	meeting.ImplementedAt = nil
+	meeting.ScheduledAt = time.Time{}
 	ctrl := gomock.NewController(t)
 	meetingRepo := mock.NewMockMeetingRepository(ctrl)
 	pairingRepo := mock.NewMockPairingRepository(ctrl)
@@ -665,7 +665,7 @@ func TestSendClearImplementedAtCutsRoleBlocks(t *testing.T) {
 
 func TestEmbedMessageTemplateNilImplementedAt(t *testing.T) {
 	meeting, pairing, claims := newNotifyFixture(mentorLineWorksID, menteeLineWorksID)
-	meeting.ImplementedAt = nil
+	meeting.ScheduledAt = time.Time{}
 	uc := New(nil, nil, nil, nil)
 	got := uc.embededdingMessageTemplate("[year]/[month]/[day]", claims, meeting, pairing, true)
 	if got != "//" {

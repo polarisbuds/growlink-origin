@@ -7,7 +7,6 @@ import (
 	"time"
 
 	repository_interface "growlink/internal/domain/interface/repository"
-	"growlink/internal/domain/valueobject"
 	logutils "growlink/internal/shared/logUtils"
 
 	"github.com/google/uuid"
@@ -74,11 +73,8 @@ func (uc *MentorMeetingCompleterUsecase) Complete(
 			return err
 		}
 	}
-	if err = uc.meetingRepo.UpdateStatus(meetingID, valueobject.MeetingStatusDone); err != nil {
+	if err = uc.meetingRepo.CompleteMeeting(meetingID, time.Now()); err != nil {
 		return fmt.Errorf("面談の完了更新に失敗しました: %w", err)
-	}
-	if err = uc.meetingRepo.UpdateImplementDate(meetingID, time.Now()); err != nil {
-		return fmt.Errorf("面談完了日の更新に失敗しました: %w", err)
 	}
 	return nil
 }

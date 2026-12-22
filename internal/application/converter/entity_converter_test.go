@@ -26,18 +26,18 @@ func TestMeetingInputToEntityAndBack(t *testing.T) {
 
 	got := converter.MeetingInputToEntity(input)
 	require.NotNil(t, got)
-	require.NotNil(t, got.ImplementedAt)
-	assert.True(t, got.ImplementedAt.Equal(implementedAt))
+	assert.False(t, got.ScheduledAt.IsZero())
+	assert.Nil(t, got.ImplementedAt)
 	assert.Equal(t, valueobject.MeetingStatusPending, got.Status)
 	assert.Equal(t, uint(10), got.TemplateID)
 	assert.Equal(t, uint(20), got.PairingID)
 
 	entityMeeting := entity.Meeting{
-		Model:         gorm.Model{ID: 1},
-		ImplementedAt: &implementedAt,
-		Status:        valueobject.MeetingStatusPending,
-		TemplateID:    10,
-		PairingID:     20,
+		Model:       gorm.Model{ID: 1},
+		ScheduledAt: implementedAt,
+		Status:      valueobject.MeetingStatusPending,
+		TemplateID:  10,
+		PairingID:   20,
 	}
 	out := converter.MeetingEntityToOutput(entityMeeting)
 	assert.Equal(t, uint(1), out.ID)

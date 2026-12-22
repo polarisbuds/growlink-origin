@@ -41,6 +41,8 @@ type MeetingRepository interface {
 	UpdateTemplate(meetingID, templateID uint) error
 	UpdatePairing(meetingID, pairingID uint) error
 	UpdateImplementDate(meetingID uint, implementDate time.Time) error
+	UpdateImplementedAt(meetingID uint, implementedAt time.Time) error
+	CompleteMeeting(meetingID uint, implementedAt time.Time) error
 	ClearImplementDateByUUIDs(meetingIDs []uint) error
 
 	GetBetweenDates(from, to time.Time) ([]entity.Meeting, error)

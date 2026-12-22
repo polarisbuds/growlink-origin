@@ -249,6 +249,7 @@ func genSeed(db *gorm.DB) error {
 		for i := 0; i < 4; i++ {
 			at := pastDoneAt.AddDate(0, 0, -i)
 			doneMeetings = append(doneMeetings, &entity.Meeting{
+				ScheduledAt:     at,
 				ImplementedAt:   &at,
 				Status:          valueobject.MeetingStatusDone,
 				TemplateID:      template.ID,
@@ -268,7 +269,7 @@ func genSeed(db *gorm.DB) error {
 				tpl = templateCheckin.ID
 			}
 			pendingMeetings = append(pendingMeetings, &entity.Meeting{
-				ImplementedAt:   &at,
+				ScheduledAt:     at,
 				Status:          valueobject.MeetingStatusPending,
 				TemplateID:      tpl,
 				PairingID:       pairings[i].ID,

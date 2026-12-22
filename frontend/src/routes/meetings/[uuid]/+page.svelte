@@ -4,7 +4,11 @@
     import { api } from "#lib/api";
     import MeetingAnswerPanel from "#lib/components/MeetingAnswerPanel.svelte";
     import MeetingReadPanel from "#lib/components/MeetingReadPanel.svelte";
-    import type { MeetingPayload, MeetingUserRef } from "#lib/meeting-helpers";
+    import {
+        meetingDateInputValue,
+        type MeetingPayload,
+        type MeetingUserRef,
+    } from "#lib/meeting-helpers";
 
     let payload = $state<MeetingPayload | null>(null);
     let sharers = $state<MeetingUserRef[]>([]);
@@ -19,7 +23,7 @@
     async function loadPayload() {
         payload = await api<MeetingPayload>("GET", `/api/v1/meetings/${uuid}`);
         sharers = payload.sharers || [];
-        implementedDate = payload.meeting?.implementedAtString ?? "";
+        implementedDate = meetingDateInputValue(payload.meeting);
     }
 
     onMount(loadPayload);

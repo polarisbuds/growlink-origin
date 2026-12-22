@@ -10,11 +10,8 @@ import (
 	"golang.org/x/text/language"
 )
 
-func meetingImplementedAtTime(m entity.Meeting) time.Time {
-	if m.ImplementedAt == nil {
-		return time.Time{}
-	}
-	return *m.ImplementedAt
+func meetingScheduledAtTime(m entity.Meeting) time.Time {
+	return m.ScheduledAt
 }
 
 func mentorNameOfMeeting(m entity.Meeting) string {
@@ -104,7 +101,7 @@ func compareIDDesc(aID, bID uint) int {
 func sortInvolvedMeetings(meetings []entity.Meeting, userID uint) {
 	coll := collate.New(language.Japanese)
 	slices.SortFunc(meetings, func(a, b entity.Meeting) int {
-		if c := compareImplementedAtTime(meetingImplementedAtTime(a), meetingImplementedAtTime(b), true); c != 0 {
+		if c := compareImplementedAtTime(meetingScheduledAtTime(a), meetingScheduledAtTime(b), true); c != 0 {
 			return c
 		}
 		if c := compareBoolFirst(viewerIsMentee(a, userID), viewerIsMentee(b, userID)); c != 0 {

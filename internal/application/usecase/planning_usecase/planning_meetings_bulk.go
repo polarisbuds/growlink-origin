@@ -11,6 +11,7 @@ import (
 	"growlink/internal/domain/entity"
 	"growlink/internal/domain/valueobject"
 	logutils "growlink/internal/shared/logUtils"
+	"growlink/internal/shared/utils"
 
 	"github.com/google/uuid"
 )
@@ -109,7 +110,7 @@ func (uc *PlanningAccessUsecase) BulkChangeImplementDate(
 		return nil, err
 	}
 	ids := meetingIDsFromEntities(meetings)
-	if err := uc.meetingRepo.UpdateImplementDates(ids, implementDate); err != nil {
+	if err := uc.meetingRepo.UpdateImplementDates(ids, utils.NormalizeScheduledAt(implementDate)); err != nil {
 		return nil, err
 	}
 	out := make([]uuid.UUID, len(meetings))

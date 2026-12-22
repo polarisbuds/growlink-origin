@@ -203,10 +203,10 @@ func allAffiliatedUserIDs(
 }
 
 func meetingInDateRange(m entity.Meeting, filter ProgressFilter) bool {
-	if filter.From != nil && m.ImplementedAt != nil && m.ImplementedAt.Before(*filter.From) {
+	if filter.From != nil && m.ScheduledAt.Before(*filter.From) {
 		return false
 	}
-	if filter.To != nil && m.ImplementedAt != nil && m.ImplementedAt.After(*filter.To) {
+	if filter.To != nil && m.ScheduledAt.After(*filter.To) {
 		return false
 	}
 	return true

@@ -8,6 +8,8 @@ import (
 type MeetingOutput struct {
 	ID                  uint                      `json:"-"`
 	UUID                string                    `json:"uuid"`
+	ScheduledAtString   string                    `json:"scheduledAtString"`
+	ScheduledAt         time.Time                 `json:"scheduledAt"`
 	ImplementedAtString string                    `json:"implementedAtString"`
 	ImplementedAt       time.Time                 `json:"implementedAt"`
 	Status              valueobject.MeetingStatus `json:"status"`

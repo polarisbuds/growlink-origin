@@ -95,6 +95,7 @@ users ||--o{ pairing_sharers: ""
 %% ミーティング系
 %% status が done 以外では他ユーザから見られないようにする
 meetings {
+    datetime scheduled_at "ミーティング実施予定日, YYYY/MM/01 00:00:00は年月のみが必ず入るものとする"
     datetime implemented_at "nullable。ミーティング実施日"
     smallint status "not null, pending|draft|done"
 

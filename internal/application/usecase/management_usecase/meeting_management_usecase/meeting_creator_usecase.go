@@ -38,17 +38,16 @@ func NewMeetingCreator(
 	}
 }
 
-func calcImplementedAt(base time.Time) time.Time {
-	nextImplementDay := base
+func calcScheduledAt(base time.Time) time.Time {
+	normalized := utils.NormalizeScheduledAt(base)
+	if utils.IsMonthOnlySchedule(normalized) {
+		return utils.MonthStart(normalized)
+	}
+	nextImplementDay := normalized
 	for utils.IsHoliday(nextImplementDay) {
 		nextImplementDay = nextImplementDay.AddDate(0, 0, 1)
 	}
 	return nextImplementDay
-}
-
-func implementedAtPtr(base time.Time) *time.Time {
-	at := calcImplementedAt(base)
-	return &at
 }
 
 func (uc *MeetingCreator) saveSharers(meetingID uint, sharerUserIDs []uint) error {
@@ -118,7 +117,7 @@ func (uc *MeetingCreator) CreatePlannedMeetings(mentorID, templateID uint, mente
 			return nil, err
 		}
 		meeting, err := uc.meetingRepo.Create(&entity.Meeting{
-			ImplementedAt:   implementedAtPtr(implementDate),
+			ScheduledAt:     calcScheduledAt(implementDate),
 			Status:          valueobject.MeetingStatusPending,
 			TemplateID:      templateID,
 			PairingID:       pair.ID,
@@ -184,7 +183,7 @@ func (uc *MeetingCreator) CreateMeetingEveryMonth(mentorID, templateID uint, men
 					return fmt.Errorf("他ゴルーチンでエラーが発生したため処理を終了: %w", err)
 				}
 				meeting, err := uc.meetingRepo.Create(&entity.Meeting{
-					ImplementedAt:   implementedAtPtr(implementDate),
+					ScheduledAt:     calcScheduledAt(implementDate),
 					Status:          valueobject.MeetingStatusPending,
 					TemplateID:      templateID,
 					PairingID:       pairingID,
@@ -258,7 +257,7 @@ func (uc *MeetingCreator) CreateMeetingEveryMonthWeekday(mentorID, templateID ui
 					return fmt.Errorf("他ゴルーチンでエラーが発生したため処理を終了: %w", err)
 				}
 				meeting, err := uc.meetingRepo.Create(&entity.Meeting{
-					ImplementedAt:   implementedAtPtr(implementDate),
+					ScheduledAt:     calcScheduledAt(implementDate),
 					Status:          valueobject.MeetingStatusPending,
 					TemplateID:      templateID,
 					PairingID:       pairingID,
@@ -322,7 +321,7 @@ func (uc *MeetingCreator) CreateMeetingEveryMonthByPairings(templateID uint, fro
 				}
 
 				meeting, err := uc.meetingRepo.Create(&entity.Meeting{
-					ImplementedAt:   implementedAtPtr(implementDate),
+					ScheduledAt:     calcScheduledAt(implementDate),
 					Status:          valueobject.MeetingStatusPending,
 					TemplateID:      templateID,
 					PairingID:       pairing.ID,
@@ -388,7 +387,7 @@ func (uc *MeetingCreator) CreateMeetingEveryMonthWeedayByPairings(templateID uin
 					return fmt.Errorf("他ゴルーチンでエラーが発生したため処理を終了: %w", err)
 				}
 				meeting, err := uc.meetingRepo.Create(&entity.Meeting{
-					ImplementedAt:   implementedAtPtr(implementDate),
+					ScheduledAt:     calcScheduledAt(implementDate),
 					Status:          valueobject.MeetingStatusPending,
 					TemplateID:      templateID,
 					PairingID:       pairing.ID,
@@ -425,7 +424,7 @@ func (uc *MeetingCreator) CreateMeeting(pairingID, templateID uint, implementDat
 	}()
 	meeting, err := uc.meetingRepo.Create(&entity.Meeting{
 		Status:          valueobject.MeetingStatusPending,
-		ImplementedAt:   implementedAtPtr(implementDate),
+		ScheduledAt:     calcScheduledAt(implementDate),
 		TemplateID:      templateID,
 		PairingID:       pairingID,
 		CreatedByUserID: createdByUserID,
@@ -468,7 +467,7 @@ func (uc *MeetingCreator) CreateMeetingByAll(templateID uint, implementDate time
 		go func(pairingID uint, ec chan<- error) {
 			defer wg.Done()
 			meeting, err := uc.meetingRepo.Create(&entity.Meeting{
-				ImplementedAt:   implementedAtPtr(implementDate),
+				ScheduledAt:     calcScheduledAt(implementDate),
 				Status:          valueobject.MeetingStatusPending,
 				TemplateID:      templateID,
 				PairingID:       pairingID,

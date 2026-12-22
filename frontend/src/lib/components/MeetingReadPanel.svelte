@@ -81,7 +81,10 @@
                 {template?.title || "面談"}
             </h1>
             <div class="mt-2 flex flex-wrap items-center gap-2 text-sm text-base-content/70">
-                <span>実施日: {meeting.implementedAtString ?? "未指定"}</span>
+                <span>実施予定日: {meeting.scheduledAtString || "未指定"}</span>
+                {#if done}
+                    <span>実施日: {meeting.implementedAtString || "未指定"}</span>
+                {/if}
                 <span class="badge badge-sm {statusBadge(meeting.status ?? 0)}">
                     {statusLabel(meeting.status ?? 0)}
                 </span>
