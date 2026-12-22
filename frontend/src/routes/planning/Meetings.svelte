@@ -1,32 +1,32 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { api } from "$lib/api";
-    import MultiCheckSelect from "$lib/components/MultiCheckSelect.svelte";
+    import { api } from "#lib/api";
+    import MultiCheckSelect from "#lib/components/MultiCheckSelect.svelte";
     import { ChevronRight, ChevronDown } from "@lucide/svelte";
-    import { showToast } from "$lib/toast";
-    import { statusBadge, statusLabel } from "$lib/status";
+    import { showToast } from "#lib/toast";
+    import { statusBadge, statusLabel } from "#lib/status";
     import TemplateSelectModal, {
         type TemplatePickerTemplate,
-    } from "$lib/components/TemplateSelectModal.svelte";
-    import SharerSelectModal from "$lib/components/SharerSelectModal.svelte";
+    } from "#lib/components/TemplateSelectModal.svelte";
+    import SharerSelectModal from "#lib/components/SharerSelectModal.svelte";
     import {
         buildUserDepartmentMaps,
         departmentNameForUser,
         type PlanningDirectoryUser,
-    } from "$lib/planning-directory";
+    } from "#lib/planning-directory";
     import {
         buildMeetingsAllQuery,
         lastPageForTotal,
         visiblePageNumbers,
         type MeetingsPageResponse,
         type MeetingListQuery,
-    } from "$lib/planning-meetings-pager";
-    import { sortIndicator, type SortDir } from "$lib/list-sort";
+    } from "#lib/planning-meetings-pager";
+    import { sortIndicator, type SortDir } from "#lib/list-sort";
     import { goto } from "$app/navigation";
-    import { withBase } from "$lib/path";
-    import UserIcon from "$lib/components/UserIcon.svelte";
-    import { loadAvatarIcons } from "$lib/avatar-icons";
-    import UserStatusBadge from "$lib/components/UserStatusBadge.svelte";
+    import { withBase } from "#lib/path";
+    import UserIcon from "#lib/components/UserIcon.svelte";
+    import { loadAvatarIcons } from "#lib/avatar-icons";
+    import UserStatusBadge from "#lib/components/UserStatusBadge.svelte";
 
     type Meeting = {
         uuid: string;

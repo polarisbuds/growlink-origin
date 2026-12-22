@@ -1,10 +1,10 @@
 <script lang="ts">
-    import { loadAvatarIcons } from "$lib/avatar-icons";
-    import { api } from "$lib/api";
-    import { showToast } from "$lib/toast";
-    import { bumpPairingListRefresh } from "$lib/pairing-list-refresh";
-    import UserSelectModal from "$lib/components/UserSelectModal.svelte";
-    import UserIcon from "$lib/components/UserIcon.svelte";
+    import { loadAvatarIcons } from "#lib/avatar-icons";
+    import { api } from "#lib/api";
+    import { showToast } from "#lib/toast";
+    import { bumpPairingListRefresh } from "#lib/pairing-list-refresh";
+    import UserSelectModal from "#lib/components/UserSelectModal.svelte";
+    import UserIcon from "#lib/components/UserIcon.svelte";
 
     const MENTEE_PAGE_SIZE = 10;
 

@@ -3,7 +3,11 @@
     "compilerOptions": {
         "sourceMap": true,
         "strict": true,
-        "allowArbitraryExtensions": true
+        "allowArbitraryExtensions": true,
+        "paths": {
+            "#lib": ["./src/lib"],
+            "#lib/*": ["./src/lib/*"]
+        }
     },
     "include": ["src", "test", "*"],
     "exclude": ["src/service-worker"]

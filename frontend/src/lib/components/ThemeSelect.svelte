@@ -5,7 +5,7 @@
         THEME_KEY,
         DEFAULT_THEME,
         type ThemeOption,
-    } from "$lib/themes";
+    } from "#lib/themes";
     import { ChevronDown } from "@lucide/svelte";
 
     let open = $state(false);

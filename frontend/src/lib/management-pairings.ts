@@ -1,11 +1,11 @@
-import { api } from "$lib/api";
-import { type PairingListItem, expandUserPairings } from "$lib/pairing-helpers";
-import type { PlanningDirectoryUser } from "$lib/planning-directory";
+import { api } from "#lib/api";
+import { type PairingListItem, expandUserPairings } from "#lib/pairing-helpers";
+import type { PlanningDirectoryUser } from "#lib/planning-directory";
 import {
     buildPairingsQuery,
     type PairingsPageResponse,
     type PairingListQuery,
-} from "$lib/planning-pairings-pager";
+} from "#lib/planning-pairings-pager";
 
 export type Dept = { uuid: string; name: string };
 export type Team = { uuid: string; name: string; departmentUuid: string };

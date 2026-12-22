@@ -1,13 +1,13 @@
 <script lang="ts">
-    import { api } from "$lib/api";
-    import { showToast } from "$lib/toast";
+    import { api } from "#lib/api";
+    import { showToast } from "#lib/toast";
     import { Trash2 } from "@lucide/svelte";
     import {
         loadOptions as loadOptionsApi,
         loadRoles as loadRolesApi,
         type RoleItem,
-    } from "$lib/management-roles";
-    import type { Options } from "$lib/management-departments";
+    } from "#lib/management-roles";
+    import type { Options } from "#lib/management-departments";
     let {
         roles = $bindable<RoleItem[]>([]),
         options = $bindable<Options>({

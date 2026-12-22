@@ -1,6 +1,6 @@
 <script lang="ts">
-    import UserIcon from "$lib/components/UserIcon.svelte";
-    import { loadAvatarIcons } from "$lib/avatar-icons";
+    import UserIcon from "#lib/components/UserIcon.svelte";
+    import { loadAvatarIcons } from "#lib/avatar-icons";
     import UserStatusBadge from "./UserStatusBadge.svelte";
 
     const PAGE_SIZE = 10;

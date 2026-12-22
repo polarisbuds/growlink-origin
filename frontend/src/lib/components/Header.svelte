@@ -1,11 +1,11 @@
 <script lang="ts">
-    import { withBase } from "$lib/path";
-    import type { AvatarMe } from "$lib/types";
-    import { ui } from "$lib/stores/ui.svelte";
+    import { withBase } from "#lib/path";
+    import type { AvatarMe } from "#lib/types";
+    import { ui } from "#lib/stores/ui.svelte";
     import ThemeSelect from "./ThemeSelect.svelte";
     import UserIcon from "./UserIcon.svelte";
     import { PanelLeft, ChevronRight, User, LogOut, ChevronDown } from "@lucide/svelte";
-    import { loadAvatarIcons } from "$lib/avatar-icons";
+    import { loadAvatarIcons } from "#lib/avatar-icons";
 
     let { me, breadcrumb }: { me: AvatarMe; breadcrumb?: string } = $props();
 

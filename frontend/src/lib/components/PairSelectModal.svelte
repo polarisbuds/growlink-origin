@@ -1,15 +1,15 @@
 <script lang="ts">
-    import MultiCheckSelect from "$lib/components/MultiCheckSelect.svelte";
-    import UserIcon from "$lib/components/UserIcon.svelte";
-    import { loadAvatarIcons } from "$lib/avatar-icons";
-    import { type PairingDisplayRow } from "$lib/pairing-helpers";
+    import MultiCheckSelect from "#lib/components/MultiCheckSelect.svelte";
+    import UserIcon from "#lib/components/UserIcon.svelte";
+    import { loadAvatarIcons } from "#lib/avatar-icons";
+    import { type PairingDisplayRow } from "#lib/pairing-helpers";
     import {
         buildUserDepartmentMaps,
         buildUserTeamMaps,
         departmentNameForUser,
         teamNameForUser,
         type PlanningDirectoryUser,
-    } from "$lib/planning-directory";
+    } from "#lib/planning-directory";
 
     const PAIR_PAGE_SIZE = 10;
 

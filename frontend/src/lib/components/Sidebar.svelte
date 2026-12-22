@@ -1,11 +1,11 @@
 <script lang="ts">
-    import type { AvatarMe, NavItem } from "$lib/types";
-    import { buildNavigation, settingsNav } from "$lib/navigation";
-    import { ui } from "$lib/stores/ui.svelte";
+    import type { AvatarMe, NavItem } from "#lib/types";
+    import { buildNavigation, settingsNav } from "#lib/navigation";
+    import { ui } from "#lib/stores/ui.svelte";
     import Logo from "./Logo.svelte";
     import { goto } from "$app/navigation";
     import { page } from "$app/state";
-    import { withBase } from "$lib/path";
+    import { withBase } from "#lib/path";
     import { fade } from "svelte/transition";
 
     let { me, pathname }: { me: AvatarMe; pathname: string } = $props();

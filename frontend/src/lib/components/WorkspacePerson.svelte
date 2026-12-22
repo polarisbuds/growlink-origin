@@ -1,12 +1,12 @@
 <script lang="ts">
-    import UserIcon from "$lib/components/UserIcon.svelte";
-    import UserStatusBadge from "$lib/components/UserStatusBadge.svelte";
+    import UserIcon from "#lib/components/UserIcon.svelte";
+    import UserStatusBadge from "#lib/components/UserStatusBadge.svelte";
     import {
         departmentNameForUser,
         type PlanningDirectoryUser,
         type UserDepartmentMaps,
-    } from "$lib/planning-directory";
-    import { findDirectoryUser } from "$lib/workspace-person";
+    } from "#lib/planning-directory";
+    import { findDirectoryUser } from "#lib/workspace-person";
 
     let {
         userUuid,

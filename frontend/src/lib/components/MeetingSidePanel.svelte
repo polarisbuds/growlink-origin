@@ -1,11 +1,11 @@
 <script lang="ts">
-    import { api, apiErrorMessage } from "$lib/api";
-    import { showToast } from "$lib/toast";
-    import { type MeetingUserRef, userStatus } from "$lib/meeting-helpers";
-    import { buildUserDepartmentMaps, type PlanningDirectoryUser } from "$lib/planning-directory";
-    import SharerSelectModal from "$lib/components/SharerSelectModal.svelte";
-    import WorkspacePerson from "$lib/components/WorkspacePerson.svelte";
-    import UserStatusBadge from "$lib/components/UserStatusBadge.svelte";
+    import { api, apiErrorMessage } from "#lib/api";
+    import { showToast } from "#lib/toast";
+    import { type MeetingUserRef, userStatus } from "#lib/meeting-helpers";
+    import { buildUserDepartmentMaps, type PlanningDirectoryUser } from "#lib/planning-directory";
+    import SharerSelectModal from "#lib/components/SharerSelectModal.svelte";
+    import WorkspacePerson from "#lib/components/WorkspacePerson.svelte";
+    import UserStatusBadge from "#lib/components/UserStatusBadge.svelte";
     import { PanelRightClose, PanelRightOpen } from "@lucide/svelte";
     import { untrack } from "svelte";
 

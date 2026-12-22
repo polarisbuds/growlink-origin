@@ -1,10 +1,10 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { page } from "$app/state";
-    import { api } from "$lib/api";
-    import MeetingAnswerPanel from "$lib/components/MeetingAnswerPanel.svelte";
-    import MeetingReadPanel from "$lib/components/MeetingReadPanel.svelte";
-    import type { MeetingPayload, MeetingUserRef } from "$lib/meeting-helpers";
+    import { api } from "#lib/api";
+    import MeetingAnswerPanel from "#lib/components/MeetingAnswerPanel.svelte";
+    import MeetingReadPanel from "#lib/components/MeetingReadPanel.svelte";
+    import type { MeetingPayload, MeetingUserRef } from "#lib/meeting-helpers";
 
     let payload = $state<MeetingPayload | null>(null);
     let sharers = $state<MeetingUserRef[]>([]);

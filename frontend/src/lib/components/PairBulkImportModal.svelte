@@ -1,15 +1,15 @@
 <script lang="ts">
-    import { api } from "$lib/api";
-    import { showToast } from "$lib/toast";
-    import { bumpPairingListRefresh } from "$lib/pairing-list-refresh";
+    import { api } from "#lib/api";
+    import { showToast } from "#lib/toast";
+    import { bumpPairingListRefresh } from "#lib/pairing-list-refresh";
     import {
         buildLabelPreview,
         parseCsvGroups,
         parseJsonGroups,
         type BulkPreviewRow,
-    } from "$lib/pairing-bulk-import";
+    } from "#lib/pairing-bulk-import";
     import { slide } from "svelte/transition";
-    import { typewriter } from "$lib/transition/typewriter";
+    import { typewriter } from "#lib/transition/typewriter";
     import { HelpCircle } from "@lucide/svelte";
 
     const SAMPLE_SLIDE_MS = 200;

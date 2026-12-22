@@ -1,9 +1,9 @@
-import { api } from "$lib/api";
+import { api } from "#lib/api";
 import {
     buildManagementUsersQuery,
     type ManagementUsersPageResponse,
     type ManagementUserListQuery,
-} from "$lib/management-users-pager";
+} from "#lib/management-users-pager";
 
 import type { DeptAssignment, TeamAssignment } from "./management-departments";
 

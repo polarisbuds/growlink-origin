@@ -1,7 +1,7 @@
 <script lang="ts">
-    import { api, apiErrorMessage } from "$lib/api";
-    import { withBase } from "$lib/path";
-    import { showToast } from "$lib/toast";
+    import { api, apiErrorMessage } from "#lib/api";
+    import { withBase } from "#lib/path";
+    import { showToast } from "#lib/toast";
 
     type LogMode = "date" | "range" | "all";
     type LogType = "application" | "access" | "audit" | "panic";

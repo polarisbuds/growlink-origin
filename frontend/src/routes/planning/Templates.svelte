@@ -1,9 +1,9 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { api, apiErrorMessage } from "$lib/api";
-    import { showToast } from "$lib/toast";
-    import { validateTemplateForm } from "$lib/template-validation";
-    import { ensureSession } from "$lib/session";
+    import { api, apiErrorMessage } from "#lib/api";
+    import { showToast } from "#lib/toast";
+    import { validateTemplateForm } from "#lib/template-validation";
+    import { ensureSession } from "#lib/session";
     import { Search } from "@lucide/svelte";
 
     type Topic = {

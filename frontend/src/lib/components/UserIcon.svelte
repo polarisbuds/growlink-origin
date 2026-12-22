@@ -1,6 +1,6 @@
 <script lang="ts">
-    import Icon from "$lib/components/Icon.svelte";
-    import { getCachedAvatarIcon, loadAvatarIcons, subscribeAvatarIcons } from "$lib/avatar-icons";
+    import Icon from "#lib/components/Icon.svelte";
+    import { getCachedAvatarIcon, loadAvatarIcons, subscribeAvatarIcons } from "#lib/avatar-icons";
 
     let {
         uuid,

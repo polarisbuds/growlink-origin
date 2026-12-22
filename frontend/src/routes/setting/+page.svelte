@@ -1,11 +1,11 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { api } from "$lib/api";
-    import { showToast } from "$lib/toast";
+    import { api } from "#lib/api";
+    import { showToast } from "#lib/toast";
     import { Camera, Trash } from "@lucide/svelte";
-    import UserIcon from "$lib/components/UserIcon.svelte";
-    import { ensureSession } from "$lib/session";
-    import { refreshAvatarIcon } from "$lib/avatar-icons";
+    import UserIcon from "#lib/components/UserIcon.svelte";
+    import { ensureSession } from "#lib/session";
+    import { refreshAvatarIcon } from "#lib/avatar-icons";
 
     type Profile = {
         name?: string;

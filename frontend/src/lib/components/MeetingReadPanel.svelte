@@ -1,9 +1,9 @@
 <script lang="ts">
     import { goto } from "$app/navigation";
-    import { withBase } from "$lib/path";
-    import { api } from "$lib/api";
-    import { showToast } from "$lib/toast";
-    import MeetingSidePanel from "$lib/components/MeetingSidePanel.svelte";
+    import { withBase } from "#lib/path";
+    import { api } from "#lib/api";
+    import { showToast } from "#lib/toast";
+    import MeetingSidePanel from "#lib/components/MeetingSidePanel.svelte";
     import {
         dualTopicRows,
         shouldHideMeetingContentBeforeSubmit,
@@ -12,9 +12,9 @@
         type MeetingPayload,
         type DualTopicRow,
         type MeetingUserRef,
-    } from "$lib/meeting-helpers";
-    import { statusBadge, statusLabel } from "$lib/status";
-    import UserStatusBadge from "$lib/components/UserStatusBadge.svelte";
+    } from "#lib/meeting-helpers";
+    import { statusBadge, statusLabel } from "#lib/status";
+    import UserStatusBadge from "#lib/components/UserStatusBadge.svelte";
 
     let {
         payload,

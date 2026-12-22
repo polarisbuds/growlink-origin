@@ -1,7 +1,7 @@
 <script lang="ts">
-    import SearchableSelect from "$lib/components/SearchableSelect.svelte";
-    import UserIcon from "$lib/components/UserIcon.svelte";
-    import { loadAvatarIcons } from "$lib/avatar-icons";
+    import SearchableSelect from "#lib/components/SearchableSelect.svelte";
+    import UserIcon from "#lib/components/UserIcon.svelte";
+    import { loadAvatarIcons } from "#lib/avatar-icons";
 
     const MENTEE_PAGE_SIZE = 10;
 

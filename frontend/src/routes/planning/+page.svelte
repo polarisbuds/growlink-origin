@@ -1,7 +1,7 @@
 <script lang="ts">
     import { page } from "$app/state";
     import { goto } from "$app/navigation";
-    import { withBase } from "$lib/path";
+    import { withBase } from "#lib/path";
     import { CalendarDays, FileText, Plus } from "@lucide/svelte";
     import Meetings from "./Meetings.svelte";
     import Templates from "./Templates.svelte";

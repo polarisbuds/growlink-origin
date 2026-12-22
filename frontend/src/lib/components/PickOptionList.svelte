@@ -1,5 +1,5 @@
 <script lang="ts" generics="T extends { uuid: string }">
-    import { floating, portal } from "$lib/floating-panel";
+    import { floating, portal } from "#lib/floating-panel";
 
     let {
         items,

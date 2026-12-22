@@ -1,7 +1,7 @@
 <script lang="ts" generics="T extends { uuid: string }">
     import { onMount } from "svelte";
-    import { filterItems } from "$lib/searchable-select";
-    import { floating, portal } from "$lib/floating-panel";
+    import { filterItems } from "#lib/searchable-select";
+    import { floating, portal } from "#lib/floating-panel";
 
     let {
         items,

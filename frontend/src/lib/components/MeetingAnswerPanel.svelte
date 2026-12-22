@@ -1,16 +1,16 @@
 <script lang="ts">
     import { goto } from "$app/navigation";
-    import { withBase } from "$lib/path";
-    import { api, apiErrorMessage } from "$lib/api";
-    import { showToast } from "$lib/toast";
-    import MeetingSidePanel from "$lib/components/MeetingSidePanel.svelte";
+    import { withBase } from "#lib/path";
+    import { api, apiErrorMessage } from "#lib/api";
+    import { showToast } from "#lib/toast";
+    import MeetingSidePanel from "#lib/components/MeetingSidePanel.svelte";
     import {
         dualTopicRows,
         ownAnswerDrafts,
         type DualTopicRow,
         type MeetingPayload,
         type MeetingUserRef,
-    } from "$lib/meeting-helpers";
+    } from "#lib/meeting-helpers";
 
     let {
         payload,

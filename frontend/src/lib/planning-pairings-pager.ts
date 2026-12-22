@@ -3,7 +3,7 @@ import {
     visiblePageNumbers,
     type MeetingsPageResponse,
     type PageToken,
-} from "$lib/planning-meetings-pager";
+} from "#lib/planning-meetings-pager";
 
 export type PairingsPageResponse = MeetingsPageResponse;
 

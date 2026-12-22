@@ -1,5 +1,5 @@
 <script lang="ts">
-    import type { AvatarMe } from "$lib/types";
+    import type { AvatarMe } from "#lib/types";
     import Sidebar from "./Sidebar.svelte";
     import Header from "./Header.svelte";
 

@@ -1,4 +1,4 @@
-import type { PairingListItem } from "$lib/pairing-helpers";
+import type { PairingListItem } from "#lib/pairing-helpers";
 
 export type MeetingTargetPick = { kind: string; targetUuid: string };
 

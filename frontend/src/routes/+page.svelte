@@ -1,10 +1,10 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { api } from "$lib/api";
-    import { type MeetingListItem } from "$lib/meeting-helpers";
-    import type { PlanningDirectoryUser } from "$lib/planning-directory";
-    import WorkspaceMeetingPeriodViews from "$lib/components/WorkspaceMeetingPeriodViews.svelte";
-    import { workspace } from "$lib/stores/workspaceTab.svelte";
+    import { api } from "#lib/api";
+    import { type MeetingListItem } from "#lib/meeting-helpers";
+    import type { PlanningDirectoryUser } from "#lib/planning-directory";
+    import WorkspaceMeetingPeriodViews from "#lib/components/WorkspaceMeetingPeriodViews.svelte";
+    import { workspace } from "#lib/stores/workspaceTab.svelte";
     import { LayoutGrid, Share2, Table, UserRound } from "@lucide/svelte";
 
     let tab = $state<"own" | "shared">("own");

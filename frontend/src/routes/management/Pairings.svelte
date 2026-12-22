@@ -1,37 +1,37 @@
 <script lang="ts">
     import { fade } from "svelte/transition";
     import { onMount } from "svelte";
-    import { api } from "$lib/api";
-    import { showToast } from "$lib/toast";
-    import { getAvatar } from "$lib/session";
-    import MultiCheckSelect from "$lib/components/MultiCheckSelect.svelte";
-    import UserIcon from "$lib/components/UserIcon.svelte";
-    import { loadAvatarIcons } from "$lib/avatar-icons";
-    import PairSharerModal, { type PairShareTarget } from "$lib/components/PairSharerModal.svelte";
+    import { api } from "#lib/api";
+    import { showToast } from "#lib/toast";
+    import { getAvatar } from "#lib/session";
+    import MultiCheckSelect from "#lib/components/MultiCheckSelect.svelte";
+    import UserIcon from "#lib/components/UserIcon.svelte";
+    import { loadAvatarIcons } from "#lib/avatar-icons";
+    import PairSharerModal, { type PairShareTarget } from "#lib/components/PairSharerModal.svelte";
     import { ChevronDown, Plus } from "@lucide/svelte";
-    import PairBulkImportModal from "$lib/components/PairBulkImportModal.svelte";
-    import type { PairingDisplayRow } from "$lib/pairing-helpers";
-    import { type PairingListItem, expandUserPairings } from "$lib/pairing-helpers";
+    import PairBulkImportModal from "#lib/components/PairBulkImportModal.svelte";
+    import type { PairingDisplayRow } from "#lib/pairing-helpers";
+    import { type PairingListItem, expandUserPairings } from "#lib/pairing-helpers";
     import {
         buildUserDepartmentMaps,
         departmentNameForUser,
         type PlanningDirectoryUser,
-    } from "$lib/planning-directory";
-    import { compareJa } from "$lib/list-sort";
+    } from "#lib/planning-directory";
+    import { compareJa } from "#lib/list-sort";
     import {
         lastPageForTotal,
         visiblePageNumbers,
         type PairingsPageResponse,
         type PairingListQuery,
-    } from "$lib/planning-pairings-pager";
-    import PairCreateModal from "$lib/components/PairCreateModal.svelte";
-    import { pairingCreateOpen, pairingListRefresh } from "$lib/pairing-list-refresh";
+    } from "#lib/planning-pairings-pager";
+    import PairCreateModal from "#lib/components/PairCreateModal.svelte";
+    import { pairingCreateOpen, pairingListRefresh } from "#lib/pairing-list-refresh";
     import {
         fetchPaged as fetchPagedApi,
         loadDepartmentPairings,
         type Dept,
         type Team,
-    } from "$lib/management-pairings";
+    } from "#lib/management-pairings";
 
     type ViewMode = "individual" | "department";
 

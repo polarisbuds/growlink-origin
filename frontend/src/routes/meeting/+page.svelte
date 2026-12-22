@@ -1,9 +1,9 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { withBase } from "$lib/path";
-    import { api } from "$lib/api";
-    import { statusBadge, statusLabel } from "$lib/status";
-    import { type MeetingListItem } from "$lib/meeting-helpers";
+    import { withBase } from "#lib/path";
+    import { api } from "#lib/api";
+    import { statusBadge, statusLabel } from "#lib/status";
+    import { type MeetingListItem } from "#lib/meeting-helpers";
 
     let meetings = $state<MeetingListItem[]>([]);
     let search = $state("");

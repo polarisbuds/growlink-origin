@@ -1,16 +1,16 @@
 <script lang="ts">
     import { tick, untrack } from "svelte";
-    import { api } from "$lib/api";
-    import { showToast } from "$lib/toast";
-    import MultiCheckSelect from "$lib/components/MultiCheckSelect.svelte";
+    import { api } from "#lib/api";
+    import { showToast } from "#lib/toast";
+    import MultiCheckSelect from "#lib/components/MultiCheckSelect.svelte";
     import { fade } from "svelte/transition";
-    import { typewriter } from "$lib/transition/typewriter";
-    import Logo from "$lib/components/Logo.svelte";
+    import { typewriter } from "#lib/transition/typewriter";
+    import Logo from "#lib/components/Logo.svelte";
     import {
         loadLineWorksMessages as loadLineWorksMessagesApi,
         type RemindSettings,
         type LineWorksMessageRow,
-    } from "$lib/management-notifies";
+    } from "#lib/management-notifies";
     import { MessageSquareText, Send } from "@lucide/svelte";
 
     let {

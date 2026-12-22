@@ -1,4 +1,4 @@
-import type { PlanningDirectoryUser } from "$lib/planning-directory";
+import type { PlanningDirectoryUser } from "#lib/planning-directory";
 
 export function findDirectoryUser(
     users: PlanningDirectoryUser[],

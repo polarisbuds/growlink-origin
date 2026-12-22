@@ -1,9 +1,9 @@
 <script lang="ts">
-    import UserIcon from "$lib/components/UserIcon.svelte";
-    import { loadAvatarIcons } from "$lib/avatar-icons";
-    import type { ProgressDetailPairMeeting } from "$lib/progress-types";
-    import { statusBadge, statusLabel } from "$lib/status";
-    import { lastPageForTotal, visiblePageNumbers } from "$lib/planning-meetings-pager";
+    import UserIcon from "#lib/components/UserIcon.svelte";
+    import { loadAvatarIcons } from "#lib/avatar-icons";
+    import type { ProgressDetailPairMeeting } from "#lib/progress-types";
+    import { statusBadge, statusLabel } from "#lib/status";
+    import { lastPageForTotal, visiblePageNumbers } from "#lib/planning-meetings-pager";
     import UserStatusBadge from "./UserStatusBadge.svelte";
 
     const PAGE_SIZE = 10;

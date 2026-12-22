@@ -1,7 +1,7 @@
 <script lang="ts">
-    import MultiCheckSelect from "$lib/components/MultiCheckSelect.svelte";
-    import UserIcon from "$lib/components/UserIcon.svelte";
-    import { loadAvatarIcons } from "$lib/avatar-icons";
+    import MultiCheckSelect from "#lib/components/MultiCheckSelect.svelte";
+    import UserIcon from "#lib/components/UserIcon.svelte";
+    import { loadAvatarIcons } from "#lib/avatar-icons";
 
     const USER_PAGE_SIZE = 10;
 

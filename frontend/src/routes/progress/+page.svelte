@@ -1,16 +1,16 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { api } from "$lib/api";
-    import ProgressChart from "$lib/components/ProgressChart.svelte";
-    import ProgressDetailModal from "$lib/components/ProgressDetailModal.svelte";
+    import { api } from "#lib/api";
+    import ProgressChart from "#lib/components/ProgressChart.svelte";
+    import ProgressDetailModal from "#lib/components/ProgressDetailModal.svelte";
     import type {
         ProgressDepartmentDetail,
         ProgressDepartmentRow,
         ProgressDoneMonthPoint,
-    } from "$lib/progress-types";
+    } from "#lib/progress-types";
     import { Building2, Users } from "@lucide/svelte";
-    import { withBase } from "$lib/path";
-    import { showToast } from "$lib/toast";
+    import { withBase } from "#lib/path";
+    import { showToast } from "#lib/toast";
 
     type ProgressViewTab = "departments" | "trend";
 

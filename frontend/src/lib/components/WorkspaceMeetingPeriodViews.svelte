@@ -1,21 +1,21 @@
 <script lang="ts">
-    import { withBase } from "$lib/path";
-    import { statusBadge, statusLabel } from "$lib/status";
-    import { workspace, type WorkspaceTab } from "$lib/stores/workspaceTab.svelte";
+    import { withBase } from "#lib/path";
+    import { statusBadge, statusLabel } from "#lib/status";
+    import { workspace, type WorkspaceTab } from "#lib/stores/workspaceTab.svelte";
     import {
         splitByMeetingPeriod,
         filterMeetingsByImplementedRange,
         canUserAnswerMeeting,
         userStatus,
         type MeetingListItem,
-    } from "$lib/meeting-helpers";
+    } from "#lib/meeting-helpers";
     import {
         buildUserDepartmentMaps,
         departmentNameForUser,
         type PlanningDirectoryUser,
-    } from "$lib/planning-directory";
-    import WorkspacePerson from "$lib/components/WorkspacePerson.svelte";
-    import { loadAvatarIcons } from "$lib/avatar-icons";
+    } from "#lib/planning-directory";
+    import WorkspacePerson from "#lib/components/WorkspacePerson.svelte";
+    import { loadAvatarIcons } from "#lib/avatar-icons";
     import {
         ChevronRight,
         CalendarDays,

@@ -1,12 +1,12 @@
 <script lang="ts">
-    import { api } from "$lib/api";
-    import { loadAvatarIcons } from "$lib/avatar-icons";
-    import { showToast } from "$lib/toast";
-    import UserIcon from "$lib/components/UserIcon.svelte";
+    import { api } from "#lib/api";
+    import { loadAvatarIcons } from "#lib/avatar-icons";
+    import { showToast } from "#lib/toast";
+    import UserIcon from "#lib/components/UserIcon.svelte";
     import SharerSelectModal, {
         type SharerPickerUser,
-    } from "$lib/components/SharerSelectModal.svelte";
-    import { lastPageForTotal, visiblePageNumbers } from "$lib/planning-pairings-pager";
+    } from "#lib/components/SharerSelectModal.svelte";
+    import { lastPageForTotal, visiblePageNumbers } from "#lib/planning-pairings-pager";
 
     const TABLE_PAGE_SIZE = 10;
 

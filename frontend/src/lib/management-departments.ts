@@ -1,10 +1,10 @@
-import { api } from "$lib/api";
-import { showToast } from "$lib/toast";
+import { api } from "#lib/api";
+import { showToast } from "#lib/toast";
 import {
     buildManagementUsersQuery,
     type ManagementUsersPageResponse,
     type ManagementUserListQuery,
-} from "$lib/management-users-pager";
+} from "#lib/management-users-pager";
 
 export type DeptAssignment = {
     departmentUuid: string;

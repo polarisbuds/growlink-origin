@@ -3,10 +3,10 @@
     import { onMount } from "svelte";
     import { beforeNavigate } from "$app/navigation";
     import { page } from "$app/state";
-    import { appPathName, withBase } from "$lib/path";
-    import { ensureSession } from "$lib/session";
-    import type { AvatarMe } from "$lib/types";
-    import AppShell from "$lib/components/AppShell.svelte";
+    import { appPathName, withBase } from "#lib/path";
+    import { ensureSession } from "#lib/session";
+    import type { AvatarMe } from "#lib/types";
+    import AppShell from "#lib/components/AppShell.svelte";
 
     let { children }: { children: import("svelte").Snippet } = $props();
 

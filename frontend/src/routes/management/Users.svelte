@@ -1,25 +1,25 @@
 <script lang="ts">
     import { onMount, tick } from "svelte";
-    import { api } from "$lib/api";
-    import { loadAvatarIcons, invalidateAvatarIcon } from "$lib/avatar-icons";
-    import { showToast } from "$lib/toast";
+    import { api } from "#lib/api";
+    import { loadAvatarIcons, invalidateAvatarIcon } from "#lib/avatar-icons";
+    import { showToast } from "#lib/toast";
     import { Search, ChevronRight, ChevronDown, Trash2 } from "@lucide/svelte";
-    import MultiCheckSelect from "$lib/components/MultiCheckSelect.svelte";
+    import MultiCheckSelect from "#lib/components/MultiCheckSelect.svelte";
     import { fade } from "svelte/transition";
-    import UserIcon from "$lib/components/UserIcon.svelte";
+    import UserIcon from "#lib/components/UserIcon.svelte";
     import {
         lastPageForTotal,
         visiblePageNumbers,
         type ManagementUsersPageResponse,
         type ManagementUserListQuery,
         type UserAccountStatusFilter,
-    } from "$lib/management-users-pager";
+    } from "#lib/management-users-pager";
     import {
         loadAllUsers as loadAllUsersApi,
         fetchUserPage as fetchUserPageApi,
         type ManagementUser,
         type OrgTreeNode,
-    } from "$lib/management-users";
+    } from "#lib/management-users";
 
     import {
         loadOptions as loadOptionsApi,
@@ -30,7 +30,7 @@
         type OptionTeam,
         type DeptAssignment,
         type TeamAssignment,
-    } from "$lib/management-departments";
+    } from "#lib/management-departments";
 
     type UserForm = {
         uuid: string;

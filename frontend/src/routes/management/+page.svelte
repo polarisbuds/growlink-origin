@@ -2,7 +2,7 @@
     import { onMount } from "svelte";
     import { goto } from "$app/navigation";
     import { page } from "$app/state";
-    import { withBase } from "$lib/path";
+    import { withBase } from "#lib/path";
     import { Users, Bell, Briefcase, UserGroup, BuildingComplex } from "@lucide/svelte";
     import UsersPanel from "./Users.svelte";
     import Departments from "./Departments.svelte";
@@ -14,19 +14,19 @@
         fetchUserPage,
         type ManagementUser,
         type OrgTreeNode,
-    } from "$lib/management-users";
-    import { loadOptions, loadOrgTree, type Options } from "$lib/management-departments";
-    import { loadRoles, type RoleItem } from "$lib/management-roles";
+    } from "#lib/management-users";
+    import { loadOptions, loadOrgTree, type Options } from "#lib/management-departments";
+    import { loadRoles, type RoleItem } from "#lib/management-roles";
     import {
         loadRemind,
         loadLineWorksMessages,
         remindWeekdayUuidsFromFlags,
         type RemindSettings,
         type LineWorksMessageRow,
-    } from "$lib/management-notifies";
-    import { loadDirectory, fetchPaged, type Dept, type Team } from "$lib/management-pairings";
-    import type { PlanningDirectoryUser } from "$lib/planning-directory";
-    import { expandUserPairings, type PairingListItem } from "$lib/pairing-helpers";
+    } from "#lib/management-notifies";
+    import { loadDirectory, fetchPaged, type Dept, type Team } from "#lib/management-pairings";
+    import type { PlanningDirectoryUser } from "#lib/planning-directory";
+    import { expandUserPairings, type PairingListItem } from "#lib/pairing-helpers";
 
     type ManagementTab = "users" | "departments" | "roles" | "remind" | "pairings";
 

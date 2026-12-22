@@ -1,25 +1,25 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { goto } from "$app/navigation";
-    import { withBase } from "$lib/path";
-    import { loadAvatarIcons } from "$lib/avatar-icons";
-    import { api, apiErrorMessage } from "$lib/api";
-    import { getAvatar } from "$lib/session";
-    import { type MeetingPairingItem } from "$lib/meeting-pair-match";
-    import { expandUserPairings } from "$lib/pairing-helpers";
+    import { withBase } from "#lib/path";
+    import { loadAvatarIcons } from "#lib/avatar-icons";
+    import { api, apiErrorMessage } from "#lib/api";
+    import { getAvatar } from "#lib/session";
+    import { type MeetingPairingItem } from "#lib/meeting-pair-match";
+    import { expandUserPairings } from "#lib/pairing-helpers";
     import {
         buildUserDepartmentMaps,
         buildUserTeamMaps,
         departmentNameForUser,
         teamNameForUser,
-    } from "$lib/planning-directory";
-    import SearchableSelect from "$lib/components/SearchableSelect.svelte";
-    import UserSelectModal from "$lib/components/UserSelectModal.svelte";
-    import PairSelectModal from "$lib/components/PairSelectModal.svelte";
-    import UserIcon from "$lib/components/UserIcon.svelte";
+    } from "#lib/planning-directory";
+    import SearchableSelect from "#lib/components/SearchableSelect.svelte";
+    import UserSelectModal from "#lib/components/UserSelectModal.svelte";
+    import PairSelectModal from "#lib/components/PairSelectModal.svelte";
+    import UserIcon from "#lib/components/UserIcon.svelte";
     import TemplateSelectModal, {
         type TemplatePickerTemplate,
-    } from "$lib/components/TemplateSelectModal.svelte";
+    } from "#lib/components/TemplateSelectModal.svelte";
     const MENTEE_PAGE_SIZE = 10;
 
     type Template = TemplatePickerTemplate;

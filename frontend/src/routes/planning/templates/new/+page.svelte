@@ -1,9 +1,9 @@
 <script lang="ts">
     import { goto } from "$app/navigation";
-    import { withBase } from "$lib/path";
-    import { api, apiErrorMessage } from "$lib/api";
-    import { showToast } from "$lib/toast";
-    import { validateTemplateForm } from "$lib/template-validation";
+    import { withBase } from "#lib/path";
+    import { api, apiErrorMessage } from "#lib/api";
+    import { showToast } from "#lib/toast";
+    import { validateTemplateForm } from "#lib/template-validation";
 
     type Topic = {
         question: string;

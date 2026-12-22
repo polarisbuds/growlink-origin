@@ -1,12 +1,12 @@
 <script lang="ts">
-    import { api } from "$lib/api";
-    import { loadAvatarIcons } from "$lib/avatar-icons";
-    import { showToast } from "$lib/toast";
+    import { api } from "#lib/api";
+    import { loadAvatarIcons } from "#lib/avatar-icons";
+    import { showToast } from "#lib/toast";
     import { ChevronsUpDown, ChevronsDownUp } from "@lucide/svelte";
-    import UserIcon from "$lib/components/UserIcon.svelte";
-    import OrgTreeDnDList from "$lib/components/org-tree/OrgTreeDnDList.svelte";
-    import MemberPickModal from "$lib/components/MemberPickModal.svelte";
-    import OrgListPickModal from "$lib/components/OrgListPickModal.svelte";
+    import UserIcon from "#lib/components/UserIcon.svelte";
+    import OrgTreeDnDList from "#lib/components/org-tree/OrgTreeDnDList.svelte";
+    import MemberPickModal from "#lib/components/MemberPickModal.svelte";
+    import OrgListPickModal from "#lib/components/OrgListPickModal.svelte";
     import {
         loadOptions as loadOptionsApi,
         loadOrgTree as loadOrgTreeApi,
@@ -20,9 +20,9 @@
         type Options,
         type OptionDepartment,
         type OptionTeam,
-    } from "$lib/management-departments";
-    import type { ManagementUser } from "$lib/management-users";
-    import UserStatusBadge from "$lib/components/UserStatusBadge.svelte";
+    } from "#lib/management-departments";
+    import type { ManagementUser } from "#lib/management-users";
+    import UserStatusBadge from "#lib/components/UserStatusBadge.svelte";
 
     type Props = {
         users: ManagementUser[];

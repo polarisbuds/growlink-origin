@@ -1,4 +1,4 @@
-import { lastPageForTotal, visiblePageNumbers, type PageToken } from "$lib/planning-meetings-pager";
+import { lastPageForTotal, visiblePageNumbers, type PageToken } from "#lib/planning-meetings-pager";
 
 export type ManagementUsersPageResponse = {
     items: unknown[];
