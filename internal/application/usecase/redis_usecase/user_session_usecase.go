@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"growlink/internal/domain/entity"
+	redis_entity "growlink/internal/domain/entity/redis"
 	repository_interface "growlink/internal/domain/interface/repository"
 	logutils "growlink/internal/shared/logUtils"
 
@@ -39,7 +39,7 @@ func (su *UserSessionUsecase) PageTransition(ctx context.Context, uuid, pageName
 		return fmt.Errorf("not found session")
 	}
 
-	var session entity.UserSession
+	var session redis_entity.UserSession
 	if err = json.Unmarshal(valueBytes, &session); err != nil {
 		return fmt.Errorf("セッション値のアンマーシャルに失敗しました: %w", err)
 	}
@@ -58,7 +58,7 @@ func (su *UserSessionUsecase) IsLivingSession(ctx context.Context, uuid, jti str
 	return false
 }
 
-func (su *UserSessionUsecase) GetSession(ctx context.Context, uuid string) (*entity.UserSession, error) {
+func (su *UserSessionUsecase) GetSession(ctx context.Context, uuid string) (*redis_entity.UserSession, error) {
 	if exists, err := su.redisRepo.IsExists(ctx, uuid); err != nil || !exists {
 		return nil, nil
 	}
@@ -69,7 +69,7 @@ func (su *UserSessionUsecase) GetSession(ctx context.Context, uuid string) (*ent
 		return nil, err
 	}
 
-	var session entity.UserSession
+	var session redis_entity.UserSession
 	if err = json.Unmarshal(valueBytes, &session); err != nil {
 		return nil, fmt.Errorf("セッション値のアンマーシャルに失敗しました: %w", err)
 	}

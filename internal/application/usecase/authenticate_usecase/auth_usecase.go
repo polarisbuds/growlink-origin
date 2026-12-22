@@ -12,6 +12,7 @@ import (
 	"growlink/internal/application/converter"
 	outputmodel "growlink/internal/application/model/output_model"
 	"growlink/internal/domain/entity"
+	redis_entity "growlink/internal/domain/entity/redis"
 	ldap_interface "growlink/internal/domain/interface/external/ldap_interface"
 	repository_interface "growlink/internal/domain/interface/repository"
 	"growlink/internal/domain/valueobject"
@@ -182,7 +183,7 @@ func (uc *AuthUsecase) LoginBasic(ctx context.Context, email, password string) (
 }
 
 func (uc *AuthUsecase) setLoginSession(ctx context.Context, uuid, jti string) error {
-	session := entity.UserSession{
+	session := redis_entity.UserSession{
 		JTI:       jti,
 		LoginedAt: time.Now(),
 	}
