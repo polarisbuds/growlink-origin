@@ -1,3 +1,6 @@
+import type { Component } from "svelte";
+import type { LucideProps } from "@lucide/svelte";
+
 export type AvatarMe = {
     uuid: string;
     name: string;
@@ -13,6 +16,7 @@ export type AvatarMe = {
 export type NavItem = {
     href: string;
     label: string;
-    icon: string;
+    icon: Component<LucideProps>;
     active: boolean;
+    childs?: NavItem[];
 };

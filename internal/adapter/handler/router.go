@@ -15,6 +15,7 @@ import (
 	"growlink/internal/application/usecase/planning_usecase"
 	"growlink/internal/application/usecase/redis_usecase"
 	"growlink/internal/application/usecase/setting_usecase"
+
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
 )
@@ -67,11 +68,9 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 	auth.GET("/", spa, auditLogging(auditLogger, false))
 
 	auth.GET("/meetings/:uuid", spa, auditLogging(auditLogger, false))
-	auth.GET("/planning/meetings", spa, auditLogging(auditLogger, false))
+	auth.GET("/planning", spa, auditLogging(auditLogger, false))
 	auth.GET("/planning/meetings/new", spa, auditLogging(auditLogger, false))
-	auth.GET("/planning/templates", spa, auditLogging(auditLogger, false))
 	auth.GET("/planning/templates/new", spa, auditLogging(auditLogger, false))
-	auth.GET("/planning/templates/:uuid", spa, auditLogging(auditLogger, false))
 
 	auth.GET("/setting", spa, auditLogging(auditLogger, false))
 	auth.GET("/management", spa, SystemAdminPage(), auditLogging(auditLogger, false))

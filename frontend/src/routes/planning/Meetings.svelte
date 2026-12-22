@@ -1,9 +1,8 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { api } from "$lib/api";
-    import PlanningTabs from "$lib/components/PlanningTabs.svelte";
     import MultiCheckSelect from "$lib/components/MultiCheckSelect.svelte";
-    import { ChevronRight, ChevronDown, Plus } from "@lucide/svelte";
+    import { ChevronRight, ChevronDown } from "@lucide/svelte";
     import { showToast } from "$lib/toast";
     import { statusBadge, statusLabel } from "$lib/status";
     import TemplateSelectModal, {
@@ -397,21 +396,6 @@
 
 <svelte:head><title>全ての面談 - Growlink</title></svelte:head>
 
-<div class="flex flex-wrap items-center justify-between gap-2">
-    <div>
-        <h1 class="font-display text-2xl font-semibold">面談一覧</h1>
-        <p class="mt-1 text-sm text-base-content/60">組織内の面談を一覧表示</p>
-    </div>
-    <div class="flex flex-wrap justify-end items-center">
-        <a href={withBase("/planning/meetings/new")} class="btn btn-sm btn-primary">
-            <Plus />
-            新規作成
-        </a>
-    </div>
-</div>
-
-<PlanningTabs active="meetings" />
-
 <div class="mt-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
     <fieldset class="fieldset">
         <legend class="fieldset-legend">メンター</legend>
@@ -555,9 +539,9 @@
                     </th>
                     <th class="font-semibold">部署</th>
                     <th class="font-semibold">メンター</th>
-                    <th class="font-semibold">部署</th>
+                    <th class="font-semibold hidden md:block">部署</th>
                     <th class="font-semibold">メンティ</th>
-                    <th class="font-semibold">テンプレート</th>
+                    <th class="font-semibold hidden md:block">テンプレート</th>
                     <th class="font-semibold">状態</th>
                     <th>
                         <button
@@ -589,7 +573,7 @@
                                     );
                                 }} />
                         </td>
-                        <td class="text-sm">
+                        <td class="text-sm line-clamp-1">
                             {departmentNameForUser(m.pairing?.mentor?.uuid, deptMaps)}
                         </td>
                         <td>
@@ -599,7 +583,7 @@
                                     text={m.pairing?.mentor?.name}
                                     width={28}
                                     height={28} />
-                                <span>{m.pairing?.mentor?.name}</span>
+                                <span class="line-clamp-1">{m.pairing?.mentor?.name}</span>
                                 {#if m.pairing?.mentor?.deleted}
                                     <UserStatusBadge status={"deleted"} badgeCss="shrinkg-0" />
                                 {:else if m.pairing?.mentor?.suspended}
@@ -607,7 +591,7 @@
                                 {/if}
                             </span>
                         </td>
-                        <td class="text-sm">
+                        <td class="text-sm line-clamp-1 hidden md:block">
                             {departmentNameForUser(m.pairing?.mentee?.uuid, deptMaps)}
                         </td>
                         <td>
@@ -617,19 +601,19 @@
                                     text={m.pairing?.mentee?.name}
                                     width={28}
                                     height={28} />
-                                <span>{m.pairing?.mentee?.name}</span>
+                                <span class="line-clamp-1">{m.pairing?.mentee?.name}</span>
                                 {#if m.pairing?.mentor?.deleted}
                                     <UserStatusBadge status={"deleted"} badgeCss="shrinkg-0" />
                                 {/if}
                             </span>
                         </td>
-                        <td>{m.template?.title || "-"}</td>
+                        <td class="hidden md:block">{m.template?.title || "-"}</td>
                         <td>
                             <span class="badge badge-sm {statusBadge(m.status)}">
                                 {statusLabel(m.status)}
                             </span>
                         </td>
-                        <td>{m.implementedAtString ?? "-"}</td>
+                        <td class="whitespace-nowrap">{m.implementedAtString ?? "-"}</td>
                         <td>
                             <ChevronRight />
                         </td>

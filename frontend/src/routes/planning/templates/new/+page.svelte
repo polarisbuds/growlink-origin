@@ -45,7 +45,7 @@
                 topics,
             });
             showToast("テンプレートを作成しました");
-            await goto(withBase("/planning/templates"));
+            await goto(withBase("/planning?tab=templates"));
         } catch (e) {
             showToast(apiErrorMessage(e, "テンプレートの作成に失敗しました"), "error");
         }
@@ -106,7 +106,7 @@
             質問を追加
         </button>
         <div class="flex flex-1 justify-end gap-2">
-            <a class="btn btn-ghost btn-outline" href={withBase("/planning/templates")}>戻る</a>
+            <a class="btn btn-ghost btn-outline" href={withBase("/planning?tab=templates")}>戻る</a>
             <button type="button" class="btn btn-primary" onclick={save}>保存</button>
         </div>
     </div>

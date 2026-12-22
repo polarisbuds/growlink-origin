@@ -1,12 +1,10 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { withBase } from "$lib/path";
     import { api, apiErrorMessage } from "$lib/api";
     import { showToast } from "$lib/toast";
-    import PlanningTabs from "$lib/components/PlanningTabs.svelte";
     import { validateTemplateForm } from "$lib/template-validation";
     import { ensureSession } from "$lib/session";
-    import { Search, Plus } from "@lucide/svelte";
+    import { Search } from "@lucide/svelte";
 
     type Topic = {
         uuid?: string;
@@ -214,10 +212,7 @@
                 if (next) active = next;
             }
         } catch (e) {
-            showToast(
-                apiErrorMessage(e, "デフォルトテンプレートの更新に失敗しました"),
-                "error",
-            );
+            showToast(apiErrorMessage(e, "デフォルトテンプレートの更新に失敗しました"), "error");
         }
     }
     async function copy(t: Template) {
@@ -234,21 +229,6 @@
 <svelte:head><title>テンプレート - Growlink</title></svelte:head>
 
 <svelte:window onkeydown={(e: KeyboardEvent) => e.key === "Escape" && closeModal()} />
-
-<div class="flex flex-wrap items-center justify-between gap-2">
-    <div>
-        <h1 class="font-display text-2xl font-semibold">テンプレート一覧</h1>
-        <p class="mt-1 text-sm text-base-content/60">行をクリックして内容を確認できます</p>
-    </div>
-    <div class="flex justify-end items-center">
-        <a href={withBase("/planning/templates/new")} class="btn btn-primary btn-sm">
-            <Plus></Plus>
-            新規作成
-        </a>
-    </div>
-</div>
-
-<PlanningTabs active="templates" />
 
 <label class="input mt-4 flex max-w-md items-center gap-2">
     <Search class="h-4 w-4 shrink-0 opacity-50" />

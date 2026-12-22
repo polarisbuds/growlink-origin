@@ -479,7 +479,7 @@
                 error = "対象者が不正になっています。「作成」か「ペア指定」から選択してください。";
                 return;
             }
-            await goto(withBase("/planning/meetings"));
+            await goto(withBase("/planning?tab=meetings"));
         } catch (e) {
             error = apiErrorMessage(e, "面談の作成に失敗しました。");
         } finally {
@@ -987,10 +987,12 @@
             {/if}
         </section>
         <div class="flex flex-wrap justify-end gap-2 pt-2">
+            <a href={withBase("/planning?tab=meetings")} class="btn btn-ghost btn-outline">
+                戻る
+            </a>
             <button type="button" class="btn btn-primary" disabled={submitting} onclick={submit}>
                 {submitLabel()}
             </button>
-            <a href={withBase("/planning/meetings")} class="btn btn-ghost　btn-outline"> 戻る </a>
         </div>
     </div>
 </main>
