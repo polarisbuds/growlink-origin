@@ -1,8 +1,11 @@
 @import "tailwindcss";
+@plugin "daisyui";
 
 @source "./src/**/*.{html,js,svelte,ts}";
 @source "../pages/login.html";
 @source "../pages/logout.html";
+@source not "./.svelte-kit";
+@source not "./.svelte-kit-prod";
 
 @plugin "daisyui" {
     themes: all;
