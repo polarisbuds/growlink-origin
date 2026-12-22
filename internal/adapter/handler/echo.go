@@ -47,6 +47,7 @@ func NewEcho(accessLogger, panicLogger *slog.Logger) *echo.Echo {
 	var rateLimitSkipPaths = map[string]struct{}{
 		"/api/v1/avatar/me":          {},
 		"/api/v1/management/options": {},
+		"/api/v1/avatar/icons":       {},
 	}
 	var bodyLimitSkipPaths = map[string]struct{}{
 		"/api/v1/setting/icon":             {},
