@@ -19,6 +19,12 @@ function notifyAvatarCache() {
     }
 }
 
+export async function refreshAvatarIcon(uuid: string | undefined | null): Promise<void> {
+    if (!uuid) return;
+    cache.delete(cacheKey(uuid));
+    await loadAvatarIcons([uuid]);
+}
+
 export function subscribeAvatarIcons(listener: () => void): () => void {
     listeners.add(listener);
     return () => listeners.delete(listener);

@@ -5,6 +5,7 @@
         base64,
         url,
         text,
+        roundedFull = true,
         alt = "",
     }: {
         width: number | string;
@@ -12,6 +13,7 @@
         base64?: string | null;
         url?: string | null;
         text?: string | null;
+        roundedFull?: boolean | null;
         alt?: string;
     } = $props();
 
@@ -35,12 +37,14 @@
     <img
         {src}
         {alt}
-        class="rounded-full object-cover"
+        class="object-cover"
+        class:rounded-full={roundedFull}
         style:width={widthCss}
         style:height={heightCss} />
 {:else if initial}
     <span
-        class="grid place-items-center rounded-full bg-primary text-xs font-semibold text-primary-content"
+        class="grid place-items-center bg-primary text-xs font-semibold text-primary-content"
+        class:rounded-full={roundedFull}
         style:width={widthCss}
         style:height={heightCss}
         aria-hidden="true">

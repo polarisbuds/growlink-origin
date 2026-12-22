@@ -1,10 +1,6 @@
 <script lang="ts">
     import Icon from "$lib/components/Icon.svelte";
-    import {
-        getCachedAvatarIcon,
-        loadAvatarIcons,
-        subscribeAvatarIcons,
-    } from "$lib/avatar-icons";
+    import { getCachedAvatarIcon, loadAvatarIcons, subscribeAvatarIcons } from "$lib/avatar-icons";
 
     let {
         uuid,
@@ -12,6 +8,7 @@
         text = null,
         width,
         height,
+        roundedFull = true,
         alt = "",
     }: {
         uuid?: string | null;
@@ -19,6 +16,7 @@
         text?: string | null;
         width: number | string;
         height: number | string;
+        roundedFull?: boolean | undefined;
         alt?: string;
     } = $props();
 
@@ -41,4 +39,4 @@
     });
 </script>
 
-<Icon {width} {height} {url} {text} {alt} base64={base64 ?? undefined} />
+<Icon {width} {height} {url} {text} {alt} {roundedFull} base64={base64 ?? undefined} />

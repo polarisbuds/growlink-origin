@@ -2,10 +2,10 @@
     import { onMount } from "svelte";
     import { api } from "$lib/api";
     import { showToast } from "$lib/toast";
-    import { Camera, Trash2 } from "@lucide/svelte";
+    import { Camera, Trash } from "@lucide/svelte";
     import UserIcon from "$lib/components/UserIcon.svelte";
     import { ensureSession } from "$lib/session";
-    import { invalidateAvatarIcon, loadAvatarIcons } from "$lib/avatar-icons";
+    import { refreshAvatarIcon } from "$lib/avatar-icons";
 
     type Profile = {
         name?: string;
@@ -55,7 +55,6 @@
     onMount(async () => {
         const me = await ensureSession();
         selfUuid = me?.uuid ?? "";
-        if (selfUuid) void loadAvatarIcons([selfUuid]);
         const profile = await api<Profile>("GET", "/api/v1/setting/profile");
         form = {
             name: profile.name || "",
@@ -109,14 +108,13 @@
             await api("POST", "/api/v1/setting/icon", fd);
             const data = await api<Profile>("GET", "/api/v1/setting/profile");
             imageUri = data.imageUri ?? null;
-            if (selfUuid) invalidateAvatarIcon(selfUuid);
+            if (selfUuid) refreshAvatarIcon(selfUuid);
             showToast("アイコンをアップロードしました");
         } catch {
             showToast("アイコンのアップロードに失敗しました", "error");
         } finally {
             iconLoading = false;
             input.value = "";
-            location.reload();
         }
     }
 
@@ -126,7 +124,7 @@
         try {
             await api("DELETE", "/api/v1/setting/icon");
             imageUri = null;
-            if (selfUuid) invalidateAvatarIcon(selfUuid);
+            if (selfUuid) refreshAvatarIcon(selfUuid);
             showToast("アイコンを削除しました");
         } catch {
             showToast("アイコンの削除に失敗しました", "error");
@@ -138,7 +136,7 @@
 
 <svelte:head><title>設定 - Growlink</title></svelte:head>
 
-<div class="max-w-6xl w-full">
+<div class="max-w-7xl w-full">
     <h1 class="font-display text-2xl font-semibold">個人設定</h1>
     <p class="text-sm text-base-content/60 mt-1">プロフィールと通知の設定</p>
     <div class="grid grid-cols-5 gap-4">
@@ -165,6 +163,7 @@
                                     text={form.name}
                                     width="100%"
                                     height="100%"
+                                    roundedFull={false}
                                     alt="" />
                             {:else}
                                 <div
@@ -199,7 +198,7 @@
                             class="btn btn-ghost btn-sm text-error hover:bg-error/10"
                             disabled={iconLoading}
                             onclick={deleteIcon}>
-                            <Trash2 class="h-4 w-4" />
+                            <Trash class="h-4 w-4" />
                             アイコンを削除
                         </button>
                     {/if}
@@ -257,7 +256,7 @@
             <div>
                 <h2 class="font-semibold">通知</h2>
                 <label
-                    class="label cursor-pointer justify-start gap-3 mt-3 rounded-2xl border border-base-300 px-4 py-3">
+                    class="label cursor-pointer justify-start gap-3 mt-3 rounded-2xl border border-base-300 px-3 py-3 w-full">
                     <input
                         type="checkbox"
                         class="toggle toggle-primary"
@@ -265,7 +264,7 @@
                     <span class="label"> 回答の未提出・面談の未実施のリマインドを受け取る </span>
                 </label>
                 <label
-                    class="label cursor-pointer justify-start gap-3 mt-2 rounded-2xl border border-base-300 px-4 py-3">
+                    class="label cursor-pointer justify-start gap-3 mt-2 rounded-2xl border border-base-300 px-3 py-3 w-full">
                     <input
                         type="checkbox"
                         class="toggle toggle-primary"
@@ -273,7 +272,7 @@
                     <span class="label"> メンティが回答を提出した通知を受け取る </span>
                 </label>
                 <label
-                    class="label cursor-pointer justify-start gap-3 mt-2 rounded-2xl border border-base-300 px-4 py-3">
+                    class="label cursor-pointer justify-start gap-3 mt-2 rounded-2xl border border-base-300 px-3 py-3 w-full">
                     <input
                         type="checkbox"
                         class="toggle toggle-primary"
@@ -281,7 +280,7 @@
                     <span class="label"> メンティが提出を取消した通知を受け取る </span>
                 </label>
                 <label
-                    class="label cursor-pointer justify-start gap-3 mt-2 rounded-2xl border border-base-300 px-4 py-3">
+                    class="label cursor-pointer justify-start gap-3 mt-2 rounded-2xl border border-base-300 px-3 py-3 w-full">
                     <input
                         type="checkbox"
                         class="toggle toggle-primary"
@@ -289,7 +288,7 @@
                     <span class="label"> 面談が計画された通知を受け取る </span>
                 </label>
                 <label
-                    class="label cursor-pointer justify-start gap-3 mt-2 rounded-2xl border border-base-300 px-4 py-3">
+                    class="label cursor-pointer justify-start gap-3 mt-2 rounded-2xl border border-base-300 px-3 py-3 w-full">
                     <input
                         type="checkbox"
                         class="toggle toggle-primary"
@@ -297,7 +296,7 @@
                     <span class="label"> 面談日の設定がされた通知を受け取る </span>
                 </label>
                 <label
-                    class="label cursor-pointer justify-start gap-3 mt-2 rounded-2xl border border-base-300 px-4 py-3">
+                    class="label cursor-pointer justify-start gap-3 mt-2 rounded-2xl border border-base-300 px-3 py-3 w-full">
                     <input
                         type="checkbox"
                         class="toggle toggle-primary"
