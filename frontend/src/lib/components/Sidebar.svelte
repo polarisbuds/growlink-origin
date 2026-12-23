@@ -7,6 +7,8 @@
     import { page } from "$app/state";
     import { withBase } from "#lib/path";
     import { fade } from "svelte/transition";
+    import { ChevronDown } from "@lucide/svelte";
+    import { active } from "d3";
 
     let { me, pathname }: { me: AvatarMe; pathname: string } = $props();
 
@@ -97,7 +99,15 @@
                 onclick={() => navigateTo(item.href)}>
                 <Icon class="h-5 w-5 shrink-0" />
                 {#if expanded}
-                    <span class="whitespace-nowrap" transition:fade>{item.label}</span>
+                    <span
+                        class="flex flex-1 items-center justify-between whitespace-nowrap"
+                        transition:fade>
+                        {item.label}
+                        <ChevronDown
+                            class="h-4 w-4 opacity-60 transition-transform group-hover:rotate-180 group-focus-within:rotate-180 {item.active
+                                ? 'rotate-180'
+                                : ''}" />
+                    </span>
                 {/if}
             </button>
             <div class="collapse-content px-0! pb-1! pt-0!" inert={!open}>
