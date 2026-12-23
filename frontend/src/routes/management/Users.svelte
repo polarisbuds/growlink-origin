@@ -1107,6 +1107,7 @@
                     items={options.departments}
                     enableLabelTip={true}
                     minWidth={300}
+                    maxWidth={300}
                     bind:selectedUuids={userDeptFilter}
                     labelOf={(d: OptionDepartment) => d.name}
                     placeholder="すべての部署" />

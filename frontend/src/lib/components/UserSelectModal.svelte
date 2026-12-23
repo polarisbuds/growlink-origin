@@ -218,6 +218,7 @@
                         items={users}
                         enableLabelTip={true}
                         minWidth={300}
+                        maxWidth={300}
                         bind:selectedUuids={filterNameUuids}
                         labelOf={userLabelOf}
                         placeholder="すべて" />
@@ -229,6 +230,7 @@
                         items={departments}
                         enableLabelTip={true}
                         minWidth={300}
+                        maxWidth={300}
                         bind:selectedUuids={filterDeptUuids}
                         labelOf={(d: Dept) => d.name}
                         placeholder="すべて" />
@@ -240,6 +242,7 @@
                         items={teamOptions}
                         enableLabelTip={true}
                         minWidth={300}
+                        maxWidth={300}
                         bind:selectedUuids={filterTeamUuids}
                         labelOf={(t: Team) => t.name}
                         placeholder="すべて" />

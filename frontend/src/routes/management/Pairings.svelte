@@ -392,6 +392,7 @@
             <MultiCheckSelect
                 pickRootId="pair-list-mentor"
                 minWidth={300}
+                maxWidth={300}
                 enableLabelTip={true}
                 items={directoryUsers}
                 bind:selectedUuids={filterMentorUuids}
@@ -403,6 +404,7 @@
             <MultiCheckSelect
                 pickRootId="pair-list-mentee"
                 minWidth={300}
+                maxWidth={300}
                 enableLabelTip={true}
                 items={directoryUsers}
                 bind:selectedUuids={filterMenteeUuids}
@@ -417,6 +419,7 @@
                 enableLabelTip={true}
                 items={departments}
                 minWidth={300}
+                maxWidth={300}
                 bind:selectedUuids={selectDepartmentUuids}
                 labelOf={(item: Dept) => `${item.name}`}
                 placeholder="すべて" />
@@ -427,6 +430,7 @@
                 pickRootId="pair-list-team"
                 enableLabelTip={true}
                 minWidth={300}
+                maxWidth={300}
                 items={teams}
                 bind:selectedUuids={selectTeamUuids}
                 labelOf={(item: Team) => item.name}

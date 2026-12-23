@@ -116,7 +116,10 @@
         aria-haspopup="listbox"
         aria-expanded={open}
         onclick={() => (open = !open)}>
-        <span class="truncate {selectedUuids.length === 0 ? 'text-base-content/50' : ''}">
+        <span
+            class="truncate line-clamp-1 {selectedUuids.length === 0
+                ? 'text-base-content/50'
+                : ''}">
             {summaryLabel}
         </span>
         <span class="text-base-content/40" aria-hidden="true">▾</span>
