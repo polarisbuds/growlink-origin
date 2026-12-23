@@ -734,7 +734,10 @@
                             <CalendarDays class="h-4 w-4" aria-hidden="true" />
                             カレンダーで確認
                         </button>
-                        <button type="button" class="btn btn-primary gap-2" onclick={openCreateIgnore}>
+                        <button
+                            type="button"
+                            class="btn btn-primary gap-2"
+                            onclick={openCreateIgnore}>
                             <Plus class="h-4 w-4" aria-hidden="true" />
                             追加
                         </button>
@@ -761,9 +764,11 @@
                                                 〜
                                                 {formatTokyoDate(row.ignoredAtTo)}
                                             </td>
-                                            <td class="whitespace-pre-wrap break-all">{row.description}</td>
+                                            <td class="whitespace-pre-wrap break-all">
+                                                {row.description}
+                                            </td>
                                             <td>
-                                                <div class="flex items-center gap-3 min-w-[10rem]">
+                                                <div class="flex items-center gap-3 min-w-40">
                                                     <UserIcon
                                                         uuid={row.createdByUserUuid || null}
                                                         text={row.createdByUserName || "?"}
@@ -802,7 +807,9 @@
 <dialog class="modal" class:modal-open={calendarViewOpen}>
     <div class="modal-box w-11/12 max-w-5xl">
         <h3 class="font-bold text-lg">除外期間のカレンダー</h3>
-        <p class="mt-1 text-sm text-base-content/60">登録済みの除外期間を2か月分のカレンダーで確認できます。</p>
+        <p class="mt-1 text-sm text-base-content/60">
+            登録済みの除外期間を2か月分のカレンダーで確認できます。
+        </p>
         <div class="mt-4 overflow-x-auto">
             {#if calendarViewMounted}
                 <calendar-range
@@ -849,35 +856,41 @@
 <dialog class="modal" class:modal-open={createIgnoreOpen}>
     <div class="modal-box w-11/12 max-w-5xl">
         <h3 class="font-bold text-lg">除外期間を追加</h3>
-        <p class="mt-1 text-sm text-base-content/60">カレンダーで開始日と終了日を選び、除外する理由を入力します。</p>
+        <p class="mt-1 text-sm text-base-content/60">
+            カレンダーで開始日と終了日を選び、除外する理由を入力します。
+        </p>
         <div class="mt-4">
             {#if createIgnoreOpen}
-            <calendar-range
-                bind:this={createIgnoreCal}
-                class="cally ignore-cal-range ignore-overview w-full min-w-[18rem] bg-base-100 border border-base-300 shadow-lg rounded-box p-4"
-                months={2}
-                locale="ja-JP"
-                first-day-of-week={7}
-                show-outside-days
-                value={createIgnoreRange}
-                onchange={onCreateRangeChange}>
-                <svg
-                    aria-label="前へ"
-                    class="fill-current size-4"
-                    slot="previous"
-                    viewBox="0 0 24 24">
-                    <path d="M15.75 19.5 8.25 12l7.5-7.5"></path>
-                </svg>
-                <svg aria-label="次へ" class="fill-current size-4" slot="next" viewBox="0 0 24 24">
-                    <path d="m8.25 4.5 7.5 7.5-7.5 7.5"></path>
-                </svg>
-                <div slot="heading" class="cally-ignore-heading">
-                    <calendar-select-year max-years={30}></calendar-select-year>
-                    <calendar-select-month format-month="short"></calendar-select-month>
-                </div>
-                <calendar-month></calendar-month>
-                <calendar-month offset={1}></calendar-month>
-            </calendar-range>
+                <calendar-range
+                    bind:this={createIgnoreCal}
+                    class="cally ignore-cal-range ignore-overview w-full min-w-[18rem] bg-base-100 border border-base-300 shadow-lg rounded-box p-4"
+                    months={2}
+                    locale="ja-JP"
+                    first-day-of-week={7}
+                    show-outside-days
+                    value={createIgnoreRange}
+                    onchange={onCreateRangeChange}>
+                    <svg
+                        aria-label="前へ"
+                        class="fill-current size-4"
+                        slot="previous"
+                        viewBox="0 0 24 24">
+                        <path d="M15.75 19.5 8.25 12l7.5-7.5"></path>
+                    </svg>
+                    <svg
+                        aria-label="次へ"
+                        class="fill-current size-4"
+                        slot="next"
+                        viewBox="0 0 24 24">
+                        <path d="m8.25 4.5 7.5 7.5-7.5 7.5"></path>
+                    </svg>
+                    <div slot="heading" class="cally-ignore-heading">
+                        <calendar-select-year max-years={30}></calendar-select-year>
+                        <calendar-select-month format-month="short"></calendar-select-month>
+                    </div>
+                    <calendar-month></calendar-month>
+                    <calendar-month offset={1}></calendar-month>
+                </calendar-range>
             {/if}
         </div>
         <fieldset class="fieldset mt-4">
@@ -918,7 +931,9 @@
             </p>
         {/if}
         <div class="modal-action">
-            <button type="button" class="btn btn-ghost" onclick={closeDeleteIgnore}>キャンセル</button>
+            <button type="button" class="btn btn-ghost" onclick={closeDeleteIgnore}>
+                キャンセル
+            </button>
             <button
                 type="button"
                 class="btn btn-error"
@@ -1004,7 +1019,8 @@
         font-size: 0.875rem;
         line-height: 1.25rem;
         cursor: pointer;
-        background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+        background-image:
+            linear-gradient(45deg, transparent 50%, currentColor 50%),
             linear-gradient(135deg, currentColor 50%, transparent 50%);
         background-position:
             calc(100% - 1rem) calc(50% + 2px),
