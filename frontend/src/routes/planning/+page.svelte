@@ -31,8 +31,7 @@
     function switchTab(name: "meetings" | "templates") {
         goto(withBase(`/planning?tab=${name}`), {
             replaceState: true,
-            keepFocus: true,
-            noScroll: true,
+            reset: false,
         });
     }
 </script>

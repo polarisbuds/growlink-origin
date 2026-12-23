@@ -7,8 +7,8 @@
         endLength?: number;
     } = $props();
 
-    let containerWidth = 0;
-    let fullTextWidth = 0;
+    let containerWidth = $state(0);
+    let fullTextWidth = $state(0);
 
     const isOverflow = $derived(fullTextWidth > containerWidth && containerWidth > 0);
     const startText = $derived(text.slice(0, -endLength));
