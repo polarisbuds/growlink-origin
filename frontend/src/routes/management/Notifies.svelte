@@ -307,24 +307,19 @@
                 <div class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm space-y-5">
                     <div class="flex gap-4">
                         <fieldset class="fieldset w-full">
-                            <legend class="fieldset-legend">
-                                送信回（毎月、何回目の曜日か）
-                            </legend>
+                            <legend class="fieldset-legend"> リマインド通知送信開始週 </legend>
                             <select
                                 class="select w-full cursor-pointer"
-                                bind:value={remind.notifyStartWeek}>
+                                bind:value={remind.notifyStartWeek}
+                                aria-label="送信開始週">
                                 {#each [1, 2, 3, 4, 5] as n (n)}
-                                    <option value={n}>
-                                        {n === 5
-                                            ? "毎月の最後の指定曜日"
-                                            : `毎月第${n}回目の指定曜日`}
-                                    </option>
+                                    <option value={n}>{`第 ${n} 週目から通知`}</option>
                                 {/each}
                             </select>
                         </fieldset>
                         <fieldset class="fieldset w-full">
                             <legend class="fieldset-legend">
-                                送信曜日 ※祝日と重なる場合、別の日には送信しません
+                                送信曜日 ※祝日の場合は翌日に送信されます
                             </legend>
                             <MultiCheckSelect
                                 pickRootId="management-remind-weekday"

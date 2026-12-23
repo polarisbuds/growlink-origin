@@ -207,82 +207,109 @@ func TestListSpecificMonth(t *testing.T) {
 
 func TestMatchesRemind(t *testing.T) {
 	loc := time.FixedZone("JST", 9*60*60)
-	// 2026年12月: 第2水曜は 12/9、第1水曜は 12/2、第3水曜は 12/16
-	secondWed := time.Date(2026, time.December, 9, 9, 0, 0, 0, loc)
-	firstWed := time.Date(2026, time.December, 2, 9, 0, 0, 0, loc)
-	thirdWed := time.Date(2026, time.December, 16, 9, 0, 0, 0, loc)
-	secondMon := time.Date(2026, time.December, 14, 9, 0, 0, 0, loc)
-	secondTue := time.Date(2026, time.December, 8, 9, 0, 0, 0, loc)
+	weekdaysTueOnly := map[time.Weekday]bool{time.Tuesday: true}
+	weekdaysWedOnly := map[time.Weekday]bool{time.Wednesday: true}
+	weekdaysFriOnly := map[time.Weekday]bool{time.Friday: true}
+	weekdaysMonOnly := map[time.Weekday]bool{time.Monday: true}
+	weekdaysMonWed := map[time.Weekday]bool{time.Monday: true, time.Wednesday: true}
 
-	weekdaysWedOnly := map[time.Weekday]bool{
-		time.Wednesday: true,
-	}
-	weekdaysMonWed := map[time.Weekday]bool{
-		time.Monday: true, time.Wednesday: true,
-	}
-	weekdaysMonOnly := map[time.Weekday]bool{
-		time.Monday: true,
-	}
-
-	t.Run("第2週＋水のみは第2水曜だけ一致", func(t *testing.T) {
-		if !MatchesRemind(secondWed, 2, weekdaysWedOnly) {
-			t.Fatal("2nd Wednesday should match")
-		}
-		if MatchesRemind(firstWed, 2, weekdaysWedOnly) {
-			t.Fatal("1st Wednesday should not match")
-		}
-		if MatchesRemind(thirdWed, 2, weekdaysWedOnly) {
-			t.Fatal("3rd Wednesday should not match")
-		}
-	})
-	t.Run("第2週＋月水は第2月曜と第2水曜のみ", func(t *testing.T) {
+	t.Run("開始週以降かつ選択曜日かつ平日なら一致", func(t *testing.T) {
+		secondMon := time.Date(2026, time.November, 9, 10, 0, 0, 0, loc)
+		secondTue := time.Date(2026, time.November, 10, 10, 0, 0, 0, loc)
 		if !MatchesRemind(secondMon, 2, weekdaysMonWed) {
 			t.Fatal("2nd Monday should match")
 		}
-		if !MatchesRemind(secondWed, 2, weekdaysMonWed) {
-			t.Fatal("2nd Wednesday should match")
+		if !MatchesRemind(secondTue, 2, weekdaysTueOnly) {
+			t.Fatal("Tuesday after start week should match")
 		}
-		if MatchesRemind(secondTue, 2, weekdaysMonWed) {
-			t.Fatal("Tuesday should not match")
-		}
-	})
-	t.Run("選択していない曜日は不一致", func(t *testing.T) {
-		if MatchesRemind(secondWed, 2, weekdaysMonOnly) {
-			t.Fatal("Wednesday should not match when only Monday is enabled")
+		if !MatchesRemind(time.Date(2026, time.November, 16, 10, 0, 0, 0, loc), 2, weekdaysMonOnly) {
+			t.Fatal("following Monday should match")
 		}
 	})
-	t.Run("第5週で第5回目が無い月は最終曜日", func(t *testing.T) {
-		month := time.Date(2026, time.December, 1, 0, 0, 0, 0, loc)
-		if _, ok := GetSpecificWeekday(month, 5, time.Monday); ok {
-			t.Fatal("fixture must have no 5th Monday in December 2026")
+	t.Run("開始前は不一致", func(t *testing.T) {
+		beforeStart := time.Date(2026, time.November, 6, 10, 0, 0, 0, loc)
+		if MatchesRemind(beforeStart, 2, weekdaysFriOnly) {
+			t.Fatal("Friday before 2nd Monday should not match")
 		}
-		lastMon := LastWeekdayOfMonth(month, time.Monday)
-		if lastMon.Day() != 28 {
-			t.Fatalf("last Monday = %v, want Dec 28", lastMon)
+	})
+	t.Run("開始日は当日の曜日ではなく月曜基準", func(t *testing.T) {
+		// 第2水曜は 11/11。月曜基準なら開始は 11/9 なので 11/10 火は一致する。
+		if !MatchesRemind(time.Date(2026, time.November, 10, 10, 0, 0, 0, loc), 2, weekdaysTueOnly) {
+			t.Fatal("Tuesday after 2nd Monday should match even when today is not Monday")
+		}
+		if MatchesRemind(time.Date(2026, time.November, 4, 10, 0, 0, 0, loc), 2, weekdaysWedOnly) {
+			t.Fatal("1st Wednesday should not match for start week 2")
+		}
+	})
+	t.Run("第5週は最終月曜から", func(t *testing.T) {
+		lastMon := LastWeekdayOfMonth(time.Date(2026, time.November, 15, 0, 0, 0, 0, loc), time.Monday)
+		if lastMon.Day() != 30 {
+			t.Fatalf("last Monday = %v, want Nov 30", lastMon)
 		}
 		if !MatchesRemind(lastMon, 5, weekdaysMonOnly) {
-			t.Fatal("last Monday should match when week 5 has no 5th Monday")
+			t.Fatal("last Monday should match with start week 5")
 		}
-		if MatchesRemind(time.Date(2026, time.December, 21, 9, 0, 0, 0, loc), 5, weekdaysMonOnly) {
-			t.Fatal("3rd Monday should not match under week 5 without a 5th Monday")
+		if MatchesRemind(time.Date(2026, time.November, 16, 10, 0, 0, 0, loc), 5, weekdaysMonOnly) {
+			t.Fatal("Monday before last week should not match")
 		}
 	})
-	t.Run("第5週で第5回目がある月は第5木曜のみ", func(t *testing.T) {
-		month := time.Date(2026, time.October, 1, 0, 0, 0, 0, loc)
-		fifthThu, ok := GetSpecificWeekday(month, 5, time.Thursday)
-		if !ok {
-			t.Fatal("October 2026 should have a 5th Thursday")
+	t.Run("選択曜日が祝日なら当日は不一致", func(t *testing.T) {
+		cultureDay := time.Date(2026, time.November, 3, 10, 0, 0, 0, loc)
+		if !IsHoliday(cultureDay) {
+			t.Fatal("fixture: 2026-11-03 must be Culture Day")
 		}
-		fourthThu, ok := GetSpecificWeekday(month, 4, time.Thursday)
-		if !ok {
-			t.Fatal("October 2026 should have a 4th Thursday")
+		if MatchesRemind(cultureDay, 1, weekdaysTueOnly) {
+			t.Fatal("holiday Tuesday should not match")
 		}
-		enabled := map[time.Weekday]bool{time.Thursday: true}
-		if !MatchesRemind(fifthThu, 5, enabled) {
-			t.Fatal("5th Thursday should match")
+	})
+	t.Run("祝日の翌日が平日なら選択曜日でなくても一致", func(t *testing.T) {
+		cultureDay := time.Date(2026, time.November, 3, 10, 0, 0, 0, loc)
+		nextDay := time.Date(2026, time.November, 4, 10, 0, 0, 0, loc)
+		if MatchesRemind(cultureDay, 1, weekdaysTueOnly) {
+			t.Fatal("holiday itself should not match")
 		}
-		if MatchesRemind(fourthThu, 5, enabled) {
-			t.Fatal("4th Thursday should not match under week 5 when 5th exists")
+		if !MatchesRemind(nextDay, 1, weekdaysTueOnly) {
+			t.Fatal("weekday after holiday Tuesday should match")
+		}
+	})
+	t.Run("連続休日なら次の平日に一致し途中の休日は不一致", func(t *testing.T) {
+		marineDay := time.Date(2026, time.July, 20, 10, 0, 0, 0, loc)
+		tuesday := time.Date(2026, time.July, 21, 10, 0, 0, 0, loc)
+		if !IsHoliday(marineDay) {
+			t.Fatal("fixture: 2026-07-20 must be Marine Day")
+		}
+		if MatchesRemind(marineDay, 1, weekdaysMonOnly) {
+			t.Fatal("holiday Monday should not match")
+		}
+		if !MatchesRemind(tuesday, 1, weekdaysMonOnly) {
+			t.Fatal("Tuesday after holiday Monday should match")
+		}
+	})
+	t.Run("選択されていない曜日の祝日は翌日に繰り越さない", func(t *testing.T) {
+		afterCultureDay := time.Date(2026, time.November, 4, 10, 0, 0, 0, loc)
+		if MatchesRemind(afterCultureDay, 1, weekdaysFriOnly) {
+			t.Fatal("Friday-only should not defer from Tuesday holiday")
+		}
+	})
+	t.Run("金曜祝日は翌月曜に一致し土日は不一致", func(t *testing.T) {
+		friday := time.Date(2022, time.February, 11, 10, 0, 0, 0, loc)
+		saturday := time.Date(2022, time.February, 12, 10, 0, 0, 0, loc)
+		sunday := time.Date(2022, time.February, 13, 10, 0, 0, 0, loc)
+		monday := time.Date(2022, time.February, 14, 10, 0, 0, 0, loc)
+		if !IsHoliday(friday) {
+			t.Fatal("fixture: 2022-02-11 must be a holiday")
+		}
+		if MatchesRemind(friday, 1, weekdaysFriOnly) {
+			t.Fatal("holiday Friday should not match")
+		}
+		if MatchesRemind(saturday, 1, weekdaysFriOnly) {
+			t.Fatal("Saturday should not match")
+		}
+		if MatchesRemind(sunday, 1, weekdaysFriOnly) {
+			t.Fatal("Sunday should not match")
+		}
+		if !MatchesRemind(monday, 1, weekdaysFriOnly) {
+			t.Fatal("Monday after holiday Friday should match")
 		}
 	})
 }

@@ -107,27 +107,46 @@ func LastWeekdayOfMonth(base time.Time, weekday time.Weekday) time.Time {
 	return last
 }
 
-// remindTargetDate は当月における、第 nthOccurrence 回目の weekday の送信日を返す。
-// nthOccurrence が 5 のときは当該曜日の最終日（第5回目が無い月の代替を含む）。
-func remindTargetDate(month time.Time, nthOccurrence int, weekday time.Weekday) (time.Time, bool) {
-	if nthOccurrence >= 5 {
-		return LastWeekdayOfMonth(month, weekday), true
+// NotifyStartDate は当月のリマインド送信開始日（第 startWeek 月曜、5 は最終月曜）を返す。
+func NotifyStartDate(day time.Time, startWeek int) time.Time {
+	if startWeek >= 5 {
+		return GetStartOfDay(LastWeekdayOfMonth(day, time.Monday))
 	}
-	return GetSpecificWeekday(month, nthOccurrence, weekday)
+	if monday, ok := GetSpecificWeekday(day, startWeek, time.Monday); ok {
+		return GetStartOfDay(monday)
+	}
+	return GetStartOfDay(LastWeekdayOfMonth(day, time.Monday))
 }
 
-// MatchesRemind は、当日が選択曜日の第 nthOccurrence 回目かどうかを返す。
-func MatchesRemind(day time.Time, nthOccurrence int, notifyEnabledWeekday map[time.Weekday]bool) bool {
+func isScheduledRemindWeekday(day time.Time, startWeek int, notifyEnabledWeekday map[time.Weekday]bool) bool {
 	today := GetStartOfDay(day)
-	weekday := today.Weekday()
-	if !notifyEnabledWeekday[weekday] {
+	if today.Before(NotifyStartDate(today, startWeek)) {
 		return false
 	}
-	target, ok := remindTargetDate(today, nthOccurrence, weekday)
-	if !ok {
+	return notifyEnabledWeekday[today.Weekday()]
+}
+
+func hasDeferredRemindFromRestDays(day time.Time, startWeek int, notifyEnabledWeekday map[time.Weekday]bool) bool {
+	cursor := GetStartOfDay(day).AddDate(0, 0, -1)
+	for IsRestDay(cursor) {
+		if isScheduledRemindWeekday(cursor, startWeek, notifyEnabledWeekday) {
+			return true
+		}
+		cursor = cursor.AddDate(0, 0, -1)
+	}
+	return false
+}
+
+// MatchesRemind は開始週以降の選択曜日、または連続休日明けの繰り越し送信日かを返す。
+func MatchesRemind(day time.Time, startWeek int, notifyEnabledWeekday map[time.Weekday]bool) bool {
+	today := GetStartOfDay(day)
+	if IsRestDay(today) {
 		return false
 	}
-	return today.Equal(GetStartOfDay(target))
+	if isScheduledRemindWeekday(today, startWeek, notifyEnabledWeekday) {
+		return true
+	}
+	return hasDeferredRemindFromRestDays(today, startWeek, notifyEnabledWeekday)
 }
 
 // ParseNotifyClock は "HH:MM" 形式の時刻をパースする。
