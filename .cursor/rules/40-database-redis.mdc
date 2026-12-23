@@ -1,0 +1,12 @@
+---
+description: GORM/PostgreSQL、Redis、schema、repository、migration、cache/session変更時のルール。
+alwaysApply: false
+---
+
+# Data / Redis
+- GORM/Redisの具象と永続化・キャッシュmodelはinfrastracture。domain portを実装し、applicationはdomainの抽象で利用する。applicationからinfrastracture、infrastractureからapplicationへのimportを作らない。
+- GORMのTraditional API .Error/RowsAffected、Generics API error、not found/障害、Updatesのゼロ値、tx内でのtx使用、制約、競合、context、N+1を確認する。
+- schema変更と影響DB、migration/AutoMigrate、既存データ・rollback/互換性は明確にする。無断で実DBに接続しない。
+- go-redis/v9の用途は実装から特定。redis.Nilと障害を分け、namespace/TTL/pool/context、atomicity、fail-open/closed要件、機密・tenant分離を確認。
+- cacheの場合はDB commit/invalidationと失敗時の整合性、session/revocationの場合は失効・期限・障害時の認証拒否を確認。無断FLUSH/実key操作禁止。
+- DBはdatabase-reviewer、Redisはredis-reviewerへ委譲。実測やintegration testは隔離環境のみ。

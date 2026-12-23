@@ -1,0 +1,12 @@
+---
+description: Go/Echo v5の実装規約。
+alwaysApply: false
+globs: '**/*.go, go.mod, go.sum, **/go.mod, **/go.sum'
+---
+
+# Go / Echo
+- Echoは /v5 のAPI（*echo.Context等）を実際の依存型で確認。v4のimport/型を混ぜない。
+- HTTP DTO/Bindとvalidation、認証認可、status/error envelope、APIとSPAの境界を既存契約に合わせる。リクエストContextをhandler終了後/別goroutineに持ち出さない。context.Contextのdeadline/cancelを伝播。
+- errorを適切に処理し、errors.Is/As、必要な%w、Close/Unlock/rows.Err、tx、並列数制限を考慮。意図のないpanicやリソースリークを避ける。
+- DDD + Clean Architectureは必須。依存方向 `adapter -> application -> domain <- infrastracture`、domain portの実装、外側のcomposition rootでのDIを守る。詳細は15-architecture.mdc参照。
+- gofmtは今回の対象に限定。標準testing/httptest、testify、go.uber.org/mock/mockgenの既存手順を使う。go test/vet/raceはverifierで必要範囲を実行。

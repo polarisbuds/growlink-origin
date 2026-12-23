@@ -1,0 +1,31 @@
+---
+description: growlinkで確定しているDDD + Clean Architectureの依存方向、ドメインポート、DI、レイヤー境界の必須規約。
+alwaysApply: false
+globs: '**/*.go, go.mod, **/go.mod'
+---
+
+# DDD + Clean Architecture — 必須
+
+growlinkはDDD + Clean Architectureを採用済み。新規設計・実装・テスト・レビューは次の依存方向を守る。
+
+```text
+adapter -> application -> domain <- infrastracture
+```
+
+矢印はコンパイル時の依存（Goのimport）方向。実行時の呼び出し方向とは区別する。`infrastracture` はユーザー指定の表記。実ディレクトリ名が異なる場合は既存の名称を維持し、無断リネームしない。
+
+| レイヤー | 主な責務 | 他の内部レイヤーへの許容依存 |
+| --- | --- | --- |
+| adapter | Echo handler/router、認証・入力、HTTP DTO、レスポンスへの変換 | application |
+| application | ユースケース、業務処理の調整、ユースケース入出力、論理的なtransaction境界 | domain |
+| domain | Entity / Value Object / Domain Service、業務上の不変条件、Repository・外部協力の抽象port | なし |
+| infrastracture | PostgreSQL/GORM・Redis・LDAP・外部API等の具体実装、永続化model、外部I/Oとの変換、domain portの実装 | domain |
+
+- adapterからdomain/infrastractureへの直接import、applicationからadapter/infrastractureへのimport、infrastractureからapplication/adapterへのimport、domainから上位層へのimportを新規に増やさない。指定図にない依存が既存にある場合は場所と理由を調べ、黙認や一律改修をせず相談する。
+- Repositoryや外部サービスの抽象portはdomain側。infrastractureはそのportを実装し、applicationはdomainの型/portに依存して利用する。infrastractureからapplication.DTO/UseCase等を参照させない。最小限のinterfaceを設計し、技術実装の都合をdomainの契約に露出しない。
+- 組み立ては既存のcomposition root（main、bootstrap、wiring等）で、具象infrastracture→applicationへconstructor injectionし、application use caseをadapterへ注入する。composition rootの配置は実コードを確認し、ビジネスロジックを置かない。runtimeのport呼び出しを理由に逆方向importを追加しない。
+- domainにEcho、GORM、Redis、LDAP、transport/DB DTOを持ち込まない。標準ライブラリや純粋な補助型/ライブラリの利用は既存方針とドメインの独立性で判断。domainの不変条件、型、振る舞いを保護する。
+- HTTP binding/validationと業務ルールを分ける。HTTP DTOの変換はadapter、ユースケース調整/入出力はapplication、永続化やキャッシュ用modelとの変換はinfrastracture。DB model/echo.Contextを境界外に漏らさない。
+- applicationはGORM/Redisの具象を使わず、必要なtransaction抽象をdomain側の契約として扱う。既存のtransaction設計を調べ、DB commitと外部副作用の整合性を保つ。Redis/LDAP等が同一DB transactionに含まれると仮定しない。
+- 既存package内の具体的な構成・命名を尊重し、全体リファクタや過剰な抽象化を行わない。共有packageを逆依存の迂回路にしない。フロントへ同じGo層を強制しない。
+- 新規機能や層をまたぐ変更はarchitecture-reviewerへ設計時・実装後の必要範囲を委譲する。依存方向違反を新たに導入した場合はCritical。修正不能の既存違反は今回の回帰と区別して報告する。

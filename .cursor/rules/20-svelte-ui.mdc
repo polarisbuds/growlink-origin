@@ -1,0 +1,13 @@
+---
+description: Svelte 5/Kit 3/TS 6/Tailwind 4/daisyUI 5と外部ライブラリの実装規約。
+alwaysApply: false
+globs: '**/*.svelte, **/*.ts, **/*.svelte.ts, **/*.css, **/package.json, **/tsconfig*.json'
+---
+
+# Frontend
+- 新規SvelteはRunes/typed props/callback/snippetと現行イベント属性。derivedで計算、副作用はeffect、cleanup。既存legacyの無断移行禁止。
+- Kit 3はadapter-staticの静的SPA。runtime server load/actions/endpoints等に依存しない。prerender時のみの処理は実構成と確認。設定はvite.config.tsを優先し、旧Kit 2の設定を推測しない。
+- TS 6、#lib/#lib/*のimports・既存型を尊重。any/as/非null断定は根拠がある場合だけ。JSON境界を検証し、UIのloading/error/empty、abort/stale responseと204を処理。
+- Tailwind v4/daisyUI v5は既存global.cssのCSS-first設定とtheme tokenを尊重。v3/v4旧構文の新規追加禁止（既存互換設定は確認）。classは完全な文字列、source検出/重複CSSを確認。アクセシブルなlabel/focus/keyboard/responsive。
+- Alpine/D3とSvelteのDOM/stateの所有範囲を分離。Persistに秘密を置かない。DnDには導入済みSvelte向けライブラリの型を使用。@lucide/svelteを優先、旧lucide-svelteを追加しない。
+- 型検査はbun run svelte:check、ビルドはbun run build。prettier:runは全体書き換えなので自動実行しない。

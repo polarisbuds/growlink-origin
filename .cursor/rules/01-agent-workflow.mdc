@@ -1,0 +1,27 @@
+---
+description: 変更種類に応じたSubagent委譲、レビュー・テスト、コミットの品質ゲート。
+alwaysApply: true
+---
+
+# Agent workflow
+## 実装を伴う依頼
+1. 親Agentは目的・受入条件、開始時のworktree/status/branch/HEAD、既存変更、依存関係を確認。設計変更や複数モジュールの変更はarchitecture-reviewerに必要範囲を委譲する。
+2. 実装前のbranch準備は `git-workflow` Agent のPREPAREへ委譲。ユーザーがGit操作を禁止した場合は実行しない。詳細なGit運用・例外・命名・安全策はAgent定義に一元化し、親が独自のGit操作を実施しない。
+3. 親Agentが実装。DDD + Clean Architectureの依存方向を遵守し、15-architecture.mdcと関連ルールを確認。既存設計と最小差分を優先。
+4. 安定した差分に対し必要なReviewerだけを選択する。読み取り専用レビューは同じ差分で並列可能。結果を待ち、Criticalを解消してから進む。無関係な指摘や誤検出は採否と根拠を整理。
+5. 必要ならtest-writerにテスト追加を委譲（製品コードと同時編集しない）。verifierに対象の必須検証を委譲し、結果・exit code・未検証項目を確認。FAILは修正して再検証、BLOCKEDは理由を報告。
+6. まとまりが完成し、必要なレビューと検証が完了したらgit-workflowにCOMMITを直列委譲。branch/commitの判断・書き込み・停止条件はAgent自身の定義に従う。
+7. 最終報告は実装内容、レビュー、検証（未実行を含む）、git-workflowが返したbranch・commit hash・残差分。
+
+## 委譲の選択
+- Go/Echo → go-reviewer
+- Svelte/TS/CSS/Alpine/D3/DnD/Lucide → svelte-reviewer
+- API・JSON・status・経路・DTO → api-contract-reviewer
+- DDD/Clean Architectureの設計・レイヤー依存・DI変更 → architecture-reviewer
+- GORM/PostgreSQL → database-reviewer
+- Redis → redis-reviewer
+- JWT/LDAP/認可/入力/機密 → security-reviewer
+- vite.config・MODE/BASE_PATH・静的配信・生成物・CI → build-deploy-reviewer
+- 回帰テスト追加 → test-writer、検証 → verifier、branch/commit → git-workflow
+- 相談/調査/レビューのみなら実装・Git書き込みをしない。必要な場合にgit-workflowのPLANを委譲する。
+- Subagentが利用できない時は親が同じ観点を確認し、その旨を明示。Git操作は無断代行せず、委譲できない場合は計画を返す。

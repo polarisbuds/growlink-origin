@@ -1,0 +1,13 @@
+---
+description: growlinkの技術前提とプロジェクト共通ルール。
+alwaysApply: true
+---
+
+# growlink — 共通
+- Go module growlink、添付時点 Go 1.27.4 / Echo v5.4.6、GORM/PostgreSQL、go-redis/v9、LDAP、JWT。フロントは Svelte 5 / SvelteKit 3 / adapter-static 4 / TypeScript 6 / Tailwind CSS 4 / daisyUI 5 / Vite 8 / Bun。開発/ビルドscriptでNodeも使う。
+- SvelteKitは静的成果物を生成し、EchoがSPA/静的ファイルとAPIを配信。デプロイ先にSvelteKit server/runtimeを追加しない。
+- DDD + Clean Architectureを採用済み。バックエンドの必須依存方向は `adapter -> application -> domain <- infrastracture`。domain所有port、constructor DI、層の責務を守る（15-architecture.mdc参照）。
+- 現在のgo.mod、package.json、lockfile、vite.config.ts、AGENTS.md、README、ルーター、tsconfig、global.css等から実仕様を調査。依存の存在だけで機能を断定しない。旧majorのAPIを提案しない。
+- 既存構成・設計・命名・既存ユーザー差分を尊重。依頼外の大規模リファクタ、依存更新、install、secret表示、実環境アクセスはしない。
+- 親モデルはUIでAuto → Costを選択。すべてのcustom subagentは `model: "auto-smart[optimize_for=cost]"` でAuto (Cost)を明示する。委譲時に別モデルを指定せず、利用不可・実行モデル不明の場合は承認なしに別モデルを選ばず報告する。関連するAgentに必要な差分だけ渡し、無関係な全量レビューを避ける。
+- 書き込み/外部操作は実際の権限・承認ポリシーに従う。日本語で結果を報告し、未確認事項を明示する。

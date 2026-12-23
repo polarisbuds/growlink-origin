@@ -1,0 +1,11 @@
+---
+description: JWT、LDAP、認可、機密、入力・ファイル操作・ブラウザセキュリティ変更時に参照する。
+alwaysApply: false
+---
+
+# Security
+- APIの認証に加えresource/tenant/role認可。UIの表示制御を認可としない。
+- JWT v5/echo-jwt v5の署名/期限/claims、LDAP v3のTLS・escape・bindの失敗、Redis認証用途のTTL/失効を既存方式に沿って確認。
+- API入力のvalidation、SQL injection・path traversal・SSRF・XSS、ZIP展開/画像処理の資源上限、Cookie認証ならCSRF/CORSを確認。
+- .env/.env.dev、秘密鍵、token、ログ、個人情報、公開env/生成bundleへの漏洩を防ぐ。秘密を出力しない。本番DB/Redis/LDAPへの検証接続禁止。
+- security-reviewerへ委譲し、未解決Criticalを残した自動commit禁止。

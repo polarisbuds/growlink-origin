@@ -1,0 +1,12 @@
+---
+description: GoとTSのDTO、HTTP、API URL、認証、状態更新の変更時に参照する。
+alwaysApply: false
+---
+
+# API契約
+- adapter（HTTP DTO）→application（ユースケースの入出力）→domain（業務型）の境界を遵守。infrastractureの永続化modelをHTTP DTOとして直接利用せず、infrastractureからapplicationへ依存しない。
+- 実route/DTO/API clientを同時に確認。method、URL（BASE_PATH含む）、path/query encode、status、Content-Type、JSON tag/optional/nullable、UUID、時刻、数値精度を一致させる。
+- 204空body、4xx/5xx、network/JSON error、HTML fallbackを区別。Go内部エラーをクライアントに露出しない。
+- GORM model・内部列を不用意に公開しない。欠損とゼロ値の更新意味、並び順、pagination/互換性を保持。
+- API prefixは既存Echoルーターから特定。未知API・missing assetをSPA HTML 200に変換しない。
+- API変更後はapi-contract-reviewerと必要なGo/Svelte Reviewerへ委譲し、必要な回帰テストを追加する。

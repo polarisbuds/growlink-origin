@@ -1,0 +1,12 @@
+---
+description: テスト、型検査、ビルド、回帰検証のルール。
+alwaysApply: false
+---
+
+# Testing / Quality Gate
+- DDDのdomain（不変条件/業務ルール）、application（domain portのmock/fake）、adapter（外部契約/httptest）、infrastracture（隔離されたI/O検証）に応じてテスト範囲を設計する。
+- 実装区切りで変更対象の必要検証を選択し、verifierへ依頼。Go test/vet/race（対応環境に応じて）、UIは bun run svelte:check / bun run build、配信変更ならMODE/BASE_PATH両系統とAPI/asset/SPA smoke。
+- テストは既存のGo testing/httptest、Testify、Uber Mockを尊重。テスト追加はtest-writerへ。未導入フロントテストツール/依存の無断追加禁止。
+- prettier:runは全体を変更するので自動実行しない。build/型検査成功・テスト成功を混同しない。実行できない検証を成功扱いしない。
+- テストは既存の隔離環境（DB/Redis/LDAPはfake/テスト資格情報）。実環境・秘密・破壊的migration・installを避ける。
+- PASS/FAIL/BLOCKEDを実コマンド・exit codeで記録。必要な品質ゲート完了後にgit-workflowへ。

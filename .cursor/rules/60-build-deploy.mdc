@@ -1,0 +1,13 @@
+---
+description: Vite/adapter-static、MODE/BASE_PATH、Tailwind CLI、Go静的配信、build/CI変更時に参照する。
+alwaysApply: false
+globs: '**/vite.config.*, **/svelte.config.*, **/package.json, **/global.css, **/scripts/*.mjs, **/Dockerfile*, **/compose*.yml, **/compose*.yaml, **/.github/workflows/*'
+---
+
+# Build / Deploy
+- 現行package.jsonで bun run build は build:css → build:kit。CSSは @tailwindcss/cli で global.css → ../static/css/output.css、Kitは node ./scripts/ensure-dev-tsconfig.mjs && vite build。Nodeも必要。postinstall/copy:alpineのvendor出力を確認。
+- vite.config.tsの process.env.MODE（trim/uppercase）PRO/PROD/PRODUCTだけ製品。既定は ../static/app / .svelte-kit / base空、製品は ../static/app.prod / .svelte-kit-prod / 正規化BASE_PATH。いずれもfallback=index.html、strict:false、paths.relative:false。
+- Vite 8 / Rolldown / OXCと@tailwindcss/viteを現行設定に合わせる。旧Rollup前提の無断移行やVite --mode/NODE_ENVでのMODE代用は禁止。
+- Goのルーター/配信prefix、asset URL、CLI CSS/vendor/SPA生成物、base付き直リンク、missing assetとAPIエラーのstatus/Content-Typeを確認。go:embedは採用されている場合のみ生成順と_app等のpattern確認。
+- devはwatch-kit、dev:dockerはpolling-watch-kit、CSS watchはconcurrently。並列watchを通常のビルド検証に使用しない。
+- build-deploy-reviewerとverifierへ。prod/nonprodを勝手に混在させない。生成物やCIを無断削除しない。
