@@ -20,9 +20,11 @@
     import {
         loadRemind,
         loadLineWorksMessages,
+        loadPeriodicMeetingIgnores,
         remindWeekdayUuidsFromFlags,
         type RemindSettings,
         type LineWorksMessageRow,
+        type PeriodicMeetingIgnoreRow,
     } from "#lib/management-notifies";
     import { loadDirectory, fetchPaged, type Dept, type Team } from "#lib/management-pairings";
     import type { PlanningDirectoryUser } from "#lib/planning-directory";
@@ -89,6 +91,7 @@
     ]);
     let lineWorksMessages = $state<LineWorksMessageRow[]>([]);
     let lineWorksMessageTab = $state("");
+    let periodicMeetingIgnores = $state<PeriodicMeetingIgnoreRow[]>([]);
     let notifiesLoading = $state(true);
 
     let directoryUsers = $state<PlanningDirectoryUser[]>([]);
@@ -137,7 +140,11 @@
 
     async function loadInitialNotifies() {
         notifiesLoading = true;
-        const [remindData, messages] = await Promise.all([loadRemind(), loadLineWorksMessages()]);
+        const [remindData, messages, ignores] = await Promise.all([
+            loadRemind(),
+            loadLineWorksMessages(),
+            loadPeriodicMeetingIgnores().catch(() => [] as PeriodicMeetingIgnoreRow[]),
+        ]);
         if (remindData) {
             remind = remindData;
             remindWeekdaySelectedUuids = remindWeekdayUuidsFromFlags(remindData);
@@ -146,6 +153,7 @@
         if (!messages.some((row) => row.uuid === lineWorksMessageTab)) {
             lineWorksMessageTab = messages[0]?.uuid ?? "";
         }
+        periodicMeetingIgnores = ignores;
         notifiesLoading = false;
     }
 
@@ -251,6 +259,7 @@
         bind:remindWeekdaySelectedUuids
         bind:lineWorksMessages
         bind:lineWorksMessageTab
+        bind:periodicMeetingIgnores
         bind:notifiesLoading />
 {/if}
 {#if tab === "pairings"}

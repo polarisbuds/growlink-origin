@@ -8,10 +8,33 @@
     import Logo from "#lib/components/Logo.svelte";
     import {
         loadLineWorksMessages as loadLineWorksMessagesApi,
+        loadPeriodicMeetingIgnores,
+        createPeriodicMeetingIgnore,
+        deletePeriodicMeetingIgnore,
+        formatTokyoDate,
+        formatTokyoDateTime,
+        tokyoYmdFromISO,
+        tokyoDayStartISO,
+        tokyoDayEndISO,
+        parseCallyRange,
+        ymdInIgnoreRange,
+        callyRangeOverlapsExistingIgnores,
         type RemindSettings,
         type LineWorksMessageRow,
+        type PeriodicMeetingIgnoreRow,
     } from "#lib/management-notifies";
-    import { MessageSquareText, Send } from "@lucide/svelte";
+    import UserIcon from "#lib/components/UserIcon.svelte";
+    import {
+        CalendarDays,
+        CalendarOff,
+        MessageSquareText,
+        Plus,
+        Send,
+        Trash2,
+    } from "@lucide/svelte";
+    import "cally";
+
+    const MODAL_CLOSE_MS = 320;
 
     let {
         remind = $bindable<RemindSettings>({
@@ -32,6 +55,7 @@
         ]),
         lineWorksMessages = $bindable<LineWorksMessageRow[]>([] as LineWorksMessageRow[]),
         lineWorksMessageTab = $bindable(""),
+        periodicMeetingIgnores = $bindable<PeriodicMeetingIgnoreRow[]>([]),
         notifiesLoading = $bindable(true),
     } = $props();
 
@@ -64,7 +88,25 @@
         remind.notifyAtFriday = selected.has("friday");
     }
 
-    let remindSection = $state<"send" | "messages">("send");
+    type CallyRangeEl = HTMLElement & {
+        value: string;
+        getDayParts?: (date: Date) => string;
+        isDateDisallowed?: (date: Date) => boolean;
+    };
+
+    let remindSection = $state<"send" | "messages" | "ignore">("send");
+    let calendarViewOpen = $state(false);
+    let calendarViewMounted = $state(false);
+    let calendarViewUnmountTimer: ReturnType<typeof setTimeout> | null = null;
+    let calendarViewCal = $state<CallyRangeEl | null>(null);
+    let createIgnoreOpen = $state(false);
+    let createIgnoreCal = $state<CallyRangeEl | null>(null);
+    let createIgnoreRange = $state("");
+    let createIgnoreDescription = $state("");
+    let createIgnoreSaving = $state(false);
+    let deleteIgnoreOpen = $state(false);
+    let deleteIgnoreTarget = $state<PeriodicMeetingIgnoreRow | null>(null);
+    let deleteIgnoreSaving = $state(false);
     let lineWorksMessageBodyEl = $state<HTMLTextAreaElement | null>(null);
     type LineWorksPreviewAudience = "mentor" | "mentee";
     let lineWorksPreviewAudience = $state<LineWorksPreviewAudience>("mentor");
@@ -271,14 +313,196 @@
         showToast("通知文を保存しました");
         await loadLineWorksMessages();
     }
+
+    function calendarDayYmd(date: Date): string {
+        const y = date.getUTCFullYear();
+        const m = String(date.getUTCMonth() + 1).padStart(2, "0");
+        const d = String(date.getUTCDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+    }
+
+    function existingIgnoreYmdRanges() {
+        return periodicMeetingIgnores.map((row) => ({
+            from: tokyoYmdFromISO(row.ignoredAtFrom),
+            to: tokyoYmdFromISO(row.ignoredAtTo),
+        }));
+    }
+
+    function isYmdInExistingIgnoreRanges(ymd: string, ranges: { from: string; to: string }[]) {
+        for (let idx = 0; idx < ranges.length; idx++) {
+            const r = ranges[idx];
+            if (ymdInIgnoreRange(ymd, r.from, r.to)) return true;
+        }
+        return false;
+    }
+
+    function applyIgnoredRangesToCalendar(el: CallyRangeEl | null) {
+        if (!el) return;
+        const ranges = existingIgnoreYmdRanges();
+        el.getDayParts = (date: Date) => {
+            const ymd = calendarDayYmd(date);
+            return isYmdInExistingIgnoreRanges(ymd, ranges) ? "ignored" : "";
+        };
+        el.isDateDisallowed = () => true;
+    }
+
+    function applyCreateIgnoredRangesToCalendar(el: CallyRangeEl | null) {
+        if (!el) return;
+        const ranges = existingIgnoreYmdRanges();
+        el.getDayParts = (date: Date) => {
+            const ymd = calendarDayYmd(date);
+            return isYmdInExistingIgnoreRanges(ymd, ranges) ? "ignored" : "";
+        };
+        el.isDateDisallowed = (date: Date) =>
+            isYmdInExistingIgnoreRanges(calendarDayYmd(date), ranges);
+    }
+
+    const parsedCreateIgnoreRange = $derived(parseCallyRange(createIgnoreRange));
+    const createIgnoreRangeOverlaps = $derived(
+        parsedCreateIgnoreRange === null
+            ? false
+            : callyRangeOverlapsExistingIgnores(parsedCreateIgnoreRange, periodicMeetingIgnores),
+    );
+
+    $effect(() => {
+        if (!calendarViewMounted) return;
+        periodicMeetingIgnores;
+        applyIgnoredRangesToCalendar(calendarViewCal);
+    });
+
+    $effect(() => {
+        if (!createIgnoreOpen) return;
+        periodicMeetingIgnores;
+        applyCreateIgnoredRangesToCalendar(createIgnoreCal);
+    });
+
+    $effect(() => {
+        return () => clearCalendarViewUnmountTimer();
+    });
+
+    function clearCalendarViewUnmountTimer() {
+        if (calendarViewUnmountTimer === null) return;
+        clearTimeout(calendarViewUnmountTimer);
+        calendarViewUnmountTimer = null;
+    }
+
+    function openCalendarView() {
+        clearCalendarViewUnmountTimer();
+        calendarViewMounted = true;
+        calendarViewOpen = true;
+    }
+
+    function closeCalendarView() {
+        calendarViewOpen = false;
+        clearCalendarViewUnmountTimer();
+        calendarViewUnmountTimer = setTimeout(() => {
+            calendarViewMounted = false;
+            calendarViewUnmountTimer = null;
+        }, MODAL_CLOSE_MS);
+    }
+
+    function beginDeleteModalClose(afterClose?: () => void | Promise<void>) {
+        deleteIgnoreOpen = false;
+        setTimeout(() => {
+            deleteIgnoreTarget = null;
+            void afterClose?.();
+        }, MODAL_CLOSE_MS);
+    }
+
+    function openCreateIgnore() {
+        if (createIgnoreSaving) return;
+        createIgnoreRange = "";
+        createIgnoreDescription = "";
+        createIgnoreOpen = true;
+    }
+
+    function closeCreateIgnore() {
+        if (createIgnoreSaving) return;
+        createIgnoreOpen = false;
+    }
+
+    function onCreateRangeChange(e: Event) {
+        const el = e.currentTarget as CallyRangeEl;
+        createIgnoreRange = el.value ?? "";
+    }
+
+    async function saveCreateIgnore() {
+        const range = parsedCreateIgnoreRange;
+        const description = createIgnoreDescription.trim();
+        if (
+            !range ||
+            description === "" ||
+            callyRangeOverlapsExistingIgnores(range, periodicMeetingIgnores)
+        ) {
+            return;
+        }
+        createIgnoreSaving = true;
+        try {
+            await createPeriodicMeetingIgnore({
+                description,
+                ignoredAtFrom: tokyoDayStartISO(range.from),
+                ignoredAtTo: tokyoDayEndISO(range.to),
+            });
+            const rows = await loadPeriodicMeetingIgnores();
+            periodicMeetingIgnores = rows;
+            createIgnoreOpen = false;
+            showToast("除外期間を追加しました");
+        } catch (e) {
+            showToast(apiErrorMessage(e, "除外期間の追加に失敗しました"), "error");
+        } finally {
+            createIgnoreSaving = false;
+        }
+    }
+
+    function askDeleteIgnore(row: PeriodicMeetingIgnoreRow) {
+        deleteIgnoreTarget = row;
+        deleteIgnoreOpen = true;
+    }
+
+    function closeDeleteIgnore() {
+        if (deleteIgnoreSaving) return;
+        beginDeleteModalClose();
+    }
+
+    async function confirmDeleteIgnore() {
+        const row = deleteIgnoreTarget;
+        if (!row || deleteIgnoreSaving) return;
+        deleteIgnoreSaving = true;
+        try {
+            await deletePeriodicMeetingIgnore(row.uuid);
+            beginDeleteModalClose(async () => {
+                periodicMeetingIgnores = await loadPeriodicMeetingIgnores();
+                showToast("除外期間を削除しました");
+            });
+        } catch (e) {
+            showToast(apiErrorMessage(e, "除外期間の削除に失敗しました"), "error");
+        } finally {
+            deleteIgnoreSaving = false;
+        }
+    }
+
+    function onIgnoreKeydown(e: KeyboardEvent) {
+        if (e.key !== "Escape") return;
+        if (calendarViewOpen) {
+            closeCalendarView();
+            return;
+        }
+        if (deleteIgnoreOpen) {
+            closeDeleteIgnore();
+            return;
+        }
+        if (createIgnoreOpen) closeCreateIgnore();
+    }
 </script>
+
+<svelte:window onkeydown={onIgnoreKeydown} />
 
 <div class="mt-6">
     <div role="tablist" class="tabs tabs-border mb-4 max-w-4xl w-full">
         <button
             type="button"
             role="tab"
-            class="tab w-1/2 flex-1 gap-2"
+            class="tab flex-1 gap-2"
             class:tab-active={remindSection === "send"}
             onclick={() => (remindSection = "send")}>
             <Send class="size-4 shrink-0" aria-hidden="true" />
@@ -287,15 +511,26 @@
         <button
             type="button"
             role="tab"
-            class="tab w-1/2 flex-1 gap-2"
+            class="tab flex-1 gap-2"
             class:tab-active={remindSection === "messages"}
             onclick={() => (remindSection = "messages")}>
             <MessageSquareText class="size-4 shrink-0" aria-hidden="true" />
             通知文
         </button>
+        <button
+            type="button"
+            role="tab"
+            class="tab flex-1 gap-2"
+            class:tab-active={remindSection === "ignore"}
+            onclick={() => (remindSection = "ignore")}>
+            <CalendarOff class="size-4 shrink-0" aria-hidden="true" />
+            自動作成除外
+        </button>
     </div>
 
-    <div class:max-w-5xl={remindSection === "send"} class:max-w-7xl={remindSection === "messages"}>
+    <div
+        class:max-w-5xl={remindSection !== "messages"}
+        class:max-w-7xl={remindSection === "messages"}>
         {#if notifiesLoading}
             <div class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm space-y-3">
                 {#each Array(4) as _, i (i)}
@@ -345,7 +580,7 @@
                         </button>
                     </div>
                 </div>
-            {:else}
+            {:else if remindSection === "messages"}
                 <div class="grid items-start gap-4 lg:grid-cols-5">
                     <div
                         class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm lg:col-span-3">
@@ -489,10 +724,216 @@
                         {/key}
                     </div>
                 </div>
+            {:else}
+                <div class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-end gap-2">
+                        <button
+                            type="button"
+                            class="btn btn-outline gap-2"
+                            onclick={openCalendarView}>
+                            <CalendarDays class="h-4 w-4" aria-hidden="true" />
+                            カレンダーで確認
+                        </button>
+                        <button type="button" class="btn btn-primary gap-2" onclick={openCreateIgnore}>
+                            <Plus class="h-4 w-4" aria-hidden="true" />
+                            追加
+                        </button>
+                    </div>
+                    {#if periodicMeetingIgnores.length === 0}
+                        <p class="text-sm text-base-content/60">除外期間はまだありません。</p>
+                    {:else}
+                        <div class="overflow-x-auto">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>除外期間</th>
+                                        <th>説明</th>
+                                        <th>作成者</th>
+                                        <th>作成日時</th>
+                                        <th class="w-16"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {#each periodicMeetingIgnores as row (row.uuid)}
+                                        <tr>
+                                            <td class="whitespace-nowrap">
+                                                {formatTokyoDate(row.ignoredAtFrom)}
+                                                〜
+                                                {formatTokyoDate(row.ignoredAtTo)}
+                                            </td>
+                                            <td class="whitespace-pre-wrap break-all">{row.description}</td>
+                                            <td>
+                                                <div class="flex items-center gap-3 min-w-[10rem]">
+                                                    <UserIcon
+                                                        uuid={row.createdByUserUuid || null}
+                                                        text={row.createdByUserName || "?"}
+                                                        width={36}
+                                                        height={36}
+                                                        alt="" />
+                                                    <span class="font-medium">
+                                                        {row.createdByUserName || "—"}
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td class="whitespace-nowrap">
+                                                {formatTokyoDateTime(row.createdAt)}
+                                            </td>
+                                            <td class="text-right">
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-ghost btn-sm text-error"
+                                                    onclick={() => askDeleteIgnore(row)}
+                                                    aria-label="削除">
+                                                    <Trash2 class="h-4 w-4" />
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    {/each}
+                                </tbody>
+                            </table>
+                        </div>
+                    {/if}
+                </div>
             {/if}
         {/if}
     </div>
 </div>
+
+<dialog class="modal" class:modal-open={calendarViewOpen}>
+    <div class="modal-box w-11/12 max-w-5xl">
+        <h3 class="font-bold text-lg">除外期間のカレンダー</h3>
+        <p class="mt-1 text-sm text-base-content/60">登録済みの除外期間を2か月分のカレンダーで確認できます。</p>
+        <div class="mt-4 overflow-x-auto">
+            {#if calendarViewMounted}
+                <calendar-range
+                    bind:this={calendarViewCal}
+                    class="cally ignore-cal-range ignore-overview w-full min-w-[18rem] bg-base-100 border border-base-300 shadow-lg rounded-box p-4"
+                    months={2}
+                    locale="ja-JP"
+                    first-day-of-week={7}
+                    show-outside-days>
+                    <svg
+                        aria-label="前へ"
+                        class="fill-current size-4"
+                        slot="previous"
+                        viewBox="0 0 24 24">
+                        <path d="M15.75 19.5 8.25 12l7.5-7.5"></path>
+                    </svg>
+                    <svg
+                        aria-label="次へ"
+                        class="fill-current size-4"
+                        slot="next"
+                        viewBox="0 0 24 24">
+                        <path d="m8.25 4.5 7.5 7.5-7.5 7.5"></path>
+                    </svg>
+                    <div slot="heading" class="cally-ignore-heading">
+                        <calendar-select-year max-years={30}></calendar-select-year>
+                        <calendar-select-month format-month="short"></calendar-select-month>
+                    </div>
+                    <calendar-month></calendar-month>
+                    <calendar-month offset={1}></calendar-month>
+                </calendar-range>
+            {/if}
+        </div>
+        <div class="modal-action">
+            <button type="button" class="btn" onclick={closeCalendarView}>閉じる</button>
+        </div>
+    </div>
+    <form
+        method="dialog"
+        class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
+        <button type="button" onclick={closeCalendarView}> close </button>
+    </form>
+</dialog>
+
+<dialog class="modal" class:modal-open={createIgnoreOpen}>
+    <div class="modal-box w-11/12 max-w-5xl">
+        <h3 class="font-bold text-lg">除外期間を追加</h3>
+        <p class="mt-1 text-sm text-base-content/60">カレンダーで開始日と終了日を選び、除外する理由を入力します。</p>
+        <div class="mt-4">
+            {#if createIgnoreOpen}
+            <calendar-range
+                bind:this={createIgnoreCal}
+                class="cally ignore-cal-range ignore-overview w-full min-w-[18rem] bg-base-100 border border-base-300 shadow-lg rounded-box p-4"
+                months={2}
+                locale="ja-JP"
+                first-day-of-week={7}
+                show-outside-days
+                value={createIgnoreRange}
+                onchange={onCreateRangeChange}>
+                <svg
+                    aria-label="前へ"
+                    class="fill-current size-4"
+                    slot="previous"
+                    viewBox="0 0 24 24">
+                    <path d="M15.75 19.5 8.25 12l7.5-7.5"></path>
+                </svg>
+                <svg aria-label="次へ" class="fill-current size-4" slot="next" viewBox="0 0 24 24">
+                    <path d="m8.25 4.5 7.5 7.5-7.5 7.5"></path>
+                </svg>
+                <div slot="heading" class="cally-ignore-heading">
+                    <calendar-select-year max-years={30}></calendar-select-year>
+                    <calendar-select-month format-month="short"></calendar-select-month>
+                </div>
+                <calendar-month></calendar-month>
+                <calendar-month offset={1}></calendar-month>
+            </calendar-range>
+            {/if}
+        </div>
+        <fieldset class="fieldset mt-4">
+            <legend class="fieldset-legend">なぜ除外するのか</legend>
+            <textarea
+                class="textarea min-h-24 w-full"
+                bind:value={createIgnoreDescription}
+                aria-label="除外する理由"></textarea>
+        </fieldset>
+        <div class="modal-action">
+            <button type="button" class="btn" onclick={closeCreateIgnore}>閉じる</button>
+            <button
+                type="button"
+                class="btn btn-primary"
+                disabled={createIgnoreSaving ||
+                    createIgnoreDescription.trim() === "" ||
+                    parsedCreateIgnoreRange === null ||
+                    createIgnoreRangeOverlaps}
+                onclick={saveCreateIgnore}>
+                作成
+            </button>
+        </div>
+    </div>
+    <form
+        method="dialog"
+        class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
+        <button type="button" onclick={closeCreateIgnore}> close </button>
+    </form>
+</dialog>
+
+<dialog class="modal" class:modal-open={deleteIgnoreOpen}>
+    <div class="modal-box">
+        <h3 class="font-bold">除外期間を削除しますか</h3>
+        {#if deleteIgnoreTarget}
+            <p class="py-4 text-sm text-base-content/80">
+                {formatTokyoDate(deleteIgnoreTarget.ignoredAtFrom)} 〜
+                {formatTokyoDate(deleteIgnoreTarget.ignoredAtTo)}
+            </p>
+        {/if}
+        <div class="modal-action">
+            <button type="button" class="btn btn-ghost" onclick={closeDeleteIgnore}>キャンセル</button>
+            <button
+                type="button"
+                class="btn btn-error"
+                disabled={deleteIgnoreSaving}
+                onclick={confirmDeleteIgnore}>
+                削除
+            </button>
+        </div>
+    </div>
+    <form
+        method="dialog"
+        class="modal-backdrop backdrop-blur-[0px] transition duration-300 ease-out motion-reduce:transition-none in-[.modal-open]:backdrop-blur-sm">
+        <button type="button" onclick={closeDeleteIgnore}>close</button>
+    </form>
+</dialog>
 
 <style>
     .chat-bubble:before {
@@ -502,5 +943,90 @@
     }
     .chat-start .chat-bubble {
         border-end-start-radius: 0.25rem;
+    }
+    .ignore-cal-range::part(months) {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+    }
+    @media (min-width: 768px) {
+        .ignore-cal-range::part(months) {
+            flex-direction: row;
+            align-items: flex-start;
+            justify-content: center;
+        }
+    }
+    .ignore-cal-range::part(heading) {
+        display: flex;
+        justify-content: center;
+        min-width: 0;
+    }
+    .cally-ignore-heading {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+    .cally-ignore-heading calendar-select-year,
+    .cally-ignore-heading calendar-select-month {
+        display: inline-flex;
+        flex: 0 0 auto;
+        width: auto;
+    }
+    .cally-ignore-heading calendar-select-year::part(label),
+    .cally-ignore-heading calendar-select-month::part(label) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+    .cally-ignore-heading calendar-select-year::part(select),
+    .cally-ignore-heading calendar-select-month::part(select) {
+        appearance: none;
+        width: auto;
+        min-width: 5.5rem;
+        min-height: 2.5rem;
+        padding-inline: 0.75rem 2rem;
+        border-radius: var(--radius-field, 0.5rem);
+        border: var(--border) solid var(--color-base-300, currentColor);
+        background-color: var(--color-base-100);
+        color: var(--color-base-content);
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        cursor: pointer;
+        background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+            linear-gradient(135deg, currentColor 50%, transparent 50%);
+        background-position:
+            calc(100% - 1rem) calc(50% + 2px),
+            calc(100% - 0.65rem) calc(50% + 2px);
+        background-size:
+            5px 5px,
+            5px 5px;
+        background-repeat: no-repeat;
+    }
+    .cally-ignore-heading calendar-select-year::part(select):focus,
+    .cally-ignore-heading calendar-select-month::part(select):focus {
+        outline: 2px solid var(--color-base-content);
+        outline-offset: 2px;
+    }
+    .ignore-overview::part(ignored),
+    calendar-month::part(ignored) {
+        background-color: var(--color-error);
+        color: var(--color-error-content);
+        border-radius: 0.375rem;
+        opacity: 1;
+    }
+    .ignore-overview calendar-month::part(disallowed) {
+        opacity: 1;
     }
 </style>
