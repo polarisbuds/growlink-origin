@@ -175,6 +175,11 @@ system_settings {
 }
 templates ||--o| system_settings: "default_template_id"
 
+periodicary_create_meeting_ignore_settings {
+    text description "not null"
+    datetime ignored_at "unique_item"
+}
+
 department_hierarchies {
     bigint parent_department_id FK
     bigint child_department_id FK
