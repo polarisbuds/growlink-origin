@@ -89,6 +89,7 @@ func AutoMigrate(db *gorm.DB) error {
 		&entity.SystemSettings{},
 		&entity.DepartmentHierarchy{},
 		&entity.LineWorksMessageSetting{},
+		&entity.PeriodicaryCreateMeetingIgnoreSetting{},
 
 		// マスタテーブル
 		&entity.Role{},
