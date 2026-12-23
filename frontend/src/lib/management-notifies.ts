@@ -30,59 +30,92 @@ export const LINE_WORKS_MESSAGE_META = [
     {
         title: "未提出",
         description: "回答の未提出を通知する通知文です。「メンティーにのみ」通知が送信されます。",
-        allowsCtrl: false,
+        allows: {
+            ctrl: false,
+            insertUpd: true,
+        },
     },
     {
         title: "未実施",
         description: "面談の未実施を通知する通知文です。「メンターにのみ」通知が送信されます。",
-        allowsCtrl: false,
+        allows: {
+            ctrl: false,
+            insertUpd: true,
+        },
     },
     {
         title: "提出",
         description:
             "回答を記入し提出したことを通知する通知文です。「メンターにのみ」通知が送信されます。",
-        allowsCtrl: false,
+        allows: {
+            ctrl: false,
+            insertUpd: true,
+        },
     },
     {
         title: "提出取消",
         description:
             "回答済みを取り消したことを通知する通知文です。「メンターにのみ」通知が送信されます。",
-        allowsCtrl: false,
+        allows: {
+            ctrl: false,
+            insertUpd: true,
+        },
     },
     {
-        title: "面談作成",
-        description: `面談計画が作成されたことを通知する通知文です。作成者により通知先は以下に分岐します。
+        title: "面談作成(自動)",
+        description: `月次の面談計画が作成されたことを通知する通知文です。
+「メンター」・「メンティー」ともに通知が送信されます。`,
+        allows: {
+            ctrl: true,
+            insertUpd: false,
+        },
+    },
+    {
+        title: "面談作成(手動)",
+        description: `面談計画が操作で作成されたことを通知する通知文です。作成者により通知先は以下に分岐します。
 ・「メンティー」が作成した場合は、「メンターにのみ」に通知が送信されます。
-・「メンター」が作成した場合は、「メンティーにのみ」に通知が送信されます。
-・どちらでもない場合（毎月の自動作成含む）は、「メンター」・「メンティー」ともに通知が送信されます。`,
-        allowsCtrl: true,
+・「メンター」が作成した場合は、「メンティーにのみ」に通知が送信されます。`,
+        allows: {
+            ctrl: true,
+            insertUpd: true,
+        },
     },
     {
         title: "面談日設定",
         description: `面談の実施日を設定したことを通知する通知文です。
 ・「メンター」が削除した場合は「メンティーにのみ」通知が送信されます。
 ・「メンティー」が削除した場合は「メンターにのみ」通知が送信されます。`,
-        allowsCtrl: true,
+        allows: {
+            ctrl: true,
+            insertUpd: true,
+        },
     },
     {
         title: "面談日削除",
         description: `面談の実施日を手動で削除したことを通知する通知文です。
 ・「メンター」が削除した場合は「メンティーにのみ」通知が送信されます。
 ・「メンティー」が削除した場合は「メンターにのみ」通知が送信されます。`,
-        allowsCtrl: true,
+        allows: {
+            ctrl: true,
+            insertUpd: true,
+        },
     },
 ] as const;
 export type LineWorksMessageRow = {
+    no: number;
     uuid: string;
     title: string;
     content: string;
     description: string;
-    allowsCtrl: boolean;
+    allows: {
+        ctrl: boolean;
+        insertUpd: boolean;
+    };
 };
 export async function loadLineWorksMessages(): Promise<LineWorksMessageRow[]> {
     try {
         const data = await api<{
-            messages?: { uuid: string; title: string; content: string }[];
+            messages?: { no: number; uuid: string; title: string; content: string }[];
         }>("GET", "/api/v1/management/settings/line-works-messages");
         const rows = (data.messages ?? []).map((row) => {
             const meta = lineWorksMessageMeta(row.title);
@@ -127,6 +160,9 @@ export function lineWorksMessageMeta(title: string) {
     return {
         order: idx >= 0 ? idx : LINE_WORKS_MESSAGE_META.length,
         description: meta?.description ?? "",
-        allowsCtrl: meta?.allowsCtrl ?? false,
+        allows: {
+            ctrl: meta?.allows.ctrl ?? false,
+            insertUpd: meta?.allows.insertUpd ?? false,
+        },
     };
 }

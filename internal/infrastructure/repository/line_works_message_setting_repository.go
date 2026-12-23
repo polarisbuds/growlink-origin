@@ -21,25 +21,12 @@ func NewLineWorksMessageSettingRepository(ctx context.Context, dp *gorm.DB) *Lin
 	return &LineWorksMessageSettingRepository{ctx: ctx, db: dp}
 }
 
-func (repo *LineWorksMessageSettingRepository) ListByTitles(titles []string) (ret0 []entity.LineWorksMessageSetting, err error) {
-	if len(titles) == 0 {
-		return nil, nil
-	}
-	rows, err := gorm.G[entity.LineWorksMessageSetting](repo.db).Where("title IN ?", titles).Find(repo.ctx)
+func (repo *LineWorksMessageSettingRepository) List() (ret0 []entity.LineWorksMessageSetting, err error) {
+	rows, err := gorm.G[entity.LineWorksMessageSetting](repo.db).Order("no ASC").Find(repo.ctx)
 	if err != nil {
 		return nil, fmt.Errorf("LINE WORKS 通知文の取得に失敗しました: %w", err)
 	}
-	byTitle := make(map[string]entity.LineWorksMessageSetting, len(rows))
-	for _, row := range rows {
-		byTitle[row.Title] = row
-	}
-	out := make([]entity.LineWorksMessageSetting, 0, len(titles))
-	for _, t := range titles {
-		if row, ok := byTitle[t]; ok {
-			out = append(out, row)
-		}
-	}
-	return out, nil
+	return rows, nil
 }
 
 func (repo *LineWorksMessageSettingRepository) GetByUUID(id uuid.UUID) (ret0 *entity.LineWorksMessageSetting, err error) {

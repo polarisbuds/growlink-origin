@@ -287,7 +287,7 @@ func TestSendByKindWithLineWorksID(t *testing.T) {
 		},
 		{
 			name: "メンティー作成はメンターのみ",
-			kind: valueobject.LineWorksMessageKindCreateMeeting,
+			kind: valueobject.LineWorksMessageKindCreateMeetingByManual,
 			call: func(uc *LineWorksUsecase) error {
 				menteeClaims := &auth.CustomClaims{
 					UserID: pairing.MenteeID,
@@ -303,7 +303,7 @@ func TestSendByKindWithLineWorksID(t *testing.T) {
 		},
 		{
 			name: "メンター作成はメンティーのみ",
-			kind: valueobject.LineWorksMessageKindCreateMeeting,
+			kind: valueobject.LineWorksMessageKindCreateMeetingByManual,
 			call: func(uc *LineWorksUsecase) error {
 				return uc.SendCreateMeetingMsg(context.Background(), claims, meeting.UUID)
 			},
@@ -313,7 +313,7 @@ func TestSendByKindWithLineWorksID(t *testing.T) {
 		},
 		{
 			name: "作成者が当事者以外は両方",
-			kind: valueobject.LineWorksMessageKindCreateMeeting,
+			kind: valueobject.LineWorksMessageKindCreateMeetingByManual,
 			call: func(uc *LineWorksUsecase) error {
 				system := &auth.CustomClaims{UUID: uuid.NewString(), Name: "システム", Email: "system"}
 				return uc.SendCreateMeetingMsg(context.Background(), system, meeting.UUID)
@@ -355,7 +355,7 @@ func TestSendCreateMeetingSystemSplitsRoleBlocksPerRecipient(t *testing.T) {
 	meetingRepo := mock.NewMockMeetingRepository(ctrl)
 	pairingRepo := mock.NewMockPairingRepository(ctrl)
 	msgRepo := mock.NewMockLineWorksMessageSettingRepository(ctrl)
-	expectSingleLoad(meetingRepo, pairingRepo, msgRepo, meeting, pairing, valueobject.LineWorksMessageKindCreateMeeting, roleBlockTemplate, 2, 1)
+	expectSingleLoad(meetingRepo, pairingRepo, msgRepo, meeting, pairing, valueobject.LineWorksMessageKindCreateMeetingByManual, roleBlockTemplate, 2, 1)
 
 	sender := &fakeSender{}
 	uc := New(sender, msgRepo, meetingRepo, pairingRepo)
@@ -380,7 +380,7 @@ func TestSendCreateMeetingMenteeCreatorCutsMenteeBlock(t *testing.T) {
 	msgRepo := mock.NewMockLineWorksMessageSettingRepository(ctrl)
 	meetingRepo.EXPECT().GetByUUIDs([]uuid.UUID{meeting.UUID}).Return([]entity.Meeting{*meeting}, nil)
 	pairingRepo.EXPECT().GetByIDs([]uint{pairing.ID}).Return([]entity.Pairing{*pairing}, nil)
-	msgRepo.EXPECT().GetLineWorksMessageByKind(gomock.Any(), valueobject.LineWorksMessageKindCreateMeeting).
+	msgRepo.EXPECT().GetLineWorksMessageByKind(gomock.Any(), valueobject.LineWorksMessageKindCreateMeetingByManual).
 		Return(&entity.LineWorksMessageSetting{Content: roleBlockTemplate}, nil)
 
 	sender := &fakeSender{}
@@ -417,7 +417,7 @@ func TestEmbedMessageTemplate(t *testing.T) {
 		{name: "年", msg: IMP_YEAR, direct: true, want: "2026"},
 		{name: "月", msg: IMP_MONTH, direct: true, want: "03"},
 		{name: "日", msg: IMP_DAY, direct: true, want: "15"},
-		{name: "面談URL", msg: URL, direct: true, want: "https://app.example/meeting/" + meeting.UUID.String() + " "},
+		{name: "面談URL", msg: URL, direct: true, want: "https://app.example/meetings/" + meeting.UUID.String() + " "},
 		{name: "基底URL", msg: URL, direct: false, want: "https://app.example"},
 	}
 	for _, tt := range cases {
@@ -571,7 +571,7 @@ func TestSendCreateMeetingMsgsRoutesWithoutPerItemFetch(t *testing.T) {
 	msgRepo := mock.NewMockLineWorksMessageSettingRepository(ctrl)
 	meetingRepo.EXPECT().GetByUUIDs([]uuid.UUID{menteeMade.UUID}).Return([]entity.Meeting{*menteeMade}, nil)
 	pairingRepo.EXPECT().GetByIDs([]uint{pairing.ID}).Return([]entity.Pairing{*pairing}, nil)
-	msgRepo.EXPECT().GetLineWorksMessageByKind(gomock.Any(), valueobject.LineWorksMessageKindCreateMeeting).
+	msgRepo.EXPECT().GetLineWorksMessageByKind(gomock.Any(), valueobject.LineWorksMessageKindCreateMeetingByManual).
 		Return(&entity.LineWorksMessageSetting{Content: "作成"}, nil)
 
 	sender := &fakeSender{}
@@ -730,7 +730,7 @@ func TestSendErrors(t *testing.T) {
 		msgRepo := mock.NewMockLineWorksMessageSettingRepository(ctrl)
 		meetingRepo.EXPECT().GetByUUID(meeting.UUID).Return(meeting, nil).Times(2)
 		pairingRepo.EXPECT().Get(pairing.ID).Return(pairing, nil)
-		msgRepo.EXPECT().GetLineWorksMessageByKind(gomock.Any(), valueobject.LineWorksMessageKindCreateMeeting).
+		msgRepo.EXPECT().GetLineWorksMessageByKind(gomock.Any(), valueobject.LineWorksMessageKindCreateMeetingByManual).
 			Return(&entity.LineWorksMessageSetting{Content: "{#mentor}メンターのみ{/mentor}"}, nil)
 		sender := &fakeSender{}
 		uc := New(sender, msgRepo, meetingRepo, pairingRepo)
@@ -794,7 +794,7 @@ func TestSkipWhenNotifyDisabled(t *testing.T) {
 		msgRepo := mock.NewMockLineWorksMessageSettingRepository(ctrl)
 		meetingRepo.EXPECT().GetByUUID(meeting.UUID).Return(meeting, nil).Times(2)
 		pairingRepo.EXPECT().Get(pairing.ID).Return(pairing, nil)
-		msgRepo.EXPECT().GetLineWorksMessageByKind(gomock.Any(), valueobject.LineWorksMessageKindCreateMeeting).
+		msgRepo.EXPECT().GetLineWorksMessageByKind(gomock.Any(), valueobject.LineWorksMessageKindCreateMeetingByManual).
 			Return(&entity.LineWorksMessageSetting{Content: "作成"}, nil)
 
 		sender := &fakeSender{}

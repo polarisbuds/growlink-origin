@@ -403,13 +403,13 @@ func (uc *LineWorksUsecase) SendCreateMeetingMsg(ctx context.Context, claims *au
 	mentorUUID := meeting.Pairing.Mentor.UUID.String()
 	if menteeUUID == claims.UUID {
 		// 面談の作成者がメンティであった場合は、メンターへのみ通知を送信する
-		return uc.sendMentor(ctx, claims, meetingUUID, valueobject.LineWorksMessageKindCreateMeeting, true)
+		return uc.sendMentor(ctx, claims, meetingUUID, valueobject.LineWorksMessageKindCreateMeetingByManual, true)
 	} else if mentorUUID == claims.UUID {
 		// 面談の作成者がメンターであった場合は、メンティーへのみ通知を送信する
-		return uc.sendMentee(ctx, claims, meetingUUID, valueobject.LineWorksMessageKindCreateMeeting, true)
+		return uc.sendMentee(ctx, claims, meetingUUID, valueobject.LineWorksMessageKindCreateMeetingByManual, true)
 	} else {
 		// それ以外の場合は、システムの自動作成の想定。どちらにも通知される必要がある。
-		return uc.sendBoth(ctx, claims, meetingUUID, valueobject.LineWorksMessageKindCreateMeeting, true)
+		return uc.sendBoth(ctx, claims, meetingUUID, valueobject.LineWorksMessageKindCreateMeetingByManual, true)
 	}
 }
 
@@ -435,7 +435,7 @@ func (uc *LineWorksUsecase) SendCreateMeetingMsgs(ctx context.Context, claims *a
 	toMentor := make([]lineWorksMessageRquireInfo, 0, len(infos))
 	toMentee := make([]lineWorksMessageRquireInfo, 0, len(infos))
 	toBoth := make([]lineWorksMessageRquireInfo, 0, len(infos))
-	kind := valueobject.LineWorksMessageKindCreateMeeting
+	kind := valueobject.LineWorksMessageKindCreateMeetingByManual
 	for _, info := range infos {
 		if info.pairing == nil || info.pairing.Mentee == nil || info.pairing.Mentor == nil {
 			continue
@@ -484,7 +484,38 @@ func (uc *LineWorksUsecase) SendCreateMeetingMsgsBySystem(ctx context.Context, m
 		done(err)
 	}()
 
-	return uc.SendCreateMeetingMsgs(ctx, systemClaims(), meetingUUIDs)
+	if len(meetingUUIDs) == 0 {
+		return nil
+	}
+
+	infos, err := uc.getRequireInfoByMeetingUUIDs(meetingUUIDs)
+	if err != nil {
+		return err
+	}
+
+	claims := systemClaims()
+	toBoth := make([]lineWorksMessageRquireInfo, 0, len(infos))
+	kind := valueobject.LineWorksMessageKindCreateMeetingByAuto
+	for _, info := range infos {
+		if info.pairing == nil || info.pairing.Mentee == nil || info.pairing.Mentor == nil {
+			continue
+		}
+		toBoth = append(toBoth, info)
+	}
+
+	var sendErrs []error
+	if sendErr := uc.sendBoths(ctx, claims, toBoth, kind, true); sendErr != nil {
+		sendErrs = append(sendErrs, sendErr)
+	}
+
+	if waitErr := errors.Join(sendErrs...); waitErr != nil {
+		logutils.Error(ctx, logutils.LayerRepository, op, "LINE WORKSへの通知処理に失敗しました",
+			slog.String("err", waitErr.Error()),
+			slog.String("operator_uuid", claims.UUID),
+			slog.Any("meeting_uuids", meetingUUIDs),
+		)
+	}
+	return nil
 }
 
 func (uc *LineWorksUsecase) SendClearScheduledAtMsg(ctx context.Context, claims *auth.CustomClaims, meetingUUID uuid.UUID) (err error) {
@@ -751,7 +782,10 @@ func (uc *LineWorksUsecase) sendPrepared(
 				return nil
 			}
 			message := notifyMessage.Content
-			if kind == valueobject.LineWorksMessageKindCreateMeeting || kind == valueobject.LineWorksMessageKindSetImplementDate || kind == valueobject.LineWorksMessageKindClearImplementDate {
+			if kind == valueobject.LineWorksMessageKindCreateMeetingByManual ||
+				kind == valueobject.LineWorksMessageKindCreateMeetingByAuto ||
+				kind == valueobject.LineWorksMessageKindSetImplementDate ||
+				kind == valueobject.LineWorksMessageKindClearImplementDate {
 				if messageHasRoleBlocks(message) {
 					if senderKind, ok := senderKindForMessageCut(claims, pairing, delivery.lineWorksIDs); ok {
 						var cutErr error

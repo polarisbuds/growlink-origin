@@ -14,6 +14,7 @@ type LineWorksMessageSetting struct {
 
 	Kind valueobject.LineWorksMessageKind `gorm:"type:smallint;not null;uniqueIndex:idx_line_works_message_setting_kind,where:deleted_at IS NULL"`
 
+	No      int    `gorm:"type:shortint;autoIncrement;not null;unique"`
 	Title   string `gorm:"type:text;not null;uniqueIndex:idx_line_works_message_setting_title,where:deleted_at IS NULL;uniqueIndex:idx_line_works_message_setting"`
 	Content string `gorm:"type:text;not null;uniqueIndex:idx_line_works_message_setting"`
 

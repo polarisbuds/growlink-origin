@@ -9,25 +9,10 @@ import (
 	outputmodel "growlink/internal/application/model/output_model"
 	"growlink/internal/domain/entity"
 	repository_interface "growlink/internal/domain/interface/repository"
-	"growlink/internal/domain/valueobject"
 	logutils "growlink/internal/shared/logUtils"
 
 	"github.com/google/uuid"
 )
-
-const lineWorksMessageCount = 7
-
-func orderedTitles() []string {
-	return []string{
-		valueobject.LineWorksMessageKindUnsubmitted.DefaultTitle(),
-		valueobject.LineWorksMessageKindSubmit.DefaultTitle(),
-		valueobject.LineWorksMessageKindCancelSubmitted.DefaultTitle(),
-		valueobject.LineWorksMessageKindNotConducted.DefaultTitle(),
-		valueobject.LineWorksMessageKindCreateMeeting.DefaultTitle(),
-		valueobject.LineWorksMessageKindSetImplementDate.DefaultTitle(),
-		valueobject.LineWorksMessageKindClearImplementDate.DefaultTitle(),
-	}
-}
 
 type LineWorksMessages struct {
 	repo repository_interface.LineWorksMessageSettingRepository
@@ -43,7 +28,7 @@ func (uc *LineWorksMessages) List() (ret0 []outputmodel.LineWorksMessageOutput, 
 	defer func() {
 		done(err)
 	}()
-	rows, err := uc.repo.ListByTitles(orderedTitles())
+	rows, err := uc.repo.List()
 	if err != nil {
 		return nil, err
 	}
@@ -93,10 +78,10 @@ func (uc *LineWorksMessages) Update(updateUserID uint, input UpdateLineWorksMess
 }
 
 func validateUpdateInput(input UpdateLineWorksMessagesInput) error {
-	if len(input.Messages) != lineWorksMessageCount {
-		return fmt.Errorf("通知文は %d 件すべて指定してください", lineWorksMessageCount)
+	if len(input.Messages) == 0 {
+		return fmt.Errorf("通知文を指定してください")
 	}
-	seen := make(map[string]struct{}, lineWorksMessageCount)
+	seen := make(map[string]struct{}, len(input.Messages))
 	for _, item := range input.Messages {
 		uuidStr := strings.TrimSpace(item.UUID)
 		if uuidStr == "" {
@@ -120,6 +105,7 @@ func rowsToOutput(rows []entity.LineWorksMessageSetting) []outputmodel.LineWorks
 	out := make([]outputmodel.LineWorksMessageOutput, 0, len(rows))
 	for _, row := range rows {
 		out = append(out, outputmodel.LineWorksMessageOutput{
+			No:      row.No,
 			UUID:    row.UUID.String(),
 			Title:   row.Title,
 			Content: row.Content,

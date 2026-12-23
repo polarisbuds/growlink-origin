@@ -45,7 +45,9 @@ func (u *User) AllowsLineWorksNotify(kind valueobject.LineWorksMessageKind) bool
 		return u.NotifySubmitEnabled
 	case valueobject.LineWorksMessageKindCancelSubmitted:
 		return u.NotifyCancelSubmittedEnabled
-	case valueobject.LineWorksMessageKindCreateMeeting:
+	case valueobject.LineWorksMessageKindCreateMeetingByManual:
+		return u.NotifyCreateMeetingEnabled
+	case valueobject.LineWorksMessageKindCreateMeetingByAuto:
 		return u.NotifyCreateMeetingEnabled
 	case valueobject.LineWorksMessageKindSetImplementDate:
 		return u.NotifySetImplementDateEnabled

@@ -30,7 +30,7 @@
             "thursday",
             "friday",
         ]),
-        lineWorksMessages = $bindable<LineWorksMessageRow[]>([]),
+        lineWorksMessages = $bindable<LineWorksMessageRow[]>([] as LineWorksMessageRow[]),
         lineWorksMessageTab = $bindable(""),
         notifiesLoading = $bindable(true),
     } = $props();
@@ -72,15 +72,20 @@
     let lineWorksPreviewCutFailed = $state(false);
     let lineWorksMessagesLoaded = $state(false);
     let lineWorksPreviewRequest = 0;
-    const LINE_WORKS_PLACEHOLDERS = [
-        { label: "メンター", token: "[mentor]" },
-        { label: "メンティー", token: "[mentee]" },
-        { label: "実施年", token: "[year]" },
-        { label: "実施月", token: "[month]" },
-        { label: "実施日", token: "[day]" },
-        { label: "URL", token: "[url]" },
-        { label: `更新者名`, token: "[upd_name]" },
-        { label: `更新者アドレス`, token: "[upd_mail]" },
+    type lineworksPlaceholder = {
+        label: string;
+        token: string;
+        kind: "pair" | "date" | "upd" | "url";
+    };
+    const LINE_WORKS_PLACEHOLDERS: lineworksPlaceholder[] = [
+        { label: "メンター", token: "[mentor]", kind: "pair" },
+        { label: "メンティー", token: "[mentee]", kind: "pair" },
+        { label: "実施年", token: "[year]", kind: "date" },
+        { label: "実施月", token: "[month]", kind: "date" },
+        { label: "実施日", token: "[day]", kind: "date" },
+        { label: "URL", token: "[url]", kind: "url" },
+        { label: `更新者名`, token: "[upd_name]", kind: "upd" },
+        { label: `更新者アドレス`, token: "[upd_mail]", kind: "upd" },
     ] as const;
     const LINE_WORKS_CTRL_PLACEHOLDERS = [
         {
@@ -100,12 +105,27 @@
     let lineworksNotifyMessageIsInvalid = $derived(
         isInvalidLineworksMessageContent(lineWorksMessageContent(lineWorksMessageTab)),
     );
+    let disabledUpdPlaceholder = $derived(!enabledInsertUpdPlaceholder(lineWorksMessageTab));
+
     let selectedLineWorksMessage = $derived(
         lineWorksMessages.find((m) => m.uuid === lineWorksMessageTab) ?? null,
     );
     let lineworksNotifyMessage = $derived(selectedLineWorksMessage?.description ?? "");
 
+    function enabledInsertUpdPlaceholder(uuid: string): boolean {
+        return (
+            lineWorksMessages.find((messages: LineWorksMessageRow) => messages.uuid === uuid)
+                ?.allows.insertUpd ?? true
+        );
+    }
+
     function isInvalidLineworksMessageContent(text: string): boolean {
+        if (!enabledInsertUpdPlaceholder(lineWorksMessageTab)) {
+            const usesUpdPlaceholder = LINE_WORKS_PLACEHOLDERS.some(
+                (placeholder) => placeholder.kind === "upd" && text.includes(placeholder.token),
+            );
+            if (usesUpdPlaceholder) return true;
+        }
         const tagPattern = /\{#mentor\}|\{\/mentor\}|\{#mentee\}|\{\/mentee\}/g;
         const stack: ("mentor" | "mentee")[] = [];
         for (const match of text.matchAll(tagPattern)) {
@@ -159,6 +179,7 @@
                 "POST",
                 "/api/v1/management/settings/line-works-messages/preview",
                 {
+                    uuid: row.uuid,
                     title: row.title,
                     content: row.content,
                     audience,
@@ -169,6 +190,8 @@
             lineWorksPreviewCutFailed = preview.cutFailed;
         } catch (e) {
             if (request !== lineWorksPreviewRequest) return;
+            lineWorksPreviewText = "";
+            lineWorksPreviewCutFailed = false;
             showToast(apiErrorMessage(e, "プレビューの取得に失敗しました"), "error");
         }
     }
@@ -251,7 +274,7 @@
 </script>
 
 <div class="mt-6">
-    <div role="tablist" class="tabs tabs-border mb-4 max-w-5xl w-full">
+    <div role="tablist" class="tabs tabs-border mb-4 max-w-4xl w-full">
         <button
             type="button"
             role="tab"
@@ -336,7 +359,7 @@
                                 <button
                                     type="button"
                                     role="tab"
-                                    class="tab flex-1 whitespace-nowrap"
+                                    class="tab flex-1 text-xs whitespace-nowrap"
                                     class:tab-active={lineWorksMessageTab === m.uuid}
                                     disabled={lineworksNotifyMessageIsInvalid}
                                     onclick={() => (lineWorksMessageTab = m.uuid)}>
@@ -354,7 +377,8 @@
                                     <button
                                         type="button"
                                         class="btn btn-outline btn-xs"
-                                        onclick={() => insertLineWorksPlaceholder(ph.token)}>
+                                        onclick={() => insertLineWorksPlaceholder(ph.token)}
+                                        disabled={disabledUpdPlaceholder && ph.kind === "upd"}>
                                         {ph.label}
                                     </button>
                                 {/each}
@@ -366,7 +390,7 @@
                                         type="button"
                                         class="btn btn-outline btn-xs tooltip"
                                         data-tip={ph.tip}
-                                        disabled={!selectedLineWorksMessage?.allowsCtrl}
+                                        disabled={!selectedLineWorksMessage?.allows.ctrl}
                                         onclick={() =>
                                             insertLineWorksCtrlPlaceholder(ph.token, ph.backCnt)}>
                                         {ph.label}
@@ -421,7 +445,7 @@
                                 class="btn btn-xs join-item"
                                 class:btn-active={lineWorksPreviewAudience === "mentor"}
                                 onclick={() => (lineWorksPreviewAudience = "mentor")}
-                                disabled={!selectedLineWorksMessage?.allowsCtrl}>
+                                disabled={!selectedLineWorksMessage?.allows.ctrl}>
                                 メンターへの通知文
                             </button>
                             <button
@@ -429,7 +453,7 @@
                                 class="btn btn-xs join-item"
                                 class:btn-active={lineWorksPreviewAudience === "mentee"}
                                 onclick={() => (lineWorksPreviewAudience = "mentee")}
-                                disabled={!selectedLineWorksMessage?.allowsCtrl}>
+                                disabled={!selectedLineWorksMessage?.allows.ctrl}>
                                 メンティへの通知文
                             </button>
                         </div>
@@ -453,12 +477,19 @@
                                         <Logo class="h-10 w-10 rounded-full" />
                                     </div>
                                 </div>
-                                <div
-                                    class="chat-bubble chat-bubble-info whitespace-pre-wrap break-all">
-                                    <span in:typewriter={{ speed: 5 }}>
-                                        {lineWorksPreviewText}
-                                    </span>
-                                </div>
+                                {#if !lineWorksPreviewCutFailed}
+                                    <div
+                                        class="chat-bubble chat-bubble-info whitespace-pre-wrap break-all">
+                                        <span in:typewriter|global={{ speed: 10 }}>
+                                            {lineWorksPreviewText}
+                                        </span>
+                                    </div>
+                                {:else}
+                                    <div
+                                        class="chat-bubble chat-bubble-error whitespace-pre-wrap break-all">
+                                        制御タグの解析に失敗したため、プレビューを表示できません。
+                                    </div>
+                                {/if}
                             </div>
                         {/key}
                     </div>

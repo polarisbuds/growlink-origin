@@ -22,8 +22,8 @@ func TestValidateUpdateInput(t *testing.T) {
 	if err := validateUpdateInput(UpdateLineWorksMessagesInput{Messages: validMessages()}); err != nil {
 		t.Fatalf("expected ok: %v", err)
 	}
-	if err := validateUpdateInput(UpdateLineWorksMessagesInput{Messages: validMessages()[:2]}); err == nil {
-		t.Fatal("expected count error")
+	if err := validateUpdateInput(UpdateLineWorksMessagesInput{}); err == nil {
+		t.Fatal("expected empty messages error")
 	}
 	msgs := validMessages()
 	msgs[0].Content = "   "
@@ -44,9 +44,7 @@ func TestValidateUpdateInput(t *testing.T) {
 
 func TestLineWorksMessages_Update_validationOnly(t *testing.T) {
 	uc := &LineWorksMessages{}
-	if err := uc.Update(1, UpdateLineWorksMessagesInput{Messages: []LineWorksMessageUpdateItem{
-		{UUID: uuid.NewString(), Content: "x"},
-	}}); err == nil {
-		t.Fatal("expected count error before repo")
+	if err := uc.Update(1, UpdateLineWorksMessagesInput{}); err == nil {
+		t.Fatal("expected validation error before repo")
 	}
 }

@@ -2,7 +2,6 @@ package lineworks_usecase
 
 import (
 	"fmt"
-	"strings"
 	"time"
 
 	"growlink/internal/domain/entity"
@@ -20,6 +19,7 @@ const (
 )
 
 type LineWorksMessagePreviewInput struct {
+	UUID     string `json:"uuid"`
 	Title    string `json:"title"`
 	Content  string `json:"content"`
 	Audience string `json:"audience"`
@@ -31,15 +31,23 @@ type LineWorksMessagePreviewResult struct {
 }
 
 func (uc *LineWorksUsecase) PreviewMessage(input LineWorksMessagePreviewInput) (LineWorksMessagePreviewResult, error) {
-	kind, ok := valueobject.LineWorksMessageKindFromTitle(strings.TrimSpace(input.Title))
-	if !ok {
-		return LineWorksMessagePreviewResult{}, fmt.Errorf("通知文の種類が不正です")
+	uid, err := uuid.Parse(input.UUID)
+	if err != nil {
+		return LineWorksMessagePreviewResult{}, fmt.Errorf("uuidのパースに失敗しました: %w", err)
 	}
+	messageSetting, err := uc.lineWorksMessageSettingRepo.GetByUUID(uid)
+	if err != nil {
+		return LineWorksMessagePreviewResult{}, fmt.Errorf("LINE WORKSへの通知文の取得に失敗しました: %w", err)
+	}
+	if messageSetting == nil {
+		return LineWorksMessagePreviewResult{}, fmt.Errorf("通知文が見つかりません")
+	}
+
 	claims, meeting, pairing, lineWorksIDs, err := previewSample(input.Audience)
 	if err != nil {
 		return LineWorksMessagePreviewResult{}, err
 	}
-	message, cutFailed := previewCutBlocks(input.Content, kind, claims, pairing, lineWorksIDs)
+	message, cutFailed := previewCutBlocks(input.Content, messageSetting.Kind, claims, pairing, lineWorksIDs)
 	if cutFailed {
 		return LineWorksMessagePreviewResult{CutFailed: true}, nil
 	}
@@ -48,7 +56,8 @@ func (uc *LineWorksUsecase) PreviewMessage(input LineWorksMessagePreviewInput) (
 }
 
 func previewCutBlocks(message string, kind valueobject.LineWorksMessageKind, claims *auth.CustomClaims, pairing *entity.Pairing, lineWorksIDs []string) (string, bool) {
-	roleKind := kind == valueobject.LineWorksMessageKindCreateMeeting ||
+	roleKind := kind == valueobject.LineWorksMessageKindCreateMeetingByManual ||
+		kind == valueobject.LineWorksMessageKindCreateMeetingByAuto ||
 		kind == valueobject.LineWorksMessageKindSetImplementDate ||
 		kind == valueobject.LineWorksMessageKindClearImplementDate
 	if !roleKind || !messageHasRoleBlocks(message) {

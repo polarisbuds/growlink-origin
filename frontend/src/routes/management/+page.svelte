@@ -143,7 +143,7 @@
             remind = remindData;
             remindWeekdaySelectedUuids = remindWeekdayUuidsFromFlags(remindData);
         }
-        lineWorksMessages = messages;
+        lineWorksMessages = messages.sort((m1, m2) => m1.no - m2.no);
         if (!messages.some((row) => row.uuid === lineWorksMessageTab)) {
             lineWorksMessageTab = messages[0]?.uuid ?? "";
         }

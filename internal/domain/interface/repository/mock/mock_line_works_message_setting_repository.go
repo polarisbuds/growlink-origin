@@ -159,41 +159,41 @@ func (c *MockLineWorksMessageSettingRepositoryGetLineWorksMessageByKindCall) DoA
 	return c
 }
 
-// ListByTitles mocks base method.
-func (m *MockLineWorksMessageSettingRepository) ListByTitles(titles []string) ([]entity.LineWorksMessageSetting, error) {
+// List mocks base method.
+func (m *MockLineWorksMessageSettingRepository) List() ([]entity.LineWorksMessageSetting, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ListByTitles", titles)
+	ret := m.ctrl.Call(m, "List")
 	ret0, _ := ret[0].([]entity.LineWorksMessageSetting)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
-// ListByTitles indicates an expected call of ListByTitles.
-func (mr *MockLineWorksMessageSettingRepositoryMockRecorder) ListByTitles(titles any) *MockLineWorksMessageSettingRepositoryListByTitlesCall {
+// List indicates an expected call of List.
+func (mr *MockLineWorksMessageSettingRepositoryMockRecorder) List() *MockLineWorksMessageSettingRepositoryListCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListByTitles", reflect.TypeOf((*MockLineWorksMessageSettingRepository)(nil).ListByTitles), titles)
-	return &MockLineWorksMessageSettingRepositoryListByTitlesCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockLineWorksMessageSettingRepository)(nil).List))
+	return &MockLineWorksMessageSettingRepositoryListCall{Call: call}
 }
 
-// MockLineWorksMessageSettingRepositoryListByTitlesCall wrap *gomock.Call
-type MockLineWorksMessageSettingRepositoryListByTitlesCall struct {
+// MockLineWorksMessageSettingRepositoryListCall wrap *gomock.Call
+type MockLineWorksMessageSettingRepositoryListCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockLineWorksMessageSettingRepositoryListByTitlesCall) Return(arg0 []entity.LineWorksMessageSetting, arg1 error) *MockLineWorksMessageSettingRepositoryListByTitlesCall {
+func (c *MockLineWorksMessageSettingRepositoryListCall) Return(arg0 []entity.LineWorksMessageSetting, arg1 error) *MockLineWorksMessageSettingRepositoryListCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockLineWorksMessageSettingRepositoryListByTitlesCall) Do(f func([]string) ([]entity.LineWorksMessageSetting, error)) *MockLineWorksMessageSettingRepositoryListByTitlesCall {
+func (c *MockLineWorksMessageSettingRepositoryListCall) Do(f func() ([]entity.LineWorksMessageSetting, error)) *MockLineWorksMessageSettingRepositoryListCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockLineWorksMessageSettingRepositoryListByTitlesCall) DoAndReturn(f func([]string) ([]entity.LineWorksMessageSetting, error)) *MockLineWorksMessageSettingRepositoryListByTitlesCall {
+func (c *MockLineWorksMessageSettingRepositoryListCall) DoAndReturn(f func() ([]entity.LineWorksMessageSetting, error)) *MockLineWorksMessageSettingRepositoryListCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
