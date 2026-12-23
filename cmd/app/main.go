@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"os"
 	"runtime"
@@ -343,18 +344,24 @@ func runPeriodicReminder(remindSettingUC *remind_settings_usecase.RemindSettings
 
 func runPeriodicMeetingCreator(meetingCreator *meeting_mng_usecase.MeetingCreator, pairingViewer *pairing_mng_usecase.PairingViewer, templateViwer *template_mng_usecase.TemplateViewer, notifyUC *lineworks_usecase.LineWorksUsecase) {
 	var mux sync.Mutex
-	run := func() {
+	run := func() (err error) {
 		mux.Lock()
 		defer mux.Unlock()
+		defer func() {
+			if r := recover(); r != nil {
+				err = fmt.Errorf("毎月の自動面談作成に失敗しました: %w", err)
+			}
+		}()
 
 		template, err := templateViwer.GetDefaultTemplate()
 		if err != nil {
 			slog.Error("get default template failed", slog.String("err", err.Error()))
-			return
+			return fmt.Errorf("面談作成に利用するデフォルトのテンプレートが見つかりませんでした: %w", err)
 		}
 		pairings, err := pairingViewer.ListPairingsByAllExTemporary()
 		if err != nil {
 			slog.Error("list pairings failed", "err", err)
+			return fmt.Errorf("ペアリング一覧が取得できませんでした: %w", err)
 		}
 		pairingIDs := make([]uint, len(pairings))
 		for idx, pairing := range pairings {
@@ -366,25 +373,31 @@ func runPeriodicMeetingCreator(meetingCreator *meeting_mng_usecase.MeetingCreato
 		meetings, err := meetingCreator.CreateMeetingByAll(template.ID, implementeDate, 1, nil, pairingIDs)
 		if err != nil {
 			slog.Error("failed periodically meeting create", "err", err, slog.Any("pairing_ids", pairingIDs), slog.Uint64("template_id", uint64(template.ID)))
+			return fmt.Errorf("ペアの面談全作成（月次）に失敗しました: %w", err)
 		}
 		meetingUUIDs := make([]uuid.UUID, len(meetings))
-		for idx, meeting := range meetings {
+		var cnt int
+		for _, meeting := range meetings {
 			id, err := uuid.Parse(meeting.UUID)
 			if err != nil {
 				slog.Error("cannot parse uuid", "err", err, slog.String("meeting_uuid", meeting.UUID))
-				return
+				continue
 			}
-			meetingUUIDs[idx] = id
+			meetingUUIDs[cnt] = id
+			cnt++
 		}
 
 		if err := notifyUC.SendCreateMeetingMsgsBySystem(context.Background(), meetingUUIDs); err != nil {
 			slog.Error("failed create meeting", "err", err, slog.Any("meeting_uuids", meetingUUIDs))
-			return
+			return fmt.Errorf("面談作成のLINE通知に失敗しました: %w", err)
 		}
+		return nil
 	}
 
 	for {
 		time.Sleep(time.Until(utils.NextMonthFirstAt(time.Now(), 10, 0)))
-		run()
+		if err := run(); err != nil {
+			slog.Error("月次面談自動作成に失敗しました", slog.String("error", err.Error()))
+		}
 	}
 }
