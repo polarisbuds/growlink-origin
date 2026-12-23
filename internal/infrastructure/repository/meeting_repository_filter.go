@@ -38,9 +38,10 @@ func (repo *MeetingRepository) pairingListSubquery(f repository_interface.Meetin
 		chain = chain.Where("mentee_id IN (?)", mentees)
 	}
 	if len(f.DepartmentUUIDs) > 0 {
-		byMentor := repo.departmentMemberUserIDsSubquery(f.DepartmentUUIDs)
+		// byMentor := repo.departmentMemberUserIDsSubquery(f.DepartmentUUIDs)
 		byMentee := repo.departmentMemberUserIDsSubquery(f.DepartmentUUIDs)
-		chain = chain.Where("(mentor_id IN (?) OR mentee_id IN (?))", byMentor, byMentee)
+		// chain = chain.Where("(mentor_id IN (?) OR mentee_id IN (?))", byMentor, byMentee)
+		chain = chain.Where("mentee_id IN (?)", byMentee)
 	}
 	return chain
 }
