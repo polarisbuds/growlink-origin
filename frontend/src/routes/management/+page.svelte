@@ -46,8 +46,7 @@
         tab = name;
         goto(withBase(`/management?tab=${name}`), {
             replaceState: true,
-            keepFocus: true,
-            noScroll: true,
+            reset: false,
         });
     }
 
