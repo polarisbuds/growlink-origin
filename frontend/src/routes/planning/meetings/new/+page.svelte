@@ -152,7 +152,7 @@
 
     let form = $state({
         templateUuid: "",
-        implementedAt: todayISO(),
+        scheduledAt: todayISO(),
         fromMonth: currentMonthISO(),
         toMonth: currentMonthISO(),
         week: 2,
@@ -397,8 +397,8 @@
                     error = "メンティを選択してください。";
                     return;
                 }
-                if (!form.implementedAt) {
-                    error = "実施日を入力してください。";
+                if (!form.scheduledAt) {
+                    error = "実施予定日を入力してください。";
                     return;
                 }
                 if (menteeUuids.some((id) => id === mentorUuid)) {
@@ -411,7 +411,7 @@
                             mentorUuid,
                             menteeUuids,
                             templateUuid: form.templateUuid,
-                            implementedAt: form.implementedAt,
+                            scheduledAt: form.scheduledAt,
                             sharerUserUuids: sharerPayload,
                         });
                         break;
@@ -447,13 +447,13 @@
                 const pairingUuids = [...new Set(selectedPairingUuids)];
                 switch (schedule) {
                     case "date":
-                        if (!form.implementedAt) {
-                            error = "実施日を入力してください。";
+                        if (!form.scheduledAt) {
+                            error = "実施予定日を入力してください。";
                             return;
                         }
                         await api("POST", "/api/v1/meetings/all", {
                             templateUuid: form.templateUuid,
-                            implementedAt: form.implementedAt,
+                            scheduledAt: form.scheduledAt,
                             sharerUserUuids: sharerPayload,
                             pairingUuids,
                         });
@@ -913,12 +913,12 @@
 
             {#if schedule === "date"}
                 <fieldset class="fieldset w-full">
-                    <legend class="fieldset-legend">実施日</legend>
+                    <legend class="fieldset-legend">実施予定日</legend>
                     <input
                         class="input mt-1 w-full"
                         type="date"
-                        bind:value={form.implementedAt}
-                        aria-label="実施日" />
+                        bind:value={form.scheduledAt}
+                        aria-label="実施予定日" />
                 </fieldset>
             {:else if schedule === "month"}
                 <div class="grid gap-4 grid-cols-2 xs:grid-cols-1">

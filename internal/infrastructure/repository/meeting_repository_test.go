@@ -209,14 +209,14 @@ func TestMeetingRepository_Update(t *testing.T) {
 	assert.Equal(t, valueobject.MeetingStatusDone, got.Status)
 }
 
-func TestMeetingRepository_UpdateImplementDate(t *testing.T) {
+func TestMeetingRepository_UpdateScheduledAt(t *testing.T) {
 	tx := testutils.Begin(t)
 	repo := newMeetingRepo(t, tx)
 
 	want := fixtures.Meeting(t, tx).Create()
 	newDate := atJST(2026, time.September, 10, 15, 30, 0)
 
-	err := repo.UpdateImplementDate(want.ID, newDate)
+	err := repo.UpdateScheduledAt(want.ID, newDate)
 	assertions.NoError(t, err)
 
 	got, err := repo.GetByID(want.ID)

@@ -102,14 +102,14 @@ func (h *Handler) BulkMeetingsReplaceSharers(c *echo.Context) error {
 	return c.JSON(http.StatusOK, map[string]string{"ok": "true"})
 }
 
-func (h *Handler) BulkMeetingsChangeImplementedAt(c *echo.Context) error {
+func (h *Handler) BulkMeetingsChangeScheduledAt(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
 		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
 	}
 	var req struct {
-		MeetingUUIDs  []string `json:"meetingUuids"`
-		ImplementedAt string   `json:"implementedAt"`
+		MeetingUUIDs []string `json:"meetingUuids"`
+		ScheduledAt  string   `json:"scheduledAt"`
 	}
 	if err := c.Bind(&req); err != nil {
 		return writeAPIError(c, http.StatusBadRequest, MsgInvalidInput)
@@ -118,23 +118,23 @@ func (h *Handler) BulkMeetingsChangeImplementedAt(c *echo.Context) error {
 	if err != nil {
 		return writeAPIErrorFromErr(c, http.StatusBadRequest, err, MsgInvalidInput)
 	}
-	implementDate, ok := parseDateOnly(req.ImplementedAt)
+	scheduledAt, ok := parseDateOnly(req.ScheduledAt)
 	if !ok {
-		return writeAPIError(c, http.StatusBadRequest, MsgInvalidImplemented)
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidScheduledAt)
 	}
-	updatedUUIDs, err := h.deps.Planning.BulkChangeImplementDate(
+	updatedUUIDs, err := h.deps.Planning.BulkChangeScheduledAt(
 		claims.UserID,
 		claims.Authority,
 		claims.SystemRole,
 		meetingUUIDs,
-		implementDate,
+		scheduledAt,
 	)
 	if err != nil {
 		return planningBulkError(c, err)
 	}
 	go func() {
 		for _, id := range updatedUUIDs {
-			h.deps.Lineworks.SendChangeImplementedAtMsg(context.Background(), claims, id)
+			h.deps.Lineworks.SendChangeScheduledAtMsg(context.Background(), claims, id)
 		}
 	}()
 	return c.JSON(http.StatusOK, map[string]string{"ok": "true"})

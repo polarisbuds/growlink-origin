@@ -122,44 +122,6 @@ func (c *MockManagerBreakPairingsCall) DoAndReturn(f func(...uint) error) *MockM
 	return c
 }
 
-// ChangeImplementDate mocks base method.
-func (m *MockManager) ChangeImplementDate(meetingID uint, implementDate time.Time) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ChangeImplementDate", meetingID, implementDate)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// ChangeImplementDate indicates an expected call of ChangeImplementDate.
-func (mr *MockManagerMockRecorder) ChangeImplementDate(meetingID, implementDate any) *MockManagerChangeImplementDateCall {
-	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ChangeImplementDate", reflect.TypeOf((*MockManager)(nil).ChangeImplementDate), meetingID, implementDate)
-	return &MockManagerChangeImplementDateCall{Call: call}
-}
-
-// MockManagerChangeImplementDateCall wrap *gomock.Call
-type MockManagerChangeImplementDateCall struct {
-	*gomock.Call
-}
-
-// Return rewrite *gomock.Call.Return
-func (c *MockManagerChangeImplementDateCall) Return(arg0 error) *MockManagerChangeImplementDateCall {
-	c.Call = c.Call.Return(arg0)
-	return c
-}
-
-// Do rewrite *gomock.Call.Do
-func (c *MockManagerChangeImplementDateCall) Do(f func(uint, time.Time) error) *MockManagerChangeImplementDateCall {
-	c.Call = c.Call.Do(f)
-	return c
-}
-
-// DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockManagerChangeImplementDateCall) DoAndReturn(f func(uint, time.Time) error) *MockManagerChangeImplementDateCall {
-	c.Call = c.Call.DoAndReturn(f)
-	return c
-}
-
 // ChangePairing mocks base method.
 func (m *MockManager) ChangePairing(meetingID, newPairingID uint) error {
 	m.ctrl.T.Helper()
@@ -194,6 +156,44 @@ func (c *MockManagerChangePairingCall) Do(f func(uint, uint) error) *MockManager
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
 func (c *MockManagerChangePairingCall) DoAndReturn(f func(uint, uint) error) *MockManagerChangePairingCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// ChangeScheduledAt mocks base method.
+func (m *MockManager) ChangeScheduledAt(meetingID uint, scheduledAt time.Time) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ChangeScheduledAt", meetingID, scheduledAt)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// ChangeScheduledAt indicates an expected call of ChangeScheduledAt.
+func (mr *MockManagerMockRecorder) ChangeScheduledAt(meetingID, scheduledAt any) *MockManagerChangeScheduledAtCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ChangeScheduledAt", reflect.TypeOf((*MockManager)(nil).ChangeScheduledAt), meetingID, scheduledAt)
+	return &MockManagerChangeScheduledAtCall{Call: call}
+}
+
+// MockManagerChangeScheduledAtCall wrap *gomock.Call
+type MockManagerChangeScheduledAtCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockManagerChangeScheduledAtCall) Return(arg0 error) *MockManagerChangeScheduledAtCall {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockManagerChangeScheduledAtCall) Do(f func(uint, time.Time) error) *MockManagerChangeScheduledAtCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockManagerChangeScheduledAtCall) DoAndReturn(f func(uint, time.Time) error) *MockManagerChangeScheduledAtCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -1278,44 +1278,6 @@ func (m *MockMeetingManager) EXPECT() *MockMeetingManagerMockRecorder {
 	return m.recorder
 }
 
-// ChangeImplementDate mocks base method.
-func (m *MockMeetingManager) ChangeImplementDate(meetingID uint, implementDate time.Time) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ChangeImplementDate", meetingID, implementDate)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// ChangeImplementDate indicates an expected call of ChangeImplementDate.
-func (mr *MockMeetingManagerMockRecorder) ChangeImplementDate(meetingID, implementDate any) *MockMeetingManagerChangeImplementDateCall {
-	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ChangeImplementDate", reflect.TypeOf((*MockMeetingManager)(nil).ChangeImplementDate), meetingID, implementDate)
-	return &MockMeetingManagerChangeImplementDateCall{Call: call}
-}
-
-// MockMeetingManagerChangeImplementDateCall wrap *gomock.Call
-type MockMeetingManagerChangeImplementDateCall struct {
-	*gomock.Call
-}
-
-// Return rewrite *gomock.Call.Return
-func (c *MockMeetingManagerChangeImplementDateCall) Return(arg0 error) *MockMeetingManagerChangeImplementDateCall {
-	c.Call = c.Call.Return(arg0)
-	return c
-}
-
-// Do rewrite *gomock.Call.Do
-func (c *MockMeetingManagerChangeImplementDateCall) Do(f func(uint, time.Time) error) *MockMeetingManagerChangeImplementDateCall {
-	c.Call = c.Call.Do(f)
-	return c
-}
-
-// DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockMeetingManagerChangeImplementDateCall) DoAndReturn(f func(uint, time.Time) error) *MockMeetingManagerChangeImplementDateCall {
-	c.Call = c.Call.DoAndReturn(f)
-	return c
-}
-
 // ChangePairing mocks base method.
 func (m *MockMeetingManager) ChangePairing(meetingID, newPairingID uint) error {
 	m.ctrl.T.Helper()
@@ -1350,6 +1312,44 @@ func (c *MockMeetingManagerChangePairingCall) Do(f func(uint, uint) error) *Mock
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
 func (c *MockMeetingManagerChangePairingCall) DoAndReturn(f func(uint, uint) error) *MockMeetingManagerChangePairingCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// ChangeScheduledAt mocks base method.
+func (m *MockMeetingManager) ChangeScheduledAt(meetingID uint, scheduledAt time.Time) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ChangeScheduledAt", meetingID, scheduledAt)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// ChangeScheduledAt indicates an expected call of ChangeScheduledAt.
+func (mr *MockMeetingManagerMockRecorder) ChangeScheduledAt(meetingID, scheduledAt any) *MockMeetingManagerChangeScheduledAtCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ChangeScheduledAt", reflect.TypeOf((*MockMeetingManager)(nil).ChangeScheduledAt), meetingID, scheduledAt)
+	return &MockMeetingManagerChangeScheduledAtCall{Call: call}
+}
+
+// MockMeetingManagerChangeScheduledAtCall wrap *gomock.Call
+type MockMeetingManagerChangeScheduledAtCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockMeetingManagerChangeScheduledAtCall) Return(arg0 error) *MockMeetingManagerChangeScheduledAtCall {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockMeetingManagerChangeScheduledAtCall) Do(f func(uint, time.Time) error) *MockMeetingManagerChangeScheduledAtCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockMeetingManagerChangeScheduledAtCall) DoAndReturn(f func(uint, time.Time) error) *MockMeetingManagerChangeScheduledAtCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -2169,44 +2169,6 @@ func (m *MockMeetingUpdater) EXPECT() *MockMeetingUpdaterMockRecorder {
 	return m.recorder
 }
 
-// ChangeImplementDate mocks base method.
-func (m *MockMeetingUpdater) ChangeImplementDate(meetingID uint, implementDate time.Time) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ChangeImplementDate", meetingID, implementDate)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// ChangeImplementDate indicates an expected call of ChangeImplementDate.
-func (mr *MockMeetingUpdaterMockRecorder) ChangeImplementDate(meetingID, implementDate any) *MockMeetingUpdaterChangeImplementDateCall {
-	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ChangeImplementDate", reflect.TypeOf((*MockMeetingUpdater)(nil).ChangeImplementDate), meetingID, implementDate)
-	return &MockMeetingUpdaterChangeImplementDateCall{Call: call}
-}
-
-// MockMeetingUpdaterChangeImplementDateCall wrap *gomock.Call
-type MockMeetingUpdaterChangeImplementDateCall struct {
-	*gomock.Call
-}
-
-// Return rewrite *gomock.Call.Return
-func (c *MockMeetingUpdaterChangeImplementDateCall) Return(arg0 error) *MockMeetingUpdaterChangeImplementDateCall {
-	c.Call = c.Call.Return(arg0)
-	return c
-}
-
-// Do rewrite *gomock.Call.Do
-func (c *MockMeetingUpdaterChangeImplementDateCall) Do(f func(uint, time.Time) error) *MockMeetingUpdaterChangeImplementDateCall {
-	c.Call = c.Call.Do(f)
-	return c
-}
-
-// DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockMeetingUpdaterChangeImplementDateCall) DoAndReturn(f func(uint, time.Time) error) *MockMeetingUpdaterChangeImplementDateCall {
-	c.Call = c.Call.DoAndReturn(f)
-	return c
-}
-
 // ChangePairing mocks base method.
 func (m *MockMeetingUpdater) ChangePairing(meetingID, newPairingID uint) error {
 	m.ctrl.T.Helper()
@@ -2241,6 +2203,44 @@ func (c *MockMeetingUpdaterChangePairingCall) Do(f func(uint, uint) error) *Mock
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
 func (c *MockMeetingUpdaterChangePairingCall) DoAndReturn(f func(uint, uint) error) *MockMeetingUpdaterChangePairingCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// ChangeScheduledAt mocks base method.
+func (m *MockMeetingUpdater) ChangeScheduledAt(meetingID uint, scheduledAt time.Time) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ChangeScheduledAt", meetingID, scheduledAt)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// ChangeScheduledAt indicates an expected call of ChangeScheduledAt.
+func (mr *MockMeetingUpdaterMockRecorder) ChangeScheduledAt(meetingID, scheduledAt any) *MockMeetingUpdaterChangeScheduledAtCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ChangeScheduledAt", reflect.TypeOf((*MockMeetingUpdater)(nil).ChangeScheduledAt), meetingID, scheduledAt)
+	return &MockMeetingUpdaterChangeScheduledAtCall{Call: call}
+}
+
+// MockMeetingUpdaterChangeScheduledAtCall wrap *gomock.Call
+type MockMeetingUpdaterChangeScheduledAtCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockMeetingUpdaterChangeScheduledAtCall) Return(arg0 error) *MockMeetingUpdaterChangeScheduledAtCall {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockMeetingUpdaterChangeScheduledAtCall) Do(f func(uint, time.Time) error) *MockMeetingUpdaterChangeScheduledAtCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockMeetingUpdaterChangeScheduledAtCall) DoAndReturn(f func(uint, time.Time) error) *MockMeetingUpdaterChangeScheduledAtCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

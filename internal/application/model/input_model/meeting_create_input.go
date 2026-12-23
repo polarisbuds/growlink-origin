@@ -7,7 +7,7 @@ type CreateMeetingInput struct {
 	MenteeIDs       []uint   `json:"-"`
 	TemplateUuid    string   `json:"templateUuid"`
 	TemplateID      uint     `json:"-"`
-	ImplementedAt   string   `json:"implementedAt"`
+	ScheduledAt     string   `json:"scheduledAt"`
 	SharerUserUuids []string `json:"sharerUserUuids"`
 	SharerUserIDs   []uint   `json:"-"`
 }
@@ -15,7 +15,7 @@ type CreateMeetingInput struct {
 type CreateMeetingByAllInput struct {
 	TemplateUuid    string   `json:"templateUuid"`
 	TemplateID      uint     `json:"-"`
-	ImplementedAt   string   `json:"implementedAt"`
+	ScheduledAt     string   `json:"scheduledAt"`
 	SharerUserUuids []string `json:"sharerUserUuids"`
 	SharerUserIDs   []uint   `json:"-"`
 	PairingUuids    []string `json:"pairingUuids"`

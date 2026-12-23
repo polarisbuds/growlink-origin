@@ -254,8 +254,8 @@ func (repo *MeetingRepository) UpdatePairing(meetingID, pairingID uint) (err err
 	return nil
 }
 
-func (repo *MeetingRepository) UpdateImplementDate(meetingID uint, implementDate time.Time) (err error) {
-	if _, err = gorm.G[entity.Meeting](repo.db).Where("id = ?", meetingID).Update(repo.ctx, "scheduled_at", implementDate); err != nil {
+func (repo *MeetingRepository) UpdateScheduledAt(meetingID uint, scheduledAt time.Time) (err error) {
+	if _, err = gorm.G[entity.Meeting](repo.db).Where("id = ?", meetingID).Update(repo.ctx, "scheduled_at", scheduledAt); err != nil {
 		return fmt.Errorf("実施予定日の更新に失敗しました: %w", err)
 	}
 	return nil
@@ -359,12 +359,12 @@ func (repo *MeetingRepository) UpdateTemplates(meetingIDs []uint, templateID uin
 	return nil
 }
 
-func (repo *MeetingRepository) UpdateImplementDates(meetingIDs []uint, implementDate time.Time) (err error) {
+func (repo *MeetingRepository) UpdateScheduledAts(meetingIDs []uint, scheduledAt time.Time) (err error) {
 	if len(meetingIDs) == 0 {
 		return nil
 	}
 	err = repo.db.WithContext(repo.ctx).Transaction(func(tx *gorm.DB) error {
-		if _, err := gorm.G[entity.Meeting](tx).Where("id IN ?", meetingIDs).Update(repo.ctx, "scheduled_at", implementDate); err != nil {
+		if _, err := gorm.G[entity.Meeting](tx).Where("id IN ?", meetingIDs).Update(repo.ctx, "scheduled_at", scheduledAt); err != nil {
 			return err
 		}
 		return nil
@@ -375,7 +375,7 @@ func (repo *MeetingRepository) UpdateImplementDates(meetingIDs []uint, implement
 	return nil
 }
 
-func (repo *MeetingRepository) ClearImplementDateByUUIDs(meetingIDs []uint) (err error) {
+func (repo *MeetingRepository) ClearScheduledAt(meetingIDs []uint) (err error) {
 	if len(meetingIDs) == 0 {
 		return nil
 	}

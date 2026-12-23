@@ -101,7 +101,7 @@ func TestMeetingUpdater_Update(t *testing.T) {
 	}
 }
 
-func TestMeetingUpdater_ChangeImplementDate(t *testing.T) {
+func TestMeetingUpdater_ChangeScheduledAt(t *testing.T) {
 	newDate := utils.NormalizeScheduledAt(time.Date(2026, time.March, 15, 10, 0, 0, 0, time.UTC))
 
 	tests := []struct {
@@ -119,7 +119,7 @@ func TestMeetingUpdater_ChangeImplementDate(t *testing.T) {
 			implementDate: newDate,
 			wantErr:       false,
 			setup: func(repo *repomock.MockMeetingRepository, cap *meetingUpdaterCaptures) {
-				repo.EXPECT().UpdateImplementDate(meetingID1, newDate).DoAndReturn(func(id uint, d time.Time) error {
+				repo.EXPECT().UpdateScheduledAt(meetingID1, newDate).DoAndReturn(func(id uint, d time.Time) error {
 					cap.meetingID = id
 					cap.implementDate = d
 					return nil
@@ -137,7 +137,7 @@ func TestMeetingUpdater_ChangeImplementDate(t *testing.T) {
 			wantErr:       true,
 			errContains:   "ミーティングの実施予定日の変更に失敗しました",
 			setup: func(repo *repomock.MockMeetingRepository, _ *meetingUpdaterCaptures) {
-				repo.EXPECT().UpdateImplementDate(meetingID1, newDate).Return(errUpdateMeetingFailed)
+				repo.EXPECT().UpdateScheduledAt(meetingID1, newDate).Return(errUpdateMeetingFailed)
 			},
 		},
 	}
@@ -150,8 +150,8 @@ func TestMeetingUpdater_ChangeImplementDate(t *testing.T) {
 				tt.setup(repo, cap)
 			}
 
-			gotErr := uc.ChangeImplementDate(tt.meetingID, tt.implementDate)
-			assertUsecaseErr(t, gotErr, tt.wantErr, tt.errContains, "ChangeImplementDate")
+			gotErr := uc.ChangeScheduledAt(tt.meetingID, tt.implementDate)
+			assertUsecaseErr(t, gotErr, tt.wantErr, tt.errContains, "ChangeScheduledAt")
 			if t.Failed() {
 				return
 			}
@@ -162,7 +162,7 @@ func TestMeetingUpdater_ChangeImplementDate(t *testing.T) {
 	}
 }
 
-func TestMeetingUpdater_ChangeImplementDateByUUID(t *testing.T) {
+func TestMeetingUpdater_ChangeScheduledAtByUUID(t *testing.T) {
 	meetingUUID := uuid.MustParse("11111111-1111-1111-1111-111111111111")
 	newDate := utils.NormalizeScheduledAt(time.Date(2026, time.March, 15, 0, 0, 0, 0, time.UTC))
 	pairing := newTestPairing(pairingID1, validMenteeID, validMentorID)
@@ -191,7 +191,7 @@ func TestMeetingUpdater_ChangeImplementDateByUUID(t *testing.T) {
 			wantErr:    false,
 			setup: func(repo *repomock.MockMeetingRepository) {
 				repo.EXPECT().GetByUUID(meetingUUID).Return(newTestMeetingWithPairing(meetingID1), nil)
-				repo.EXPECT().UpdateImplementDate(meetingID1, newDate).Return(nil)
+				repo.EXPECT().UpdateScheduledAt(meetingID1, newDate).Return(nil)
 			},
 			assertFn: func(t *testing.T, got time.Time) {
 				assert.True(t, got.Equal(newDate))
@@ -215,7 +215,7 @@ func TestMeetingUpdater_ChangeImplementDateByUUID(t *testing.T) {
 			errContains: "ミーティングの実施予定日の変更に失敗しました",
 			setup: func(repo *repomock.MockMeetingRepository) {
 				repo.EXPECT().GetByUUID(meetingUUID).Return(newTestMeetingWithPairing(meetingID1), nil)
-				repo.EXPECT().UpdateImplementDate(meetingID1, newDate).Return(errUpdateMeetingFailed)
+				repo.EXPECT().UpdateScheduledAt(meetingID1, newDate).Return(errUpdateMeetingFailed)
 			},
 		},
 	}
@@ -227,8 +227,8 @@ func TestMeetingUpdater_ChangeImplementDateByUUID(t *testing.T) {
 				tt.setup(repo)
 			}
 
-			got, gotErr := uc.ChangeImplementDateByUUID(meetingUUID, tt.viewerID, tt.systemRole, newDate)
-			assertUsecaseErr(t, gotErr, tt.wantErr, tt.errContains, "ChangeImplementDateByUUID")
+			got, gotErr := uc.ChangeScheduledAtByUUID(meetingUUID, tt.viewerID, tt.systemRole, newDate)
+			assertUsecaseErr(t, gotErr, tt.wantErr, tt.errContains, "ChangeScheduledAtByUUID")
 			if t.Failed() {
 				return
 			}

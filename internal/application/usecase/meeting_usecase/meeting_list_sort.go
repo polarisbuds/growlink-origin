@@ -42,7 +42,7 @@ func viewerIsMentor(m entity.Meeting, userID uint) bool {
 	return m.Pairing.MentorID == userID
 }
 
-func compareImplementedAtTime(a, b time.Time, desc bool) int {
+func compareScheduledAtTime(a, b time.Time, desc bool) int {
 	aZero := a.IsZero()
 	bZero := b.IsZero()
 	if aZero && bZero {
@@ -101,7 +101,7 @@ func compareIDDesc(aID, bID uint) int {
 func sortInvolvedMeetings(meetings []entity.Meeting, userID uint) {
 	coll := collate.New(language.Japanese)
 	slices.SortFunc(meetings, func(a, b entity.Meeting) int {
-		if c := compareImplementedAtTime(meetingScheduledAtTime(a), meetingScheduledAtTime(b), true); c != 0 {
+		if c := compareScheduledAtTime(meetingScheduledAtTime(a), meetingScheduledAtTime(b), true); c != 0 {
 			return c
 		}
 		if c := compareBoolFirst(viewerIsMentee(a, userID), viewerIsMentee(b, userID)); c != 0 {

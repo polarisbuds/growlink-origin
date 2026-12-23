@@ -158,7 +158,7 @@ func (h *Handler) CancelSubmit(c *echo.Context) error {
 	return c.JSON(http.StatusOK, map[string]string{"ok": "true"})
 }
 
-func (h *Handler) ClearMeetingImplementedAt(c *echo.Context) error {
+func (h *Handler) ClearMeetingScheduledAt(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
 		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
@@ -184,18 +184,18 @@ func (h *Handler) ClearMeetingImplementedAt(c *echo.Context) error {
 		return writeAPIError(c, http.StatusBadRequest, MsgUUIDMismatch)
 	}
 
-	if err = h.deps.Management.MeetingUpdater.ClearImplementDateByUUIDs(
+	if err = h.deps.Management.MeetingUpdater.ClearScheduledAtByUUIDs(
 		[]uuid.UUID{paramUUID},
 		claims.UserID,
 		claims.SystemRole); err != nil {
 		return meetingAPIError(c, err)
 	}
 
-	go h.deps.Lineworks.SendClearImplementedAtMsg(context.Background(), claims, paramUUID)
+	go h.deps.Lineworks.SendClearScheduledAtMsg(context.Background(), claims, paramUUID)
 	return c.JSON(http.StatusOK, struct{}{})
 }
 
-func (h *Handler) UpdateMeetingImplementedAt(c *echo.Context) error {
+func (h *Handler) UpdateMeetingScheduledAt(c *echo.Context) error {
 	claims := authctx.Claims(c)
 	if claims == nil {
 		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
@@ -205,8 +205,8 @@ func (h *Handler) UpdateMeetingImplementedAt(c *echo.Context) error {
 		return writeAPIError(c, http.StatusBadRequest, MsgInvalidUUID)
 	}
 	var req struct {
-		UUID          string `json:"uuid"`
-		ImplementedAt string `json:"implementedAt"`
+		UUID        string `json:"uuid"`
+		ScheduledAt string `json:"scheduledAt"`
 	}
 	if err := c.Bind(&req); err != nil {
 		return writeAPIError(c, http.StatusBadRequest, MsgInvalidInput)
@@ -221,22 +221,22 @@ func (h *Handler) UpdateMeetingImplementedAt(c *echo.Context) error {
 	if reqUUID != paramUUID {
 		return writeAPIError(c, http.StatusBadRequest, MsgUUIDMismatch)
 	}
-	implementDate, ok := parseDateOnly(req.ImplementedAt)
+	scheduledAt, ok := parseDateOnly(req.ScheduledAt)
 	if !ok {
-		return writeAPIError(c, http.StatusBadRequest, MsgInvalidImplemented)
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidScheduledAt)
 	}
-	updated, err := h.deps.Management.MeetingUpdater.ChangeImplementDateByUUID(
+	updated, err := h.deps.Management.MeetingUpdater.ChangeScheduledAtByUUID(
 		paramUUID,
 		claims.UserID,
 		claims.SystemRole,
-		implementDate,
+		scheduledAt,
 	)
 	if err != nil {
 		return meetingAPIError(c, err)
 	}
 
-	go h.deps.Lineworks.SendChangeImplementedAtMsg(context.Background(), claims, paramUUID)
-	return c.JSON(http.StatusOK, map[string]string{"implementedAt": updated.Format(time.DateOnly)})
+	go h.deps.Lineworks.SendChangeScheduledAtMsg(context.Background(), claims, paramUUID)
+	return c.JSON(http.StatusOK, map[string]string{"scheduledAt": updated.Format(time.DateOnly)})
 }
 
 func (h *Handler) UpdateMeetingSharers(c *echo.Context) error {

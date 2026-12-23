@@ -38,30 +38,30 @@ func (uc *MeetingUpdater) Update(meetindID uint, meeting inputmodel.MeetingInput
 	return nil
 }
 
-func (uc *MeetingUpdater) ChangeImplementDate(meetingID uint, implementDate time.Time) (err error) {
-	const op = "meeting_mng_usecase.ChangeImplementDate"
+func (uc *MeetingUpdater) ChangeScheduledAt(meetingID uint, scheduledAt time.Time) (err error) {
+	const op = "meeting_mng_usecase.ChangeScheduledAt"
 	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
 		slog.Uint64("meeting_id", uint64(meetingID)),
-		slog.Time("implement_date", implementDate),
+		slog.Time("scheduled_at", scheduledAt),
 	)
 	defer func() {
 		done(err)
 	}()
-	if err = uc.meetingRepo.UpdateImplementDate(meetingID, utils.NormalizeScheduledAt(implementDate)); err != nil {
+	if err = uc.meetingRepo.UpdateScheduledAt(meetingID, utils.NormalizeScheduledAt(scheduledAt)); err != nil {
 		return fmt.Errorf("ミーティングの実施予定日の変更に失敗しました: %w", err)
 	}
 	return nil
 }
 
-func (uc *MeetingUpdater) ClearImplementDateByMeetingIDs(meetingIDs []uint) (err error) {
-	const op = "meeting_mng_usecase.ClearImplementDateByMeetingIDs"
+func (uc *MeetingUpdater) ClearScheduledAtByMeetingIDs(meetingIDs []uint) (err error) {
+	const op = "meeting_mng_usecase.ClearScheduledAtByMeetingIDs"
 	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
 		slog.Any("meeting_ids", meetingIDs),
 	)
 	defer func() {
 		done(err)
 	}()
-	if err = uc.meetingRepo.ClearImplementDateByUUIDs(meetingIDs); err != nil {
+	if err = uc.meetingRepo.ClearScheduledAt(meetingIDs); err != nil {
 		return fmt.Errorf("ミーティングの実施予定日のクリアに失敗しました: %w", err)
 	}
 	return nil

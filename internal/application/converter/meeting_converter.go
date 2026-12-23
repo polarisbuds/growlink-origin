@@ -14,10 +14,23 @@ func MeetingInputToEntity(in inputmodel.MeetingInput) *entity.Meeting {
 		TemplateID: in.TemplateID,
 		PairingID:  in.PairingID,
 	}
-	if !in.ImplementedAt.IsZero() {
-		meeting.ScheduledAt = utils.NormalizeScheduledAt(in.ImplementedAt)
+	if !in.ScheduledAt.IsZero() {
+		meeting.ScheduledAt = utils.NormalizeScheduledAt(in.ScheduledAt)
 	}
 	return meeting
+}
+
+const JP_DATE_FORMAT = "2006年01月02日"
+const JP_DATE_FORMAT_NO_SCHEDULE = "2006年01月(未定)"
+
+func meetingIsNoSchedule(d time.Time) bool {
+	if d.IsZero() {
+		return false
+	}
+	var (
+		day, hour, minute = d.Day(), d.Hour(), d.Minute()
+	)
+	return day == 1 && hour == 0 && minute == 0
 }
 
 func MeetingEntityToOutput(e entity.Meeting) outputmodel.MeetingOutput {
@@ -28,11 +41,16 @@ func MeetingEntityToOutput(e entity.Meeting) outputmodel.MeetingOutput {
 	}
 	if !e.ScheduledAt.IsZero() {
 		out.ScheduledAt = e.ScheduledAt
-		out.ScheduledAtString = utils.FormatScheduledAt(e.ScheduledAt)
+		if meetingIsNoSchedule(e.ScheduledAt) {
+			out.NoSchedule = true
+			out.ScheduledAtString = e.ScheduledAt.In(time.Local).Format(JP_DATE_FORMAT_NO_SCHEDULE)
+		} else {
+			out.ScheduledAtString = e.ScheduledAt.In(time.Local).Format(JP_DATE_FORMAT)
+		}
 	}
 	if e.ImplementedAt != nil {
 		out.ImplementedAt = *e.ImplementedAt
-		out.ImplementedAtString = e.ImplementedAt.In(time.Local).Format(time.DateOnly)
+		out.ImplementedAtString = e.ImplementedAt.In(time.Local).Format(JP_DATE_FORMAT)
 	}
 	if e.Template != nil {
 		out.Template = TemplateEntityToOutput(*e.Template)

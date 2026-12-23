@@ -35,15 +35,15 @@ func (h *Handler) CreateMeeting(c *echo.Context) error {
 	if err := h.deps.Management.MeetingCreator.ResolveCreateMeetingInput(&req); err != nil {
 		return apiUUIDResolveError(c, err)
 	}
-	implementDate, ok := parseDateOnly(req.ImplementedAt)
+	scheduledAt, ok := parseDateOnly(req.ScheduledAt)
 	if !ok {
-		return writeAPIError(c, http.StatusBadRequest, MsgInvalidImplemented)
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidScheduledAt)
 	}
 	outs, err := h.deps.Management.MeetingCreator.CreatePlannedMeetings(
 		req.MentorID,
 		req.TemplateID,
 		req.MenteeIDs,
-		implementDate,
+		scheduledAt,
 		claims.UserID,
 		req.SharerUserIDs,
 	)
@@ -82,11 +82,11 @@ func (h *Handler) CreateMeetingByAll(c *echo.Context) error {
 	if err := h.deps.Management.MeetingCreator.ResolveCreateMeetingByAllInput(&req); err != nil {
 		return apiUUIDResolveError(c, err)
 	}
-	implementDate, ok := parseDateOnly(req.ImplementedAt)
+	scheduledAt, ok := parseDateOnly(req.ScheduledAt)
 	if !ok {
-		return writeAPIError(c, http.StatusBadRequest, MsgInvalidImplemented)
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidScheduledAt)
 	}
-	outs, err := h.deps.Management.MeetingCreator.CreateMeetingByAll(req.TemplateID, implementDate, claims.UserID, req.SharerUserIDs, req.PairingIDs)
+	outs, err := h.deps.Management.MeetingCreator.CreateMeetingByAll(req.TemplateID, scheduledAt, claims.UserID, req.SharerUserIDs, req.PairingIDs)
 	if err != nil {
 		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}

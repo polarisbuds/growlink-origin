@@ -212,19 +212,19 @@
 
     async function applyBulkDate() {
         if (!bulkDateValue.trim()) {
-            showToast("実施日を選択してください", "error");
+            showToast("実施予定日を選択してください", "error");
             return;
         }
         bulkApplying = true;
         dateModalOpen = false;
         try {
-            await api("POST", "/api/v1/meetings/bulk/implemented-at", {
+            await api("POST", "/api/v1/meetings/bulk/scheduled-at", {
                 meetingUuids: selectedUuids,
-                implementedAt: bulkDateValue,
+                scheduledAt: bulkDateValue,
             });
-            await afterBulkSuccess("実施日を変更しました");
+            await afterBulkSuccess("実施予定日を変更しました");
         } catch {
-            showToast("実施日の変更に失敗しました", "error");
+            showToast("実施予定日の変更に失敗しました", "error");
         } finally {
             bulkApplying = false;
         }
@@ -502,7 +502,7 @@
                             type="button"
                             disabled={!canBulkImplementDate}
                             onclick={openBulkDate}>
-                            実施日変更
+                            実施予定日変更
                         </button>
                     </li>
                     <li>
@@ -551,7 +551,7 @@
                             type="button"
                             class="font-semibold hover:text-primary cursor-pointer"
                             onclick={toggleDateDir}>
-                            実施日{sortIndicator("date", "date", dateDir)}
+                            実施(予定)日{sortIndicator("date", "date", dateDir)}
                         </button>
                     </th>
                     <th></th>

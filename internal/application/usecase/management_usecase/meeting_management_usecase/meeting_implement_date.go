@@ -10,26 +10,26 @@ import (
 	"github.com/google/uuid"
 )
 
-func (uc *MeetingUpdater) ChangeImplementDateByUUID(
+func (uc *MeetingUpdater) ChangeScheduledAtByUUID(
 	meetingUUID uuid.UUID,
 	viewerID uint,
 	systemRole valueobject.SystemRole,
-	implementDate time.Time,
+	scheduledAt time.Time,
 ) (time.Time, error) {
 	meeting, err := uc.meetingRepo.GetByUUID(meetingUUID)
 	if err != nil {
 		return time.Time{}, err
 	}
-	if !meeting_usecase.CanEditMeetingImplementedDate(meeting, viewerID, systemRole) {
+	if !meeting_usecase.CanEditMeetingScheduledAt(meeting, viewerID, systemRole) {
 		return time.Time{}, fmt.Errorf("forbidden")
 	}
-	if err := uc.ChangeImplementDate(meeting.ID, implementDate); err != nil {
+	if err := uc.ChangeScheduledAt(meeting.ID, scheduledAt); err != nil {
 		return time.Time{}, err
 	}
-	return implementDate, nil
+	return scheduledAt, nil
 }
 
-func (uc *MeetingUpdater) ClearImplementDateByUUIDs(
+func (uc *MeetingUpdater) ClearScheduledAtByUUIDs(
 	meetingUUIDs []uuid.UUID,
 	viewerID uint,
 	systemRole valueobject.SystemRole,
@@ -40,12 +40,12 @@ func (uc *MeetingUpdater) ClearImplementDateByUUIDs(
 	}
 	meetingIDs := make([]uint, len(meetings))
 	for idx, meeting := range meetings {
-		if !meeting_usecase.CanEditMeetingImplementedDate(&meeting, viewerID, systemRole) {
+		if !meeting_usecase.CanEditMeetingScheduledAt(&meeting, viewerID, systemRole) {
 			return fmt.Errorf("forbidden")
 		}
 		meetingIDs[idx] = meeting.ID
 	}
-	if err := uc.ClearImplementDateByMeetingIDs(meetingIDs); err != nil {
+	if err := uc.ClearScheduledAtByMeetingIDs(meetingIDs); err != nil {
 		return err
 	}
 	return nil

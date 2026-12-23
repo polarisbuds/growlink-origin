@@ -18,17 +18,17 @@
     let {
         open = $bindable(true),
         uuid,
-        implementedDate = $bindable(""),
+        meetingDate = $bindable(""),
         mentor,
         mentee,
         sharers = $bindable([] as MeetingUserRef[]),
         canEditSharers = false,
-        canEditImplementedDate = false,
+        canEditScheduledDate = false,
         statusIsDone = false,
     }: {
         open?: boolean;
         uuid: string | undefined;
-        implementedDate?: string;
+        meetingDate?: string;
         mentor?: {
             uuid?: string;
             name?: string;
@@ -43,7 +43,7 @@
         };
         sharers?: MeetingUserRef[];
         canEditSharers?: boolean;
-        canEditImplementedDate?: boolean;
+        canEditScheduledDate?: boolean;
         statusIsDone?: boolean;
     } = $props();
 
@@ -53,14 +53,14 @@
     let departments = $state<{ uuid: string; name: string }[]>([]);
     let teams = $state<DirectoryTeam[]>([]);
     let applyingSharers = $state(false);
-    let savingImplementedDate = $state(false);
-    let savedImplementedDate = $state("");
+    let savingScheduledDate = $state(false);
+    let savedScheduledDate = $state("");
 
     let sharerUserUuids = $derived(
         (sharers || []).map((s) => s.uuid).filter((id): id is string => !!id),
     );
 
-    let implementedDateUnchanged = $derived(implementedDate === savedImplementedDate);
+    let scheduledDateUnchanged = $derived(meetingDate === savedScheduledDate);
 
     let deptMaps = $derived(buildUserDepartmentMaps(directoryUsers));
 
@@ -73,7 +73,7 @@
     $effect(() => {
         sharers;
         untrack(() => {
-            savedImplementedDate = implementedDate;
+            savedScheduledDate = meetingDate;
         });
     });
 
@@ -118,46 +118,46 @@
     }
 
     $effect(() => {
-        if (implementedDate !== "") return;
-        if (savedImplementedDate === "") return;
+        if (meetingDate !== "") return;
+        if (savedScheduledDate === "") return;
         if (!uuid) return;
 
-        savingImplementedDate = true;
-        savedImplementedDate = implementedDate;
+        savingScheduledDate = true;
+        savedScheduledDate = meetingDate;
         try {
-            api("PUT", `/api/v1/meetings/${uuid}/clear-implemented-at`, {
+            api("PUT", `/api/v1/meetings/${uuid}/clear-scheduled-at`, {
                 uuid,
             });
         } catch (err) {
             showToast(apiErrorMessage(err, "実施予定日のクリアに失敗しました"), "error");
         } finally {
             showToast("実施予定日をクリアしました");
-            savingImplementedDate = false;
+            savingScheduledDate = false;
         }
     });
 
-    async function saveImplementedDate() {
-        if (!uuid || !implementedDate) return;
-        savingImplementedDate = true;
+    async function saveScheduledDate() {
+        if (!uuid || !meetingDate) return;
+        savingScheduledDate = true;
         try {
-            const res = await api<{ implementedAt: string }>(
+            const res = await api<{ scheduledAt: string }>(
                 "PUT",
-                `/api/v1/meetings/${uuid}/implemented-at`,
-                { uuid, implementedAt: implementedDate },
+                `/api/v1/meetings/${uuid}/scheduled-at`,
+                { uuid, scheduledAt: meetingDate },
             );
-            implementedDate = res.implementedAt;
-            savedImplementedDate = implementedDate;
+            meetingDate = res.scheduledAt;
+            savedScheduledDate = meetingDate;
             showToast("実施予定日を保存しました");
         } catch (err) {
             showToast(apiErrorMessage(err, "実施予定日の保存に失敗しました"), "error");
         } finally {
-            savingImplementedDate = false;
+            savingScheduledDate = false;
         }
     }
 
-    function settingImplementAt() {
+    function settingScheduledAt() {
         const today = new Date();
-        implementedDate = new Intl.DateTimeFormat("sv-SE", {
+        meetingDate = new Intl.DateTimeFormat("sv-SE", {
             timeZone: "Asia/Tokyo",
             year: "numeric",
             month: "2-digit",
@@ -251,31 +251,31 @@
                     {statusIsDone ? "実施日" : "実施予定日"}
                 </dt>
                 <dd class="mt-1">
-                    {#if canEditImplementedDate && implementedDate === ""}
-                        <button class="btn btn-outline btn-sm w-full" onclick={settingImplementAt}>
+                    {#if canEditScheduledDate && meetingDate === ""}
+                        <button class="btn btn-outline btn-sm w-full" onclick={settingScheduledAt}>
                             実施予定日を設定する
                         </button>
-                    {:else if canEditImplementedDate && implementedDate !== ""}
+                    {:else if canEditScheduledDate && meetingDate !== ""}
                         <input
                             type="date"
                             class="input input-sm w-full {statusIsDone ? 'disabled' : ''}"
                             disabled={statusIsDone}
-                            bind:value={implementedDate} />
+                            bind:value={meetingDate} />
                         {#if !statusIsDone}
                             <button
                                 type="button"
                                 class="btn btn-outline btn-sm mt-2 w-full"
                                 disabled={statusIsDone ||
-                                    savingImplementedDate ||
-                                    !implementedDate ||
-                                    implementedDateUnchanged}
-                                onclick={saveImplementedDate}>
-                                {savingImplementedDate ? "保存中…" : "実施予定日を保存"}
+                                    savingScheduledDate ||
+                                    !meetingDate ||
+                                    scheduledDateUnchanged}
+                                onclick={saveScheduledDate}>
+                                {savingScheduledDate ? "保存中…" : "実施予定日を保存"}
                             </button>
                         {/if}
                     {:else}
                         <span class="font-medium">
-                            {implementedDate}
+                            {meetingDate}
                         </span>
                     {/if}
                 </dd>

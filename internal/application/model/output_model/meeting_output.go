@@ -10,6 +10,7 @@ type MeetingOutput struct {
 	UUID                string                    `json:"uuid"`
 	ScheduledAtString   string                    `json:"scheduledAtString"`
 	ScheduledAt         time.Time                 `json:"scheduledAt"`
+	NoSchedule          bool                      `json:"noSchedule"`
 	ImplementedAtString string                    `json:"implementedAtString"`
 	ImplementedAt       time.Time                 `json:"implementedAt"`
 	Status              valueobject.MeetingStatus `json:"status"`

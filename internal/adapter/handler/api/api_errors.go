@@ -24,7 +24,7 @@ const (
 	MsgInvalidMethod      = "認証方式が間違っています"
 	MsgAccountSuspended   = "アカウントは停止されています"
 	MsgSessionTimeout     = "セッションの有効期限が切れています。再度ログインしてください"
-	MsgInvalidImplemented = "実施日が間違っています"
+	MsgInvalidScheduledAt = "実施予定日が間違っています"
 	MsgInvalidDateFrom    = "開始日が間違っています"
 	MsgInvalidDateTo      = "終了日が間違っています"
 	MsgDateRangeInverted  = "開始日は終了日以前にしてください"
@@ -147,8 +147,8 @@ func mapExactEnglishError(msg string) (string, bool) {
 		return MsgInvalidFile, true
 	case "invalid method":
 		return MsgInvalidMethod, true
-	case "invalid implementedAt":
-		return MsgInvalidImplemented, true
+	case "invalid scheduledAt":
+		return MsgInvalidScheduledAt, true
 	case "invalid from":
 		return MsgInvalidDateFrom, true
 	case "invalid to":

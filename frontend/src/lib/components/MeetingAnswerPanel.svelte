@@ -15,13 +15,13 @@
     let {
         payload,
         uuid,
-        implementedDate = $bindable(""),
+        meetingDate = $bindable(""),
         sharers = $bindable<MeetingUserRef[]>([]),
         reload,
     }: {
         payload: MeetingPayload;
         uuid?: string;
-        implementedDate?: string;
+        meetingDate?: string;
         sharers?: MeetingUserRef[];
         reload: () => Promise<void>;
     } = $props();
@@ -35,7 +35,7 @@
     let canWriteMentee = $derived(!!payload.canWriteAnswers);
     let canWriteMentor = $derived(!!payload.canWriteTopicComments);
     let showMentorAnswerForm = $derived(viewerRole === "mentor" && canWriteMentor);
-    let canEditImplementedDate = $derived(!!payload.canEditSharers || !!payload.canEdit);
+    let canEditScheduledDate = $derived(!!payload.canEditSharers || !!payload.canEdit);
     let templateTitle = $derived(payload.meeting?.template?.title || "面談記入");
     let templateDescription = $derived(payload.meeting?.template?.description?.trim() || "");
 
@@ -237,10 +237,10 @@
     <MeetingSidePanel
         bind:open={panelOpen}
         {uuid}
-        bind:implementedDate
+        {meetingDate}
         mentor={payload.meeting?.pairing?.mentor}
         mentee={payload.meeting?.pairing?.mentee}
         bind:sharers
         canEditSharers={!!payload.canEditSharers}
-        {canEditImplementedDate} />
+        {canEditScheduledDate} />
 </div>

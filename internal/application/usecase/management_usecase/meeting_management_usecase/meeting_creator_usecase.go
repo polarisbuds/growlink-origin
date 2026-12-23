@@ -85,13 +85,13 @@ func excludeTemporaryPairings(pairings []entity.Pairing) []entity.Pairing {
 	return out
 }
 
-func (uc *MeetingCreator) CreatePlannedMeetings(mentorID, templateID uint, menteeIDs []uint, implementDate time.Time, createdByUserID uint, sharerUserIDs []uint) (ret0 []outputmodel.MeetingOutput, err error) {
+func (uc *MeetingCreator) CreatePlannedMeetings(mentorID, templateID uint, menteeIDs []uint, scheduledAtDate time.Time, createdByUserID uint, sharerUserIDs []uint) (ret0 []outputmodel.MeetingOutput, err error) {
 	const op = "meeting_mng_usecase.CreatePlannedMeetings"
 	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
 		slog.Uint64("mentor_user_id", uint64(mentorID)),
 		slog.Uint64("template_id", uint64(templateID)),
 		slog.Any("mentee_user_ids", menteeIDs),
-		slog.Time("implement_date", implementDate),
+		slog.Time("scheduled_at_date", scheduledAtDate),
 		slog.Uint64("operator_user_id", uint64(createdByUserID)),
 		slog.Any("sharer_user_ids", sharerUserIDs),
 	)
@@ -117,7 +117,7 @@ func (uc *MeetingCreator) CreatePlannedMeetings(mentorID, templateID uint, mente
 			return nil, err
 		}
 		meeting, err := uc.meetingRepo.Create(&entity.Meeting{
-			ScheduledAt:     calcScheduledAt(implementDate),
+			ScheduledAt:     calcScheduledAt(scheduledAtDate),
 			Status:          valueobject.MeetingStatusPending,
 			TemplateID:      templateID,
 			PairingID:       pair.ID,
@@ -410,12 +410,12 @@ func (uc *MeetingCreator) CreateMeetingEveryMonthWeedayByPairings(templateID uin
 	return converter.MeetingEntitiesToOutputs(result), nil
 }
 
-func (uc *MeetingCreator) CreateMeeting(pairingID, templateID uint, implementDate time.Time, createdByUserID uint, sharerUserIDs []uint) (ret0 *outputmodel.MeetingOutput, err error) {
+func (uc *MeetingCreator) CreateMeeting(pairingID, templateID uint, scheduledAtDate time.Time, createdByUserID uint, sharerUserIDs []uint) (ret0 *outputmodel.MeetingOutput, err error) {
 	const op = "meeting_mng_usecase.CreateMeeting"
 	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
 		slog.Uint64("pairing_id", uint64(pairingID)),
 		slog.Uint64("template_id", uint64(templateID)),
-		slog.Time("implement_date", implementDate),
+		slog.Time("scheduled_at_date", scheduledAtDate),
 		slog.Uint64("operator_user_id", uint64(createdByUserID)),
 		slog.Any("sharer_user_ids", sharerUserIDs),
 	)
@@ -424,7 +424,7 @@ func (uc *MeetingCreator) CreateMeeting(pairingID, templateID uint, implementDat
 	}()
 	meeting, err := uc.meetingRepo.Create(&entity.Meeting{
 		Status:          valueobject.MeetingStatusPending,
-		ScheduledAt:     calcScheduledAt(implementDate),
+		ScheduledAt:     calcScheduledAt(scheduledAtDate),
 		TemplateID:      templateID,
 		PairingID:       pairingID,
 		CreatedByUserID: createdByUserID,
@@ -438,11 +438,11 @@ func (uc *MeetingCreator) CreateMeeting(pairingID, templateID uint, implementDat
 	return converter.MeetingEntityToOutputPtr(meeting), nil
 }
 
-func (uc *MeetingCreator) CreateMeetingByAll(templateID uint, implementDate time.Time, createdByUserID uint, sharerUserIDs []uint, pairingIDs []uint) (ret0 []outputmodel.MeetingOutput, err error) {
+func (uc *MeetingCreator) CreateMeetingByAll(templateID uint, scheduledAtDate time.Time, createdByUserID uint, sharerUserIDs []uint, pairingIDs []uint) (ret0 []outputmodel.MeetingOutput, err error) {
 	const op = "meeting_mng_usecase.CreateMeetingByAll"
 	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
 		slog.Uint64("template_id", uint64(templateID)),
-		slog.Time("implement_date", implementDate),
+		slog.Time("scheduled_at_date", scheduledAtDate),
 		slog.Uint64("operator_user_id", uint64(createdByUserID)),
 		slog.Any("sharer_user_ids", sharerUserIDs),
 		slog.Any("pairing_ids", pairingIDs),
@@ -467,7 +467,7 @@ func (uc *MeetingCreator) CreateMeetingByAll(templateID uint, implementDate time
 		go func(pairingID uint, ec chan<- error) {
 			defer wg.Done()
 			meeting, err := uc.meetingRepo.Create(&entity.Meeting{
-				ScheduledAt:     calcScheduledAt(implementDate),
+				ScheduledAt:     calcScheduledAt(scheduledAtDate),
 				Status:          valueobject.MeetingStatusPending,
 				TemplateID:      templateID,
 				PairingID:       pairingID,

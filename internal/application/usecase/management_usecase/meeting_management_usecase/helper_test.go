@@ -29,13 +29,12 @@ const (
 )
 
 var (
-	errGetPairingsFailed      = errors.New("get pairings failed")
-	errGetMeetingsFailed      = errors.New("get meetings failed")
-	errGetRelationshipsFailed = errors.New("get relationships failed")
-	errGetTeamMembersFailed   = errors.New("get team members failed")
-	errGetUsersFailed         = errors.New("get users failed")
-	errCreateMeetingFailed    = errors.New("create meeting failed")
-	errUpdateMeetingFailed    = errors.New("update meeting failed")
+	errGetPairingsFailed    = errors.New("get pairings failed")
+	errGetMeetingsFailed    = errors.New("get meetings failed")
+	errGetTeamMembersFailed = errors.New("get team members failed")
+	errGetUsersFailed       = errors.New("get users failed")
+	errCreateMeetingFailed  = errors.New("create meeting failed")
+	errUpdateMeetingFailed  = errors.New("update meeting failed")
 )
 
 func newTestUser(id uint, name string) *entity.User {

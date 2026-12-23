@@ -19,13 +19,13 @@
     let {
         payload,
         uuid,
-        implementedDate = $bindable(""),
+        meetingDate = $bindable(""),
         sharers = $bindable<MeetingUserRef[]>([]),
         reload,
     }: {
         payload: MeetingPayload;
         uuid?: string;
-        implementedDate?: string;
+        meetingDate?: string;
         sharers?: MeetingUserRef[];
         reload: () => Promise<void>;
     } = $props();
@@ -43,7 +43,7 @@
         shouldHideMeetingContentBeforeSubmit(viewerRole, meeting?.status),
     );
     let showCancelSubmit = $derived(submitted && viewerRole === "mentee");
-    let canEditImplementedDate = $derived(!!payload.canEditSharers || !!payload.canEdit);
+    let canEditScheduledDate = $derived(!!payload.canEditSharers || !!payload.canEdit);
 
     function rowKey(row: DualTopicRow) {
         return row.topic?.uuid ?? String(row.displayNo);
@@ -254,12 +254,12 @@
         <MeetingSidePanel
             bind:open={panelOpen}
             {uuid}
-            bind:implementedDate
+            {meetingDate}
             mentor={meeting?.pairing?.mentor}
             mentee={meeting?.pairing?.mentee}
             bind:sharers
             canEditSharers={!!payload.canEditSharers}
-            {canEditImplementedDate}
+            {canEditScheduledDate}
             statusIsDone={done} />
     </div>
 {/if}

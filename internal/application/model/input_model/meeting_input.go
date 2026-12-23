@@ -6,7 +6,7 @@ import (
 )
 
 type MeetingInput struct {
-	ImplementedAt time.Time                 `json:"implementedAt"`
+	ScheduledAt   time.Time                 `json:"scheduledAt"`
 	Status        valueobject.MeetingStatus `json:"status"`
 	TemplateID    uint                      `json:"templateId"`
 	PairingID     uint                      `json:"pairingId"`

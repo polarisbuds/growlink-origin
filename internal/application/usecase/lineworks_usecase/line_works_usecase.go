@@ -487,8 +487,8 @@ func (uc *LineWorksUsecase) SendCreateMeetingMsgsBySystem(ctx context.Context, m
 	return uc.SendCreateMeetingMsgs(ctx, systemClaims(), meetingUUIDs)
 }
 
-func (uc *LineWorksUsecase) SendClearImplementedAtMsg(ctx context.Context, claims *auth.CustomClaims, meetingUUID uuid.UUID) (err error) {
-	const op = "lineworks_usecase.SendClearImplementedAtMsg"
+func (uc *LineWorksUsecase) SendClearScheduledAtMsg(ctx context.Context, claims *auth.CustomClaims, meetingUUID uuid.UUID) (err error) {
+	const op = "lineworks_usecase.SendClearScheduledAtMsg"
 	done := logutils.Begin(ctx, logutils.LayerUsecase, op,
 		slog.String("operator_uuid", claims.UUID),
 		slog.String("meeting_uuid", meetingUUID.String()),
@@ -517,8 +517,8 @@ func (uc *LineWorksUsecase) SendClearImplementedAtMsg(ctx context.Context, claim
 	return nil
 }
 
-func (uc *LineWorksUsecase) SendChangeImplementedAtMsg(ctx context.Context, claims *auth.CustomClaims, meetingUUID uuid.UUID) (err error) {
-	const op = "lineworks_usecase.SendChangeImplementedAtMsg"
+func (uc *LineWorksUsecase) SendChangeScheduledAtMsg(ctx context.Context, claims *auth.CustomClaims, meetingUUID uuid.UUID) (err error) {
+	const op = "lineworks_usecase.SendChangeScheduledAtMsg"
 	done := logutils.Begin(ctx, logutils.LayerUsecase, op,
 		slog.String("operator_uuid", claims.UUID),
 		slog.String("meeting_uuid", meetingUUID.String()),

@@ -159,7 +159,7 @@ func CanEditMeetingSharers(meeting *entity.Meeting, viewerID uint, systemRole va
 	return role == "mentor" || role == "mentee"
 }
 
-func CanEditMeetingImplementedDate(meeting *entity.Meeting, viewerID uint, systemRole valueobject.SystemRole) bool {
+func CanEditMeetingScheduledAt(meeting *entity.Meeting, viewerID uint, systemRole valueobject.SystemRole) bool {
 	if meeting == nil || viewerID == 0 {
 		return false
 	}

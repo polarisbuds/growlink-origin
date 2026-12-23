@@ -16,9 +16,9 @@ import (
 )
 
 func TestMeetingInputToEntityAndBack(t *testing.T) {
-	implementedAt := time.Date(2026, time.January, 2, 12, 0, 0, 0, time.UTC)
+	scheduledAt := time.Date(2026, time.January, 2, 12, 0, 0, 0, time.UTC)
 	input := inputmodel.MeetingInput{
-		ImplementedAt: implementedAt,
+		ScheduledAt: scheduledAt,
 		Status:        valueobject.MeetingStatusPending,
 		TemplateID:    10,
 		PairingID:     20,
@@ -34,7 +34,7 @@ func TestMeetingInputToEntityAndBack(t *testing.T) {
 
 	entityMeeting := entity.Meeting{
 		Model:       gorm.Model{ID: 1},
-		ScheduledAt: implementedAt,
+		ScheduledAt: scheduledAt,
 		Status:      valueobject.MeetingStatusPending,
 		TemplateID:  10,
 		PairingID:   20,

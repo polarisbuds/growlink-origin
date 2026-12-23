@@ -44,40 +44,40 @@ func (m *MockMeetingRepository) EXPECT() *MockMeetingRepositoryMockRecorder {
 	return m.recorder
 }
 
-// ClearImplementDateByUUIDs mocks base method.
-func (m *MockMeetingRepository) ClearImplementDateByUUIDs(meetingIDs []uint) error {
+// ClearScheduledAt mocks base method.
+func (m *MockMeetingRepository) ClearScheduledAt(meetingIDs []uint) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ClearImplementDateByUUIDs", meetingIDs)
+	ret := m.ctrl.Call(m, "ClearScheduledAt", meetingIDs)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
-// ClearImplementDateByUUIDs indicates an expected call of ClearImplementDateByUUIDs.
-func (mr *MockMeetingRepositoryMockRecorder) ClearImplementDateByUUIDs(meetingIDs any) *MockMeetingRepositoryClearImplementDateByUUIDsCall {
+// ClearScheduledAt indicates an expected call of ClearScheduledAt.
+func (mr *MockMeetingRepositoryMockRecorder) ClearScheduledAt(meetingIDs any) *MockMeetingRepositoryClearScheduledAtCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ClearImplementDateByUUIDs", reflect.TypeOf((*MockMeetingRepository)(nil).ClearImplementDateByUUIDs), meetingIDs)
-	return &MockMeetingRepositoryClearImplementDateByUUIDsCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ClearScheduledAt", reflect.TypeOf((*MockMeetingRepository)(nil).ClearScheduledAt), meetingIDs)
+	return &MockMeetingRepositoryClearScheduledAtCall{Call: call}
 }
 
-// MockMeetingRepositoryClearImplementDateByUUIDsCall wrap *gomock.Call
-type MockMeetingRepositoryClearImplementDateByUUIDsCall struct {
+// MockMeetingRepositoryClearScheduledAtCall wrap *gomock.Call
+type MockMeetingRepositoryClearScheduledAtCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockMeetingRepositoryClearImplementDateByUUIDsCall) Return(arg0 error) *MockMeetingRepositoryClearImplementDateByUUIDsCall {
+func (c *MockMeetingRepositoryClearScheduledAtCall) Return(arg0 error) *MockMeetingRepositoryClearScheduledAtCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockMeetingRepositoryClearImplementDateByUUIDsCall) Do(f func([]uint) error) *MockMeetingRepositoryClearImplementDateByUUIDsCall {
+func (c *MockMeetingRepositoryClearScheduledAtCall) Do(f func([]uint) error) *MockMeetingRepositoryClearScheduledAtCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockMeetingRepositoryClearImplementDateByUUIDsCall) DoAndReturn(f func([]uint) error) *MockMeetingRepositoryClearImplementDateByUUIDsCall {
+func (c *MockMeetingRepositoryClearScheduledAtCall) DoAndReturn(f func([]uint) error) *MockMeetingRepositoryClearScheduledAtCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -782,82 +782,6 @@ func (c *MockMeetingRepositoryUpdateCall) DoAndReturn(f func(uint, *entity.Meeti
 	return c
 }
 
-// UpdateImplementDate mocks base method.
-func (m *MockMeetingRepository) UpdateImplementDate(meetingID uint, implementDate time.Time) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "UpdateImplementDate", meetingID, implementDate)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// UpdateImplementDate indicates an expected call of UpdateImplementDate.
-func (mr *MockMeetingRepositoryMockRecorder) UpdateImplementDate(meetingID, implementDate any) *MockMeetingRepositoryUpdateImplementDateCall {
-	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateImplementDate", reflect.TypeOf((*MockMeetingRepository)(nil).UpdateImplementDate), meetingID, implementDate)
-	return &MockMeetingRepositoryUpdateImplementDateCall{Call: call}
-}
-
-// MockMeetingRepositoryUpdateImplementDateCall wrap *gomock.Call
-type MockMeetingRepositoryUpdateImplementDateCall struct {
-	*gomock.Call
-}
-
-// Return rewrite *gomock.Call.Return
-func (c *MockMeetingRepositoryUpdateImplementDateCall) Return(arg0 error) *MockMeetingRepositoryUpdateImplementDateCall {
-	c.Call = c.Call.Return(arg0)
-	return c
-}
-
-// Do rewrite *gomock.Call.Do
-func (c *MockMeetingRepositoryUpdateImplementDateCall) Do(f func(uint, time.Time) error) *MockMeetingRepositoryUpdateImplementDateCall {
-	c.Call = c.Call.Do(f)
-	return c
-}
-
-// DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockMeetingRepositoryUpdateImplementDateCall) DoAndReturn(f func(uint, time.Time) error) *MockMeetingRepositoryUpdateImplementDateCall {
-	c.Call = c.Call.DoAndReturn(f)
-	return c
-}
-
-// UpdateImplementDates mocks base method.
-func (m *MockMeetingRepository) UpdateImplementDates(meetingIDs []uint, implementDate time.Time) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "UpdateImplementDates", meetingIDs, implementDate)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// UpdateImplementDates indicates an expected call of UpdateImplementDates.
-func (mr *MockMeetingRepositoryMockRecorder) UpdateImplementDates(meetingIDs, implementDate any) *MockMeetingRepositoryUpdateImplementDatesCall {
-	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateImplementDates", reflect.TypeOf((*MockMeetingRepository)(nil).UpdateImplementDates), meetingIDs, implementDate)
-	return &MockMeetingRepositoryUpdateImplementDatesCall{Call: call}
-}
-
-// MockMeetingRepositoryUpdateImplementDatesCall wrap *gomock.Call
-type MockMeetingRepositoryUpdateImplementDatesCall struct {
-	*gomock.Call
-}
-
-// Return rewrite *gomock.Call.Return
-func (c *MockMeetingRepositoryUpdateImplementDatesCall) Return(arg0 error) *MockMeetingRepositoryUpdateImplementDatesCall {
-	c.Call = c.Call.Return(arg0)
-	return c
-}
-
-// Do rewrite *gomock.Call.Do
-func (c *MockMeetingRepositoryUpdateImplementDatesCall) Do(f func([]uint, time.Time) error) *MockMeetingRepositoryUpdateImplementDatesCall {
-	c.Call = c.Call.Do(f)
-	return c
-}
-
-// DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockMeetingRepositoryUpdateImplementDatesCall) DoAndReturn(f func([]uint, time.Time) error) *MockMeetingRepositoryUpdateImplementDatesCall {
-	c.Call = c.Call.DoAndReturn(f)
-	return c
-}
-
 // UpdateImplementedAt mocks base method.
 func (m *MockMeetingRepository) UpdateImplementedAt(meetingID uint, implementedAt time.Time) error {
 	m.ctrl.T.Helper()
@@ -930,6 +854,82 @@ func (c *MockMeetingRepositoryUpdatePairingCall) Do(f func(uint, uint) error) *M
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
 func (c *MockMeetingRepositoryUpdatePairingCall) DoAndReturn(f func(uint, uint) error) *MockMeetingRepositoryUpdatePairingCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// UpdateScheduledAt mocks base method.
+func (m *MockMeetingRepository) UpdateScheduledAt(meetingID uint, scheduledAt time.Time) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpdateScheduledAt", meetingID, scheduledAt)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// UpdateScheduledAt indicates an expected call of UpdateScheduledAt.
+func (mr *MockMeetingRepositoryMockRecorder) UpdateScheduledAt(meetingID, scheduledAt any) *MockMeetingRepositoryUpdateScheduledAtCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateScheduledAt", reflect.TypeOf((*MockMeetingRepository)(nil).UpdateScheduledAt), meetingID, scheduledAt)
+	return &MockMeetingRepositoryUpdateScheduledAtCall{Call: call}
+}
+
+// MockMeetingRepositoryUpdateScheduledAtCall wrap *gomock.Call
+type MockMeetingRepositoryUpdateScheduledAtCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockMeetingRepositoryUpdateScheduledAtCall) Return(arg0 error) *MockMeetingRepositoryUpdateScheduledAtCall {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockMeetingRepositoryUpdateScheduledAtCall) Do(f func(uint, time.Time) error) *MockMeetingRepositoryUpdateScheduledAtCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockMeetingRepositoryUpdateScheduledAtCall) DoAndReturn(f func(uint, time.Time) error) *MockMeetingRepositoryUpdateScheduledAtCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// UpdateScheduledAts mocks base method.
+func (m *MockMeetingRepository) UpdateScheduledAts(meetingIDs []uint, scheduledAt time.Time) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpdateScheduledAts", meetingIDs, scheduledAt)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// UpdateScheduledAts indicates an expected call of UpdateScheduledAts.
+func (mr *MockMeetingRepositoryMockRecorder) UpdateScheduledAts(meetingIDs, scheduledAt any) *MockMeetingRepositoryUpdateScheduledAtsCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateScheduledAts", reflect.TypeOf((*MockMeetingRepository)(nil).UpdateScheduledAts), meetingIDs, scheduledAt)
+	return &MockMeetingRepositoryUpdateScheduledAtsCall{Call: call}
+}
+
+// MockMeetingRepositoryUpdateScheduledAtsCall wrap *gomock.Call
+type MockMeetingRepositoryUpdateScheduledAtsCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockMeetingRepositoryUpdateScheduledAtsCall) Return(arg0 error) *MockMeetingRepositoryUpdateScheduledAtsCall {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockMeetingRepositoryUpdateScheduledAtsCall) Do(f func([]uint, time.Time) error) *MockMeetingRepositoryUpdateScheduledAtsCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockMeetingRepositoryUpdateScheduledAtsCall) DoAndReturn(f func([]uint, time.Time) error) *MockMeetingRepositoryUpdateScheduledAtsCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

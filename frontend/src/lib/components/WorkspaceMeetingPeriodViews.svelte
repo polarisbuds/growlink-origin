@@ -4,7 +4,7 @@
     import { workspace, type WorkspaceTab } from "#lib/stores/workspaceTab.svelte";
     import {
         splitByMeetingPeriod,
-        filterMeetingsByImplementedRange,
+        filterMeetingsByScheduledRange,
         canUserAnswerMeeting,
         userStatus,
         meetingListDateLabel,
@@ -55,7 +55,7 @@
     let viewMode = $derived(workspace.viewMode);
 
     let rangedMeetings = $derived(
-        filterMeetingsByImplementedRange(meetings, filterDateFrom, filterDateTo),
+        filterMeetingsByScheduledRange(meetings, filterDateFrom, filterDateTo),
     );
     let periods = $derived(splitByMeetingPeriod(rangedMeetings));
 

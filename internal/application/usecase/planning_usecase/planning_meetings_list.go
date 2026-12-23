@@ -76,7 +76,7 @@ func planningMeetingsRepoFilter(f PlanningMeetingsListFilter) repository_interfa
 func sortPlanningMeetings(list []outputmodel.MeetingOutput, desc bool) {
 	coll := collate.New(language.Japanese)
 	slices.SortFunc(list, func(a, b outputmodel.MeetingOutput) int {
-		if c := compareImplementedAt(a.ScheduledAt, b.ScheduledAt, desc); c != 0 {
+		if c := compareScheduledAt(a.ScheduledAt, b.ScheduledAt, desc); c != 0 {
 			return c
 		}
 		if c := coll.CompareString(a.Pairing.Mentor.Name, b.Pairing.Mentor.Name); c != 0 {
@@ -95,7 +95,7 @@ func sortPlanningMeetings(list []outputmodel.MeetingOutput, desc bool) {
 	})
 }
 
-func compareImplementedAt(a, b time.Time, desc bool) int {
+func compareScheduledAt(a, b time.Time, desc bool) int {
 	aZero := a.IsZero()
 	bZero := b.IsZero()
 	if aZero && bZero {

@@ -47,7 +47,7 @@ type (
 	}
 	MeetingUpdater interface {
 		Update(meetingID uint, meeting inputmodel.MeetingInput) error
-		ChangeImplementDate(meetingID uint, implementDate time.Time) error
+		ChangeScheduledAt(meetingID uint, scheduledAt time.Time) error
 		ChangePairing(meetingID, newPairingID uint) error
 		ChangeTemplate(meetingID, newTemplateID uint) error
 	}

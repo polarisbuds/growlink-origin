@@ -18,6 +18,7 @@ export type MeetingListItem = {
     uuid: string;
     scheduledAt?: string;
     scheduledAtString?: string;
+    noSchedule?: boolean;
     implementedAt?: string;
     implementedAtString?: string;
     status?: number;
@@ -57,6 +58,7 @@ export function isMonthOnlyScheduledDisplay(scheduledAtString?: string): boolean
 export function meetingDateInputValue(meeting?: {
     status?: number;
     scheduledAt?: string;
+    noSchedule?: boolean;
     scheduledAtString?: string;
     implementedAtString?: string;
 }): string {
@@ -64,6 +66,7 @@ export function meetingDateInputValue(meeting?: {
     if (isMeetingDone(meeting.status)) {
         return meeting.implementedAtString?.trim() || scheduledDateInputValue(meeting.scheduledAt);
     }
+    if (meeting.noSchedule) return "";
     if (isMonthOnlyScheduledDisplay(meeting.scheduledAtString)) return "";
     return scheduledDateInputValue(meeting.scheduledAt);
 }
@@ -245,16 +248,13 @@ function monthBounds(now = new Date()) {
     const month = Number(today.slice(5, 7));
     const thisMonthStart = `${today.slice(0, 7)}-01`;
     const nextMonthStart =
-        month === 12
-            ? `${year + 1}-01-01`
-            : `${year}-${String(month + 1).padStart(2, "0")}-01`;
+        month === 12 ? `${year + 1}-01-01` : `${year}-${String(month + 1).padStart(2, "0")}-01`;
     return { thisMonthStart, nextMonthStart };
 }
 
-export function splitByMeetingPeriod<T extends { scheduledAt?: string; scheduledAtString?: string }>(
-    meetings: T[],
-    now = new Date(),
-): MeetingPeriodSplit<T> {
+export function splitByMeetingPeriod<
+    T extends { scheduledAt?: string; scheduledAtString?: string },
+>(meetings: T[], now = new Date()): MeetingPeriodSplit<T> {
     const { thisMonthStart, nextMonthStart } = monthBounds(now);
     const thisMonth: T[] = [];
     const past: T[] = [];
@@ -276,7 +276,7 @@ export function splitByMeetingPeriod<T extends { scheduledAt?: string; scheduled
     return { thisMonth, past, planned };
 }
 
-export function filterMeetingsByImplementedRange<
+export function filterMeetingsByScheduledRange<
     T extends { scheduledAt?: string; scheduledAtString?: string },
 >(meetings: T[], from: string, to: string): T[] {
     const start = from.trim();

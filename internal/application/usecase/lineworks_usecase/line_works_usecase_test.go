@@ -279,7 +279,7 @@ func TestSendByKindWithLineWorksID(t *testing.T) {
 			name: "面談日設定はメンター操作でメンティーのみ",
 			kind: valueobject.LineWorksMessageKindSetImplementDate,
 			call: func(uc *LineWorksUsecase) error {
-				return uc.SendChangeImplementedAtMsg(context.Background(), claims, meeting.UUID)
+				return uc.SendChangeScheduledAtMsg(context.Background(), claims, meeting.UUID)
 			},
 			wantIDs:      menteeLineWorksID,
 			meetingLoads: 1,
@@ -491,7 +491,7 @@ func TestSkipWhenLineWorksIDMissing(t *testing.T) {
 	}
 }
 
-func TestSendChangeImplementedAtMsgSkipsWhenCounterpartLineWorksIDMissing(t *testing.T) {
+func TestSendChangeScheduledAtMsgSkipsWhenCounterpartLineWorksIDMissing(t *testing.T) {
 	meeting, pairing, claims := newNotifyFixture(mentorLineWorksID, "")
 	ctrl := gomock.NewController(t)
 	meetingRepo := mock.NewMockMeetingRepository(ctrl)
@@ -502,7 +502,7 @@ func TestSendChangeImplementedAtMsgSkipsWhenCounterpartLineWorksIDMissing(t *tes
 
 	sender := &fakeSender{}
 	uc := New(sender, msgRepo, meetingRepo, pairingRepo)
-	if err := uc.SendChangeImplementedAtMsg(context.Background(), claims, meeting.UUID); err != nil {
+	if err := uc.SendChangeScheduledAtMsg(context.Background(), claims, meeting.UUID); err != nil {
 		t.Fatal(err)
 	}
 	if sender.joinedIDs() != "" {
@@ -510,7 +510,7 @@ func TestSendChangeImplementedAtMsgSkipsWhenCounterpartLineWorksIDMissing(t *tes
 	}
 }
 
-func TestSendChangeImplementedAtMsgRoutesToCounterpart(t *testing.T) {
+func TestSendChangeScheduledAtMsgRoutesToCounterpart(t *testing.T) {
 	meeting, pairing, mentorClaims := newNotifyFixture(mentorLineWorksID, menteeLineWorksID)
 	content := "日"
 	cases := []struct {
@@ -553,7 +553,7 @@ func TestSendChangeImplementedAtMsgRoutesToCounterpart(t *testing.T) {
 			}
 			sender := &fakeSender{}
 			uc := New(sender, msgRepo, meetingRepo, pairingRepo)
-			if err := uc.SendChangeImplementedAtMsg(context.Background(), tt.claims, meeting.UUID); err != nil {
+			if err := uc.SendChangeScheduledAtMsg(context.Background(), tt.claims, meeting.UUID); err != nil {
 				t.Fatal(err)
 			}
 			if sender.joinedIDs() != tt.wantIDs {
@@ -590,7 +590,7 @@ func TestSendCreateMeetingMsgsRoutesWithoutPerItemFetch(t *testing.T) {
 	}
 }
 
-func TestSendClearImplementedAtMsgRoutesToCounterpart(t *testing.T) {
+func TestSendClearScheduledAtMsgRoutesToCounterpart(t *testing.T) {
 	meeting, pairing, mentorClaims := newNotifyFixture(mentorLineWorksID, menteeLineWorksID)
 	meeting.ScheduledAt = time.Time{}
 	content := roleBlockTemplate
@@ -634,7 +634,7 @@ func TestSendClearImplementedAtMsgRoutesToCounterpart(t *testing.T) {
 			}
 			sender := &fakeSender{}
 			uc := New(sender, msgRepo, meetingRepo, pairingRepo)
-			if err := uc.SendClearImplementedAtMsg(context.Background(), tt.claims, meeting.UUID); err != nil {
+			if err := uc.SendClearScheduledAtMsg(context.Background(), tt.claims, meeting.UUID); err != nil {
 				t.Fatal(err)
 			}
 			if sender.joinedIDs() != tt.wantIDs {
@@ -655,7 +655,7 @@ func TestSendClearImplementedAtCutsRoleBlocks(t *testing.T) {
 
 	sender := &fakeSender{}
 	uc := New(sender, msgRepo, meetingRepo, pairingRepo)
-	if err := uc.SendClearImplementedAtMsg(context.Background(), mentorClaims, meeting.UUID); err != nil {
+	if err := uc.SendClearScheduledAtMsg(context.Background(), mentorClaims, meeting.UUID); err != nil {
 		t.Fatal(err)
 	}
 	if got := strings.TrimSpace(sender.textByUserID(menteeLineWorksID)); got != "メンティー向け" {

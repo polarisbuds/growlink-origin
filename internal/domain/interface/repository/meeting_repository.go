@@ -40,10 +40,10 @@ type MeetingRepository interface {
 	UpdateStatus(meetingID uint, status valueobject.MeetingStatus) error
 	UpdateTemplate(meetingID, templateID uint) error
 	UpdatePairing(meetingID, pairingID uint) error
-	UpdateImplementDate(meetingID uint, implementDate time.Time) error
+	UpdateScheduledAt(meetingID uint, scheduledAt time.Time) error
 	UpdateImplementedAt(meetingID uint, implementedAt time.Time) error
 	CompleteMeeting(meetingID uint, implementedAt time.Time) error
-	ClearImplementDateByUUIDs(meetingIDs []uint) error
+	ClearScheduledAt(meetingIDs []uint) error
 
 	GetBetweenDates(from, to time.Time) ([]entity.Meeting, error)
 
@@ -51,7 +51,7 @@ type MeetingRepository interface {
 	Deletes(meetingIDs []uint) error
 
 	UpdateTemplates(meetingIDs []uint, templateID uint) error
-	UpdateImplementDates(meetingIDs []uint, implementDate time.Time) error
+	UpdateScheduledAts(meetingIDs []uint, scheduledAt time.Time) error
 
 	GetMeetingIDsBySharerUserID(userID uint) ([]uint, error)
 	ReplaceSharers(meetingID uint, userIDs []uint) error

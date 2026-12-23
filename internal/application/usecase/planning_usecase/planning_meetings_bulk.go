@@ -81,20 +81,20 @@ func (uc *PlanningAccessUsecase) BulkReplaceSharers(
 	return uc.meetingRepo.ReplaceSharersBulk(ids, sharerUserIDs)
 }
 
-func (uc *PlanningAccessUsecase) BulkChangeImplementDate(
+func (uc *PlanningAccessUsecase) BulkChangeScheduledAt(
 	userID uint,
 	authority valueobject.Authority,
 	systemRole valueobject.SystemRole,
 	meetingUUIDs []uuid.UUID,
-	implementDate time.Time,
+	scheduledAt time.Time,
 ) (uuids []uuid.UUID, err error) {
-	const op = "planning_usecase.BulkChangeImplementDate"
+	const op = "planning_usecase.BulkChangeScheduledAt"
 	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op,
 		slog.Uint64("user_id", uint64(userID)),
 		slog.Int("authority", int(authority)),
 		slog.Int("system_role", int(systemRole)),
 		slog.Any("meeting_uuids", meetingUUIDs),
-		slog.Time("implement_date", implementDate),
+		slog.Time("scheduled_at", scheduledAt),
 	)
 	defer func() {
 		done(err)
@@ -106,11 +106,11 @@ func (uc *PlanningAccessUsecase) BulkChangeImplementDate(
 	if err := assertMeetingsNotDone(meetings); err != nil {
 		return nil, err
 	}
-	if err := assertMeetingsImplementDateEditable(meetings, userID, systemRole); err != nil {
+	if err := assertMeetingsScheduledAtEditable(meetings, userID, systemRole); err != nil {
 		return nil, err
 	}
 	ids := meetingIDsFromEntities(meetings)
-	if err := uc.meetingRepo.UpdateImplementDates(ids, utils.NormalizeScheduledAt(implementDate)); err != nil {
+	if err := uc.meetingRepo.UpdateScheduledAts(ids, utils.NormalizeScheduledAt(scheduledAt)); err != nil {
 		return nil, err
 	}
 	out := make([]uuid.UUID, len(meetings))
@@ -240,9 +240,9 @@ func assertMeetingsSharerEditable(meetings []entity.Meeting, viewerID uint, syst
 	return nil
 }
 
-func assertMeetingsImplementDateEditable(meetings []entity.Meeting, viewerID uint, systemRole valueobject.SystemRole) error {
+func assertMeetingsScheduledAtEditable(meetings []entity.Meeting, viewerID uint, systemRole valueobject.SystemRole) error {
 	for idx := range meetings {
-		if !meeting_usecase.CanEditMeetingImplementedDate(&meetings[idx], viewerID, systemRole) {
+		if !meeting_usecase.CanEditMeetingScheduledAt(&meetings[idx], viewerID, systemRole) {
 			return ErrMeetingBulkForbidden
 		}
 	}
