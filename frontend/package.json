@@ -12,7 +12,9 @@
         "build:kit": "node ./scripts/ensure-dev-tsconfig.mjs && vite build",
         "build": "bun run build:css && bun run build:kit",
         "copy:alpine": "mkdir -p ../static/vendor && cp ./node_modules/alpinejs/dist/cdn.min.js ../static/vendor/alpine.min.js && cp ./node_modules/@alpinejs/persist/dist/cdn.min.js ../static/vendor/alpine.persist.min.js",
-        "postinstall": "bun run copy:alpine"
+        "postinstall": "bun run copy:alpine",
+        "prettier:run": "bunx prettier --write .",
+        "svelte:check": "bunx svelte-check --tsconfig ./tsconfig.json"
     },
     "devDependencies": {
         "@sveltejs/adapter-static": "^4.0.0",
