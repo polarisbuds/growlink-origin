@@ -1,4 +1,4 @@
-FROM oven/bun:1.2.18
+FROM oven/bun:1.5.0
 LABEL MAINTAINER="ryota.kashio"
 
 WORKDIR /opt/web-deps
