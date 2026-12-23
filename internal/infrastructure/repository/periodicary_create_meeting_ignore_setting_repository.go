@@ -20,7 +20,9 @@ func NewPeriodicaryCreateMeetingIgnoreSettingRepository(ctx context.Context, dp 
 }
 
 func (repo *PeriodicaryCreateMeetingIgnoreSettingRepository) GetAll() (ret0 []entity.PeriodicaryCreateMeetingIgnoreSetting, err error) {
-	rows, err := gorm.G[entity.PeriodicaryCreateMeetingIgnoreSetting](repo.db).Order("id ASC").Find(repo.ctx)
+	rows, err := gorm.G[entity.PeriodicaryCreateMeetingIgnoreSetting](repo.db).
+		Order("created_at DESC, id DESC").
+		Find(repo.ctx)
 	if err != nil {
 		return nil, fmt.Errorf("定期面談作成除外設定の全取得に失敗しました: %w", err)
 	}

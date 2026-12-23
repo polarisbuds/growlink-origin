@@ -10,9 +10,13 @@ import (
 type PeriodicaryCreateMeetingIgnoreSetting struct {
 	gorm.Model
 
-	UUID        uuid.UUID `gorm:"type:uuid;not null;uniqueIndex;default:gen_random_uuid()"`
-	Description string    `gorm:"type:text;not null"`
-	IgnoredAt   time.Time `gorm:"not null;uniqueIndex"`
+	UUID          uuid.UUID `gorm:"type:uuid;not null;uniqueIndex;default:gen_random_uuid()"`
+	Description   string    `gorm:"type:text;not null"`
+	IgnoredAtFrom time.Time `gorm:"not null;uniqueIndex:idx_periodicary_ignore_range"`
+	IgnoredAtTo   time.Time `gorm:"not null;uniqueIndex:idx_periodicary_ignore_range"`
+
+	UserID uint  `gorm:"not null;index"`
+	User   *User `gorm:"foreignKey:UserID"`
 }
 
 func (PeriodicaryCreateMeetingIgnoreSetting) TableName() string {

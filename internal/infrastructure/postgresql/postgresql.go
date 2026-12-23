@@ -36,6 +36,10 @@ func NewPostgresqlDB(dsn string) (*gorm.DB, error) {
 		return nil, err
 	}
 
+	if err := migratePeriodicaryIgnoreSettingRange(db); err != nil {
+		return nil, err
+	}
+
 	if err := AutoMigrate(db); err != nil {
 		return nil, err
 	}
@@ -155,6 +159,47 @@ func meetingScheduledAtNotNull(db *gorm.DB) bool {
 		return ok && !nullable
 	}
 	return false
+}
+
+func migratePeriodicaryIgnoreSettingRange(db *gorm.DB) error {
+	const table = "periodicary_create_meeting_ignore_settings"
+	if !db.Migrator().HasTable(table) {
+		return nil
+	}
+	if !db.Migrator().HasColumn(table, "ignored_at") {
+		return nil
+	}
+	return db.Transaction(func(tx *gorm.DB) error {
+		if !tx.Migrator().HasColumn(table, "ignored_at_from") {
+			if err := tx.Exec(`ALTER TABLE periodicary_create_meeting_ignore_settings ADD COLUMN ignored_at_from timestamptz`).Error; err != nil {
+				return fmt.Errorf("除外開始日時列の追加に失敗しました: %w", err)
+			}
+		}
+		if !tx.Migrator().HasColumn(table, "ignored_at_to") {
+			if err := tx.Exec(`ALTER TABLE periodicary_create_meeting_ignore_settings ADD COLUMN ignored_at_to timestamptz`).Error; err != nil {
+				return fmt.Errorf("除外終了日時列の追加に失敗しました: %w", err)
+			}
+		}
+		if err := tx.Exec(`
+UPDATE periodicary_create_meeting_ignore_settings
+SET ignored_at_from = ignored_at,
+    ignored_at_to = ignored_at
+WHERE ignored_at IS NOT NULL
+  AND (ignored_at_from IS NULL OR ignored_at_to IS NULL)
+`).Error; err != nil {
+			return fmt.Errorf("定期面談作成除外設定の期間列への移行に失敗しました: %w", err)
+		}
+		if err := tx.Exec(`ALTER TABLE periodicary_create_meeting_ignore_settings ALTER COLUMN ignored_at_from SET NOT NULL`).Error; err != nil {
+			return fmt.Errorf("除外開始日時の NOT NULL 化に失敗しました: %w", err)
+		}
+		if err := tx.Exec(`ALTER TABLE periodicary_create_meeting_ignore_settings ALTER COLUMN ignored_at_to SET NOT NULL`).Error; err != nil {
+			return fmt.Errorf("除外終了日時の NOT NULL 化に失敗しました: %w", err)
+		}
+		if err := tx.Exec(`ALTER TABLE periodicary_create_meeting_ignore_settings DROP COLUMN IF EXISTS ignored_at`).Error; err != nil {
+			return fmt.Errorf("定期面談作成除外設定の旧除外日時列の削除に失敗しました: %w", err)
+		}
+		return nil
+	})
 }
 
 func migrateSystemSettingsNotifyColumns(db *gorm.DB) error {

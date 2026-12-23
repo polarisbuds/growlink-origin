@@ -177,8 +177,11 @@ templates ||--o| system_settings: "default_template_id"
 
 periodicary_create_meeting_ignore_settings {
     text description "not null"
-    datetime ignored_at "unique_item"
+    datetime ignored_at_from "UK(ignored_at_from, ignored_at_to)"
+    datetime ignored_at_to "UK(ignored_at_from, ignored_at_to)"
+    bigint user_id FK "作成者ID"
 }
+users ||--o{ periodicary_create_meeting_ignore_settings: "作成者"
 
 department_hierarchies {
     bigint parent_department_id FK
