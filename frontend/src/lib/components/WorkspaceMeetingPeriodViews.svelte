@@ -112,6 +112,34 @@
     async function gotoWithBase(to: string) {
         await goto(withBase(to));
     }
+
+    function showMenteeColumns(target: MeetingTarget): boolean {
+        return target === "all" || target === "mentor";
+    }
+
+    function showMentorColumns(target: MeetingTarget): boolean {
+        return target === "all" || target === "mentee";
+    }
+
+    let isAllTarget = $derived(meetingTarget === "all");
+    let meetingRow = $derived(
+        "grid grid-cols-12 items-center *:min-w-0 *:overflow-hidden *:px-2 lg:*:px-3 " +
+            (isAllTarget ? "lg:grid-cols-20" : "lg:grid-cols-16"),
+    );
+    let deptCol = $derived(
+        isAllTarget
+            ? "hidden md:block md:col-span-2 lg:col-span-3"
+            : "hidden md:block md:col-span-3 lg:col-span-4",
+    );
+    let personCol = $derived(
+        isAllTarget
+            ? "col-span-3 md:col-span-2 lg:col-span-3"
+            : "col-span-6 md:col-span-4 lg:col-span-4",
+    );
+    let templateCol = "hidden lg:block lg:col-span-2";
+    let statusCol = "col-span-2 md:col-span-1 lg:col-span-1";
+    let dateCol = $derived(isAllTarget ? "col-span-2 lg:col-span-2" : "col-span-2 lg:col-span-3");
+    let actionCol = $derived(isAllTarget ? "col-span-2 md:col-span-1 lg:col-span-3" : "col-span-2");
 </script>
 
 <div class="mt-6 flex flex-wrap items-end justify-between gap-3 w-full">
@@ -170,7 +198,7 @@
                     aria-label="表示対象">
                     <option value="all">すべて</option>
                     <option value="mentor">自分がメンター</option>
-                    <option value="mentee">自分がメンティー</option>
+                    <option value="mentee">自分がメンティ</option>
                 </select>
             </fieldset>
         {/if}
@@ -180,54 +208,74 @@
 {#snippet meetingTable(items: MeetingListItem[], empty: string)}
     <div class="mt-4">
         <div class="overflow-x-auto rounded-3xl border border-base-300 bg-base-100 shadow-sm">
-            <table class="table">
+            <table class="table w-full block! [&_thead]:contents [&_tbody]:contents">
                 <thead>
-                    <tr class="text-base-content/70">
-                        <th>部署</th>
-                        <th>メンター</th>
-                        <th>部署</th>
-                        <th>メンティー</th>
-                        <th>テンプレート</th>
-                        <th>状態</th>
-                        <th>実施予定日</th>
-                        <th class="text-right">操作</th>
+                    <tr class="bg-base-100 text-base-content/70 {meetingRow}">
+                        {#if showMenteeColumns(meetingTarget)}
+                            <th class="font-semibold {deptCol}">部署</th>
+                            <th class="font-semibold {personCol}">メンティー</th>
+                        {/if}
+                        {#if showMentorColumns(meetingTarget)}
+                            <th class="font-semibold {deptCol}">部署</th>
+                            <th class="font-semibold {personCol}">メンター</th>
+                        {/if}
+                        <th class="font-semibold {templateCol}">テンプレート</th>
+                        <th class="font-semibold {statusCol}">状態</th>
+                        <th class="font-semibold {dateCol}">実施予定日</th>
+                        <th class="text-right {actionCol}">操作</th>
                     </tr>
                 </thead>
                 <tbody>
                     {#each items as item (item.uuid)}
-                        {@const mentor = item.pairing?.mentor ?? {}}
-                        {@const mentee = item.pairing?.mentee ?? {}}
                         <tr
-                            class="hover:bg-base-200/40 cursor-pointer"
+                            class="hover:bg-base-200/40 cursor-pointer {meetingRow}"
                             onclick={() => gotoWithBase(`/meetings/${item.uuid}`)}
                             onkeydown={(e) =>
                                 e.key === "Enter" && gotoWithBase(`/meetings/${item.uuid}`)}>
-                            <td class="text-sm whitespace-nowrap">
-                                {departmentNameForUser(item.pairing?.mentor?.uuid, deptMaps) || "—"}
+                            {#if showMenteeColumns(meetingTarget)}
+                                {@const mentee = item.pairing?.mentee ?? {}}
+                                <td class="text-sm {deptCol}">
+                                    <span class="line-clamp-1">
+                                        {departmentNameForUser(
+                                            item.pairing?.mentee?.uuid,
+                                            deptMaps,
+                                        ) || "—"}
+                                    </span>
+                                </td>
+                                <td class={personCol}>
+                                    <WorkspacePerson
+                                        userUuid={item.pairing?.mentee?.uuid}
+                                        name={item.pairing?.mentee?.name}
+                                        status={userStatus(mentee)}
+                                        {directoryUsers}
+                                        {deptMaps}
+                                        showDepartment={false} />
+                                </td>
+                            {/if}
+                            {#if showMentorColumns(meetingTarget)}
+                                {@const mentor = item.pairing?.mentor ?? {}}
+                                <td class="text-sm {deptCol}">
+                                    <span class="line-clamp-1">
+                                        {departmentNameForUser(
+                                            item.pairing?.mentor?.uuid,
+                                            deptMaps,
+                                        ) || "—"}
+                                    </span>
+                                </td>
+                                <td class={personCol}>
+                                    <WorkspacePerson
+                                        userUuid={item.pairing?.mentor?.uuid}
+                                        name={item.pairing?.mentor?.name}
+                                        status={userStatus(mentor)}
+                                        {directoryUsers}
+                                        {deptMaps}
+                                        showDepartment={false} />
+                                </td>
+                            {/if}
+                            <td class={templateCol}>
+                                <span class="line-clamp-1">{item.template?.title || "1on1"}</span>
                             </td>
-                            <td>
-                                <WorkspacePerson
-                                    userUuid={item.pairing?.mentor?.uuid}
-                                    name={item.pairing?.mentor?.name}
-                                    status={userStatus(mentor)}
-                                    {directoryUsers}
-                                    {deptMaps}
-                                    showDepartment={false} />
-                            </td>
-                            <td class="text-sm whitespace-nowrap">
-                                {departmentNameForUser(item.pairing?.mentee?.uuid, deptMaps) || "—"}
-                            </td>
-                            <td>
-                                <WorkspacePerson
-                                    userUuid={item.pairing?.mentee?.uuid}
-                                    name={item.pairing?.mentee?.name}
-                                    status={userStatus(mentee)}
-                                    {directoryUsers}
-                                    {deptMaps}
-                                    showDepartment={false} />
-                            </td>
-                            <td>{item.template?.title || "1on1"}</td>
-                            <td>
+                            <td class={statusCol}>
                                 <span
                                     class="badge badge-sm whitespace-nowrap {statusBadge(
                                         item.status ?? 0,
@@ -235,10 +283,10 @@
                                     {statusLabel(item.status ?? 0)}
                                 </span>
                             </td>
-                            <td class="whitespace-nowrap">
-                                {meetingListDateLabel(item)}
+                            <td class={dateCol}>
+                                <span class="line-clamp-1">{meetingListDateLabel(item)}</span>
                             </td>
-                            <td class="text-right">
+                            <td class="text-right {actionCol}">
                                 <div class="flex flex-wrap justify-end gap-1">
                                     {#if canUserAnswerMeeting(item, currentUserUuid)}
                                         <button class="btn btn-xs btn-primary"> 記入 </button>
@@ -276,7 +324,9 @@
                         <div class="flex w-full justify-between items-center">
                             <p class="text-sm text-base-content/70">
                                 {implementedAtTitle(item.status)}: {item.status === 3
-                                    ? (item.implementedAtString ?? item.scheduledAtString ?? "未指定")
+                                    ? (item.implementedAtString ??
+                                      item.scheduledAtString ??
+                                      "未指定")
                                     : (item.scheduledAtString ?? "未指定")}
                             </p>
                             <span class="badge shrink-0 {statusBadge(item.status ?? 0)}">

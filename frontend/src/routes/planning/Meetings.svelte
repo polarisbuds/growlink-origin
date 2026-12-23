@@ -95,6 +95,9 @@
 
     let deptMaps = $derived(buildUserDepartmentMaps(directoryUsers));
 
+    const meetingRow =
+        "grid grid-cols-12 lg:grid-cols-16 items-center *:min-w-0 *:overflow-hidden *:px-2 lg:*:px-3";
+
     let displayedMeetings = $derived(pageCache.get(currentPage) ?? []);
     let lastPage = $derived(lastPageForTotal(total, PAGE_SIZE));
     let pagerPages = $derived(visiblePageNumbers(currentPage, lastPage));
@@ -401,24 +404,26 @@
 
 <div class="mt-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
     <fieldset class="fieldset">
-        <legend class="fieldset-legend">メンター</legend>
-        <MultiCheckSelect
-            pickRootId="meeting-list-mentor"
-            items={directoryUsers}
-            enableLabelTip={true}
-            minWidth={300}
-            bind:selectedUuids={filterMentorUuids}
-            labelOf={userOptionLabel}
-            placeholder="すべて" />
-    </fieldset>
-    <fieldset class="fieldset">
         <legend class="fieldset-legend">メンティ</legend>
         <MultiCheckSelect
             pickRootId="meeting-list-mentee"
             items={directoryUsers}
             enableLabelTip={true}
             minWidth={300}
+            maxWidth={300}
             bind:selectedUuids={filterMenteeUuids}
+            labelOf={userOptionLabel}
+            placeholder="すべて" />
+    </fieldset>
+    <fieldset class="fieldset">
+        <legend class="fieldset-legend">メンター</legend>
+        <MultiCheckSelect
+            pickRootId="meeting-list-mentor"
+            items={directoryUsers}
+            enableLabelTip={true}
+            minWidth={300}
+            maxWidth={300}
+            bind:selectedUuids={filterMentorUuids}
             labelOf={userOptionLabel}
             placeholder="すべて" />
     </fieldset>
@@ -429,6 +434,7 @@
             items={departments}
             enableLabelTip={true}
             minWidth={300}
+            maxWidth={300}
             bind:selectedUuids={filterDeptUuids}
             labelOf={departmentOptionLabel}
             placeholder="すべて" />
@@ -526,10 +532,10 @@
     {:else if total === 0}
         <div class="p-12 text-center text-sm text-base-content/50">該当する面談がありません</div>
     {:else}
-        <table class="table table-pin-rows max-h-full">
+        <table class="table w-full max-h-full block! [&_thead]:contents [&_tbody]:contents">
             <thead>
-                <tr class="text-base-content/70">
-                    <th class="w-10">
+                <tr class="bg-base-100 text-base-content/70 {meetingRow}">
+                    <th class="col-span-1">
                         <input
                             type="checkbox"
                             class="checkbox checkbox-sm"
@@ -540,29 +546,28 @@
                                 togglePageSelection();
                             }} />
                     </th>
-                    <th class="font-semibold">部署</th>
-                    <th class="font-semibold">メンター</th>
-                    <th class="font-semibold hidden md:block">部署</th>
-                    <th class="font-semibold">メンティ</th>
-                    <th class="font-semibold hidden md:block">テンプレート</th>
-                    <th class="font-semibold">状態</th>
-                    <th>
+                    <th class="font-semibold hidden md:block md:col-span-3 lg:col-span-3">部署</th>
+                    <th class="font-semibold col-span-3 md:col-span-2 lg:col-span-3">メンティ</th>
+                    <th class="font-semibold col-span-3 md:col-span-2 lg:col-span-3">メンター</th>
+                    <th class="font-semibold hidden lg:block lg:col-span-2">テンプレート</th>
+                    <th class="font-semibold col-span-1">状態</th>
+                    <th class="col-span-3 md:col-span-2 lg:col-span-2">
                         <button
                             type="button"
-                            class="font-semibold hover:text-primary cursor-pointer"
+                            class="font-semibold hover:text-primary cursor-pointer text-left"
                             onclick={toggleDateDir}>
                             実施(予定)日{sortIndicator("date", "date", dateDir)}
                         </button>
                     </th>
-                    <th></th>
+                    <th class="col-span-1 flex justify-end"></th>
                 </tr>
             </thead>
             <tbody>
                 {#each displayedMeetings as m (m.uuid)}
                     <tr
-                        class="hover:bg-base-200/40 cursor-pointer"
+                        class="hover:bg-base-200/40 cursor-pointer {meetingRow}"
                         onclick={() => goto(withBase("/meetings/" + m.uuid))}>
-                        <td onclick={(e) => e.stopPropagation()}>
+                        <td class="col-span-1" onclick={(e) => e.stopPropagation()}>
                             <input
                                 type="checkbox"
                                 class="checkbox checkbox-sm"
@@ -576,17 +581,38 @@
                                     );
                                 }} />
                         </td>
-                        <td class="text-sm line-clamp-1">
-                            {departmentNameForUser(m.pairing?.mentor?.uuid, deptMaps)}
+                        <td class="text-sm hidden md:block md:col-span-3 lg:col-span-3">
+                            <span class="line-clamp-1">
+                                {departmentNameForUser(m.pairing?.mentee?.uuid, deptMaps)}
+                            </span>
                         </td>
-                        <td>
+                        <td class="col-span-3 md:col-span-2 lg:col-span-3">
                             <span class="flex gap-2 items-center">
-                                <UserIcon
-                                    uuid={m.pairing?.mentor?.uuid}
-                                    text={m.pairing?.mentor?.name}
-                                    width={28}
-                                    height={28} />
-                                <span class="line-clamp-1">{m.pairing?.mentor?.name}</span>
+                                <span class="hidden sm:inline-flex shrink-0">
+                                    <UserIcon
+                                        uuid={m.pairing?.mentee?.uuid}
+                                        text={m.pairing?.mentee?.name}
+                                        width={28}
+                                        height={28} />
+                                </span>
+                                <span class="line-clamp-1 min-w-0">{m.pairing?.mentee?.name}</span>
+                                {#if m.pairing?.mentee?.deleted}
+                                    <UserStatusBadge status={"deleted"} badgeCss="shrinkg-0" />
+                                {:else if m.pairing?.mentee?.suspended}
+                                    <UserStatusBadge status={"suspended"} badgeCss="shrinkg-0" />
+                                {/if}
+                            </span>
+                        </td>
+                        <td class="col-span-3 md:col-span-2 lg:col-span-3">
+                            <span class="flex gap-2 items-center">
+                                <span class="hidden sm:inline-flex shrink-0">
+                                    <UserIcon
+                                        uuid={m.pairing?.mentor?.uuid}
+                                        text={m.pairing?.mentor?.name}
+                                        width={28}
+                                        height={28} />
+                                </span>
+                                <span class="line-clamp-1 min-w-0">{m.pairing?.mentor?.name}</span>
                                 {#if m.pairing?.mentor?.deleted}
                                     <UserStatusBadge status={"deleted"} badgeCss="shrinkg-0" />
                                 {:else if m.pairing?.mentor?.suspended}
@@ -594,31 +620,19 @@
                                 {/if}
                             </span>
                         </td>
-                        <td class="text-sm line-clamp-1 hidden md:block">
-                            {departmentNameForUser(m.pairing?.mentee?.uuid, deptMaps)}
+                        <td class="hidden lg:block lg:col-span-2">
+                            <span class="line-clamp-1">{m.template?.title || "-"}</span>
                         </td>
-                        <td>
-                            <span class="flex gap-2 items-center">
-                                <UserIcon
-                                    uuid={m.pairing?.mentee?.uuid}
-                                    text={m.pairing?.mentee?.name}
-                                    width={28}
-                                    height={28} />
-                                <span class="line-clamp-1">{m.pairing?.mentee?.name}</span>
-                                {#if m.pairing?.mentor?.deleted}
-                                    <UserStatusBadge status={"deleted"} badgeCss="shrinkg-0" />
-                                {/if}
-                            </span>
-                        </td>
-                        <td class="hidden md:block">{m.template?.title || "-"}</td>
-                        <td>
-                            <span class="badge badge-sm {statusBadge(m.status)}">
+                        <td class="col-span-1">
+                            <span class="badge badge-sm whitespace-nowrap {statusBadge(m.status)}">
                                 {statusLabel(m.status)}
                             </span>
                         </td>
-                        <td class="whitespace-nowrap">{meetingListDateLabel(m)}</td>
-                        <td>
-                            <ChevronRight />
+                        <td class="col-span-3 md:col-span-2 lg:col-span-2 text-sm">
+                            <span class="line-clamp-1">{meetingListDateLabel(m)}</span>
+                        </td>
+                        <td class="col-span-1 flex justify-end">
+                            <ChevronRight aria-hidden="true" />
                         </td>
                     </tr>
                 {/each}

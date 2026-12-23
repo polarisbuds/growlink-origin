@@ -500,9 +500,9 @@
                         )} />
             </th>
             <th class="font-semibold">部署</th>
-            <th class="font-semibold">メンター</th>
-            <th class="font-semibold">部署</th>
             <th class="font-semibold">メンティ</th>
+            <th class="font-semibold">部署</th>
+            <th class="font-semibold">メンター</th>
             <th class="font-semibold">チーム</th>
         </tr>
     </thead>
@@ -523,19 +523,6 @@
                             togglePair(row, (e.currentTarget as HTMLInputElement).checked)} />
                 </td>
                 <td class="text-sm">
-                    {departmentNameForUser(row.mentorUserUuid, deptMaps)}
-                </td>
-                <td>
-                    <span class="flex gap-2 items-center">
-                        <UserIcon
-                            uuid={row.mentorUserUuid}
-                            text={row.mentorName}
-                            width={28}
-                            height={28} />
-                        {row.mentorName}
-                    </span>
-                </td>
-                <td class="text-sm">
                     {departmentNameForUser(row.menteeUserUuid, deptMaps)}
                 </td>
                 <td>
@@ -546,6 +533,19 @@
                             width={28}
                             height={28} />
                         {row.menteeName}
+                    </span>
+                </td>
+                <td class="text-sm">
+                    {departmentNameForUser(row.mentorUserUuid, deptMaps)}
+                </td>
+                <td>
+                    <span class="flex gap-2 items-center">
+                        <UserIcon
+                            uuid={row.mentorUserUuid}
+                            text={row.mentorName}
+                            width={28}
+                            height={28} />
+                        {row.mentorName}
                     </span>
                 </td>
                 <td class="text-sm">

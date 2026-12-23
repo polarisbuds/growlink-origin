@@ -109,8 +109,8 @@
                 <table class="table table-sm">
                     <thead>
                         <tr class="border-b border-base-300">
-                            <th>メンター</th>
                             <th>メンティ</th>
+                            <th>メンター</th>
                             <th>実施日</th>
                             <th>ステータス</th>
                         </tr>
@@ -118,25 +118,6 @@
                     <tbody>
                         {#each pageRows as row, idx (row.mentorName + row.menteeName + row.implementedAt + row.status + idx)}
                             <tr class="border-b border-base-200/80">
-                                <td>
-                                    <div class="flex items-center gap-2">
-                                        <UserIcon
-                                            width={28}
-                                            height={28}
-                                            uuid={row.mentorUuid}
-                                            text={row.mentorName.slice(0, 1)} />
-                                        <span>{row.mentorName}</span>
-                                        {#if row.mentorIsDeleted}
-                                            <UserStatusBadge
-                                                status={"deleted"}
-                                                badgeCss="shrink-0" />
-                                        {:else if row.mentorIsSuspended}
-                                            <UserStatusBadge
-                                                status={"suspended"}
-                                                badgeCss="shrink-0" />
-                                        {/if}
-                                    </div>
-                                </td>
                                 <td>
                                     <div class="flex items-center gap-2">
                                         <UserIcon
@@ -150,6 +131,25 @@
                                                 status={"deleted"}
                                                 badgeCss="shrink-0" />
                                         {:else if row.menteeIsSuspended}
+                                            <UserStatusBadge
+                                                status={"suspended"}
+                                                badgeCss="shrink-0" />
+                                        {/if}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="flex items-center gap-2">
+                                        <UserIcon
+                                            width={28}
+                                            height={28}
+                                            uuid={row.mentorUuid}
+                                            text={row.mentorName.slice(0, 1)} />
+                                        <span>{row.mentorName}</span>
+                                        {#if row.mentorIsDeleted}
+                                            <UserStatusBadge
+                                                status={"deleted"}
+                                                badgeCss="shrink-0" />
+                                        {:else if row.mentorIsSuspended}
                                             <UserStatusBadge
                                                 status={"suspended"}
                                                 badgeCss="shrink-0" />
