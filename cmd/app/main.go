@@ -19,6 +19,7 @@ import (
 	meeting_mng_usecase "growlink/internal/application/usecase/management_usecase/meeting_management_usecase"
 	"growlink/internal/application/usecase/management_usecase/org_admin_usecase"
 	pairing_mng_usecase "growlink/internal/application/usecase/management_usecase/pairing_management_usecase"
+	periodic_meeting_ignore_usecase "growlink/internal/application/usecase/management_usecase/periodic_meeting_ignore_usecase"
 	progress_mng_usecase "growlink/internal/application/usecase/management_usecase/progress_management_usecase"
 	"growlink/internal/application/usecase/management_usecase/remind_settings_usecase"
 	"growlink/internal/application/usecase/management_usecase/role_admin_usecase"
@@ -125,6 +126,7 @@ func main() {
 	roleRepo := repository.NewRoleRepository(ctx, db)
 	systemSettingsRepo := repository.NewSystemSettingsRepository(ctx, db)
 	lineWorksMessageSettingRepo := repository.NewLineWorksMessageSettingRepository(ctx, db)
+	periodicMeetingIgnoreRepo := repository.NewPeriodicaryCreateMeetingIgnoreSettingRepository(ctx, db)
 	healthcheckRepo, err := repository.NewHealthcheckRepository(ctx, db)
 	if err != nil {
 		slog.Error("Healthcheck用のリポジトリが起動できませんでした", "err", err.Error())
@@ -217,6 +219,10 @@ func main() {
 		RemindSettings:    remind_settings_usecase.NewRemindSettings(systemSettingsRepo),
 		LineWorksMessages: line_works_messages_usecase.NewLineWorksMessages(lineWorksMessageSettingRepo),
 		RoleAdmin:         role_admin_usecase.NewRoleAdmin(roleRepo),
+		PeriodicMeetingIgnore: periodic_meeting_ignore_usecase.NewPeriodicMeetingIgnore(
+			periodicMeetingIgnoreRepo,
+			userRepo,
+		),
 	}
 
 	planningAccess := planning_usecase.NewPlanningAccessUsecase(

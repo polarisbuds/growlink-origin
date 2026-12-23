@@ -8,6 +8,7 @@ import (
 	"growlink/internal/application/usecase/lineworks_usecase"
 	line_works_messages_usecase "growlink/internal/application/usecase/management_usecase/line_works_messages_usecase"
 	org_admin_usecase "growlink/internal/application/usecase/management_usecase/org_admin_usecase"
+	periodic_meeting_ignore_usecase "growlink/internal/application/usecase/management_usecase/periodic_meeting_ignore_usecase"
 	remind_settings_usecase "growlink/internal/application/usecase/management_usecase/remind_settings_usecase"
 	role_admin_usecase "growlink/internal/application/usecase/management_usecase/role_admin_usecase"
 	user_admin_usecase "growlink/internal/application/usecase/management_usecase/user_admin_usecase"
@@ -379,6 +380,44 @@ func (h *Handler) UpdateLineWorksMessages(c *echo.Context) error {
 	}
 	if err := h.deps.Management.LineWorksMessages.Update(claims.UserID, req); err != nil {
 		return writeAPIErrorFromErr(c, http.StatusBadRequest, err, MsgInvalidInput)
+	}
+	return c.JSON(http.StatusOK, map[string]string{"ok": "true"})
+}
+
+func (h *Handler) ListPeriodicMeetingIgnores(c *echo.Context) error {
+	rows, err := h.deps.Management.PeriodicMeetingIgnore.List()
+	if err != nil {
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
+	}
+	return c.JSON(http.StatusOK, map[string]any{"items": rows})
+}
+
+func (h *Handler) CreatePeriodicMeetingIgnore(c *echo.Context) error {
+	claims := authctx.Claims(c)
+	if claims == nil {
+		return writeAPIError(c, http.StatusUnauthorized, MsgUnauthorized)
+	}
+	var req periodic_meeting_ignore_usecase.CreateIgnoreSettingInput
+	if err := c.Bind(&req); err != nil {
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidInput)
+	}
+	row, err := h.deps.Management.PeriodicMeetingIgnore.Create(claims.UserID, req)
+	if err != nil {
+		return writeAPIErrorFromErr(c, http.StatusBadRequest, err, MsgInvalidInput)
+	}
+	return c.JSON(http.StatusCreated, row)
+}
+
+func (h *Handler) DeletePeriodicMeetingIgnore(c *echo.Context) error {
+	id, err := uuid.Parse(c.Param("uuid"))
+	if err != nil {
+		return writeAPIError(c, http.StatusBadRequest, MsgInvalidUUID)
+	}
+	if err := h.deps.Management.PeriodicMeetingIgnore.DeleteByUUID(id); err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return writeAPIError(c, http.StatusNotFound, MsgNotFound)
+		}
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
 	return c.JSON(http.StatusOK, map[string]string{"ok": "true"})
 }
