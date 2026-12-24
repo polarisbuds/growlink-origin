@@ -3,11 +3,18 @@
     import { goto } from "$app/navigation";
     import { page } from "$app/state";
     import { withBase } from "#lib/path";
-    import { Users, Bell, Briefcase, UserGroup, BuildingComplex } from "@lucide/svelte";
+    import {
+        Users,
+        Bell,
+        Briefcase,
+        UserGroup,
+        BuildingComplex,
+        ShieldCogCorner,
+    } from "@lucide/svelte";
     import UsersPanel from "./Users.svelte";
     import Departments from "./Departments.svelte";
     import Roles from "./Roles.svelte";
-    import Notifies from "./Notifies.svelte";
+    import Settings from "./Settings.svelte";
     import Pairings from "./Pairings.svelte";
     import {
         loadAllUsers,
@@ -30,9 +37,9 @@
     import type { PlanningDirectoryUser } from "#lib/planning-directory";
     import { expandUserPairings, type PairingListItem } from "#lib/pairing-helpers";
 
-    type ManagementTab = "users" | "departments" | "roles" | "remind" | "pairings";
+    type ManagementTab = "users" | "departments" | "roles" | "settings" | "pairings";
 
-    const TAB_VALUES: ManagementTab[] = ["users", "departments", "roles", "remind", "pairings"];
+    const TAB_VALUES: ManagementTab[] = ["users", "departments", "roles", "settings", "pairings"];
 
     function tabFromSearch(search: string): ManagementTab {
         const value = new URLSearchParams(search).get("tab");
@@ -92,7 +99,7 @@
     let lineWorksMessages = $state<LineWorksMessageRow[]>([]);
     let lineWorksMessageTab = $state("");
     let periodicMeetingIgnores = $state<PeriodicMeetingIgnoreRow[]>([]);
-    let notifiesLoading = $state(true);
+    let systemSettingsLoading = $state(true);
 
     let directoryUsers = $state<PlanningDirectoryUser[]>([]);
     let departments = $state<Dept[]>([]);
@@ -138,8 +145,8 @@
         rolesLoading = false;
     }
 
-    async function loadInitialNotifies() {
-        notifiesLoading = true;
+    async function loadInitialSystemSettings() {
+        systemSettingsLoading = true;
         const [remindData, messages, ignores] = await Promise.all([
             loadRemind(),
             loadLineWorksMessages(),
@@ -154,7 +161,7 @@
             lineWorksMessageTab = messages[0]?.uuid ?? "";
         }
         periodicMeetingIgnores = ignores;
-        notifiesLoading = false;
+        systemSettingsLoading = false;
     }
 
     async function loadInitialPairings() {
@@ -183,7 +190,7 @@
             loadSharedUserOrgData(),
             loadInitialUserListPage(),
             loadInitialRoles(),
-            loadInitialNotifies(),
+            loadInitialSystemSettings(),
             loadInitialPairings(),
         ]);
     });
@@ -192,7 +199,9 @@
 <svelte:head><title>管理 - Growlink</title></svelte:head>
 
 <h1 class="font-display text-2xl font-semibold">管理</h1>
-<p class="mt-1 text-sm text-base-content/60">ユーザ・組織・通知・役職名の設定を行います</p>
+<p class="mt-1 text-sm text-base-content/60">
+    ユーザ・組織・ペア・役職名・通知・月次自動作成の設定を行います
+</p>
 
 <div role="tablist" class="tabs tabs-border mt-6 max-w-4xl">
     <button
@@ -209,7 +218,7 @@
         class="tab gap-2 flex-1"
         class:tab-active={tab === "pairings"}
         onclick={() => switchTab("pairings")}>
-        <UserGroup class="h-4 w-4" />ペア
+        <UserGroup class="h-4 w-4" />ペア一覧
     </button>
     <button
         type="button"
@@ -231,9 +240,9 @@
         type="button"
         role="tab"
         class="tab gap-2 flex-1"
-        class:tab-active={tab === "remind"}
-        onclick={() => switchTab("remind")}>
-        <Bell class="h-4 w-4" />通知
+        class:tab-active={tab === "settings"}
+        onclick={() => switchTab("settings")}>
+        <ShieldCogCorner class="h-4 w-4" />システム設定
     </button>
 </div>
 
@@ -253,14 +262,14 @@
 {#if tab === "roles"}
     <Roles bind:roles bind:options bind:rolesLoading />
 {/if}
-{#if tab === "remind"}
-    <Notifies
+{#if tab === "settings"}
+    <Settings
         bind:remind
         bind:remindWeekdaySelectedUuids
         bind:lineWorksMessages
         bind:lineWorksMessageTab
         bind:periodicMeetingIgnores
-        bind:notifiesLoading />
+        bind:notifiesLoading={systemSettingsLoading} />
 {/if}
 {#if tab === "pairings"}
     <Pairings

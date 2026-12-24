@@ -10,6 +10,8 @@ import (
 	"growlink/internal/domain/entity"
 	repository_interface "growlink/internal/domain/interface/repository"
 	logutils "growlink/internal/shared/logUtils"
+
+	"golang.org/x/sync/errgroup"
 )
 
 type MeetingListUsecase struct {
@@ -115,9 +117,16 @@ func (uc *MeetingListUsecase) ListInvolvedMeetings(userID uint, target string) (
 	}
 
 	pairingIDs := make([]uint, len(pairings))
-	for idx, pairing := range pairings {
-		pairingIDs[idx] = pairing.ID
+	var cnt int
+	for idx := range pairings {
+		pairing := &pairings[idx]
+		if !pairing.IsActive() {
+			continue
+		}
+		pairingIDs[cnt] = pairing.ID
+		cnt++
 	}
+	pairingIDs = pairingIDs[:cnt]
 
 	meetings, err := uc.meetingRepo.GetByPairingIDs(pairingIDs)
 	if err != nil {
@@ -137,29 +146,50 @@ func (uc *MeetingListUsecase) ListSharedMeetings(userID uint) (ret0 []outputmode
 	defer func() {
 		done(err)
 	}()
-	involved, err := uc.ListInvolvedMeetings(userID, "all")
-	if err != nil {
-		return nil, err
-	}
-	exclude := make(map[uint]struct{}, len(involved))
-	for _, m := range involved {
-		exclude[m.ID] = struct{}{}
-	}
 
-	meetingIDs, err := uc.meetingRepo.GetMeetingIDsBySharerUserID(userID)
-	if err != nil {
-		return nil, fmt.Errorf("共有ミーティングの取得に失敗しました: %w", err)
-	}
-	meetings, err := uc.meetingRepo.GetByIDs(meetingIDs)
-	if err != nil {
-		return nil, fmt.Errorf("ミーティングの検索に失敗しました: %w", err)
-	}
-	shared := make([]outputmodel.MeetingOutput, len(meetings))
-	for idx, meeting := range meetings {
-		shared[idx] = converter.MeetingEntityToOutput(meeting)
+	group, _ := errgroup.WithContext(context.Background())
+
+	var shared []outputmodel.MeetingOutput
+	group.Go(func() error {
+		meetingIDs, err := uc.meetingRepo.GetMeetingIDsBySharerUserID(userID)
+		if err != nil {
+			return fmt.Errorf("共有ミーティングの取得に失敗しました: %w", err)
+		}
+		meetings, err := uc.meetingRepo.GetByIDs(meetingIDs)
+		if err != nil {
+			return fmt.Errorf("ミーティングの検索に失敗しました: %w", err)
+		}
+		buf := make([]outputmodel.MeetingOutput, len(meetings))
+		var cnt int
+		for _, meeting := range meetings {
+			if meeting.Pairing != nil && !meeting.Pairing.IsActive() {
+				continue
+			}
+			buf[cnt] = converter.MeetingEntityToOutput(meeting)
+			cnt++
+		}
+		shared = buf[:cnt]
+		return nil
+	})
+
+	exclude := map[uint]struct{}{}
+	group.Go(func() error {
+		involved, err := uc.ListInvolvedMeetings(userID, "all")
+		if err != nil {
+			return err
+		}
+		for _, m := range involved {
+			exclude[m.ID] = struct{}{}
+		}
+		return nil
+	})
+
+	if err := group.Wait(); err != nil {
+		return nil, fmt.Errorf("共有された1on1の取得に失敗しました: %w", err)
 	}
 
 	filtered := make([]outputmodel.MeetingOutput, 0, len(shared))
+
 	for _, m := range shared {
 		if _, skip := exclude[m.ID]; skip {
 			continue

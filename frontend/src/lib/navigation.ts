@@ -1,5 +1,4 @@
 import {
-    Bell,
     Briefcase,
     BuildingComplex,
     CalendarDays,
@@ -9,6 +8,7 @@ import {
     ScrollText,
     Settings,
     Shield,
+    ShieldCogCorner,
     UserGroup,
     Users,
 } from "@lucide/svelte";
@@ -21,9 +21,11 @@ function planningTab(search: string, pathname: string): "meetings" | "templates"
     return "meetings";
 }
 
-function managementTab(search: string): "users" | "pairings" | "departments" | "roles" | "remind" {
+function managementTab(
+    search: string,
+): "users" | "pairings" | "departments" | "roles" | "settings" {
     const tab = new URLSearchParams(search).get("tab");
-    const valid = ["users", "pairings", "departments", "roles", "remind"] as const;
+    const valid = ["users", "pairings", "departments", "roles", "settings"] as const;
     if (tab && (valid as readonly string[]).includes(tab)) {
         return tab as (typeof valid)[number];
     }
@@ -96,10 +98,10 @@ export function buildNavigation(pathname: string, me: AvatarMe, search = ""): Na
                     active: managementActive && managementTabValue === "roles",
                 },
                 {
-                    href: "/management?tab=remind",
-                    label: "通知",
-                    icon: Bell,
-                    active: managementActive && managementTabValue === "remind",
+                    href: "/management?tab=settings",
+                    label: "システム設定",
+                    icon: ShieldCogCorner,
+                    active: managementActive && managementTabValue === "settings",
                 },
             ],
         });

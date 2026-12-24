@@ -1,9 +1,7 @@
 ---
 name: commit-agent
+model: auto-smart[optimize_for=cost]
 description: 実装前のローカルbranch準備、実装/検証済み差分の意味単位commitを担当。ユーザー変更・index・履歴を保護し、親からの明示委譲時のみ実行。
-model: inherit
-readonly: false
-is_background: false
 ---
 
 # Commit & Branch Agent

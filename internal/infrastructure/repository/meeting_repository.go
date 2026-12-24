@@ -292,8 +292,8 @@ func (repo *MeetingRepository) GetMeetingIDsBySharerUserID(userID uint) (ret0 []
 		return nil, fmt.Errorf("ミーティング共有者の取得に失敗しました: %w", err)
 	}
 	ids := make([]uint, len(sharers))
-	for idx, s := range sharers {
-		ids[idx] = s.MeetingID
+	for idx := range sharers {
+		ids[idx] = sharers[idx].MeetingID
 	}
 	return ids, nil
 }

@@ -438,7 +438,7 @@ func TestEmbedMessageTemplateUsesBasePathInProduct(t *testing.T) {
 	uc := New(nil, nil, nil, nil)
 
 	got := uc.embededdingMessageTemplate(URL, claims, meeting, pairing, true)
-	want := "https://app.example/growlink/meeting/" + meeting.UUID.String() + " "
+	want := "https://app.example/growlink/meetings/" + meeting.UUID.String() + " "
 	if got != want {
 		t.Fatalf("got %q want %q", got, want)
 	}
@@ -463,7 +463,7 @@ func TestSendSubmitEmbedsTemplate(t *testing.T) {
 	if err := uc.SendSubmitMsg(context.Background(), claims, meeting.UUID); err != nil {
 		t.Fatal(err)
 	}
-	want := "更新者 メンティー花子 2026/03/15 https://app.example/meeting/" + meeting.UUID.String() + " "
+	want := "更新者 メンティー花子 2026/03/15 https://app.example/meetings/" + meeting.UUID.String() + " "
 	if sender.lastText() != want {
 		t.Fatalf("text=%q", sender.lastText())
 	}

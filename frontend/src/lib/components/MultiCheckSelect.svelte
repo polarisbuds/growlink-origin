@@ -117,7 +117,7 @@
         aria-expanded={open}
         onclick={() => (open = !open)}>
         <span
-            class="truncate line-clamp-1 {selectedUuids.length === 0
+            class="truncate whitespace-pre-wrap! line-clamp-1 {selectedUuids.length === 0
                 ? 'text-base-content/50'
                 : ''}">
             {summaryLabel}

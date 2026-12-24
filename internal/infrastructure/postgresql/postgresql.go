@@ -48,6 +48,10 @@ func NewPostgresqlDB(dsn string) (*gorm.DB, error) {
 		return nil, err
 	}
 
+	if err := migrateLineWorksSubmitAndNotConductedKinds(db); err != nil {
+		return nil, err
+	}
+
 	if err := backfillLineWorksMessageKind(db); err != nil {
 		return nil, err
 	}
@@ -248,6 +252,76 @@ var lineWorksDefaultKinds = []valueobject.LineWorksMessageKind{
 	valueobject.LineWorksMessageKindCreateMeetingByAuto,
 	valueobject.LineWorksMessageKindSetImplementDate,
 	valueobject.LineWorksMessageKindClearImplementDate,
+}
+
+// migrateLineWorksSubmitAndNotConductedKinds は提出=3 / 未実施=2 だった既存行を、
+// 提出=2 / 未実施=3 へ入れ替える。既に新番号なら何もしない。
+func migrateLineWorksSubmitAndNotConductedKinds(db *gorm.DB) error {
+	if !db.Migrator().HasTable("line_works_message_settings") {
+		return nil
+	}
+	if !db.Migrator().HasColumn("line_works_message_settings", "kind") {
+		return nil
+	}
+	return db.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Exec(`LOCK TABLE line_works_message_settings IN SHARE ROW EXCLUSIVE MODE`).Error; err != nil {
+			return fmt.Errorf("LINE WORKS通知設定テーブルのロックに失敗しました: %w", err)
+		}
+		needsSwap, err := lineWorksSubmitAndNotConductedKindsNeedSwap(tx)
+		if err != nil {
+			return err
+		}
+		if !needsSwap {
+			return nil
+		}
+		return swapLineWorksSubmitAndNotConductedKinds(tx)
+	})
+}
+
+func lineWorksSubmitAndNotConductedKindsNeedSwap(db *gorm.DB) (bool, error) {
+	const (
+		oldNotConductedKind = 2
+		oldSubmitKind       = 3
+	)
+	var count int64
+	if err := db.Model(&entity.LineWorksMessageSetting{}).
+		Where("(title = ? AND kind = ?) OR (title = ? AND kind = ?)",
+			valueobject.LineWorksMessageKindSubmit.DefaultTitle(), oldSubmitKind,
+			valueobject.LineWorksMessageKindNotConducted.DefaultTitle(), oldNotConductedKind,
+		).
+		Count(&count).Error; err != nil {
+		return false, fmt.Errorf("LINE WORKS通知種別の互換確認に失敗しました: %w", err)
+	}
+	return count > 0, nil
+}
+
+func swapLineWorksSubmitAndNotConductedKinds(tx *gorm.DB) error {
+	const (
+		swapTempKind        = -1
+		oldNotConductedKind = 2
+		oldSubmitKind       = 3
+	)
+	submitTitle := valueobject.LineWorksMessageKindSubmit.DefaultTitle()
+	notConductedTitle := valueobject.LineWorksMessageKindNotConducted.DefaultTitle()
+	if err := tx.Exec(
+		`UPDATE line_works_message_settings SET kind = ? WHERE title = ? AND kind = ?`,
+		swapTempKind, notConductedTitle, oldNotConductedKind,
+	).Error; err != nil {
+		return fmt.Errorf("LINE WORKS通知種別の一時退避に失敗しました: %w", err)
+	}
+	if err := tx.Exec(
+		`UPDATE line_works_message_settings SET kind = ? WHERE title = ? AND kind = ?`,
+		valueobject.LineWorksMessageKindSubmit, submitTitle, oldSubmitKind,
+	).Error; err != nil {
+		return fmt.Errorf("LINE WORKS提出通知種別の移行に失敗しました: %w", err)
+	}
+	if err := tx.Exec(
+		`UPDATE line_works_message_settings SET kind = ? WHERE title = ? AND kind = ?`,
+		valueobject.LineWorksMessageKindNotConducted, notConductedTitle, swapTempKind,
+	).Error; err != nil {
+		return fmt.Errorf("LINE WORKS未実施通知種別の移行に失敗しました: %w", err)
+	}
+	return nil
 }
 
 func backfillLineWorksMessageKind(db *gorm.DB) error {

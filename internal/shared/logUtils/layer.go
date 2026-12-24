@@ -82,7 +82,7 @@ func RequestIdentityAttrs(operatorUUID, path, resourceUUID, departmentUUIDs, tar
 
 func resourceUUIDAttr(path, resourceUUID, targetKind string) slog.Attr {
 	switch {
-	case strings.Contains(path, "/meetings/") || strings.Contains(path, "/meeting/"):
+	case strings.Contains(path, "/meetings/"):
 		return slog.String("meeting_uuid", resourceUUID)
 	case strings.Contains(path, "/pairings/"):
 		return slog.String("pairing_uuid", resourceUUID)

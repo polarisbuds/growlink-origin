@@ -22,15 +22,11 @@ declare module "svelte/elements" {
             locale?: string;
             "first-day-of-week"?: number;
             "show-outside-days"?: boolean;
+            "focused-date"?: string;
+            onpagechange?: (event: CustomEvent<{ start: Date; end: Date }>) => void;
         };
         "calendar-month": import("svelte/elements").HTMLAttributes<HTMLElement> & {
             offset?: number;
-        };
-        "calendar-select-year": import("svelte/elements").HTMLAttributes<HTMLElement> & {
-            "max-years"?: number;
-        };
-        "calendar-select-month": import("svelte/elements").HTMLAttributes<HTMLElement> & {
-            "format-month"?: string;
         };
     }
 }

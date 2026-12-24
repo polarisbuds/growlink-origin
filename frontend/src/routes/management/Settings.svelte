@@ -98,7 +98,11 @@
     let calendarViewOpen = $state(false);
     let calendarViewMounted = $state(false);
     let calendarViewUnmountTimer: ReturnType<typeof setTimeout> | null = null;
+    let createIgnoreMounted = $state(false);
+    let createIgnoreUnmountTimer: ReturnType<typeof setTimeout> | null = null;
     let calendarViewCal = $state<CallyRangeEl | null>(null);
+    let calendarViewYearMonth = $state("");
+    let createIgnoreYearMonth = $state("");
     let createIgnoreOpen = $state(false);
     let createIgnoreCal = $state<CallyRangeEl | null>(null);
     let createIgnoreRange = $state("");
@@ -321,6 +325,86 @@
         return `${y}-${m}-${d}`;
     }
 
+    const CALENDAR_SELECT_YEARS = 5;
+
+    function tokyoYearMonthNow(): string {
+        return tokyoYmdFromISO(new Date().toISOString()).slice(0, 7);
+    }
+
+    function parseYearMonth(ym: string): { year: number; month: number } {
+        const [y, m] = ym.split("-");
+        return { year: Number(y), month: Number(m) };
+    }
+
+    function calendarYearOptions(anchorYm: string): number[] {
+        const anchorYear = parseYearMonth(anchorYm).year;
+        const half = Math.floor(CALENDAR_SELECT_YEARS / 2);
+        const years: number[] = [];
+        for (let idx = 0; idx < CALENDAR_SELECT_YEARS; idx++) {
+            years.push(anchorYear - half + idx);
+        }
+        return years;
+    }
+
+    const calendarMonthOptions = Array.from({ length: 12 }, (_, idx) => idx + 1);
+
+    function yearMonthFocusedDate(ym: string): string {
+        return `${ym}-01`;
+    }
+
+    type CallyPageChangeDetail = { start: Date; end: Date };
+
+    function syncYearMonthFromPageChange(
+        detail: CallyPageChangeDetail,
+        setYm: (ym: string) => void,
+        currentYm: string,
+    ) {
+        const ym = calendarDayYmd(detail.start).slice(0, 7);
+        if (ym !== currentYm) setYm(ym);
+    }
+
+    function setCalendarViewYearMonth(ym: string) {
+        calendarViewYearMonth = ym;
+    }
+
+    function setCreateIgnoreYearMonth(ym: string) {
+        createIgnoreYearMonth = ym;
+    }
+
+    function onCalendarViewPageChange(e: Event) {
+        const detail = (e as CustomEvent<CallyPageChangeDetail>).detail;
+        syncYearMonthFromPageChange(detail, setCalendarViewYearMonth, calendarViewYearMonth);
+    }
+
+    function onCreateIgnorePageChange(e: Event) {
+        const detail = (e as CustomEvent<CallyPageChangeDetail>).detail;
+        syncYearMonthFromPageChange(detail, setCreateIgnoreYearMonth, createIgnoreYearMonth);
+    }
+
+    function onCalendarViewYearSelect(e: Event) {
+        const year = Number((e.currentTarget as HTMLSelectElement).value);
+        const { month } = parseYearMonth(calendarViewYearMonth);
+        setCalendarViewYearMonth(`${year}-${String(month).padStart(2, "0")}`);
+    }
+
+    function onCalendarViewMonthSelect(e: Event) {
+        const month = Number((e.currentTarget as HTMLSelectElement).value);
+        const { year } = parseYearMonth(calendarViewYearMonth);
+        setCalendarViewYearMonth(`${year}-${String(month).padStart(2, "0")}`);
+    }
+
+    function onCreateIgnoreYearSelect(e: Event) {
+        const year = Number((e.currentTarget as HTMLSelectElement).value);
+        const { month } = parseYearMonth(createIgnoreYearMonth);
+        setCreateIgnoreYearMonth(`${year}-${String(month).padStart(2, "0")}`);
+    }
+
+    function onCreateIgnoreMonthSelect(e: Event) {
+        const month = Number((e.currentTarget as HTMLSelectElement).value);
+        const { year } = parseYearMonth(createIgnoreYearMonth);
+        setCreateIgnoreYearMonth(`${year}-${String(month).padStart(2, "0")}`);
+    }
+
     function existingIgnoreYmdRanges() {
         return periodicMeetingIgnores.map((row) => ({
             from: tokyoYmdFromISO(row.ignoredAtFrom),
@@ -366,18 +450,23 @@
 
     $effect(() => {
         if (!calendarViewMounted) return;
+        calendarViewYearMonth;
         periodicMeetingIgnores;
         applyIgnoredRangesToCalendar(calendarViewCal);
     });
 
     $effect(() => {
-        if (!createIgnoreOpen) return;
+        if (!createIgnoreMounted) return;
+        createIgnoreYearMonth;
         periodicMeetingIgnores;
         applyCreateIgnoredRangesToCalendar(createIgnoreCal);
     });
 
     $effect(() => {
-        return () => clearCalendarViewUnmountTimer();
+        return () => {
+            clearCalendarViewUnmountTimer();
+            clearCreateIgnoreUnmountTimer();
+        };
     });
 
     function clearCalendarViewUnmountTimer() {
@@ -388,6 +477,7 @@
 
     function openCalendarView() {
         clearCalendarViewUnmountTimer();
+        calendarViewYearMonth = tokyoYearMonthNow();
         calendarViewMounted = true;
         calendarViewOpen = true;
     }
@@ -409,16 +499,34 @@
         }, MODAL_CLOSE_MS);
     }
 
+    function clearCreateIgnoreUnmountTimer() {
+        if (createIgnoreUnmountTimer === null) return;
+        clearTimeout(createIgnoreUnmountTimer);
+        createIgnoreUnmountTimer = null;
+    }
+
     function openCreateIgnore() {
         if (createIgnoreSaving) return;
+        clearCreateIgnoreUnmountTimer();
         createIgnoreRange = "";
         createIgnoreDescription = "";
+        createIgnoreYearMonth = tokyoYearMonthNow();
+        createIgnoreMounted = true;
         createIgnoreOpen = true;
+    }
+
+    function hideCreateIgnore() {
+        createIgnoreOpen = false;
+        clearCreateIgnoreUnmountTimer();
+        createIgnoreUnmountTimer = setTimeout(() => {
+            createIgnoreMounted = false;
+            createIgnoreUnmountTimer = null;
+        }, MODAL_CLOSE_MS);
     }
 
     function closeCreateIgnore() {
         if (createIgnoreSaving) return;
-        createIgnoreOpen = false;
+        hideCreateIgnore();
     }
 
     function onCreateRangeChange(e: Event) {
@@ -445,7 +553,7 @@
             });
             const rows = await loadPeriodicMeetingIgnores();
             periodicMeetingIgnores = rows;
-            createIgnoreOpen = false;
+            hideCreateIgnore();
             showToast("除外期間を追加しました");
         } catch (e) {
             showToast(apiErrorMessage(e, "除外期間の追加に失敗しました"), "error");
@@ -506,7 +614,7 @@
             class:tab-active={remindSection === "send"}
             onclick={() => (remindSection = "send")}>
             <Send class="size-4 shrink-0" aria-hidden="true" />
-            送信設定
+            リマインド送信
         </button>
         <button
             type="button"
@@ -515,7 +623,7 @@
             class:tab-active={remindSection === "messages"}
             onclick={() => (remindSection = "messages")}>
             <MessageSquareText class="size-4 shrink-0" aria-hidden="true" />
-            通知文
+            LINE WORKS通知文
         </button>
         <button
             type="button"
@@ -524,7 +632,7 @@
             class:tab-active={remindSection === "ignore"}
             onclick={() => (remindSection = "ignore")}>
             <CalendarOff class="size-4 shrink-0" aria-hidden="true" />
-            自動作成除外
+            月次面談作成(自動)
         </button>
     </div>
 
@@ -581,9 +689,9 @@
                     </div>
                 </div>
             {:else if remindSection === "messages"}
-                <div class="grid items-start gap-4 lg:grid-cols-5">
+                <div class="grid items-start gap-4 grid-cols-5 lg:grid-cols-6">
                     <div
-                        class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm lg:col-span-3">
+                        class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm col-span-3 lg:col-span-4">
                         <div role="tablist" class="tabs tabs-box bg-base-200/60 mb-4">
                             {#each lineWorksMessages as m (m.uuid)}
                                 <button
@@ -668,7 +776,7 @@
                         </div>
                     </div>
                     <div
-                        class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm h-full lg:col-span-2">
+                        class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm h-full col-span-2">
                         <div class="join">
                             <button
                                 type="button"
@@ -725,23 +833,23 @@
                     </div>
                 </div>
             {:else}
-                <div class="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm space-y-4">
-                    <div class="flex flex-wrap items-center justify-end gap-2">
-                        <button
-                            type="button"
-                            class="btn btn-outline gap-2"
-                            onclick={openCalendarView}>
-                            <CalendarDays class="h-4 w-4" aria-hidden="true" />
-                            カレンダーで確認
-                        </button>
-                        <button
-                            type="button"
-                            class="btn btn-primary gap-2"
-                            onclick={openCreateIgnore}>
-                            <Plus class="h-4 w-4" aria-hidden="true" />
-                            追加
-                        </button>
-                    </div>
+                <div class="flex flex-wrap items-center mb-4 justify-end gap-2">
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-outline gap-2"
+                        onclick={openCalendarView}>
+                        <CalendarDays class="h-4 w-4" aria-hidden="true" />
+                        カレンダーで確認
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-primary gap-2"
+                        onclick={openCreateIgnore}>
+                        <Plus class="h-4 w-4" aria-hidden="true" />
+                        追加
+                    </button>
+                </div>
+                <div class="rounded-3xl border border-base-300 bg-base-100 p-4 shadow-sm space-y-4">
                     {#if periodicMeetingIgnores.length === 0}
                         <p class="text-sm text-base-content/60">除外期間はまだありません。</p>
                     {:else}
@@ -806,40 +914,63 @@
 
 <dialog class="modal" class:modal-open={calendarViewOpen}>
     <div class="modal-box w-11/12 max-w-5xl">
-        <h3 class="font-bold text-lg">除外期間のカレンダー</h3>
+        <h3 class="font-bold text-lg">除外期間範囲カレンダー</h3>
         <p class="mt-1 text-sm text-base-content/60">
             登録済みの除外期間を2か月分のカレンダーで確認できます。
         </p>
         <div class="mt-4 overflow-x-auto">
             {#if calendarViewMounted}
-                <calendar-range
-                    bind:this={calendarViewCal}
-                    class="cally ignore-cal-range ignore-overview w-full min-w-[18rem] bg-base-100 border border-base-300 shadow-lg rounded-box p-4"
-                    months={2}
-                    locale="ja-JP"
-                    first-day-of-week={7}
-                    show-outside-days>
-                    <svg
-                        aria-label="前へ"
-                        class="fill-current size-4"
-                        slot="previous"
-                        viewBox="0 0 24 24">
-                        <path d="M15.75 19.5 8.25 12l7.5-7.5"></path>
-                    </svg>
-                    <svg
-                        aria-label="次へ"
-                        class="fill-current size-4"
-                        slot="next"
-                        viewBox="0 0 24 24">
-                        <path d="m8.25 4.5 7.5 7.5-7.5 7.5"></path>
-                    </svg>
-                    <div slot="heading" class="cally-ignore-heading">
-                        <calendar-select-year max-years={30}></calendar-select-year>
-                        <calendar-select-month format-month="short"></calendar-select-month>
-                    </div>
-                    <calendar-month></calendar-month>
-                    <calendar-month offset={1}></calendar-month>
-                </calendar-range>
+                {@const viewYm = parseYearMonth(calendarViewYearMonth)}
+                {#key calendarViewYearMonth}
+                    <calendar-range
+                        bind:this={calendarViewCal}
+                        class="cally ignore-cal-range ignore-overview w-full min-w-[18rem] bg-base-100 border border-base-300 shadow-lg rounded-box p-4"
+                        months={2}
+                        locale="ja-JP"
+                        first-day-of-week={7}
+                        show-outside-days
+                        focused-date={yearMonthFocusedDate(calendarViewYearMonth)}
+                        onpagechange={onCalendarViewPageChange}>
+                        <svg
+                            aria-label="前へ"
+                            class="fill-current size-4"
+                            slot="previous"
+                            viewBox="0 0 24 24">
+                            <path d="M15.75 19.5 8.25 12l7.5-7.5"></path>
+                        </svg>
+                        <svg
+                            aria-label="次へ"
+                            class="fill-current size-4"
+                            slot="next"
+                            viewBox="0 0 24 24">
+                            <path d="m8.25 4.5 7.5 7.5-7.5 7.5"></path>
+                        </svg>
+                        <div
+                            slot="heading"
+                            class="flex flex-row flex-nowrap items-center justify-center gap-4 w-full">
+                            <select
+                                class="select select-sm cursor-pointer w-auto min-w-28"
+                                aria-label="年"
+                                value={viewYm.year}
+                                onchange={onCalendarViewYearSelect}>
+                                {#each calendarYearOptions(calendarViewYearMonth) as y (y)}
+                                    <option value={y}>{y}年</option>
+                                {/each}
+                            </select>
+                            <select
+                                class="select select-sm cursor-pointer w-auto min-w-28"
+                                aria-label="月"
+                                value={viewYm.month}
+                                onchange={onCalendarViewMonthSelect}>
+                                {#each calendarMonthOptions as m (m)}
+                                    <option value={m}>{m}月</option>
+                                {/each}
+                            </select>
+                        </div>
+                        <calendar-month></calendar-month>
+                        <calendar-month offset={1}></calendar-month>
+                    </calendar-range>
+                {/key}
             {/if}
         </div>
         <div class="modal-action">
@@ -860,45 +991,71 @@
             カレンダーで開始日と終了日を選び、除外する理由を入力します。
         </p>
         <div class="mt-4">
-            {#if createIgnoreOpen}
-                <calendar-range
-                    bind:this={createIgnoreCal}
-                    class="cally ignore-cal-range ignore-overview w-full min-w-[18rem] bg-base-100 border border-base-300 shadow-lg rounded-box p-4"
-                    months={2}
-                    locale="ja-JP"
-                    first-day-of-week={7}
-                    show-outside-days
-                    value={createIgnoreRange}
-                    onchange={onCreateRangeChange}>
-                    <svg
-                        aria-label="前へ"
-                        class="fill-current size-4"
-                        slot="previous"
-                        viewBox="0 0 24 24">
-                        <path d="M15.75 19.5 8.25 12l7.5-7.5"></path>
-                    </svg>
-                    <svg
-                        aria-label="次へ"
-                        class="fill-current size-4"
-                        slot="next"
-                        viewBox="0 0 24 24">
-                        <path d="m8.25 4.5 7.5 7.5-7.5 7.5"></path>
-                    </svg>
-                    <div slot="heading" class="cally-ignore-heading">
-                        <calendar-select-year max-years={30}></calendar-select-year>
-                        <calendar-select-month format-month="short"></calendar-select-month>
-                    </div>
-                    <calendar-month></calendar-month>
-                    <calendar-month offset={1}></calendar-month>
-                </calendar-range>
+            {#if createIgnoreMounted}
+                {@const createYm = parseYearMonth(createIgnoreYearMonth)}
+                {#key createIgnoreYearMonth}
+                    <calendar-range
+                        bind:this={createIgnoreCal}
+                        class="cally ignore-cal-range ignore-overview w-full min-w-[18rem] bg-base-100 border border-base-300 shadow-lg rounded-box p-4"
+                        months={2}
+                        locale="ja-JP"
+                        first-day-of-week={7}
+                        show-outside-days
+                        value={createIgnoreRange}
+                        focused-date={yearMonthFocusedDate(createIgnoreYearMonth)}
+                        onchange={onCreateRangeChange}
+                        onpagechange={onCreateIgnorePageChange}>
+                        <svg
+                            aria-label="前へ"
+                            class="fill-current size-4"
+                            slot="previous"
+                            viewBox="0 0 24 24">
+                            <path d="M15.75 19.5 8.25 12l7.5-7.5"></path>
+                        </svg>
+                        <svg
+                            aria-label="次へ"
+                            class="fill-current size-4"
+                            slot="next"
+                            viewBox="0 0 24 24">
+                            <path d="m8.25 4.5 7.5 7.5-7.5 7.5"></path>
+                        </svg>
+                        <div
+                            slot="heading"
+                            class="flex flex-row flex-nowrap items-center justify-center gap-4 w-full">
+                            <select
+                                class="select select-sm cursor-pointer w-auto min-w-28"
+                                aria-label="年"
+                                value={createYm.year}
+                                onchange={onCreateIgnoreYearSelect}>
+                                {#each calendarYearOptions(createIgnoreYearMonth) as y (y)}
+                                    <option value={y}>{y}年</option>
+                                {/each}
+                            </select>
+                            <select
+                                class="select select-sm cursor-pointer w-auto min-w-28"
+                                aria-label="月"
+                                value={createYm.month}
+                                onchange={onCreateIgnoreMonthSelect}>
+                                {#each calendarMonthOptions as m (m)}
+                                    <option value={m}>{m}月</option>
+                                {/each}
+                            </select>
+                        </div>
+                        <calendar-month></calendar-month>
+                        <calendar-month offset={1}></calendar-month>
+                    </calendar-range>
+                {/key}
             {/if}
         </div>
         <fieldset class="fieldset mt-4">
-            <legend class="fieldset-legend">なぜ除外するのか</legend>
+            <legend class="fieldset-legend">
+                除外理由
+                <span class="badge badge-error badge-outline badge-sm shrink-0"> 必須 </span>
+            </legend>
             <textarea
                 class="textarea min-h-24 w-full"
                 bind:value={createIgnoreDescription}
-                aria-label="除外する理由"></textarea>
+                aria-label="除外理由"></textarea>
         </fieldset>
         <div class="modal-action">
             <button type="button" class="btn" onclick={closeCreateIgnore}>閉じる</button>
@@ -978,62 +1135,6 @@
         display: flex;
         justify-content: center;
         min-width: 0;
-    }
-    .cally-ignore-heading {
-        display: flex;
-        flex-direction: row;
-        flex-wrap: nowrap;
-        align-items: center;
-        justify-content: center;
-        gap: 0.5rem;
-    }
-    .cally-ignore-heading calendar-select-year,
-    .cally-ignore-heading calendar-select-month {
-        display: inline-flex;
-        flex: 0 0 auto;
-        width: auto;
-    }
-    .cally-ignore-heading calendar-select-year::part(label),
-    .cally-ignore-heading calendar-select-month::part(label) {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        white-space: nowrap;
-        border: 0;
-    }
-    .cally-ignore-heading calendar-select-year::part(select),
-    .cally-ignore-heading calendar-select-month::part(select) {
-        appearance: none;
-        width: auto;
-        min-width: 5.5rem;
-        min-height: 2.5rem;
-        padding-inline: 0.75rem 2rem;
-        border-radius: var(--radius-field, 0.5rem);
-        border: var(--border) solid var(--color-base-300, currentColor);
-        background-color: var(--color-base-100);
-        color: var(--color-base-content);
-        font-size: 0.875rem;
-        line-height: 1.25rem;
-        cursor: pointer;
-        background-image:
-            linear-gradient(45deg, transparent 50%, currentColor 50%),
-            linear-gradient(135deg, currentColor 50%, transparent 50%);
-        background-position:
-            calc(100% - 1rem) calc(50% + 2px),
-            calc(100% - 0.65rem) calc(50% + 2px);
-        background-size:
-            5px 5px,
-            5px 5px;
-        background-repeat: no-repeat;
-    }
-    .cally-ignore-heading calendar-select-year::part(select):focus,
-    .cally-ignore-heading calendar-select-month::part(select):focus {
-        outline: 2px solid var(--color-base-content);
-        outline-offset: 2px;
     }
     .ignore-overview::part(ignored),
     calendar-month::part(ignored) {

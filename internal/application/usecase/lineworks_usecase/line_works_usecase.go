@@ -273,6 +273,12 @@ func (uc *LineWorksUsecase) getRequireInfo(meetingUUID uuid.UUID) (result lineWo
 	if err != nil {
 		return lineWorksMessageRquireInfo{}, fmt.Errorf("ペアリングの取得に失敗しました: %w", err)
 	}
+	if !pairing.IsActive() {
+		slog.Warn("メンター・メンティーが削除済みのため送信対象外としました",
+			slog.String("pairing_uuid", pairing.UUID.String()),
+		)
+		return lineWorksMessageRquireInfo{}, errors.New("pairing is deactive. might be deleted user for mentor or mentee.")
+	}
 	return lineWorksMessageRquireInfo{
 		meeting: meeting,
 		pairing: pairing,
@@ -294,7 +300,14 @@ func (uc *LineWorksUsecase) getRequireInfoByMeetingUUIDs(uuids []uuid.UUID) (res
 	}
 	pairingByID := make(map[uint]*entity.Pairing, len(pairings))
 	for idx := range pairings {
-		pairingByID[pairings[idx].ID] = &pairings[idx]
+		pairing := &pairings[idx]
+		if !pairing.IsActive() {
+			slog.Info("メンター・メンティーが削除済みのため送信対象外としました",
+				slog.String("pairing_uuid", pairing.UUID.String()),
+			)
+			continue
+		}
+		pairingByID[pairing.ID] = pairing
 	}
 
 	res := make([]lineWorksMessageRquireInfo, 0, len(meetings))
@@ -847,6 +860,21 @@ func (uc *LineWorksUsecase) sendMentors(
 			)
 			continue
 		}
+		if pairing.Mentee == nil {
+			slog.Warn("メンティの情報が取得できません",
+				slog.String("meetings.uuid", meeting.UUID.String()),
+				slog.String("meeting_uuid", meeting.UUID.String()),
+				slog.String("pairing_uuid", pairing.UUID.String()),
+				slog.String("operator_uuid", claims.UUID))
+			continue
+		} else if pairing.Mentee.LineWorksID == "" {
+			slog.Warn("メンティのLINE WORKSのIDが設定されていません",
+				slog.String("meetings.uuid", meeting.UUID.String()),
+				slog.String("meeting_uuid", meeting.UUID.String()),
+				slog.String("pairing_uuid", pairing.UUID.String()),
+				slog.String("operator_uuid", claims.UUID),
+			)
+		}
 		if skipDisabledLineWorksNotify(pairing.Mentor, kind, meeting.UUID.String(), pairing.UUID.String(), claims.UUID) {
 			continue
 		}
@@ -878,6 +906,23 @@ func (uc *LineWorksUsecase) sendMentees(
 			)
 			continue
 		}
+
+		if pairing.Mentor == nil {
+			slog.Warn("メンターの情報が取得できません",
+				slog.String("meetings.uuid", meeting.UUID.String()),
+				slog.String("meeting_uuid", meeting.UUID.String()),
+				slog.String("pairing_uuid", pairing.UUID.String()),
+				slog.String("operator_uuid", claims.UUID))
+			continue
+		} else if pairing.Mentor.LineWorksID == "" {
+			slog.Warn("メンターのLINE WORKSのIDが設定されていません",
+				slog.String("meetings.uuid", meeting.UUID.String()),
+				slog.String("meeting_uuid", meeting.UUID.String()),
+				slog.String("pairing_uuid", pairing.UUID.String()),
+				slog.String("operator_uuid", claims.UUID),
+			)
+		}
+
 		if pairing.Mentee == nil || pairing.Mentee.LineWorksID == "" {
 			slog.Error("メンティーのLINE WORKSのIDが設定されていません",
 				slog.String("meetings.uuid", meeting.UUID.String()),
@@ -1002,7 +1047,7 @@ func (uc *LineWorksUsecase) SendOverdueMeetingReminders(ctx context.Context) (er
 		done(err)
 	}()
 
-	pairings, err := uc.pairingRepo.GetAllExTemporary()
+	pairings, err := uc.pairingRepo.GetAll()
 	if err != nil {
 		return fmt.Errorf("ペアリング一覧の取得に失敗しました: %w", err)
 	}

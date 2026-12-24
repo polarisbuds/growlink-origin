@@ -2,7 +2,7 @@
     import { onMount } from "svelte";
     import { api } from "#lib/api";
     import { showToast } from "#lib/toast";
-    import { Camera, Trash } from "@lucide/svelte";
+    import { Camera, CircleQuestionMark, Trash } from "@lucide/svelte";
     import UserIcon from "#lib/components/UserIcon.svelte";
     import { ensureSession } from "#lib/session";
     import { refreshAvatarIcon } from "#lib/avatar-icons";
@@ -254,14 +254,19 @@
         <div
             class="mt-6 rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm flex flex-col justify-between col-span-2">
             <div>
-                <h2 class="font-semibold">通知</h2>
+                <h2 class="font-semibold">LINE WORKS通知設定</h2>
                 <label
                     class="label cursor-pointer justify-start gap-3 mt-3 rounded-2xl border border-base-300 px-3 py-3 w-full">
                     <input
                         type="checkbox"
                         class="toggle toggle-primary"
                         bind:checked={form.notifyRemindEnabled} />
-                    <span class="label"> 回答の未提出・面談の未実施のリマインドを受け取る </span>
+                    <div class="flex justify-between">
+                        <span class="label text-sm">回答未提出・面談未実施通知</span>
+                        <CircleQuestionMark
+                            class="w-4 h-4 tooltip tooltip-info"
+                            data-tip="回答が未提出、面談の未実施のリマインド通知です" />
+                    </div>
                 </label>
                 <label
                     class="label cursor-pointer justify-start gap-3 mt-2 rounded-2xl border border-base-300 px-3 py-3 w-full">
@@ -269,7 +274,12 @@
                         type="checkbox"
                         class="toggle toggle-primary"
                         bind:checked={form.notifySubmitEnabled} />
-                    <span class="label"> メンティが回答を提出した通知を受け取る </span>
+                    <div class="flex justify-between">
+                        <span class="label text-sm">回答提出通知</span>
+                        <CircleQuestionMark
+                            class="w-4 h-4 tooltip tooltip-info"
+                            data-tip="紐づけられているメンティが回答を提出したことを知らせる通知です" />
+                    </div>
                 </label>
                 <label
                     class="label cursor-pointer justify-start gap-3 mt-2 rounded-2xl border border-base-300 px-3 py-3 w-full">
@@ -277,7 +287,12 @@
                         type="checkbox"
                         class="toggle toggle-primary"
                         bind:checked={form.notifyCancelSubmittedEnabled} />
-                    <span class="label"> メンティが提出を取消した通知を受け取る </span>
+                    <div class="flex justify-between">
+                        <span class="label text-sm">提出取消通知</span>
+                        <CircleQuestionMark
+                            class="w-4 h-4 tooltip tooltip-info"
+                            data-tip="メンティが一度提出した回答の提出を取り下げたことを通知します" />
+                    </div>
                 </label>
                 <label
                     class="label cursor-pointer justify-start gap-3 mt-2 rounded-2xl border border-base-300 px-3 py-3 w-full">
@@ -285,7 +300,12 @@
                         type="checkbox"
                         class="toggle toggle-primary"
                         bind:checked={form.notifyCreateMeetingEnabled} />
-                    <span class="label"> 面談が計画された通知を受け取る </span>
+                    <div class="flex justify-between">
+                        <span class="label text-sm">面談計画作成通知</span>
+                        <CircleQuestionMark
+                            class="w-4 h-4 tooltip tooltip-info"
+                            data-tip="面談の計画が作成されたことを通知します。月次の自動作成で作成されたことも通知します" />
+                    </div>
                 </label>
                 <label
                     class="label cursor-pointer justify-start gap-3 mt-2 rounded-2xl border border-base-300 px-3 py-3 w-full">
@@ -293,7 +313,12 @@
                         type="checkbox"
                         class="toggle toggle-primary"
                         bind:checked={form.notifySetImplementDateEnabled} />
-                    <span class="label"> 面談日の設定がされた通知を受け取る </span>
+                    <div class="flex justify-between">
+                        <span class="label text-sm">面談実施予定日変更通知</span>
+                        <CircleQuestionMark
+                            class="w-4 h-4 tooltip tooltip-info"
+                            data-tip="面談の実施予定日が変更されたことを通知します" />
+                    </div>
                 </label>
                 <label
                     class="label cursor-pointer justify-start gap-3 mt-2 rounded-2xl border border-base-300 px-3 py-3 w-full">
@@ -301,7 +326,12 @@
                         type="checkbox"
                         class="toggle toggle-primary"
                         bind:checked={form.notifyClearImplementDateEnabled} />
-                    <span class="label"> 面談日が初期化された通知を受け取る </span>
+                    <div class="flex justify-between">
+                        <span class="label text-sm">面談実施予定日未設定通知</span>
+                        <CircleQuestionMark
+                            class="w-4 h-4 tooltip tooltip-info"
+                            data-tip="面談の実施日が取り下げられた（未設定の状態になった）ことを通知します" />
+                    </div>
                 </label>
             </div>
             <div class="flex justify-end">

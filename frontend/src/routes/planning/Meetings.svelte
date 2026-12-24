@@ -586,7 +586,7 @@
                                 {departmentNameForUser(m.pairing?.mentee?.uuid, deptMaps)}
                             </span>
                         </td>
-                        <td class="col-span-3 md:col-span-2 lg:col-span-3">
+                        <td class="col-span-3 md:col-span-2 lg:col-span-3 py-2">
                             <span class="flex gap-2 items-center">
                                 <span class="hidden sm:inline-flex shrink-0">
                                     <UserIcon
@@ -603,7 +603,7 @@
                                 {/if}
                             </span>
                         </td>
-                        <td class="col-span-3 md:col-span-2 lg:col-span-3">
+                        <td class="col-span-3 md:col-span-2 lg:col-span-3 py-2">
                             <span class="flex gap-2 items-center">
                                 <span class="hidden sm:inline-flex shrink-0">
                                     <UserIcon

@@ -189,6 +189,7 @@ func main() {
 	)
 
 	gormTransactor := infrastructure.NewGormTransactor(ctx, db, config.GetUploadDir())
+	systemSettingUC := remind_settings_usecase.NewRemindSettings(systemSettingsRepo, make(chan any, 1))
 	managementBundle := management_usecase.Bundle{
 		Meeting:         meeting_mng_usecase.NewMeetingViewer(meetingRepo, pairingRepo, userRepo, teamMemberRepo),
 		MeetingCreator:  meeting_mng_usecase.NewMeetingCreator(meetingRepo, pairingRepo, userRepo, templateRepo),
@@ -216,7 +217,7 @@ func main() {
 			deptRepo, teamRepo, deptHierarchyRepo, deptMemberRepo, teamMemberRepo, userRepo,
 			gormTransactor,
 		),
-		RemindSettings:    remind_settings_usecase.NewRemindSettings(systemSettingsRepo),
+		RemindSettings:    systemSettingUC,
 		LineWorksMessages: line_works_messages_usecase.NewLineWorksMessages(lineWorksMessageSettingRepo),
 		RoleAdmin:         role_admin_usecase.NewRoleAdmin(roleRepo),
 		PeriodicMeetingIgnore: periodic_meeting_ignore_usecase.NewPeriodicMeetingIgnore(
@@ -276,8 +277,8 @@ func main() {
 	if ldapClient != nil {
 		go runLDAPDirectorySync(authUC)
 	}
-	go runPeriodicReminder(managementBundle.RemindSettings, deps.LineWorks)
-	go runPeriodicMeetingCreator(managementBundle.MeetingCreator, managementBundle.Pairing, managementBundle.Template, deps.LineWorks)
+	go runPeriodicReminder(systemSettingUC, deps.LineWorks)
+	go runPeriodicMeetingCreator(managementBundle.MeetingCreator, managementBundle.Pairing, managementBundle.Template, deps.LineWorks, managementBundle.PeriodicMeetingIgnore)
 
 	if err := ec.Start(":" + config.GetEchoPort()); err != nil {
 		slog.Error("server stopped", "err", err)
@@ -343,28 +344,49 @@ func runPeriodicReminder(remindSettingUC *remind_settings_usecase.RemindSettings
 		} else if err != nil {
 			slog.Error("remind settings load failed before schedule", "err", err)
 		}
-		time.Sleep(time.Until(utils.NextRemindNotifyAt(time.Now(), notifyTime)))
-		run()
+		timer := time.NewTimer(time.Until(utils.NextRemindNotifyAt(time.Now(), notifyTime)))
+		select {
+		case <-timer.C:
+			run()
+		case <-remindSettingUC.Changed():
+			slog.Info("設定が変更されました", slog.Any("now", time.Now()))
+			timer.Stop()
+		}
 	}
 }
 
-func runPeriodicMeetingCreator(meetingCreator *meeting_mng_usecase.MeetingCreator, pairingViewer *pairing_mng_usecase.PairingViewer, templateViwer *template_mng_usecase.TemplateViewer, notifyUC *lineworks_usecase.LineWorksUsecase) {
+func runPeriodicMeetingCreator(meetingCreator *meeting_mng_usecase.MeetingCreator, pairingViewer *pairing_mng_usecase.PairingViewer, templateViwer *template_mng_usecase.TemplateViewer, notifyUC *lineworks_usecase.LineWorksUsecase, ignoreSettingUC *periodic_meeting_ignore_usecase.PeriodicMeetingIgnore) {
 	var mux sync.Mutex
 	run := func() (err error) {
 		mux.Lock()
 		defer mux.Unlock()
 		defer func() {
 			if r := recover(); r != nil {
-				err = fmt.Errorf("毎月の自動面談作成に失敗しました: %w", err)
+				err = fmt.Errorf("毎月の自動面談作成に失敗しました: %v", r)
 			}
 		}()
+
+		now := time.Now()
+		ignoreList, err := ignoreSettingUC.List()
+		if err != nil {
+			slog.Error("list ignores failed", "err", err)
+			return fmt.Errorf("面談作成日除外一覧の取得に失敗しました: %w", err)
+		}
+		for _, ignore := range ignoreList {
+			if !now.Before(ignore.IgnoredAtFrom) && !now.After(ignore.IgnoredAtTo) {
+				slog.Info("periodic meeting creation skipped by ignore setting",
+					slog.Time("from", ignore.IgnoredAtFrom),
+					slog.Time("to", ignore.IgnoredAtTo))
+				return nil
+			}
+		}
 
 		template, err := templateViwer.GetDefaultTemplate()
 		if err != nil {
 			slog.Error("get default template failed", slog.String("err", err.Error()))
 			return fmt.Errorf("面談作成に利用するデフォルトのテンプレートが見つかりませんでした: %w", err)
 		}
-		pairings, err := pairingViewer.ListPairingsByAllExTemporary()
+		pairings, err := pairingViewer.ListParingsByRemindTargets()
 		if err != nil {
 			slog.Error("list pairings failed", "err", err)
 			return fmt.Errorf("ペアリング一覧が取得できませんでした: %w", err)
@@ -374,7 +396,6 @@ func runPeriodicMeetingCreator(meetingCreator *meeting_mng_usecase.MeetingCreato
 			pairingIDs[idx] = pairing.ID
 		}
 
-		now := time.Now()
 		implementeDate := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.Local)
 		meetings, err := meetingCreator.CreateMeetingByAll(template.ID, implementeDate, 1, nil, pairingIDs)
 		if err != nil {
@@ -392,6 +413,7 @@ func runPeriodicMeetingCreator(meetingCreator *meeting_mng_usecase.MeetingCreato
 			meetingUUIDs[cnt] = id
 			cnt++
 		}
+		meetingUUIDs = meetingUUIDs[:cnt]
 
 		if err := notifyUC.SendCreateMeetingMsgsBySystem(context.Background(), meetingUUIDs); err != nil {
 			slog.Error("failed create meeting", "err", err, slog.Any("meeting_uuids", meetingUUIDs))

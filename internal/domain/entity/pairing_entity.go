@@ -21,3 +21,10 @@ type Pairing struct {
 	Meetings []Meeting       `gorm:"foreignKey:PairingID"`
 	Sharers  []PairingSharer `gorm:"foreignKey:PairingID"`
 }
+
+func (p *Pairing) IsActive() bool {
+	if p == nil {
+		return false
+	}
+	return p.Mentee != nil && !p.Mentee.DeletedAt.Valid && p.Mentor != nil && !p.Mentor.DeletedAt.Valid
+}

@@ -96,16 +96,33 @@ func (uc *PairingViewer) ListPairingsByAll() (ret0 []outputmodel.PairingOutput, 
 	defer func() {
 		done(err)
 	}()
-	pairings, err := uc.pairingRepo.GetAll()
+	pairings, err := uc.pairingRepo.GetAllExTemporary()
 	if err != nil {
 		return nil, fmt.Errorf("ペアリング情報の全取得に失敗しました: %w", err)
 	}
-	permanent := make([]entity.Pairing, 0, len(pairings))
-	for _, p := range pairings {
-		if !p.IsTemporary {
-			permanent = append(permanent, p)
-		}
+	return converter.PairingEntitiesToOutputs(pairings), nil
+}
+
+func (uc *PairingViewer) ListParingsByRemindTargets() (ret0 []outputmodel.PairingOutput, err error) {
+	const op = "pairing_mng_usecase.ListParingsByRemindTargets"
+	done := logutils.Begin(context.Background(), logutils.LayerUsecase, op)
+	defer func() {
+		done(err)
+	}()
+	pairings, err := uc.pairingRepo.GetAllExTemporary()
+	if err != nil {
+		return nil, fmt.Errorf("ペアリング情報の全取得に失敗しました: %w", err)
 	}
+	permanent := make([]entity.Pairing, len(pairings))
+	var cnt int
+	for _, p := range pairings {
+		if !p.IsActive() {
+			continue
+		}
+		permanent[cnt] = p
+		cnt++
+	}
+	permanent = permanent[:cnt]
 	return converter.PairingEntitiesToOutputs(permanent), nil
 }
 
@@ -119,11 +136,7 @@ func (uc *PairingViewer) ListPairingsByAllExTemporary() (ret0 []outputmodel.Pair
 	if err != nil {
 		return nil, fmt.Errorf("ペアリング情報の全取得に失敗しました: %w", err)
 	}
-	permanent := make([]entity.Pairing, 0, len(pairings))
-	for _, p := range pairings {
-		permanent = append(permanent, p)
-	}
-	return converter.PairingEntitiesToOutputs(permanent), nil
+	return converter.PairingEntitiesToOutputs(pairings), nil
 }
 
 func (uc *PairingViewer) ListPairingsByMentor(mentorID uint) (ret0 []outputmodel.PairingOutput, err error) {

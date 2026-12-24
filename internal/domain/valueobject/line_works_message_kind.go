@@ -6,8 +6,8 @@ type LineWorksMessageKind int
 
 const (
 	LineWorksMessageKindUnsubmitted LineWorksMessageKind = iota + 1
-	LineWorksMessageKindNotConducted
 	LineWorksMessageKindSubmit
+	LineWorksMessageKindNotConducted
 	LineWorksMessageKindCancelSubmitted
 	LineWorksMessageKindCreateMeetingByManual
 	LineWorksMessageKindCreateMeetingByAuto

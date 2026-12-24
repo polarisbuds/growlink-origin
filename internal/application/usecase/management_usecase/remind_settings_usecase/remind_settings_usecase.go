@@ -11,10 +11,22 @@ import (
 
 type RemindSettings struct {
 	settingsRepo repository_interface.SystemSettingsRepository
+	changed      chan any
 }
 
-func NewRemindSettings(settingsRepo repository_interface.SystemSettingsRepository) *RemindSettings {
-	return &RemindSettings{settingsRepo: settingsRepo}
+func NewRemindSettings(settingsRepo repository_interface.SystemSettingsRepository, changed chan any) *RemindSettings {
+	return &RemindSettings{settingsRepo: settingsRepo, changed: changed}
+}
+
+func (uc *RemindSettings) Changed() <-chan any {
+	return uc.changed
+}
+
+func (uc *RemindSettings) notifyChanged() {
+	select {
+	case uc.changed <- struct{}{}:
+	default:
+	}
 }
 
 func (uc *RemindSettings) Get() (ret0 *outputmodel.RemindSettingsOutput, err error) {
@@ -80,5 +92,9 @@ func (uc *RemindSettings) Update(input UpdateRemindInput) (err error) {
 	s.NotifyAtThursday = input.NotifyAtThursday
 	s.NotifyAtFriday = input.NotifyAtFriday
 	s.NotifyTime = input.NotifyTime
-	return uc.settingsRepo.Update(s)
+	if err := uc.settingsRepo.Update(s); err != nil {
+		return fmt.Errorf("システム設定の変更に失敗しました: %w", err)
+	}
+	uc.notifyChanged()
+	return nil
 }
