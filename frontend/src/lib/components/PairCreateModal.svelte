@@ -1,6 +1,6 @@
 <script lang="ts">
     import { loadAvatarIcons } from "#lib/avatar-icons";
-    import { api } from "#lib/api";
+    import { api, apiGetCached } from "#lib/api";
     import { showToast } from "#lib/toast";
     import { bumpPairingListRefresh } from "#lib/pairing-list-refresh";
     import UserSelectModal from "#lib/components/UserSelectModal.svelte";
@@ -99,11 +99,11 @@
         resetForm();
         void (async () => {
             try {
-                const data = await api<{
+                const data = await apiGetCached<{
                     users?: DirectoryUser[];
                     departments?: { uuid: string; name: string }[];
                     teams?: DirectoryTeam[];
-                }>("GET", "/api/v1/planning/directory?pairCreation=1");
+                }>("/api/v1/planning/directory?pairCreation=1");
                 if (gen !== loadGen) return;
                 users = data.users || [];
                 departments = data.departments || [];

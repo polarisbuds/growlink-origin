@@ -2,48 +2,91 @@ package redis_usecase
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"strings"
+
 	repository_interface "growlink/internal/domain/interface/repository"
 	"growlink/internal/domain/valueobject"
-	"time"
-
-	"github.com/google/uuid"
-	"github.com/redis/go-redis/v9"
 )
 
 type TableTokenUsecase struct {
-	redisRepo repository_interface.RedisRepository
+	redisRepo    repository_interface.RedisRepository
+	ensure       func(...valueobject.TableTokenKey) error
+	combinedHash func(...valueobject.TableTokenKey) (string, error)
 }
 
 func NewTableTokenUsecase(redisRepo repository_interface.RedisRepository) *TableTokenUsecase {
-	return &TableTokenUsecase{
-		redisRepo: redisRepo,
-	}
+	return &TableTokenUsecase{redisRepo: redisRepo}
 }
 
-func (uc *TableTokenUsecase) SetTableToken(ctx context.Context, tokenKey valueobject.TableTokenKey) (token string, err error) {
-	token = uuid.NewString()
-	if err = uc.redisRepo.Set(ctx, tokenKey.String(), token, &redis.SetArgs{
-		TTL:     30 * time.Minute,
-		KeepTTL: false,
-	}); err != nil {
-		return "", fmt.Errorf("TableTokenの保存に失敗しました: %w", err)
+func (uc *TableTokenUsecase) SetEnsure(ensure func(...valueobject.TableTokenKey) error) {
+	if uc == nil {
+		return
 	}
-	return token, nil
+	uc.ensure = ensure
 }
 
-func (uc *TableTokenUsecase) GetTableToken(ctx context.Context, tokenKey valueobject.TableTokenKey) (token string, err error) {
-	byteToken, err := uc.redisRepo.Get(ctx, tokenKey.String())
+func (uc *TableTokenUsecase) Ensure(keys ...valueobject.TableTokenKey) error {
+	if uc == nil || uc.ensure == nil {
+		return nil
+	}
+	return uc.ensure(keys...)
+}
+
+func (uc *TableTokenUsecase) SetCombinedHash(combinedHash func(...valueobject.TableTokenKey) (string, error)) {
+	if uc == nil {
+		return
+	}
+	uc.combinedHash = combinedHash
+}
+
+func (uc *TableTokenUsecase) GetHash(ctx context.Context, tokenKey valueobject.TableTokenKey) (string, error) {
+	exists, err := uc.redisRepo.IsExists(ctx, tokenKey.String())
 	if err != nil {
-		return "", fmt.Errorf("TableTokenの取得に失敗しました: %w", err)
+		return "", fmt.Errorf("TableCacheの確認に失敗しました: %w", err)
 	}
-	return string(byteToken), nil
+	if !exists {
+		return "", nil
+	}
+	raw, err := uc.redisRepo.Get(ctx, tokenKey.String())
+	if err != nil {
+		return "", fmt.Errorf("TableCacheの取得に失敗しました: %w", err)
+	}
+	var cached struct {
+		Hash string `json:"hash"`
+	}
+	if err = json.Unmarshal(raw, &cached); err != nil {
+		return "", fmt.Errorf("TableCacheの復元に失敗しました: %w", err)
+	}
+	return cached.Hash, nil
 }
 
-func (uc *TableTokenUsecase) CheckToken(ctx context.Context, tokenKey valueobject.TableTokenKey, token string) (match bool, err error) {
-	currentToken, err := uc.GetTableToken(ctx, tokenKey)
-	if err != nil {
-		return false, fmt.Errorf("TableToken比較の取得に失敗しました: %w", err)
+func (uc *TableTokenUsecase) CombinedHash(ctx context.Context, keys ...valueobject.TableTokenKey) (string, error) {
+	if uc.combinedHash != nil {
+		return uc.combinedHash(keys...)
 	}
-	return currentToken == token, nil
+	parts := make([]string, len(keys))
+	for idx, key := range keys {
+		hash, err := uc.GetHash(ctx, key)
+		if err != nil {
+			return "", err
+		}
+		if hash == "" {
+			return "", nil
+		}
+		parts[idx] = hash
+	}
+	return strings.Join(parts, ":"), nil
+}
+
+func (uc *TableTokenUsecase) CheckHash(ctx context.Context, clientHash string, keys ...valueobject.TableTokenKey) (bool, string, error) {
+	current, err := uc.CombinedHash(ctx, keys...)
+	if err != nil {
+		return false, "", err
+	}
+	if current == "" || clientHash == "" {
+		return false, current, nil
+	}
+	return current == clientHash, current, nil
 }

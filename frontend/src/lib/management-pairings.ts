@@ -1,4 +1,4 @@
-import { api } from "#lib/api";
+import { api, apiGetCached } from "#lib/api";
 import { type PairingListItem, expandUserPairings } from "#lib/pairing-helpers";
 import type { PlanningDirectoryUser } from "#lib/planning-directory";
 import {
@@ -17,7 +17,7 @@ export type PlanningDirectory = {
 };
 
 export async function loadDirectory(): Promise<PlanningDirectory> {
-    return await api<PlanningDirectory>("GET", "/api/v1/planning/directory");
+    return await apiGetCached<PlanningDirectory>("/api/v1/planning/directory");
 }
 
 export async function fetchPaged(query: PairingListQuery): Promise<PairingsPageResponse | null> {

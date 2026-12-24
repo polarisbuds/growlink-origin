@@ -1,4 +1,4 @@
-import { api } from "#lib/api";
+import { api, apiGetCached } from "#lib/api";
 
 export type RemindSettings = {
     notifyStartWeek: number;
@@ -114,9 +114,9 @@ export type LineWorksMessageRow = {
 };
 export async function loadLineWorksMessages(): Promise<LineWorksMessageRow[]> {
     try {
-        const data = await api<{
+        const data = await apiGetCached<{
             messages?: { no: number; uuid: string; title: string; content: string }[];
-        }>("GET", "/api/v1/management/settings/line-works-messages");
+        }>("/api/v1/management/settings/line-works-messages");
         const rows = (data.messages ?? []).map((row) => {
             const meta = lineWorksMessageMeta(row.title);
             return { ...row, ...meta };
@@ -238,7 +238,7 @@ export function callyRangeOverlapsExistingIgnores(
 
 export async function loadRemind(): Promise<RemindSettings | null> {
     try {
-        const data = await api<{
+        const data = await apiGetCached<{
             notifyStartWeek?: number;
             notifyTime?: string;
             notifyAtMonday?: boolean;
@@ -246,7 +246,7 @@ export async function loadRemind(): Promise<RemindSettings | null> {
             notifyAtWednesday?: boolean;
             notifyAtThursday?: boolean;
             notifyAtFriday?: boolean;
-        }>("GET", "/api/v1/management/settings/remind");
+        }>("/api/v1/management/settings/remind");
         return {
             notifyStartWeek:
                 data.notifyStartWeek && data.notifyStartWeek >= 1 ? data.notifyStartWeek : 1,

@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { api, apiErrorMessage } from "#lib/api";
+    import { api, apiErrorMessage, apiGetCached } from "#lib/api";
     import { showToast } from "#lib/toast";
     import { validateTemplateForm } from "#lib/template-validation";
     import { ensureSession } from "#lib/session";
@@ -70,7 +70,7 @@
     });
 
     async function reloadTemplates() {
-        const list = await api<Template[]>("GET", "/api/v1/templates");
+        const list = await apiGetCached<Template[]>("/api/v1/templates");
         templates = sortByNo(list);
         if (active) {
             const next = templates.find((x) => x.uuid === active!.uuid);
@@ -92,7 +92,7 @@
 
     onMount(async () => {
         const [list, profile, avatar] = await Promise.all([
-            api<Template[]>("GET", "/api/v1/templates"),
+            apiGetCached<Template[]>("/api/v1/templates"),
             api<{ name?: string }>("GET", "/api/v1/setting/profile"),
             ensureSession(),
         ]);

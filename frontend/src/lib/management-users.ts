@@ -1,4 +1,4 @@
-import { api } from "#lib/api";
+import { apiGetCached } from "#lib/api";
 import {
     buildManagementUsersQuery,
     type ManagementUsersPageResponse,
@@ -44,7 +44,7 @@ export async function fetchUserPage(
 ): Promise<ManagementUsersPageResponse | null> {
     const qs = buildManagementUsersQuery(query);
     try {
-        return await api<ManagementUsersPageResponse>("GET", `/api/v1/management/users?${qs}`);
+        return await apiGetCached<ManagementUsersPageResponse>(`/api/v1/management/users?${qs}`);
     } catch {
         return null;
     }
@@ -52,7 +52,7 @@ export async function fetchUserPage(
 
 export async function loadAllUsers(): Promise<ManagementUser[]> {
     try {
-        const res = await api<ManagementUsersPageResponse>("GET", "/api/v1/management/users?all=1");
+        const res = await apiGetCached<ManagementUsersPageResponse>("/api/v1/management/users?all=1");
         return (res.items || []) as ManagementUser[];
     } catch {
         return [];

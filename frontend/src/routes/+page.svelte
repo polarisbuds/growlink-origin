@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { api } from "#lib/api";
+    import { api, apiGetCached } from "#lib/api";
     import { type MeetingListItem } from "#lib/meeting-helpers";
     import type { PlanningDirectoryUser } from "#lib/planning-directory";
     import WorkspaceMeetingPeriodViews from "#lib/components/WorkspaceMeetingPeriodViews.svelte";
@@ -34,7 +34,7 @@
         const [shared, profile, directory] = await Promise.all([
             api<MeetingListItem[]>("GET", "/api/v1/meetings/shared"),
             api<{ email?: string }>("GET", "/api/v1/setting/profile"),
-            api<{ users?: PlanningDirectoryUser[] }>("GET", "/api/v1/planning/directory"),
+            apiGetCached<{ users?: PlanningDirectoryUser[] }>("/api/v1/planning/directory"),
             loadOwnMeetings(),
         ]);
         directoryUsers = directory.users || [];

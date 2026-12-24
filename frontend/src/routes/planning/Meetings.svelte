@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { api } from "#lib/api";
+    import { api, apiGetCached } from "#lib/api";
     import MultiCheckSelect from "#lib/components/MultiCheckSelect.svelte";
     import { ChevronRight, ChevronDown } from "@lucide/svelte";
     import { showToast } from "#lib/toast";
@@ -150,7 +150,7 @@
 
     async function ensureTemplates() {
         if (templates.length > 0) return;
-        templates = await api<TemplatePickerTemplate[]>("GET", "/api/v1/templates");
+        templates = await apiGetCached<TemplatePickerTemplate[]>("/api/v1/templates");
     }
 
     async function openBulkTemplate() {
@@ -376,11 +376,11 @@
     }
 
     onMount(async () => {
-        const dir = await api<{
+        const dir = await apiGetCached<{
             users?: PlanningDirectoryUser[];
             departments?: { uuid: string; name: string }[];
             teams?: DirectoryTeam[];
-        }>("GET", "/api/v1/planning/directory");
+        }>("/api/v1/planning/directory");
         directoryUsers = dir.users || [];
         departments = dir.departments || [];
         teams = (dir.teams || []).map((t) => ({

@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { api, apiErrorMessage } from "#lib/api";
+    import { api, apiErrorMessage, apiGetCached } from "#lib/api";
     import { showToast } from "#lib/toast";
     import { type MeetingUserRef, userStatus } from "#lib/meeting-helpers";
     import { buildUserDepartmentMaps, type PlanningDirectoryUser } from "#lib/planning-directory";
@@ -79,11 +79,11 @@
 
     async function loadDirectoryIfNeeded() {
         if (directoryLoaded) return;
-        const dir = await api<{
+        const dir = await apiGetCached<{
             users?: PlanningDirectoryUser[];
             departments?: { uuid: string; name: string }[];
             teams?: DirectoryTeam[];
-        }>("GET", "/api/v1/planning/directory");
+        }>("/api/v1/planning/directory");
         directoryUsers = dir.users || [];
         departments = dir.departments || [];
         teams = (dir.teams || []).map((t) => ({

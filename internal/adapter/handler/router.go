@@ -34,6 +34,7 @@ type Deps struct {
 	LineWorks   *lineworks_usecase.LineWorksUsecase
 	Log         *log_usecase.LogUsecase
 	UserSession *redis_usecase.UserSessionUsecase
+	TableCache  *redis_usecase.TableTokenUsecase
 }
 
 func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
@@ -55,6 +56,7 @@ func RegisterRoutes(e *echo.Echo, deps Deps, auditLogger *slog.Logger) {
 		Log:         deps.Log,
 		HealthCheck: deps.Healthcheck,
 		UserSession: deps.UserSession,
+		TableCache:  deps.TableCache,
 	})
 
 	// ログインページのみGoサーバで担当

@@ -5,25 +5,30 @@ import (
 	"growlink/internal/adapter/handler/authctx"
 	inputmodel "growlink/internal/application/model/input_model"
 	template_mng_usecase "growlink/internal/application/usecase/management_usecase/template_management_usecase"
+	"growlink/internal/domain/valueobject"
 	"net/http"
 
 	"github.com/labstack/echo/v5"
 )
 
 func (h *Handler) ListTemplates(c *echo.Context) error {
-	list, err := h.deps.Management.Template.ListTemplate()
+	payload, err := h.loadStableMaster(c, []valueobject.TableTokenKey{valueobject.TemplatesToken}, func() (any, error) {
+		return h.deps.Management.Template.ListTemplate()
+	})
 	if err != nil {
 		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
-	return c.JSON(http.StatusOK, list)
+	return c.JSON(http.StatusOK, payload)
 }
 
 func (h *Handler) GetTemplate(c *echo.Context) error {
-	tpl, err := h.deps.Management.Template.GetTemplateByParam(c.Param("uuid"))
+	payload, err := h.loadStableMaster(c, []valueobject.TableTokenKey{valueobject.TemplatesToken}, func() (any, error) {
+		return h.deps.Management.Template.GetTemplateByParam(c.Param("uuid"))
+	})
 	if err != nil {
 		return writeAPIError(c, http.StatusNotFound, MsgNotFound)
 	}
-	return c.JSON(http.StatusOK, tpl)
+	return c.JSON(http.StatusOK, payload)
 }
 
 func (h *Handler) CreateTemplate(c *echo.Context) error {

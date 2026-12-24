@@ -12,6 +12,7 @@ import (
 	remind_settings_usecase "growlink/internal/application/usecase/management_usecase/remind_settings_usecase"
 	role_admin_usecase "growlink/internal/application/usecase/management_usecase/role_admin_usecase"
 	user_admin_usecase "growlink/internal/application/usecase/management_usecase/user_admin_usecase"
+	"growlink/internal/domain/valueobject"
 
 	"errors"
 
@@ -39,20 +40,26 @@ func (h *Handler) ListManagementUsers(c *echo.Context) error {
 	}
 
 	if q.All {
-		users, err := h.deps.Management.UserAdmin.ListUsers()
+		payload, err := h.loadStableMaster(c, masterUserKeys(), func() (any, error) {
+			users, listErr := h.deps.Management.UserAdmin.ListUsers()
+			if listErr != nil {
+				return nil, listErr
+			}
+			ps := len(users)
+			if ps == 0 || q.Size == 0 {
+				ps = user_admin_usecase.ManagementUsersPageSize
+			}
+			return outputmodel.ManagementUsersPageOutput{
+				Items:    users,
+				Total:    len(users),
+				Page:     1,
+				PageSize: ps,
+			}, nil
+		})
 		if err != nil {
 			return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 		}
-		ps := len(users)
-		if ps == 0 || q.Size == 0 {
-			ps = user_admin_usecase.ManagementUsersPageSize
-		}
-		return c.JSON(http.StatusOK, outputmodel.ManagementUsersPageOutput{
-			Items:    users,
-			Total:    len(users),
-			Page:     1,
-			PageSize: ps,
-		})
+		return c.JSON(http.StatusOK, payload)
 	}
 
 	pageSize := q.Size
@@ -63,15 +70,17 @@ func (h *Handler) ListManagementUsers(c *echo.Context) error {
 	if accountStatus == "all" {
 		accountStatus = ""
 	}
-	out, err := h.deps.Management.UserAdmin.ListUsersPaged(user_admin_usecase.ManagementUsersListFilter{
-		Text:            q.Text,
-		DepartmentUUIDs: q.DepartmentUUIDs,
-		AccountStatus:   accountStatus,
-	}, q.Page, pageSize)
+	payload, err := h.loadStableMaster(c, masterUserKeys(), func() (any, error) {
+		return h.deps.Management.UserAdmin.ListUsersPaged(user_admin_usecase.ManagementUsersListFilter{
+			Text:            q.Text,
+			DepartmentUUIDs: q.DepartmentUUIDs,
+			AccountStatus:   accountStatus,
+		}, q.Page, pageSize)
+	})
 	if err != nil {
 		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
-	return c.JSON(http.StatusOK, out)
+	return c.JSON(http.StatusOK, payload)
 }
 
 func (h *Handler) UpdateManagementUser(c *echo.Context) error {
@@ -166,11 +175,13 @@ func (h *Handler) DeleteManagementUserIcon(c *echo.Context) error {
 }
 
 func (h *Handler) ListOrgTree(c *echo.Context) error {
-	nodes, err := h.deps.Management.OrgAdmin.ListTree()
+	payload, err := h.loadStableMaster(c, masterOrgKeys(), func() (any, error) {
+		return h.deps.Management.OrgAdmin.ListTree()
+	})
 	if err != nil {
 		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
-	return c.JSON(http.StatusOK, nodes)
+	return c.JSON(http.StatusOK, payload)
 }
 
 func (h *Handler) MoveOrgOrder(c *echo.Context) error {
@@ -197,19 +208,23 @@ func (h *Handler) CreateDepartment(c *echo.Context) error {
 }
 
 func (h *Handler) GetDepartmentDetail(c *echo.Context) error {
-	detail, err := h.deps.Management.OrgAdmin.GetDepartmentDetailByUUID(c.Param("uuid"))
+	payload, err := h.loadStableMaster(c, masterOrgKeys(), func() (any, error) {
+		return h.deps.Management.OrgAdmin.GetDepartmentDetailByUUID(c.Param("uuid"))
+	})
 	if err != nil {
 		return writeAPIErrorFromErr(c, http.StatusNotFound, err, MsgNotFound)
 	}
-	return c.JSON(http.StatusOK, detail)
+	return c.JSON(http.StatusOK, payload)
 }
 
 func (h *Handler) GetTeamDetail(c *echo.Context) error {
-	detail, err := h.deps.Management.OrgAdmin.GetTeamDetailByUUID(c.Param("uuid"))
+	payload, err := h.loadStableMaster(c, masterOrgKeys(), func() (any, error) {
+		return h.deps.Management.OrgAdmin.GetTeamDetailByUUID(c.Param("uuid"))
+	})
 	if err != nil {
 		return writeAPIErrorFromErr(c, http.StatusNotFound, err, MsgNotFound)
 	}
-	return c.JSON(http.StatusOK, detail)
+	return c.JSON(http.StatusOK, payload)
 }
 
 func (h *Handler) UpdateDepartment(c *echo.Context) error {
@@ -254,15 +269,21 @@ func (h *Handler) CreateTeam(c *echo.Context) error {
 }
 
 func (h *Handler) ListRoles(c *echo.Context) error {
-	roles, err := h.deps.Management.RoleAdmin.List()
+	payload, err := h.loadStableMaster(c, []valueobject.TableTokenKey{valueobject.RolesToken}, func() (any, error) {
+		roles, listErr := h.deps.Management.RoleAdmin.List()
+		if listErr != nil {
+			return nil, listErr
+		}
+		out := make([]map[string]any, len(roles))
+		for idx, r := range roles {
+			out[idx] = map[string]any{"uuid": r.UUID, "name": r.Name}
+		}
+		return out, nil
+	})
 	if err != nil {
 		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
-	out := make([]map[string]any, len(roles))
-	for idx, r := range roles {
-		out[idx] = map[string]any{"uuid": r.UUID, "name": r.Name}
-	}
-	return c.JSON(http.StatusOK, out)
+	return c.JSON(http.StatusOK, payload)
 }
 
 func (h *Handler) CreateRole(c *echo.Context) error {
@@ -334,11 +355,13 @@ func (h *Handler) DeleteTeam(c *echo.Context) error {
 }
 
 func (h *Handler) GetRemindSettings(c *echo.Context) error {
-	settings, err := h.deps.Management.RemindSettings.Get()
+	payload, err := h.loadStableMaster(c, []valueobject.TableTokenKey{valueobject.SystemSettingsToken}, func() (any, error) {
+		return h.deps.Management.RemindSettings.Get()
+	})
 	if err != nil {
 		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
-	return c.JSON(http.StatusOK, settings)
+	return c.JSON(http.StatusOK, payload)
 }
 
 func (h *Handler) UpdateRemindSettings(c *echo.Context) error {
@@ -353,11 +376,17 @@ func (h *Handler) UpdateRemindSettings(c *echo.Context) error {
 }
 
 func (h *Handler) GetLineWorksMessages(c *echo.Context) error {
-	messages, err := h.deps.Management.LineWorksMessages.List()
+	payload, err := h.loadStableMaster(c, []valueobject.TableTokenKey{valueobject.LineWorksMessageSettingsToken}, func() (any, error) {
+		messages, listErr := h.deps.Management.LineWorksMessages.List()
+		if listErr != nil {
+			return nil, listErr
+		}
+		return map[string]any{"messages": messages}, nil
+	})
 	if err != nil {
 		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
 	}
-	return c.JSON(http.StatusOK, map[string]any{"messages": messages})
+	return c.JSON(http.StatusOK, payload)
 }
 
 func (h *Handler) PreviewLineWorksMessage(c *echo.Context) error {
@@ -424,25 +453,32 @@ func (h *Handler) DeletePeriodicMeetingIgnore(c *echo.Context) error {
 
 func (h *Handler) ListManagementOptions(c *echo.Context) error {
 	_ = authctx.Claims(c)
-	depts, err := h.deps.Management.OrgAdmin.ListDepartmentOptions()
-	if err != nil {
-		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
-	}
-	teams, err := h.deps.Management.OrgAdmin.ListTeamOptions()
-	if err != nil {
-		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
-	}
-	roles, err := h.deps.Management.RoleAdmin.List()
-	if err != nil {
-		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
-	}
-	roleOpts := make([]map[string]any, len(roles))
-	for idx, r := range roles {
-		roleOpts[idx] = map[string]any{"uuid": r.UUID, "name": r.Name}
-	}
-	return c.JSON(http.StatusOK, map[string]any{
-		"departments": depts,
-		"teams":       teams,
-		"roles":       roleOpts,
+	keys := []valueobject.TableTokenKey{valueobject.DepartmentsToken, valueobject.DepartmentHierarchiesToken, valueobject.TeamsToken, valueobject.RolesToken}
+	payload, err := h.loadStableMaster(c, keys, func() (any, error) {
+		depts, deptErr := h.deps.Management.OrgAdmin.ListDepartmentOptions()
+		if deptErr != nil {
+			return nil, deptErr
+		}
+		teams, teamErr := h.deps.Management.OrgAdmin.ListTeamOptions()
+		if teamErr != nil {
+			return nil, teamErr
+		}
+		roles, roleErr := h.deps.Management.RoleAdmin.List()
+		if roleErr != nil {
+			return nil, roleErr
+		}
+		roleOpts := make([]map[string]any, len(roles))
+		for idx, r := range roles {
+			roleOpts[idx] = map[string]any{"uuid": r.UUID, "name": r.Name}
+		}
+		return map[string]any{
+			"departments": depts,
+			"teams":       teams,
+			"roles":       roleOpts,
+		}, nil
 	})
+	if err != nil {
+		return writeAPIErrorFromErr(c, http.StatusInternalServerError, err, "処理に失敗しました")
+	}
+	return c.JSON(http.StatusOK, payload)
 }

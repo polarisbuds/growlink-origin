@@ -1,4 +1,4 @@
-import { api } from "#lib/api";
+import { apiGetCached } from "#lib/api";
 import { showToast } from "#lib/toast";
 import {
     buildManagementUsersQuery,
@@ -103,7 +103,7 @@ export function syncExpandedAfterOrgTreeLoad(
 
 export async function loadOptions(): Promise<Options | null> {
     try {
-        return await api<Options>("GET", "/api/v1/management/options");
+        return await apiGetCached<Options>("/api/v1/management/options");
     } catch {
         return null;
     }
@@ -111,7 +111,7 @@ export async function loadOptions(): Promise<Options | null> {
 
 export async function loadOrgTree(): Promise<OrgTreeNode[] | null> {
     try {
-        return await api<OrgTreeNode[]>("GET", "/api/v1/management/org/tree");
+        return await apiGetCached<OrgTreeNode[]>("/api/v1/management/org/tree");
     } catch {
         return null;
     }
@@ -123,7 +123,7 @@ export async function loadOrgDetail(n: OrgTreeNode): Promise<OrgDetail | null> {
             ? `/api/v1/management/teams/${n.uuid}`
             : `/api/v1/management/departments/${n.uuid}`;
     try {
-        return await api<OrgDetail>("GET", url);
+        return await apiGetCached<OrgDetail>(url);
     } catch {
         showToast("詳細の取得に失敗しました", "error");
         return null;

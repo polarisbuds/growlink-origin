@@ -3,7 +3,7 @@
     import { goto } from "$app/navigation";
     import { withBase } from "#lib/path";
     import { loadAvatarIcons } from "#lib/avatar-icons";
-    import { api, apiErrorMessage } from "#lib/api";
+    import { api, apiErrorMessage, apiGetCached } from "#lib/api";
     import { getAvatar } from "#lib/session";
     import { type MeetingPairingItem } from "#lib/meeting-pair-match";
     import { expandUserPairings } from "#lib/pairing-helpers";
@@ -339,8 +339,8 @@
 
     onMount(async () => {
         const [t, dir, profile] = await Promise.all([
-            api<Template[]>("GET", "/api/v1/templates"),
-            api<{
+            apiGetCached<Template[]>("/api/v1/templates"),
+            apiGetCached<{
                 users?: User[];
                 managedTeams?: ManagedTeam[];
                 departments?: Dept[];
@@ -348,7 +348,7 @@
                 canOrgPick?: boolean;
                 orgPickDepartments?: Dept[];
                 orgPickTeams?: (DirectoryTeam & { members?: User[] })[];
-            }>("GET", "/api/v1/planning/directory?orgPick=1"),
+            }>("/api/v1/planning/directory?orgPick=1"),
             api<{ email?: string }>("GET", "/api/v1/setting/profile"),
         ]);
         templates = t;

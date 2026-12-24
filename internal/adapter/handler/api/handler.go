@@ -27,6 +27,7 @@ type Deps struct {
 	Log         *log_usecase.LogUsecase
 	HealthCheck *healthcheck_usecase.HealthcheckUsecase
 	UserSession *redis_usecase.UserSessionUsecase
+	TableCache  *redis_usecase.TableTokenUsecase
 }
 
 type Handler struct {

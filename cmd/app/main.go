@@ -36,6 +36,7 @@ import (
 	infrastructure "growlink/internal/infrastructure/postgresql"
 	"growlink/internal/infrastructure/redis"
 	"growlink/internal/infrastructure/repository"
+	"growlink/internal/infrastructure/repository/cache"
 	"growlink/internal/shared/config"
 	"growlink/internal/shared/utils"
 
@@ -139,6 +140,21 @@ func main() {
 	}
 	defer redisCli.Close()
 	sessionRepo := repository.NewSessionRepository(redisCli)
+	masterCache := cache.NewMasterCache(cache.NewStore(ctx, sessionRepo))
+	userRepoCached := cache.NewCachedUserRepository(userRepo, masterCache, false)
+	templateRepoCached := cache.NewCachedTemplateRepository(templateRepo, masterCache)
+	topicRepoCached := cache.NewCachedTopicRepository(topicRepo, masterCache)
+	teamMemberRepoCached := cache.NewCachedTeamMemberRepository(teamMemberRepo, masterCache, false)
+	deptRepoCached := cache.NewCachedDepartmentRepository(deptRepo, masterCache, false)
+	teamRepoCached := cache.NewCachedTeamRepository(teamRepo, masterCache, false)
+	deptHierarchyRepoCached := cache.NewCachedDepartmentHierarchyRepository(deptHierarchyRepo, masterCache, false)
+	deptMemberRepoCached := cache.NewCachedDepartmentMemberRepository(deptMemberRepo, masterCache, false)
+	roleRepoCached := cache.NewCachedRoleRepository(roleRepo, masterCache, false)
+	systemSettingsRepoCached := cache.NewCachedSystemSettingsRepository(systemSettingsRepo, masterCache)
+	lineWorksMessageSettingRepoCached := cache.NewCachedLineWorksMessageSettingRepository(lineWorksMessageSettingRepo, masterCache)
+	tableTokenUC := redis_usecase.NewTableTokenUsecase(sessionRepo)
+	tableTokenUC.SetEnsure(masterCache.Ensure)
+	tableTokenUC.SetCombinedHash(masterCache.CombinedHash)
 
 	ldapSetting, err := ldap.NewLDAPSetting()
 	var ldapClient *ldap.LDAPClient
@@ -163,7 +179,7 @@ func main() {
 		os.Exit(2)
 	}
 
-	authUC := authenticate_usecase.NewAuthUsecase(ldapClient, userRepo, deptRepo, deptMemberRepo, sessionRepo)
+	authUC := authenticate_usecase.NewAuthUsecase(ldapClient, userRepoCached, deptRepoCached, deptMemberRepoCached, sessionRepo)
 	answerCommenter := meeting_usecase.NewAnswerCommenterUsecase(answerCommentRepo)
 	meetingBundle := meeting_usecase.Bundle{
 		List:                   meeting_usecase.NewMeetingListUsecase(meetingRepo, pairingRepo),
@@ -177,7 +193,7 @@ func main() {
 	}
 	meetingBundle.API = meeting_usecase.NewMeetingAPIUsecase(
 		meetingRepo,
-		userRepo,
+		userRepoCached,
 		answerRepo,
 		meetingBundle.AnswerReader,
 		meetingBundle.DraftSaver,
@@ -188,52 +204,52 @@ func main() {
 		meetingBundle.AnswerCommenter,
 	)
 
-	gormTransactor := infrastructure.NewGormTransactor(ctx, db, config.GetUploadDir())
-	systemSettingUC := remind_settings_usecase.NewRemindSettings(systemSettingsRepo, make(chan any, 1))
+	gormTransactor := infrastructure.NewGormTransactor(ctx, db, config.GetUploadDir()).WithCache(masterCache)
+	systemSettingUC := remind_settings_usecase.NewRemindSettings(systemSettingsRepoCached, make(chan any, 1))
 	managementBundle := management_usecase.Bundle{
-		Meeting:         meeting_mng_usecase.NewMeetingViewer(meetingRepo, pairingRepo, userRepo, teamMemberRepo),
-		MeetingCreator:  meeting_mng_usecase.NewMeetingCreator(meetingRepo, pairingRepo, userRepo, templateRepo),
-		MeetingUpdater:  meeting_mng_usecase.NewMeetingUpdater(meetingRepo, userRepo),
+		Meeting:         meeting_mng_usecase.NewMeetingViewer(meetingRepo, pairingRepo, userRepoCached, teamMemberRepoCached),
+		MeetingCreator:  meeting_mng_usecase.NewMeetingCreator(meetingRepo, pairingRepo, userRepoCached, templateRepoCached),
+		MeetingUpdater:  meeting_mng_usecase.NewMeetingUpdater(meetingRepo, userRepoCached),
 		MeetingDeleter:  meeting_mng_usecase.NewMeetingDeleter(meetingRepo),
-		Pairing:         pairing_mng_usecase.NewPairingViewer(userRepo, pairingRepo, teamMemberRepo, teamRepo, deptRepo),
-		PairingCreator:  pairing_mng_usecase.NewPairingCreator(pairingRepo, userRepo),
+		Pairing:         pairing_mng_usecase.NewPairingViewer(userRepoCached, pairingRepo, teamMemberRepoCached, teamRepoCached, deptRepoCached),
+		PairingCreator:  pairing_mng_usecase.NewPairingCreator(pairingRepo, userRepoCached),
 		PairingUpdater:  pairing_mng_usecase.NewPairingUpdater(pairingRepo),
 		PairingDeleter:  pairing_mng_usecase.NewPairingDeleter(pairingRepo),
-		Template:        template_mng_usecase.NewTemplateViewer(templateRepo),
-		TemplateCreator: template_mng_usecase.NewTemplateCreator(templateRepo, topicRepo),
-		TemplateUpdater: template_mng_usecase.NewTemplateUpdater(templateRepo, topicRepo),
-		TemplateDeleter: template_mng_usecase.NewTemplateDeleter(templateRepo, topicRepo),
-		TemplateCopier:  template_mng_usecase.NewTemplateCopier(templateRepo, topicRepo),
+		Template:        template_mng_usecase.NewTemplateViewer(templateRepoCached),
+		TemplateCreator: template_mng_usecase.NewTemplateCreator(templateRepoCached, topicRepoCached),
+		TemplateUpdater: template_mng_usecase.NewTemplateUpdater(templateRepoCached, topicRepoCached),
+		TemplateDeleter: template_mng_usecase.NewTemplateDeleter(templateRepoCached, topicRepoCached),
+		TemplateCopier:  template_mng_usecase.NewTemplateCopier(templateRepoCached, topicRepoCached),
 		UserAdmin: user_admin_usecase.NewUserAdmin(
-			userRepo,
-			deptMemberRepo,
-			teamMemberRepo,
-			deptRepo,
-			teamRepo,
-			roleRepo,
+			userRepoCached,
+			deptMemberRepoCached,
+			teamMemberRepoCached,
+			deptRepoCached,
+			teamRepoCached,
+			roleRepoCached,
 			gormTransactor,
 		),
 		OrgAdmin: org_admin_usecase.NewOrgAdmin(
-			deptRepo, teamRepo, deptHierarchyRepo, deptMemberRepo, teamMemberRepo, userRepo,
+			deptRepoCached, teamRepoCached, deptHierarchyRepoCached, deptMemberRepoCached, teamMemberRepoCached, userRepoCached,
 			gormTransactor,
 		),
 		RemindSettings:    systemSettingUC,
-		LineWorksMessages: line_works_messages_usecase.NewLineWorksMessages(lineWorksMessageSettingRepo),
-		RoleAdmin:         role_admin_usecase.NewRoleAdmin(roleRepo),
+		LineWorksMessages: line_works_messages_usecase.NewLineWorksMessages(lineWorksMessageSettingRepoCached),
+		RoleAdmin:         role_admin_usecase.NewRoleAdmin(roleRepoCached),
 		PeriodicMeetingIgnore: periodic_meeting_ignore_usecase.NewPeriodicMeetingIgnore(
 			periodicMeetingIgnoreRepo,
-			userRepo,
+			userRepoCached,
 		),
 	}
 
 	planningAccess := planning_usecase.NewPlanningAccessUsecase(
 		meetingRepo,
-		userRepo,
-		deptRepo,
-		deptMemberRepo,
-		deptHierarchyRepo,
-		teamRepo,
-		teamMemberRepo,
+		userRepoCached,
+		deptRepoCached,
+		deptMemberRepoCached,
+		deptHierarchyRepoCached,
+		teamRepoCached,
+		teamMemberRepoCached,
 		managementBundle.Meeting,
 		meetingBundle.List,
 		managementBundle.Pairing,
@@ -246,30 +262,31 @@ func main() {
 		meetingRepo,
 		planningAccess,
 		pairingRepo,
-		deptRepo,
-		deptHierarchyRepo,
-		deptMemberRepo,
-		teamRepo,
-		teamMemberRepo,
+		deptRepoCached,
+		deptHierarchyRepoCached,
+		deptMemberRepoCached,
+		teamRepoCached,
+		teamMemberRepoCached,
 	)
 
 	healthcheckUC := healthcheck_usecase.NewHealthcheckUsecase(healthcheckRepo, sessionRepo)
 
-	pairingListCreatorUC := pairing_usecase.NewPairingListCreatorUsecase(pairingRepo, userRepo)
+	pairingListCreatorUC := pairing_usecase.NewPairingListCreatorUsecase(pairingRepo, userRepoCached)
 	deps := handler.Deps{
 		Healthcheck: healthcheckUC,
 		Auth:        authUC,
 		Meeting:     meetingBundle,
 		Management:  managementBundle,
 		Pairing:     pairingListCreatorUC,
-		PairingBrk:  pairing_usecase.NewPairingBreakerUsecase(pairingRepo, userRepo),
-		Setting:     setting_usecase.NewIconRegisterUsecase(uploadRepo, userRepo),
-		SettingRm:   setting_usecase.NewIconRemoverUsecase(uploadRepo, userRepo),
-		Profile:     setting_usecase.NewProfileUsecase(userRepo, sessionRepo),
+		PairingBrk:  pairing_usecase.NewPairingBreakerUsecase(pairingRepo, userRepoCached),
+		Setting:     setting_usecase.NewIconRegisterUsecase(uploadRepo, userRepoCached),
+		SettingRm:   setting_usecase.NewIconRemoverUsecase(uploadRepo, userRepoCached),
+		Profile:     setting_usecase.NewProfileUsecase(userRepoCached, sessionRepo),
 		Planning:    planningAccess,
-		LineWorks:   lineworks_usecase.New(client, lineWorksMessageSettingRepo, meetingRepo, pairingRepo),
+		LineWorks:   lineworks_usecase.New(client, lineWorksMessageSettingRepoCached, meetingRepo, pairingRepo),
 		Log:         log_usecase.NewLogUsecase(logRepo),
 		UserSession: redis_usecase.NewUserSessionUsecase(sessionRepo),
+		TableCache:  tableTokenUC,
 	}
 
 	handler.RegisterRoutes(ec, deps, logs.Audit)
